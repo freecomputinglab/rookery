@@ -890,7 +890,6 @@
       page-at.file,
       handle: page-at.handle,
       format: "html",
-      owner: rec.at("origin", default: none),
       // THE BROWSER TAB, so a LABEL rather than the authored title: this is never
       // rendered beside the note's body, which is what makes a derived name safe
       // here and wrong on the `<h1>` above (see `#idea`'s title-vs-label banner).
@@ -911,7 +910,17 @@
       // Restarts the footnote/sidenote block counter (`_fn-block`, state.typ)
       // at the start of this page, so a narrowed rebuild assigns the same ids
       // a full build would.
-      _fn-block.update(0) + if tpl == none { page } else { tpl(id: id, note: rec, page) },
+      //
+      // The `<rheo-mint:owner>` metadata is what rheo's `rheo-document(owner:)`
+      // would emit (docs/contract.md, "Minted pages under narrowed rebuilds"),
+      // written out here instead so this package still compiles on a rheo that
+      // predates that parameter, which ignores the metadata.
+      {
+        _fn-block.update(0)
+        if tpl == none { page } else { tpl(id: id, note: rec, page) }
+        let owner = rec.at("origin", default: none)
+        if owner != none [#metadata((path: page-at.file, owner: owner)) <rheo-mint:owner>]
+      },
     )
   }
 
