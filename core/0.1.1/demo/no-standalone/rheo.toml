@@ -1,0 +1,8 @@
+# Proves `standalone-pages: false`: no per-note pages, no ideas index, hats
+# unlinked, references pointing at the in-context anchor.
+version = "0.6.2"
+content_dir = "content"
+formats = ["html"]
+
+[packages.rookery]
+path = "../../../.."
