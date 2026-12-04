@@ -27,6 +27,9 @@
 // `state("rheo-handle")` was reported unstable on a second same-context read
 // once two auto-numbered notes shared a vertebra.
 #let _note-href(id, handle: auto) = {
+  // `standalone-pages: false` (template.typ): no page is minted, so none to
+  // point at.
+  if not _standalone-pages.final() { return none }
   let c = _rheo-ctx()
   if c == none or c.at("ext", default: none) == none { return none }
   let h = if handle != auto { handle } else { state("rheo-handle").get() }
@@ -54,7 +57,10 @@
 
 #let _resolve-dest(id, hyperlink-target-minted) = {
   let c = _rheo-ctx()
-  let minted-route = c != none and c.at("ext", default: none) != none
+  // `standalone-pages: false` (template.typ) leaves no page to route to, so
+  // the in-context anchor is the only destination, `hyperlink-target-minted`
+  // or not.
+  let minted-route = _standalone-pages.final() and c != none and c.at("ext", default: none) != none
   if not hyperlink-target-minted {
     // LIGAMENTS: the caller asked for the in-context anchor specifically,
     // but on a narrowed compile a ligament-known note's anchor may not
@@ -63,7 +69,10 @@
     // route is the only destination ligaments can still resolve, so fall
     // back to it rather than handing back an unresolvable label. Unchanged
     // for a note whose anchor IS present here (the ordinary case, and every
-    // full build): `label(id)` still wins.
+    // full build): `label(id)` still wins. With `standalone-pages: false`
+    // `minted-route` is off, so a ligament-known note whose anchor is absent
+    // from a narrowed compile has no destination here at all: that case is
+    // left unsolved.
     if minted-route and not _label-exists(id) {
       return "rheo-page:" + _dir() + ":" + id.trim(_pfx(), at: start)
     }

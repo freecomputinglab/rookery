@@ -188,6 +188,16 @@
 // initial value is only what a read sees before `#show: rookery` runs.
 #let _index-page = state("rheo-idea-index-page", false)
 
+// Whether notes get standalone pages at all.
+//
+// DEFAULT ON: `#rookery(..)` (template.typ) always publishes
+// `standalone-pages: true` unless a project overrides it. `false` stops
+// `.marrow.typ` minting any per-note page or the ideas index, and the link
+// helpers (urls.typ) then fall back to each note's in-context anchor. This
+// state's own `true` initial value is only what a read sees before `#show:
+// rookery` runs.
+#let _standalone-pages = state("rheo-idea-standalone-pages", true)
+
 // Whether `.marrow.typ` should render the Context section (a link back to
 // the vertebra a note was written on) on each minted note page.
 //

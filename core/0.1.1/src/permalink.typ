@@ -48,7 +48,7 @@
 // `<span>` instead of the anchor itself; core.css's `[data-rookery="label"]`
 // rule carries a matching `> a` rule, so the bare anchor inherits the look
 // through that selector rather than carrying the class itself.
-#let _permalink(id, href: auto) = {
+#let _permalink(id, href: auto, linked: true) = {
   let dest = if href != auto { href } else { _resolve-dest(id, true) }
   // An explicit `href:` is always a plain string (a same-page fragment or an
   // already-resolved relative path — see `.marrow.typ` and `#idea`'s own
@@ -60,9 +60,10 @@
     "span",
     attrs: (
       class: _c("label"),
-      title: if same-page { "Link to this note" } else { "Open this note's page" },
       data-rookery: "label",
-    ),
+    ) + (if linked {
+      (title: if same-page { "Link to this note" } else { "Open this note's page" })
+    } else { (:) }),
     // TWO SPANS FOR ONE ID, and the closing bracket is the whole reason. On a
     // column too narrow for it the id is clipped with an ellipsis (see the tab
     // rules in core.css), and `text-overflow` eats the END of the text — which
@@ -74,18 +75,23 @@
     // permalink still copies `[idea:26w29-typst-limited-form]` in full —
     // which is the thing a reader is copying it FOR, to paste into a
     // `#window("...")`.
-    link(dest, {
-      html.elem(
-        "span",
-        attrs: (class: _c("label-id"), data-rookery: "label-id"),
-        "[" + id,
-      )
-      html.elem(
-        "span",
-        attrs: (class: _c("label-close"), data-rookery: "label-close"),
-        "]",
-      )
-    }),
+    {
+      let name = {
+        html.elem(
+          "span",
+          attrs: (class: _c("label-id"), data-rookery: "label-id"),
+          "[" + id,
+        )
+        html.elem(
+          "span",
+          attrs: (class: _c("label-close"), data-rookery: "label-close"),
+          "]",
+        )
+      }
+      // `linked: false` is a hat with no page to open (`standalone-pages:
+      // false`): the same name, as plain text.
+      if linked { link(dest, name) } else { name }
+    },
   )
 }
 
@@ -167,7 +173,7 @@
     // whole thing one expression.
     let shown = _visible-tags(tags)
     (
-      (if display-name { _permalink(id, href: href) } else { [] })
+      (if display-name { context _permalink(id, href: href, linked: _standalone-pages.final()) } else { [] })
         + (if shown.len() == 0 { [] } else {
           shown.map(t => html.elem(
             "span",

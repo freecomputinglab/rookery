@@ -89,7 +89,7 @@
 // any package) sourcing `ideas(tags:, match:)` straight into feeds's
 // `items()` is the primary one; this exists for what that route cannot
 // reach, e.g. a hand-authored page syndicating itself.
-#import "@rookery/core:0.1.1": _registry-final, _reg-final, _note-page, _pfx, _dir, _c, _index-page, ideas, _head, _permalink, _permalink-tab, _themed, _tags-color-rules, _handle-title, _page-links, _page-tag-selectors, _page-href, _body-at, _footnoted, _refs-block, _own-cited-keys, _window-depth, _idea-page-template, _syndicate, _display-context, _display-backlinks, _display-parents, _display-children, _display-title, _show-parent-tag, _show-child-tag, _display-final, _page-titles, _plain, _visible-tags, _tags-attr, window, hyperlink, _ref-text, _ref-text-live, _rec-label, _assert-unique-names, _dup-warning-content, _tag-pred, _footnote-mode, _citation-mode, _margin-cite, _bind, _idea-ligaments, _LIG-IDEA, _LIG-IDEA-BODY, _LIG-TAG, _LIG-IDEAS, _LIG-PAGE-LINKS, _LIG-OUTLINE, _outline-live-by-page, _attach, _page-links-live, _norm-tags, _excluded-ids, _fn-block
+#import "@rookery/core:0.1.1": _registry-final, _reg-final, _note-page, _pfx, _dir, _c, _index-page, _standalone-pages, ideas, _head, _permalink, _permalink-tab, _themed, _tags-color-rules, _handle-title, _page-links, _page-tag-selectors, _page-href, _body-at, _footnoted, _refs-block, _own-cited-keys, _window-depth, _idea-page-template, _syndicate, _display-context, _display-backlinks, _display-parents, _display-children, _display-title, _show-parent-tag, _show-child-tag, _display-final, _page-titles, _plain, _visible-tags, _tags-attr, window, hyperlink, _ref-text, _ref-text-live, _rec-label, _assert-unique-names, _dup-warning-content, _tag-pred, _footnote-mode, _citation-mode, _margin-cite, _bind, _idea-ligaments, _LIG-IDEA, _LIG-IDEA-BODY, _LIG-TAG, _LIG-IDEAS, _LIG-PAGE-LINKS, _LIG-OUTLINE, _outline-live-by-page, _attach, _page-links-live, _norm-tags, _excluded-ids, _fn-block
 
 #context {
   // Two notes sharing a name, checked once here at bundle root rather than
@@ -110,6 +110,7 @@
   let merged = _reg-final()
   let tpl = _idea-page-template.final()
   let syndicate = _syndicate.final()
+  let standalone-pages = _standalone-pages.final()
   let display-context = _display-context.final()
   let display-backlinks = _display-backlinks.final()
   let display-parents = _display-parents.final()
@@ -385,7 +386,8 @@
   // CONTAINMENT: `note id -> containing note id or none`, for the Context
   // section below. Built ONCE for the whole run, like the backlink maps above —
 
-  for (id, rec) in registry.pairs() {
+  // `standalone-pages: false` (template.typ) mints no per-note page.
+  for (id, rec) in (if standalone-pages { registry.pairs() } else { () }) {
     // Slug, minted path and minted handle from ONE helper, so this file cannot
     // disagree with what rookery links to (`_note-page`, and the comment above
     // it in lib.typ).
@@ -975,7 +977,8 @@
   // a note, so a fabricated record would be a lie a template could act on. A
   // template that assumes a string id fails here — `demo/rheo/content/lib.typ`
   // shows the two-line branch that handles it.
-  if _index-page.final() and merged.len() > 0 {
+  // The index lists only standalone pages, so `standalone-pages: false` drops it too.
+  if _index-page.final() and standalone-pages and merged.len() > 0 {
     // NOT `.filter(e => e.href != none)` any more, even though `e.href` (an
     // `ideas()` row's `_note-href`) is exactly the UNMINTED GUARD that reads
     // as — `_note-href` returns `none` under plain `typst compile` and under

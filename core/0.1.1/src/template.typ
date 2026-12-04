@@ -34,6 +34,7 @@
   show-parent-tag,
   show-child-tag,
   index-page,
+  standalone-pages,
   display-context,
   display-backlinks,
   display-parents,
@@ -150,6 +151,10 @@
   assert(
     type(index-page) == bool,
     message: "@rookery/core: `index-page` must be a boolean — got " + repr(index-page),
+  )
+  assert(
+    type(standalone-pages) == bool,
+    message: "@rookery/core: `standalone-pages` must be a boolean — got " + repr(standalone-pages),
   )
   assert(
     type(display-context) == bool,
@@ -504,6 +509,14 @@
 // false` already opted into supplying their own `show ref` rule, whichever
 // target it picks.
 //
+// `standalone-pages` (default `true`) is whether each note gets a page of its
+// own at `ideas/<slug>.html`. `false` mints none of them, and no
+// `ideas/index.html` either; a note's hat then shows its name as plain text,
+// since there is no page for it to open, and every link that would have
+// reached a standalone page (an `@idea:etal` reference, a `#window`) goes to
+// the note's in-context anchor instead. For a book whose sections should
+// only ever be reached in their chapter.
+//
 // `footnotes:` picks how `#footnote` bodies render: "vertical" (the default)
 // lists them in a Footnotes block under each idea; "horizontal" sets each
 // one in the right margin, beside the line its marker sits on. Only the HTML
@@ -598,6 +611,7 @@
   show-parent-tag: true,
   show-child-tag: true,
   index-page: true,
+  standalone-pages: true,
   display: (:),
   display-context: auto,
   display-backlinks: auto,
@@ -690,6 +704,7 @@
     show-parent-tag,
     show-child-tag,
     index-page,
+    standalone-pages,
     display.context,
     display.backlinks,
     display.parents,
@@ -755,6 +770,7 @@
   _show-parent-tag.update(show-parent-tag)
   _show-child-tag.update(show-child-tag)
   _index-page.update(index-page)
+  _standalone-pages.update(standalone-pages)
   _display-context.update(display.context)
   _display-backlinks.update(display.backlinks)
   _display-parents.update(display.parents)
