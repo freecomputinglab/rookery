@@ -112,25 +112,6 @@
   out
 }
 
-// The corpus-wide pass: `bodies` in, one space-joined term string per body out,
-// SAME ORDER, so the caller zips the result back onto its rows positionally.
-//
-// THE SIGNATURE TAKES BODIES, NEVER ROWS, and that is a build-cost decision.
-// `#search-index` runs on every output page, so this pass is called once per
-// page, and Typst memoises a pure call keyed on its ARGUMENTS: thirty calls with
-// an identical argument cost the same as one, while thirty differing in one
-// argument cost about 21x. So the pass is free per build for as long as every
-// argument is page-invariant.
-//
-// An `ideas()` row is NOT page-invariant: `href` is depth-relative, so a nested
-// vertebra's rows differ from a top-level page's, so handing this the whole rows
-// array makes every page a cache miss. `bodies` is the projection of the only
-// field this needs. DO NOT widen it back to rows: nothing fails, no test goes
-// red, and the build time is silently multiplied by the page count.
-#let _compress-corpus(bodies, body-terms: 48, df-ceiling: 40) = {
-  _compress-ranked(bodies.map(_tokenize), body-terms: body-terms, df-ceiling: df-ceiling)
-}
-
 // The narrowed-rebuild cache decision, pure and independent of `sys.inputs`/
 // ligaments so a fixture can pin it directly: `hits` is whatever
 // `_lig-get("search-row:<id>")` returned for one note (`none` — no ligaments
@@ -163,7 +144,7 @@
 // `.marrow.typ`'s ligament cache) can skip `_tokenize` without skipping the
 // df/tf-idf pass, which is NOT per-note: `df` below is counted across every
 // `toks` entry, so this still has to see the WHOLE corpus's token lists every
-// call. `_compress-corpus` above is this function with the tokenize step
+// call. `_compress-corpus` below is this function with the tokenize step
 // re-attached, unchanged in behaviour for every existing caller.
 #let _compress-ranked(toks, body-terms: 48, df-ceiling: 40) = {
   let n = toks.len()
@@ -250,4 +231,23 @@
     out.push(if top.len() == 0 { "" } else { top.join(" ") })
   }
   out
+}
+
+// The corpus-wide pass: `bodies` in, one space-joined term string per body out,
+// SAME ORDER, so the caller zips the result back onto its rows positionally.
+//
+// THE SIGNATURE TAKES BODIES, NEVER ROWS, and that is a build-cost decision.
+// `#search-index` runs on every output page, so this pass is called once per
+// page, and Typst memoises a pure call keyed on its ARGUMENTS: thirty calls with
+// an identical argument cost the same as one, while thirty differing in one
+// argument cost about 21x. So the pass is free per build for as long as every
+// argument is page-invariant.
+//
+// An `ideas()` row is NOT page-invariant: `href` is depth-relative, so a nested
+// vertebra's rows differ from a top-level page's, so handing this the whole rows
+// array makes every page a cache miss. `bodies` is the projection of the only
+// field this needs. DO NOT widen it back to rows: nothing fails, no test goes
+// red, and the build time is silently multiplied by the page count.
+#let _compress-corpus(bodies, body-terms: 48, df-ceiling: 40) = {
+  _compress-ranked(bodies.map(_tokenize), body-terms: body-terms, df-ceiling: df-ceiling)
 }

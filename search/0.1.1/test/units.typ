@@ -8,7 +8,7 @@
 // `std.target` is gated by the feature, and `/src/lib.typ` reads it at
 // import time.
 
-#import "/src/lib.typ": (_cached-tokens, _compress-ranked, _row-path, _tokenize)
+#import "/src/lib.typ": (_cached-tokens, _compress-corpus, _compress-ranked, _row-path, _tokenize)
 
 // `_cached-tokens`: the narrowed-rebuild cache decision.
 
@@ -86,6 +86,14 @@
 #assert.eq(narrowed-toks.at(2), prior-cache.at(2).tokens)
 // And id 1 (the live vertebra) did NOT reuse the stale cache.
 #assert.eq(narrowed-toks.at(1), _tokenize(new-bodies.at(1)))
+
+// `_compress-corpus` is `_compress-ranked` over the tokenized bodies: the same
+// terms, in the same order, for the same arguments.
+#let corpus-bodies = ("Alpha beta gamma delta.", "Beta gamma epsilon zeta.")
+#assert.eq(
+  _compress-corpus(corpus-bodies, body-terms: 48, df-ceiling: 40),
+  _compress-ranked(corpus-bodies.map(_tokenize), body-terms: 48, df-ceiling: 40),
+)
 
 // `_row-path`: where a search row links, from the site root. A project that
 // mints pages keeps `page` verbatim; one built with `standalone-pages: false`
