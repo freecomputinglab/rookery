@@ -110,8 +110,10 @@ export const bodyScore = (body, query) => {
 // every atom's field is `tags`, so every clause scores `0` and every survivor
 // ties in the name tier. `hasText` below is what tells `dateCmp` to break that
 // tie by `row.created` instead: newest first, undated last, the twin of
-// `_rank`'s date branch in `src/rank.typ`. A tree with a text clause breaks
-// ties by id alone.
+// `_rank`'s date branch in `src/rank.typ`. A browse listing breaks the ties
+// that remain by title in natural order (digit runs compared as numbers, so
+// `§2` precedes `§10`), then by id. A tree with a text clause breaks ties by
+// id alone.
 //
 // `row.created` is ALREADY the zero-padded `"[year][month][day]"` stamp
 // `#search-index` ships, never a raw date, so a lexicographic string comparison is
@@ -121,6 +123,15 @@ const dateCmp = (a, b) => {
   if (a.created == null) return 1;
   if (b.created == null) return -1;
   return a.created < b.created ? 1 : a.created > b.created ? -1 : 0;
+};
+// Every run of ASCII digits left-padded with zeros to 10 characters, so a plain
+// string comparison orders numbered titles numerically. `_natural-key` in
+// `src/rank.typ` is the twin; both compare by code point, not by locale.
+const naturalKey = (s) => (s ?? "").replace(/\d+/g, (d) => d.padStart(10, "0"));
+const naturalCmp = (a, b) => {
+  const ka = naturalKey(a.text);
+  const kb = naturalKey(b.text);
+  return ka < kb ? -1 : ka > kb ? 1 : 0;
 };
 // Resolves one clause against one row, for `evalClauses` — `_resolve`'s twin
 // in `src/rank.typ`, whose own comment has the fuller account. A `tags:`
@@ -203,7 +214,7 @@ export const searchSplit = (rows, split, limit) => {
     (a, b) =>
       tier(a) - tier(b) ||
       b.score - a.score ||
-      (hasText ? 0 : dateCmp(a, b)) ||
+      (hasText ? 0 : dateCmp(a, b) || naturalCmp(a, b)) ||
       (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   );
   return limit == null ? out : out.slice(0, limit);

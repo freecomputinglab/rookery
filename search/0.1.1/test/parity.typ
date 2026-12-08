@@ -148,6 +148,13 @@
   // before ddd (Jan 2026) — and sorts both ahead of every undated row.
   (id: "idea:ddd", name: "wnd", text: "Wnd", label: "Wnd", created: datetime(year: 2026, month: 1, day: 5)),
   (id: "idea:eee", name: "wnd", text: "Wnd", label: "Wnd", created: datetime(year: 2026, month: 3, day: 1)),
+  // NUMBERED TITLES, out of natural order by id, for the browse listing's
+  // natural-title tie break. No `w`, `z`, `g` or `d` anywhere, so they perturb
+  // no text case.
+  (id: "idea:n1", name: "n1", text: "§10 Ten", label: "§10 Ten"),
+  (id: "idea:n2", name: "n2", text: "§2 Bee", label: "§2 Bee"),
+  (id: "idea:n3", name: "n3", text: "§1.2 One", label: "§1.2 One"),
+  (id: "idea:n4", name: "n4", text: "§1 One", label: "§1 One"),
   // A WEAK name match: the query's letters appear scattered through a long
   // haystack, so its score lands BELOW a strong body-tier score. It must still
   // sort above every body row — that is the tiering rule, not a score contest.
@@ -220,6 +227,7 @@
   // now sort newest-first ahead of the undated rows, which keep their old id
   // order — the new default/browse-listing rule, not the old flat id order.
   ("", none),
+  ("", 7), // a limit cutting through the natural-ordered tail
   ("zzz", none), // no match anywhere
   // TWO SCORING CLAUSES, ANDed by the implicit space: "window" and "depth"
   // each score independently against name/label (or body), and the row must

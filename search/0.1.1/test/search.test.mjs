@@ -32,6 +32,27 @@ test("search: ties within a tier break on id, ascending, not insertion order", (
   assert.deepEqual(out.map((h) => h.id), ["idea:aaa", "idea:zzz"]);
 });
 
+test("search: a browse listing breaks ties by title in natural order", () => {
+  const rows = [
+    { id: "idea:a", name: "idea:a", text: "§10 Ten", body: "" },
+    { id: "idea:b", name: "idea:b", text: "§2 Two", body: "" },
+    { id: "idea:c", name: "idea:c", text: "§1.2 One two", body: "" },
+    { id: "idea:d", name: "idea:d", text: "§1 One", body: "" },
+  ];
+  assert.deepEqual(
+    search(rows, "", null).map((h) => h.text),
+    ["§1 One", "§1.2 One two", "§2 Two", "§10 Ten"],
+  );
+});
+
+test("search: in a browse listing a dated row precedes undated ones whatever its title", () => {
+  const rows = [
+    { id: "idea:a", name: "idea:a", text: "§1 One", body: "" },
+    { id: "idea:b", name: "idea:b", text: "§99 Last", body: "", created: "20260101" },
+  ];
+  assert.deepEqual(search(rows, "", null).map((h) => h.id), ["idea:b", "idea:a"]);
+});
+
 test("search: a row with no body (body-search: false) never reaches tier 1", () => {
   const rows = [{ id: "idea:ccc", name: "idea:ccc", text: "Gamma" }]; // no `body` key at all
   assert.deepEqual(search(rows, "alpha", null), []);

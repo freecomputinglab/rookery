@@ -241,7 +241,7 @@ separate queries:
 
 ```
 tags:draft window depth     among my drafts, ranked by "window depth"
-tags:draft                  every draft, newest-dated first, undated by id
+tags:draft                  every draft, newest-dated first, then by title in natural order
 window depth                no tag clause, just two ranked terms — unchanged
 tags:                       a field with nothing after its colon is no filter: everything
 ```
@@ -410,8 +410,8 @@ two-tier ranking above exactly as it was: it always resolves to score `0`, so
 through. A tree with NO scoring clause at all — `tags:draft` alone — has
 nothing to rank by, and every survivor lands in the name tier at score 0 —
 which is THAT tie breaks by date, newest first, undated notes falling to the
-end in `#ideas()`'s own id order (the same default browse order described
-above).
+end. Ties that remain break by title in natural order, so `§2` comes before
+`§10`, then by id (the same default browse order described above).
 
 **Highlighting uses scoring clauses only.** MEASURED in a browser, `tags:phd
 alpha` marks "Alpha" in a title and "alpha" in an id and nothing else — the

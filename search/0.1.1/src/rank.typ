@@ -14,11 +14,21 @@
 #import "tagquery.typ": *
 #import "score.typ": *
 
-// ROWS MUST ARRIVE IN ID ORDER, which is what `ideas()` guarantees. Ties within a
-// tier fall to Typst's stable sort, i.e. to the incoming order, where the
-// JavaScript side breaks them by id explicitly: the two agree for id-ordered
-// input and may disagree for anything else, so an arbitrarily ordered corpus is
-// outside the parity guarantee and the fixture keeps its rows id-ordered.
+// Every run of ASCII digits left-padded with zeros to 10 characters, so a plain
+// string comparison orders numbered titles numerically. `naturalKey` in
+// `src/score.js` is the twin.
+#let _natural-key(s) = (if s == none { "" } else { s }).replace(regex("\d+"), m => {
+  let d = m.text
+  if d.len() >= 10 { d } else { "0" * (10 - d.len()) + d }
+})
+
+// ROWS MUST ARRIVE IN ID ORDER, which is what `ideas()` guarantees. In a real
+// search, ties within a tier fall to Typst's stable sort, i.e. to the incoming
+// order, where the JavaScript side breaks them by id explicitly: the two agree
+// for id-ordered input and may disagree for anything else, so an arbitrarily
+// ordered corpus is outside the parity guarantee and the fixture keeps its rows
+// id-ordered. A browse listing does not lean on that: it breaks ties explicitly
+// by natural title, then id.
 //
 // THE QUERY IS PARSED HERE rather than in `#search-ideas`, in the same place
 // its JavaScript counterpart parses it. That keeps `_rank`'s signature
@@ -131,10 +141,9 @@
     }
   }
   // A REAL SEARCH (a tree with a text clause) sorts by score descending.
-  // Otherwise: bucket into dated and undated — appending into each bucket
-  // preserves the incoming id-ascending order within it — walk the dated
-  // buckets' distinct stamps newest to oldest, and append the undated group
-  // unchanged at the end.
+  // Otherwise: bucket into dated and undated, order each bucket by natural title
+  // then id, walk the dated buckets' distinct stamps newest to oldest, and
+  // append the undated group at the end.
   name-hits = if has-text {
     name-hits.sorted(key: e => -1 * e.score)
   } else {
@@ -148,11 +157,10 @@
         buckets.insert(s, buckets.at(s, default: ()) + (e,))
       }
     }
-    // Each bucket is already id-ascending — `name-hits` is, and appending keeps
-    // it — so a date-descending walk of the keys yields id-ascending ties.
+    let by-title = es => es.sorted(key: e => (_natural-key(e.at("label", default: none)), e.at("id", default: "")))
     let ordered = ()
-    for s in buckets.keys().sorted().rev() { ordered += buckets.at(s) }
-    ordered + undated
+    for s in buckets.keys().sorted().rev() { ordered += by-title(buckets.at(s)) }
+    ordered + by-title(undated)
   }
   body-hits = body-hits.sorted(key: e => -1 * e.score)
   let out = name-hits + body-hits
