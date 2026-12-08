@@ -156,8 +156,9 @@ if [ -f "$H/ideas/index.html" ]; then
     fi
   done
   # No row may link to an anchor on an authoring vertebra — that is the
-  # `#ideas-outline` shape this page exists to avoid.
-  if grep -q 'idea-outline-row"><a href="[^"]*#loc-' "$idx"; then
+  # `#ideas-outline` shape this page exists to avoid. A note's anchor is its
+  # full label, so a vertebra link reads `<page>.html#idea:<name>`.
+  if grep -q 'idea-outline-row"><a href="[^"]*#idea:' "$idx"; then
     note "ideas/index.html links a row at a vertebra anchor, not at a minted page"
   fi
   # Every registered note but the excluded one. `private-note` never registers,
@@ -485,14 +486,12 @@ if "Auto note" in tail:
 # its row; `data-rookery-tags="phd draft"` is the stable tag-membership attribute
 # (see core.css's own header) — checked instead of the `idea-tag-*` classes,
 # which are a configurable public hook and whose ORDER is not part of the
-# contract this check is defending. `#loc-\d+`, not a literal `#loc-3`: that
-# anchor number is Typst's own internal, document-wide location counter, and
-# any change to how many native cross-#document label lookups exist anywhere
-# earlier in the spine (titleless-pair.typ's own fixture among them) shifts
-# it — a fact about Typst's numbering, not about whether promotion happened.
+# contract this check is defending. `#idea:pinned` is the note's own label: the
+# anchor div carries the full label as its id, so the fragment is stable across
+# rebuilds rather than a generated location number.
 if not re.search(
     r'<ul[^>]*data-rookery="outline"[^>]*><li[^>]*data-rookery="outline-row"[^>]*'
-    r'data-rookery-tags="phd draft"[^>]*><a href="#loc-\d+">Pinned</a></li>',
+    r'data-rookery-tags="phd draft"[^>]*><a href="#idea:pinned">Pinned</a></li>',
     tail,
 ):
     print("FAIL: relations.html's Tagged phd outline does not promote Pinned to the top level")

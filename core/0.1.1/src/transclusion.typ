@@ -491,7 +491,6 @@
     let stamp = [#metadata((rookery-replay: id)) <rookery-replay>]
     stamp + if _target() == "html" or _target() == "epub" {
       let attrs = (class: cls.join(" "), data-rookery: "idea") + _tags-attr(visible)
-      if id != none { attrs = attrs + (id: id) }
       // Tab before the heading, and the `id == none` guard travels with it: a
       // payload minted before `id` existed carries no such key, so that note
       // gets no tab either and its card simply has no top rule.

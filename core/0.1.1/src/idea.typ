@@ -522,16 +522,25 @@
 
       // Hidden referenceable anchor. VERIFIED: a locally scoped
       // `show ...: none` still hides it while leaving it referenceable, in-page
-      // AND cross-page; it exports as <span id="loc-N">, and typst's own bundle
-      // export turns a cross-vertebra #link(label(id)) into
-      // ../<page>.html#loc-N.
+      // AND cross-page. In HTML it exports as <div id="<label>">, the note's
+      // FULL label (`idea:<name>`), and typst reuses an element's own id for
+      // every link to the label, so `#link(<idea:x>)`, `@idea:x` and a
+      // cross-vertebra #link(label(id)) all read #idea:x / ../<page>.html#idea:x.
+      // A label with a `:` cannot be a generated id itself, which is why the
+      // div carries it explicitly. A div, not a span: typst wraps an inline
+      // element in a <p>, and the <p> would become the first element and take a
+      // generated `loc-N` id instead. This div is the note's ONE fragment: the
+      // heading below deliberately carries no id, since two elements cannot
+      // share one.
       {
-        show figure.where(kind: "rheo-idea-anchor"): none
+        show figure.where(kind: "rheo-idea-anchor"): it => if target() == "html" {
+          html.elem("div", attrs: (id: id))
+        } else { none }
         [#figure([], kind: "rheo-idea-anchor", supplement: none)#label(id)]
       }
 
       // THE AUTHORED TITLE ONLY. A titleless note renders an EMPTY heading —
-      // the element survives to carry the `id` anchor and `h*.idea:empty`
+      // the element survives so the card keeps its head and `h*.idea:empty`
       // collapses it. Putting the derived label here is what printed the body
       // twice; see the banner above the figure.
       // CLASSES COVER EVERY KEY, valued tags included: `.idea-tag-<key>` is the
@@ -594,7 +603,7 @@
           ),
           html.elem(
             "h" + str(level + 1),
-            attrs: (id: id, class: cls.join(" "), data-rookery: "idea")
+            attrs: (class: cls.join(" "), data-rookery: "idea")
               + _tags-attr(visible),
             if title == none { [] } else {
               html.elem("span", attrs: (class: _c("title"), data-rookery: "title"), title)

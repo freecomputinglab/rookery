@@ -67,7 +67,7 @@ export const previewCache = new Map();
 // ONE IDEA ON A PAGE OF MANY, when `id` is given: a project built with
 // `rookery.with(standalone-pages: false)` mints no page per note, so its rows
 // link to `<page>.html#<id>` and the fetched document holds every idea that
-// page defines. The idea's heading carries the raw label (`idea:foo`) as its
+// page defines. The idea's anchor div carries the raw label (`idea:foo`) as its
 // `id`, colon included — hence `getElementById`, never a `#…` selector. Inside
 // a card (`[data-rookery="box"]`) the range is the card's own content after its
 // head wrapper, and the card's `style` is the one carrying the note's theme.
@@ -80,12 +80,42 @@ const headingLevel = (el) => {
   return m === null ? null : Number(m[1]);
 };
 
+const CARD = '.idea-box, [data-rookery="box"]';
+const HEAD = '.idea-head, [data-rookery="head"]';
+const ANY_HEADING = "h1, h2, h3, h4, h5, h6";
+
+// The element `id` names is the note's ANCHOR: an empty `<div id="idea:foo">`
+// placed immediately before the card (or, with no card, before the head). A page
+// built by an older core carries the id on the heading itself, which is the
+// `headingLevel(target) !== null` case. Anchor to note: the card the anchor
+// sits in, else the first following sibling that is a card or holds one, else
+// the first following sibling that is a head or holds one.
+const fromAnchor = (target) => {
+  const inside = target.closest(CARD);
+  if (inside !== null) return { card: inside, head: inside.querySelector(HEAD) };
+  for (let el = target.nextElementSibling; el !== null; el = el.nextElementSibling) {
+    const card = el.matches(CARD) ? el : el.querySelector(CARD);
+    if (card !== null) return { card, head: card.querySelector(HEAD) };
+    const head = el.matches(HEAD) ? el : el.querySelector(HEAD);
+    if (head !== null) return { card: null, head };
+    if (headingLevel(el) !== null) return { card: null, head: el };
+  }
+  return { card: null, head: null };
+};
+
 const locate = (doc, id) => {
   const target = id === null || id === undefined ? null : doc.getElementById(id);
   if (target !== null) {
-    const card = target.closest('.idea-box, [data-rookery="box"]');
-    const head = target.closest('.idea-head, [data-rookery="head"]') ?? target;
-    const h = headingLevel(target) === null ? head.querySelector("h1, h2, h3, h4, h5, h6") : target;
+    const isHeading = headingLevel(target) !== null;
+    const anchored = isHeading ? null : fromAnchor(target);
+    const card = isHeading ? target.closest(CARD) : anchored.card;
+    const head = isHeading ? target.closest(HEAD) ?? target : anchored.head ?? target;
+    const h = isHeading
+      ? target
+      : head.matches(ANY_HEADING)
+        ? head
+        : head.querySelector('h1[data-rookery="idea"], h2[data-rookery="idea"], h3[data-rookery="idea"], h4[data-rookery="idea"], h5[data-rookery="idea"], h6[data-rookery="idea"]') ??
+          head.querySelector(ANY_HEADING);
     return {
       head,
       style: card?.getAttribute("style") ?? head.getAttribute("style") ?? h?.getAttribute("style") ?? null,

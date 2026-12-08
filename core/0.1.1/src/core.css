@@ -450,8 +450,8 @@ figure:has(> [data-rookery="page-list"]),
   margin-bottom: 0;
 }
 
-/* THE SAME GAP FOR A NOTE WITH NO TITLE. Its heading element survives to carry
-   the `id` anchor but is empty and takes no space (below), so the thing under the
+/* THE SAME GAP FOR A NOTE WITH NO TITLE. Its heading element survives
+   but is empty and takes no space (below), so the thing under the
    rule is the note's first block — a sibling of `[data-rookery="head"]`, arriving with its
    own margin-top, which is the site's paragraph spacing rather than this gap.
    Zero it and the distance from the rule to the first thing under it is the tab's
@@ -466,8 +466,8 @@ figure:has(> [data-rookery="page-list"]),
   margin-top: 0;
 }
 
-/* A note whose heading has NO CONTENT keeps the element only to carry the `id`
-   anchor every `@idea:etal` fragment link resolves to, and must take no space.
+/* A note whose heading has NO CONTENT keeps the element only so the card's head stays
+   whole, and must take no space.
 
    A titleless note derives a naming LABEL from its body, but this heading does NOT
    print it: a heading sits directly above the note's own body, so printing the
