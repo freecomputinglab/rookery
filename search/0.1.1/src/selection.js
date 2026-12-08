@@ -51,6 +51,19 @@ export const selection = (list, input, onSelect = null) => {
     }
     const previous = selected;
     selected = Math.max(0, Math.min(i, els.length - 1));
+    // RE-SELECTING THE SELECTED ROW IS A NO-OP. The modal selects on pointer
+    // movement, and `onSelect` there starts a preview fetch, so repeating the
+    // work for a row that is already selected costs a request per event.
+    // A fresh render leaves `selected` at -1 via `clear()`, so new rows never
+    // take this path.
+    if (
+      previous === selected &&
+      els[selected].getAttribute("aria-selected") === "true" &&
+      input.getAttribute("aria-activedescendant") === els[selected].id &&
+      els[selected].id === `${list.id}-opt-${selected}`
+    ) {
+      return;
+    }
     // IDS ARE WRITTEN ONLY WHERE THEY ARE WRONG. Every row needs
     // `<list>-opt-<index>` for `aria-activedescendant` to name it, and after a
     // re-render the fresh rows have none — but an unchanged list is the common

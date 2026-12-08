@@ -156,3 +156,28 @@ test("selection: a DOM swap under it never leaves aria-activedescendant pointing
   const [freshRow] = list.querySelectorAll(".rookery-search-row");
   assert.equal(freshRow.getAttribute("aria-selected"), "true");
 });
+
+test("selection: re-selecting the selected row is a no-op until clear() or a move", () => {
+  const list = makeList(3, { id: "my-list" });
+  const input = makeInput();
+  let selects = 0;
+  let scrolls = 0;
+  for (const row of list.querySelectorAll(".rookery-search-row")) {
+    row.scrollIntoView = () => scrolls++;
+  }
+  const sel = selection(list, input, () => selects++);
+
+  sel.select(1);
+  sel.select(1);
+  assert.equal(selects, 1);
+  assert.equal(scrolls, 1);
+
+  sel.select(2);
+  assert.equal(selects, 2);
+  assert.equal(scrolls, 2);
+
+  sel.clear();
+  sel.select(2);
+  assert.equal(selects, 3);
+  assert.equal(scrolls, 3);
+});
