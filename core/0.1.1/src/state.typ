@@ -33,24 +33,32 @@
 // `#idea`'s deferred body, `#window`, `_note-href` via `#idea`/`#window`/
 // `#hyperlink`, and `.marrow.typ`'s own `#context`.
 #let _prefix = state("rheo-idea-prefix", "idea")
-#let _pfx() = _prefix.final() + ":"
+// `prefix: none` (template.typ) turns the prefix off: `_pfx()` is then `""`,
+// and a note's id is its bare name.
+#let _pfx() = {
+  let p = _prefix.final()
+  if p == none { "" } else { p + ":" }
+}
 
 // The minted-page directory: `idea-dir:` if the project set one, else `ideas`
 // for the built-in `idea` prefix (the historical directory name, kept for
-// every site that never touched `prefix:`), else the resolved prefix itself.
+// every site that never touched `prefix:`, and for `prefix: none`), else the
+// resolved prefix itself.
 // NOT `prefix + "s"` — a project on `prefix: "maths"` gets `maths/`, not
 // `mathss/`. Read with `.final()`, for the same reason as `_prefix` above.
 #let _idea-dir = state("rheo-idea-dir", none)
 #let _dir() = {
   let d = _idea-dir.final()
-  if d != none { d } else if _prefix.final() == "idea" { "ideas" } else { _prefix.final() }
+  let p = _prefix.final()
+  if d != none { d } else if p == "idea" or p == none { "ideas" } else { p }
 }
 
 //
 // `css-prefix:` if the project set one, else the resolved id `prefix` — so a
 // project that renames `prefix` gets its classes renamed with it, and one that
 // wants the id and the class to diverge sets `css-prefix` to pin the class
-// stem independently. Read with `.final()`, for the same reason as `_prefix`.
+// stem independently. `prefix: none` falls back to `idea`. Read with
+// `.final()`, for the same reason as `_prefix`.
 //
 // UNLIKE `_dir()`, there is no singular/plural special case: `idea-title`,
 // `idea-tag-<t>` and every other class this package emits are already
@@ -59,7 +67,8 @@
 #let _css-prefix = state("rheo-idea-css-prefix", none)
 #let _cls() = {
   let c = _css-prefix.final()
-  if c != none { c } else { _prefix.final() }
+  let p = _prefix.final()
+  if c != none { c } else if p == none { "idea" } else { p }
 }
 // The shape every emit site wants: the bare stem for `idea`/`idea-box`, or
 // `<stem>-<role>` for everything else, tag classes (`_c("tag-" + t)`) included.
@@ -460,6 +469,15 @@
     out.insert(id, rec)
   }
   out
+}
+
+// Whether the label string `t` names a note. With a prefix, every note id and
+// no other label starts with `<prefix>:`. With `prefix: none` a note id is a
+// bare name, indistinguishable from a heading or bibliography label by its
+// shape, so the answer is whether the registry holds it. Context-only, like
+// `_pfx`.
+#let _is-note(t) = {
+  if _prefix.final() == none { t in _registry-final() } else { t.starts-with(_pfx()) }
 }
 
 //

@@ -439,7 +439,7 @@
       // indistinguishable `link` and lose the ones nested inside other notes.
       let links = if harvest {
         _outbound(body)
-          .filter(t => t.starts-with(_pfx()) and t != id)
+          .filter(t => t != id and _is-note(t))
           .dedup()
       } else { () }
 

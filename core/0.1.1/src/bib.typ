@@ -241,15 +241,14 @@
 
 // A footnote body's own cited works, for the refs block `_fn-side` appends at
 // the end of the note. De-duplicated and in citation order. Excludes an idea
-// link (`_cite-scan` counts a `ref` to another note as a "cite" too) — its key
-// carries the project's own note prefix, and `cite(label(k), form: "full")`
-// on a label that names no bibliography entry is a compile error, not a
-// no-op. Reads `_pfx()`, so every caller must already be inside a `context`.
+// link (`_cite-scan` counts a `ref` to another note as a "cite" too), told
+// apart by `_is-note`, because `cite(label(k), form: "full")` on a label that
+// names no bibliography entry is a compile error, not a no-op. Reads
+// `_is-note`, so every caller must already be inside a `context`.
 #let _footnote-cite-keys(body) = {
-  let pfx = _pfx()
   let seen = ()
   for e in _cite-scan(body) {
-    if e.kind == "cite" and not e.key.starts-with(pfx) and e.key not in seen {
+    if e.kind == "cite" and e.key not in seen and not _is-note(e.key) {
       seen.push(e.key)
     }
   }

@@ -56,9 +56,9 @@
   invisible-tags,
 ) = {
   assert(
-    type(prefix) == str and prefix != "" and not prefix.contains(":"),
-    message: "@rookery/core: `prefix` must be a non-empty string containing no `:` "
-      + "(the `:` between prefix and name is added for you) — got "
+    prefix == none or (type(prefix) == str and prefix != "" and not prefix.contains(":")),
+    message: "@rookery/core: `prefix` must be `none` or a non-empty string containing "
+      + "no `:` (the `:` between prefix and name is added for you) — got "
       + repr(prefix),
   )
   // Rejects `/` and `:` because both corrupt what is built from this: a `/`
@@ -448,7 +448,12 @@
 //      (where `.marrow.typ` mints that note's own page; `none`, the default,
 //      resolves through `_dir()` in state.typ) and `css-prefix` (the class
 //      stem every emitted element wears; `none`, the default, falls back to
-//      `prefix` through `_cls()` in state.typ);
+//      `prefix` through `_cls()` in state.typ). `prefix: none` turns the
+//      prefix off: `#idea("etal")` mints the bare label `<etal>`, which then
+//      shares the document's label namespace (a heading labelled `<etal>`
+//      clashes with it), its anchor is `#etal`, and its name must not contain
+//      `:`. Its pages still go to `ideas/` and its classes stay `idea-*`
+//      unless `idea-dir`/`css-prefix` say otherwise;
 //   2. publishes `window-unfurl`, the document-wide transclusion budget (see
 //      `_window-depth` for the whole scale; `1`, the default, renders a
 //      windowed note once and collapses a `#window` nested inside it to its
