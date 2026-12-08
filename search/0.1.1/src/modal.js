@@ -42,6 +42,7 @@ export const wireModal = (dialog, signal) => {
   // a list of hits starts a request per row it passes through and those can
   // resolve in any order — without this, the slowest one wins the pane.
   let previewGen = 0;
+  let lastPointer = null;
 
   const renderPreview = () => {
     // `sel` is declared BELOW this function and read only when it runs, which is
@@ -119,7 +120,27 @@ export const wireModal = (dialog, signal) => {
   // and the combobox pattern this input already claims (`role="combobox"`,
   // `aria-expanded`) is incomplete without it. The dropdown wired its own at
   // `wire`; the modal never did.
-  const sel = selection(list, input, () => renderPreview());
+  // ONE PREVIEW PER SETTLED SELECTION. A pointer sweep or a held arrow key
+  // selects a row every few milliseconds, and each preview is a fetch; 120ms
+  // is below the pause a reader makes on a row they mean to look at.
+  const PREVIEW_DELAY = 120;
+  let previewTimer = null;
+  let previewDirty = false;
+  const schedulePreview = () => {
+    if (previewTimer === null) {
+      renderPreview();
+    } else {
+      previewDirty = true;
+      clearTimeout(previewTimer);
+    }
+    previewTimer = setTimeout(() => {
+      previewTimer = null;
+      if (previewDirty) { previewDirty = false; renderPreview(); }
+    }, PREVIEW_DELAY);
+  };
+  signal.addEventListener("abort", () => clearTimeout(previewTimer));
+
+  const sel = selection(list, input, () => schedulePreview());
   input.setAttribute("aria-controls", list.id);
   const select = sel.select;
 
@@ -149,7 +170,15 @@ export const wireModal = (dialog, signal) => {
     const atoms = positiveTagAtoms(split.rpn);
     for (const [i, hit] of hits.entries()) {
       const row = renderRow(hit, terms, atoms);
-      row.addEventListener("pointerenter", () => select(i), { signal });
+      row.addEventListener("pointermove", (ev) => {
+        // A pointer at rest must not select. The list scrolls under a still
+        // pointer (keyboard `scrollIntoView`) and is rebuilt under it on every
+        // keystroke; some engines report that with a synthetic move at the same
+        // coordinates, which this comparison discards.
+        if (lastPointer !== null && lastPointer.x === ev.clientX && lastPointer.y === ev.clientY) return;
+        lastPointer = { x: ev.clientX, y: ev.clientY };
+        if (sel.index() !== i) select(i);
+      }, { signal });
       list.append(row);
     }
     // NO HITS: the pane is emptied HERE, because `select` cannot do it — it
@@ -157,7 +186,7 @@ export const wireModal = (dialog, signal) => {
     // and `renderPreview` is the only thing that clears the pane. Otherwise a
     // query matching nothing leaves the LAST match's preview on screen beside an
     // empty result list. It does not belong inside `select`, which is about which
-    // row is highlighted and is also called from `pointerenter` above, where there
+    // row is highlighted and is also called from `pointermove` above, where there
     // is by construction a row to select.
     //
     // `previewGen` is bumped for the reason `renderPreview` bumps it: a `fetchNote`
@@ -165,6 +194,9 @@ export const wireModal = (dialog, signal) => {
     // the pane unless the generation has moved on.
     if (hits.length === 0) {
       previewGen += 1;
+      clearTimeout(previewTimer);
+      previewTimer = null;
+      previewDirty = false;
       // The generation bump above orphans an in-flight request's paint, and an
       // orphaned `.then` clears no flag — so this path clears it, or the filler
       // sits under a spinner that never stops.
