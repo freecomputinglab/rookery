@@ -46,6 +46,7 @@
   display-label,
   display-tags,
   display-title,
+  display-anchor,
   display-right-gutter,
   display-bibliography,
   page-titles,
@@ -195,6 +196,10 @@
   assert(
     type(display-tags) == bool,
     message: "@rookery/core: `display-tags` must be a boolean — got " + repr(display-tags),
+  )
+  assert(
+    display-anchor == auto or type(display-anchor) == bool,
+    message: "@rookery/core: `display-anchor` must be a boolean or auto — got " + repr(display-anchor),
   )
   assert(
     type(display-title) == bool,
@@ -624,6 +629,7 @@
   display-label: auto,
   display-tags: auto,
   display-title: auto,
+  display-anchor: auto,
   display-right-gutter: auto,
   display-bibliography: auto,
   backlinks: true,
@@ -716,6 +722,7 @@
     display.label,
     display.tags,
     display.title,
+    display-anchor,
     display.at("right-gutter"),
     display.at("bibliography"),
     page-titles,
@@ -783,6 +790,7 @@
   _display-label.update(display.label)
   _display-tags.update(display.tags)
   _display-title.update(display.title)
+  if type(display-anchor) == bool { _display-anchor.update(display-anchor) }
   _display-right-gutter.update(display.at("right-gutter"))
   _display-bibliography.update(display.at("bibliography"))
   _page-titles.update(page-titles)

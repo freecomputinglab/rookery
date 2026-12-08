@@ -175,6 +175,15 @@
   text-decoration: inherit;
 }
 
+/* A note's name shown after its heading's title (`display-anchor`): grey like the
+   permalink, but at body size and weight rather than the heading's. */
+[data-rookery="anchor"] {
+  color: var(--idea-name-color, gray);
+  font-size: 1rem;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
 /* The 0.5em separates the permalink from a title it follows — the case for a
    permalink standing in ordinary prose, in a nested window with no depth budget
    left for a tab. */

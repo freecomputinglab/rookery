@@ -251,6 +251,13 @@
 // heading.
 #let _display-title = state("rheo-idea-show-title", true)
 
+// Whether `#idea`'s HTML heading shows the note's bare name, in angle
+// brackets, after its title. A standalone state, NOT a key of the `display-*`
+// machinery: every key there is updated unconditionally by `rookery.with`,
+// which would overwrite a prelude that set this earlier in the same page.
+// `rookery.with(display-anchor:)` updates it only when passed a bool.
+#let _display-anchor = state("rheo-idea-show-anchor", false)
+
 // Whether `#idea`'s card and `#window`'s summary render a note's stored
 // date, its tag pills, its box frame, and its permalink id — plus, on
 // `#window` only, its derived label and its hover background. Same

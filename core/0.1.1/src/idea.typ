@@ -605,8 +605,14 @@
             "h" + str(level + 1),
             attrs: (class: cls.join(" "), data-rookery: "idea")
               + _tags-attr(visible),
-            if title == none { [] } else {
-              html.elem("span", attrs: (class: _c("title"), data-rookery: "title"), title)
+            {
+              if title != none {
+                html.elem("span", attrs: (class: _c("title"), data-rookery: "title"), title)
+              }
+              if _display-anchor.get() {
+                if title != none [ ]
+                html.elem("span", attrs: (class: _c("anchor"), data-rookery: "anchor"), "<" + _norm(id) + ">")
+              }
             },
           ),
         )
