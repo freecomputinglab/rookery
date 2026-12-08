@@ -8,7 +8,7 @@
 // `std.target` is gated by the feature, and `/src/lib.typ` reads it at
 // import time.
 
-#import "/src/lib.typ": (_cached-tokens, _compress-ranked, _tokenize)
+#import "/src/lib.typ": (_cached-tokens, _compress-ranked, _row-path, _tokenize)
 
 // `_cached-tokens`: the narrowed-rebuild cache decision.
 
@@ -86,3 +86,14 @@
 #assert.eq(narrowed-toks.at(2), prior-cache.at(2).tokens)
 // And id 1 (the live vertebra) did NOT reuse the stale cache.
 #assert.eq(narrowed-toks.at(1), _tokenize(new-bodies.at(1)))
+
+// `_row-path`: where a search row links, from the site root. A project that
+// mints pages keeps `page` verbatim; one built with `standalone-pages: false`
+// links a note to its anchor on the page that defines it, even though core
+// still fills `page` in; with no `origin` the row is not indexed.
+#assert.eq(_row-path((id: "idea:x", page: "ideas/x.html", origin: "book"), true), "ideas/x.html")
+#assert.eq(_row-path((id: "idea:x", page: none, origin: "book"), true), none)
+#assert.eq(_row-path((id: "idea:x", page: "ideas/x.html", origin: "book"), false), "book.html#idea:x")
+#assert.eq(_row-path((id: "idea:x", page: none, origin: "book"), false), "book.html#idea:x")
+#assert.eq(_row-path((id: "idea:x", page: none, origin: "part:ch"), false), "part/ch.html#idea:x")
+#assert.eq(_row-path((id: "idea:x", page: none, origin: none), false), none)

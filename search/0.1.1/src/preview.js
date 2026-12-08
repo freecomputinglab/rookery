@@ -64,7 +64,34 @@ export const previewCache = new Map();
 // inside a note body rather than against anything routine — but a search
 // preview should never run code merely to be looked at.
 
-export const extractNote = (doc, pageUrl) => {
+// ONE IDEA ON A PAGE OF MANY, when `id` is given: a project built with
+// `rookery.with(standalone-pages: false)` mints no page per note, so its rows
+// link to `<page>.html#<id>` and the fetched document holds every idea that
+// page defines. The idea's heading carries the raw label (`idea:foo`) as its
+// `id`, colon included — hence `getElementById`, never a `#…` selector. Inside
+// a card (`[data-rookery="box"]`) the range is the card's own content after its
+// head wrapper, and the card's `style` is the one carrying the note's theme.
+// Outside one, the range also stops at the next heading of the same or a higher
+// level than the idea's own, which is where the next section begins. An `id`
+// that is absent, or not found in the document, falls back to the
+// whole-page shape below.
+const headingLevel = (el) => {
+  const m = /^H([1-6])$/.exec(el?.tagName ?? "");
+  return m === null ? null : Number(m[1]);
+};
+
+const locate = (doc, id) => {
+  const target = id === null || id === undefined ? null : doc.getElementById(id);
+  if (target !== null) {
+    const card = target.closest('.idea-box, [data-rookery="box"]');
+    const head = target.closest('.idea-head, [data-rookery="head"]') ?? target;
+    const h = headingLevel(target) === null ? head.querySelector("h1, h2, h3, h4, h5, h6") : target;
+    return {
+      head,
+      style: card?.getAttribute("style") ?? head.getAttribute("style") ?? h?.getAttribute("style") ?? null,
+      level: card === null ? headingLevel(h) : null,
+    };
+  }
   // Matches either shape, exactly as the `.idea-head` lookup below does: the
   // class is a project's configurable `css-prefix:` hook and disappears the
   // moment a project renames its stem, so `data-rookery="idea"` is the
@@ -81,11 +108,17 @@ export const extractNote = (doc, pageUrl) => {
       ? doc.querySelector('.idea-head[id], [data-rookery="head"][id]')
       : h1.closest('.idea-head, [data-rookery="head"]') ?? h1;
   if (head === null) return null;
+  return { head, style: head.getAttribute("style") ?? h1?.getAttribute("style") ?? null, level: null };
+};
+
+export const extractNote = (doc, pageUrl, id = null) => {
+  const found = locate(doc, id);
+  if (found === null) return null;
+  const { head, style, level } = found;
   const box = document.createElement("div");
   box.className = "idea-window idea-window-plain";
   box.dataset.rookery = "window";
   box.dataset.rookeryPlain = "plain";
-  const style = head.getAttribute("style") ?? h1?.getAttribute("style") ?? null;
   if (style !== null) box.setAttribute("style", style);
   const inner = document.createElement("div");
   inner.className = "idea-window-body";
@@ -93,6 +126,8 @@ export const extractNote = (doc, pageUrl) => {
   box.append(inner);
   for (let el = head.nextElementSibling; el !== null; el = el.nextElementSibling) {
     if (el.matches('footer.idea-footer, footer[data-rookery="footer"]')) break;
+    const l = headingLevel(el);
+    if (level !== null && l !== null && l <= level) break;
     inner.append(document.importNode(el, true));
   }
   if (inner.childNodes.length === 0) return null;
@@ -116,17 +151,36 @@ export const extractNote = (doc, pageUrl) => {
 // 404, a page that is not a minted note — all of them are a `null`, because the
 // caller's answer to "no rich content" is the keyword row it renders instead,
 // not an error to report.
+//
+// THE FETCH IS MEMOISED PER PAGE, the extraction per href: two ideas on one
+// page (`book.html#idea:a`, `book.html#idea:b`) share one request and one parse,
+// and each still gets its own extracted `<div>`. The fragment, decoded, is the
+// idea's id for `extractNote`; an href with none extracts the whole-page shape.
+const pageCache = new Map();
+const fetchPage = (pageHref) => {
+  if (pageCache.has(pageHref)) return pageCache.get(pageHref);
+  const pending = fetch(pageHref)
+    .then((res) => (res.ok ? res.text() : null))
+    .then((html) => (html === null ? null : new DOMParser().parseFromString(html, "text/html")))
+    .catch(() => null);
+  pageCache.set(pageHref, pending);
+  return pending;
+};
 export const fetchNote = (href) => {
   if (previewCache.has(href)) return previewCache.get(href);
-  const pending = fetch(href)
-    .then((res) => (res.ok ? res.text() : null))
-    .then((html) =>
-      html === null
-        ? null
-        : extractNote(
-            new DOMParser().parseFromString(html, "text/html"),
-            new URL(href, document.baseURI),
-          ),
+  const hash = href.indexOf("#");
+  const pageHref = hash === -1 ? href : href.slice(0, hash);
+  let id = null;
+  if (hash !== -1 && hash + 1 < href.length) {
+    try {
+      id = decodeURIComponent(href.slice(hash + 1));
+    } catch {
+      id = href.slice(hash + 1);
+    }
+  }
+  const pending = fetchPage(pageHref)
+    .then((doc) =>
+      doc === null ? null : extractNote(doc, new URL(pageHref, document.baseURI), id),
     )
     .catch(() => null);
   previewCache.set(href, pending);

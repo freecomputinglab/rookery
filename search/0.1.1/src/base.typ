@@ -55,6 +55,24 @@
   if depth == 0 { "" } else { range(depth).map(x => "../").join() }
 }
 
+// Where a search row links, from the SITE ROOT, or `none` when the row is not
+// indexed. `minted` is `@rookery/core`'s `_standalone-pages.final()`.
+//
+// A project that mints a page per note links to that page, `page`, exactly as
+// it always has. A project built with `rookery.with(standalone-pages: false)`
+// mints none — and its rows' `page` is STILL SET (core's `_note-path` does not
+// consult `standalone-pages`), naming a file that is never written, which is
+// why `minted` is asked rather than `page != none`. Such a row links to its
+// anchor on the page that defines it: `origin` is that vertebra's handle,
+// mapped to its output file by core's `_page-href` rule (every `:` a `/`,
+// then `.html`), and the idea's heading there carries the raw label string as
+// its `id`. Keep the mapping in step with `_page-href`.
+#let _row-path(e, minted) = {
+  if minted { e.page } else if type(e.at("origin", default: none)) == str {
+    e.origin.replace(":", "/") + ".html#" + e.id
+  } else { none }
+}
+
 // THE THEME IS INHERITED, NOT COPIED. This package's stylesheet reads rookery's
 // custom properties ahead of its own literals —
 // `var(--rookery-search-border, var(--idea-border-color, ...))` and friends — so a

@@ -185,3 +185,64 @@ test("extractNote: window wrapper preserves margin notes, footnotes, and referen
   assert.notEqual(inner.querySelector('[data-rookery="footnotes"]'), null);
   assert.notEqual(inner.querySelector('[data-rookery="references"]'), null);
 });
+
+// A chapter page from a `standalone-pages: false` build: several ideas on one
+// page, each found by its heading's raw-label `id` (colon included).
+const chapter = `<!doctype html><body>
+    <h1>Chapter</h1>
+    <h2 class="idea" data-rookery="idea" id="idea:a">A</h2>
+    <p>Body of a</p>
+    <h2 class="idea" data-rookery="idea" id="idea:b">B</h2>
+    <p>Body of b</p>
+    <h1>Next chapter</h1>
+    <p>Not b</p>
+  </body>`;
+
+test("extractNote: an id extracts only that idea from a page holding several", () => {
+  const box = extractNote(parse(chapter), "https://example.org/book.html", "idea:b");
+  assert.notEqual(box, null);
+  const inner = box.querySelector(".idea-window-body");
+  assert.equal(inner.children.length, 1);
+  assert.equal(inner.textContent.trim(), "Body of b");
+});
+
+test("extractNote: an id stops at the next heading of the same level", () => {
+  const box = extractNote(parse(chapter), "https://example.org/book.html", "idea:a");
+  assert.equal(box.querySelector(".idea-window-body").textContent.trim(), "Body of a");
+});
+
+test("extractNote: no id gives the whole-page result unchanged", () => {
+  // No `h1.idea` on the chapter page, so today's behaviour is `null`.
+  assert.equal(extractNote(parse(chapter), "https://example.org/book.html"), null);
+  assert.equal(extractNote(parse(chapter), "https://example.org/book.html", null), null);
+});
+
+test("extractNote: an id not in the document falls back to the whole-page result", () => {
+  const doc = parse(`<!doctype html><body>
+    <div class="idea-head"><h1 class="idea">Title</h1></div>
+    <p>Body</p>
+    <footer class="idea-footer">f</footer>
+  </body>`);
+  const box = extractNote(doc, "https://example.org/x.html", "idea:missing");
+  assert.equal(box.querySelector(".idea-window-body").textContent.trim(), "Body");
+});
+
+test("extractNote: an id inside a card extracts the card's content after its head, with the card's style", () => {
+  const doc = parse(`<!doctype html><body>
+    <div class="idea-box" data-rookery="box" style="--idea-link-color: red;">
+      <div class="idea-head" data-rookery="head"><span class="idea-tab">tab</span><h2 class="idea" data-rookery="idea" id="idea:a">A</h2></div>
+      <p>Body of a</p>
+      <h3>Inside a</h3>
+    </div>
+    <div class="idea-box" data-rookery="box">
+      <div class="idea-head" data-rookery="head"><h2 class="idea" data-rookery="idea" id="idea:b">B</h2></div>
+      <p>Body of b</p>
+    </div>
+  </body>`);
+  const box = extractNote(doc, "https://example.org/book.html", "idea:a");
+  assert.equal(box.getAttribute("style"), "--idea-link-color: red;");
+  const inner = box.querySelector(".idea-window-body");
+  assert.equal(inner.children.length, 2);
+  assert.equal(inner.children[0].textContent, "Body of a");
+  assert.equal(inner.children[1].textContent, "Inside a");
+});

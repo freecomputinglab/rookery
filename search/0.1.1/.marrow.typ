@@ -24,9 +24,9 @@
 // different; a missing asset is why `mode: "asset"` needs rheo at all.
 #import "@rookery/search:0.1.1": (
   _cached-tokens, _compress-ranked, _corpus-cache, _corpus-key, _date-stamp,
-  _index-asset-path, _rows-cache,
+  _index-asset-path, _row-path, _rows-cache,
 )
-#import "@rookery/core:0.1.1": (ideas, _attach, _join-content, _lig-get)
+#import "@rookery/core:0.1.1": (ideas, _attach, _join-content, _lig-get, _standalone-pages)
 
 // This package's own ligament key, same vocabulary rules as
 // `@rookery/core`'s (`state.typ`'s `_LIG-*` banner): `search-row:<id>`, one
@@ -49,12 +49,15 @@
 #let _LIG-SEARCH-ROW = "search-row:"
 
 #context {
-  // `page`, not `href`: `#note-path` is the site-root-relative output path and
-  // is defined exactly when a note has a minted page, which is the same
-  // condition `#search-index`'s own `href != none` filter tests from a
-  // vertebra. `href` is depth-relative and has no meaning at the bundle root,
-  // where there is no current page to measure from.
-  let rows = ideas().filter(e => e.page != none)
+  // `page`, not `href`: `#note-path` is the site-root-relative output path,
+  // and `href` is depth-relative, with no meaning at the bundle root, where
+  // there is no current page to measure from. `_row-path` gives `page` when
+  // the project mints a page per note, and otherwise the note's anchor on the
+  // page that defines it (`<origin>.html#<id>`, `standalone-pages: false`). A
+  // row with no path is not indexed — the same rule `#search-index`'s inline
+  // path applies from a vertebra.
+  let minted = _standalone-pages.final()
+  let rows = ideas().filter(e => _row-path(e, minted) != none)
   if rows.len() > 0 {
     // The DEFAULTS only. A project calling `#search-index(body-terms: 64)` gets
     // a key miss and compresses inline — correct, just not cached. Publishing
@@ -116,7 +119,7 @@
         tags: e.tags,
         body: terms.at(i),
         created: _date-stamp(e.at("created", default: none)),
-        page: e.page,
+        page: _row-path(e, minted),
       )
     })
     let dated = stamped.filter(r => r.created != none)

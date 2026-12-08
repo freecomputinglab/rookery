@@ -2,7 +2,7 @@
 // index, or the index itself inline — and the build-once cache the inline form
 // leans on.
 
-#import "@rookery/core:0.1.1": _ideas-binds
+#import "@rookery/core:0.1.1": _ideas-binds, _standalone-pages
 #import "base.typ": *
 #import "compress.typ": *
 #import "lookup.typ": *
@@ -292,7 +292,22 @@
       + _ideas-binds(ids: pre.map(r => r.id), body: body-search)
   }
 
-  let selected = search-ideas("", tags: tags, match: match).filter(e => e.href != none)
+  // A project that mints a page per note keeps each row's own `href`. One
+  // built with `standalone-pages: false` has no `href` at all, and links each
+  // note to its anchor on the page that defines it: `_row-path`'s site-root
+  // fallback, measured from this page by the same `_page-base()` prefix the
+  // asset pointer publishes. A row with no href is not indexed.
+  let minted = _standalone-pages.final()
+  let base = _page-base()
+  let selected = search-ideas("", tags: tags, match: match)
+    .map(e => {
+      if not minted {
+        let p = _row-path(e, false)
+        if p != none { e.insert("href", base + p) }
+      }
+      e
+    })
+    .filter(e => e.href != none)
   // BODIES, NOT ROWS, and the whole reason is in `_compress-corpus`' comment:
   // this call runs on every output page and is memoised only while every argument
   // is page-invariant, which `href` is not. `e.body` is projected out here and
