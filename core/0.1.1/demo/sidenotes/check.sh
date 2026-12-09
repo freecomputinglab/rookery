@@ -107,20 +107,23 @@ def extract_span(h, start):
 
 
 def box_for(h, name):
-    # Finds the `[data-rookery="box"]` div carrying a given idea's own
-    # `id="idea:<name>"` heading, by walking backward from that id to the
-    # nearest preceding box opening tag — the same nesting `byIdea` in
-    # geom.sh's JS reaches via `.closest()`.
+    # Finds the `[data-rookery="box"]` div of a given idea, by walking FORWARD
+    # from its `id="idea:<name>"` anchor to the first box opening tag after it
+    # — the same walk `byIdea` in geom.sh's JS makes over the anchor's
+    # siblings. The id is on an empty `<div>` ahead of the box, inside the
+    # same `<figure>` (idea.typ's hidden anchor), not on the card's heading:
+    # it moved there in "Anchors each idea at its own label in HTML", and a
+    # walk BACKWARD from it then landed on the previous note's box.
     marker = f'id="idea:{name}"'
     mi = h.find(marker)
     if mi == -1:
         return None
-    start = h.rfind('<div class="', 0, mi)
+    start = h.find('<div class="', mi)
     while start != -1:
         tag_end = h.index(">", start) + 1
         if 'data-rookery="box"' in h[start:tag_end]:
             return extract_div(h, start)
-        start = h.rfind('<div class="', 0, start)
+        start = h.find('<div class="', tag_end)
     return None
 
 for path in sys.argv[1:]:

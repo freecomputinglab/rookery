@@ -31,9 +31,11 @@ fi
 #    once — the same bounded-render guarantee `check.sh` pins under rheo,
 #    proven again here because `_flatten`'s depth budget is per-CALL, not
 #    per-build, so nothing about rheo's own page-per-vertebra split is what
-#    makes it hold.
+#    makes it hold. Counted by the note's fragment `id="idea:<id>"`, as
+#    check.sh's own cycle check is: it moved off the heading (which the old
+#    `class="idea"` suffix matched) onto idea.typ's hidden anchor div.
 for id in self-loop cycle-a cycle-b; do
-  n=$(grep -o "id=\"idea:$id\" class=\"idea\"" "$N" | wc -l)
+  n=$({ grep -o "id=\"idea:$id\"" "$N" || true; } | wc -l)
   [ "$n" -eq 1 ] ||
     note "build/native.html renders idea:$id's card $n times, expected exactly 1"
 done

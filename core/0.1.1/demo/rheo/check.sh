@@ -400,28 +400,38 @@ if not re.search(r'<li[^>]*data-rookery-window-link[^>]*>', h):
     bad = 1
 # w-inner's own body renders once as its own card, plus once per place a
 # window actually unfurls it rather than collapsing it to a bare permalink.
-# MEASURED at 6 with the unfurl: 2 call in place — removing that one call
-# alone drops it to 5, which is what makes the count a regression signal for
-# it specifically, whatever else on the page also happens to unfurl w-inner.
-# The sixth is `#window("w-outer", limit: 2)`'s own nested window: its tail is
-# no longer thrown away behind an ellipsis but sits, collapsed, behind the
-# window-more disclosure, and that tail still contains the second block's
-# `#window("w-inner")`.
+# FIVE, MEASURED: its own card; the `#window("w-inner")` inside w-outer's own
+# card; the window nested in `#window("w-outer", unfurl: 2)`, the one call on
+# this page with depth to spare for it; and the two sorted windows that list
+# w-inner directly. Removing the unfurl: 2 call alone drops it to 4, which is
+# what makes the count a regression signal for it specifically, whatever else
+# on the page also happens to unfurl w-inner.
 #
-# RAISED FROM 6 TO 8, and the two that appeared were always being rendered —
-# they were being rendered WRONG, so this string did not match them. w-inner's
-# body contains an apostrophe, `smartquote` was missing from `_INLINE-FUNCS`
+# LOWERED FROM 8 TO 5, and the three that went were the bug. Every other
+# depth-1 path collapses a nested window to a permalink — the unfurl: 1 window
+# and the full `#idea-body("w-outer")` both do — but the TRUNCATING ones
+# (`#window("w-outer", limit: 2)`'s preview and its window-more tail, and
+# `#idea-body("w-outer", limit: 2)`) unfurled it, because `_blocks`
+# (src/pure.typ) stripped every `styled` wrapper off the body it cut, and with
+# it the show rules `_flatten` scopes there, the depth-budget rule among them.
+# Since `_blocks` re-wraps each piece in its styles (`_spread`), a truncated
+# body follows the same depth rule as a whole one, as this page's own prose
+# says it should: at depth 1 "the nested window above collapses to a bare
+# permalink". Bisected to "Splits ideate and limit: across set and show rule
+# scopes", which fixed this in passing and left the count behind.
+#
+# The count was RAISED FROM 6 TO 8 once before, for a different reason: two
+# renderings were always there but spelled differently. w-inner's body
+# contains an apostrophe, `smartquote` was missing from `_INLINE-FUNCS`
 # (src/pure.typ), and unknown element names default to BLOCK, so every path
 # through `_blocks` cut that one sentence into three paragraphs and flipped the
-# apostrophe to an opening `‘`. The two renderings that go through `_blocks` —
-# the truncating ones — therefore spelled the sentence differently from the six
-# that do not. Whole again, all eight match. `<p>‘</p>` appears nowhere in this
-# demo's output now, which is the other half of the same assertion.
+# apostrophe to an opening `‘`. `<p>‘</p>` appears nowhere in this demo's
+# output now, which is the other half of the same assertion.
 n = h.count("The innermost note, unfurled only when a window’s depth budget reaches it.")
-if n != 8:
-    print(f"FAIL: sub/deeper/page.html renders w-inner's body {n} times, expected exactly 8 — "
-          f"the unfurl: 2 window, or the limit: 2 window's expandable tail, may no longer be "
-          f"unfurling the window nested inside it")
+if n != 5:
+    print(f"FAIL: sub/deeper/page.html renders w-inner's body {n} times, expected exactly 5 — "
+          f"the unfurl: 2 window may no longer be unfurling the window nested inside it, or a "
+          f"truncating (limit:) path is unfurling one past its depth budget again")
     bad = 1
 # The same defect, stated as the symptom a reader sees rather than as a count:
 # a `smartquote` treated as a block ends up alone in a paragraph of its own.
@@ -440,8 +450,14 @@ DEPTHS
 #     A-windows-B/B-windows-A pair each render their OWN card exactly once —
 #     the failure shape a runaway `_flatten` would show is a repeated card,
 #     not a compile error, so this is a count rather than a presence check.
+#     A card is counted by its fragment, `<div id="idea:<id>">`, which a page
+#     carries once per note (idea.typ's hidden anchor; a replay adds it only
+#     where the page has none). It used to be counted on the heading, until
+#     "Anchors each idea at its own label in HTML" moved the id off it; the
+#     grep then matched nothing and, under `pipefail`, ended this script
+#     silently — hence `|| true`, so a zero is reported rather than fatal.
 for id in self-loop cycle-a cycle-b; do
-  n=$(grep -o "id=\"idea:$id\" class=\"idea\"" "$H/sub/deeper/page.html" | wc -l)
+  n=$({ grep -o "id=\"idea:$id\"" "$H/sub/deeper/page.html" || true; } | wc -l)
   [ "$n" -eq 1 ] ||
     note "sub/deeper/page.html renders idea:$id's card $n times, expected exactly 1 — a cycle must terminate, not re-expand"
 done
@@ -488,10 +504,12 @@ if "Auto note" in tail:
 # which are a configurable public hook and whose ORDER is not part of the
 # contract this check is defending. `#idea:pinned` is the note's own label: the
 # anchor div carries the full label as its id, so the fragment is stable across
-# rebuilds rather than a generated location number.
+# rebuilds rather than a generated location number. The fragment is what this
+# defends, not the path before it: the link reads `relations.html#idea:pinned`,
+# naming its own page, and either form lands on the same note.
 if not re.search(
     r'<ul[^>]*data-rookery="outline"[^>]*><li[^>]*data-rookery="outline-row"[^>]*'
-    r'data-rookery-tags="phd draft"[^>]*><a href="#idea:pinned">Pinned</a></li>',
+    r'data-rookery-tags="phd draft"[^>]*><a href="(?:relations\.html)?#idea:pinned">Pinned</a></li>',
     tail,
 ):
     print("FAIL: relations.html's Tagged phd outline does not promote Pinned to the top level")

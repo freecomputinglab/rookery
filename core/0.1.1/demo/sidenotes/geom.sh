@@ -70,7 +70,14 @@ HTML
 
 cat > "$INDEX_JS" <<'JS'
 const r = el => el.getBoundingClientRect();
-const byIdea = name => document.getElementById("idea:" + name).closest('[data-rookery="box"]');
+// A note's box is a later SIBLING of its `#idea:<name>` anchor, inside the same
+// `<figure>`, not an ancestor of it: the id sits on an empty div ahead of the
+// card (idea.typ's hidden anchor), so `.closest()` from it finds nothing.
+const byIdea = name => {
+  let n = document.getElementById("idea:" + name);
+  while (n && !n.matches('[data-rookery="box"]')) n = n.nextElementSibling;
+  return n;
+};
 
 // A <p> is a block box: its own right edge sits at its containing block's
 // edge regardless of how much text is in it, which is what makes it a
@@ -178,7 +185,14 @@ JS
 
 cat > "$BLOCKS_JS" <<'JS'
 const r = el => el.getBoundingClientRect();
-const byIdea = name => document.getElementById("idea:" + name).closest('[data-rookery="box"]');
+// A note's box is a later SIBLING of its `#idea:<name>` anchor, inside the same
+// `<figure>`, not an ancestor of it: the id sits on an empty div ahead of the
+// card (idea.typ's hidden anchor), so `.closest()` from it finds nothing.
+const byIdea = name => {
+  let n = document.getElementById("idea:" + name);
+  while (n && !n.matches('[data-rookery="box"]')) n = n.nextElementSibling;
+  return n;
+};
 // The page-level block is the one `[data-rookery="gutter"]` with no card
 // ancestor; `content/blocks.typ` writes exactly one.
 const pageGutter = [...document.querySelectorAll('[data-rookery="gutter"]')]
@@ -281,7 +295,8 @@ JS
 # References/Footnotes pair below it, and its citation link stays live
 # (core.css's dead-link rule keys on `citations:`, not `footnotes:`).
 cat > "$MIXED_JS" <<'JS'
-const box = document.getElementById("idea:mixed-note").closest('[data-rookery="box"]');
+let box = document.getElementById("idea:mixed-note");
+while (box && !box.matches('[data-rookery="box"]')) box = box.nextElementSibling;
 const footnoteNote = box.querySelector('[data-rookery="sidenote"]:not([data-rookery-cite])');
 const citeNote = box.querySelector('[data-rookery="sidenote"][data-rookery-cite]');
 const referencesBlock = box.querySelector('[data-rookery="references"]');
