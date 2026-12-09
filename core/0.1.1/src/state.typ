@@ -639,9 +639,19 @@
 // `ideas:<slug>` is no spine handle (its owning vertebra binds the same keys).
 // An empty array's `.join()` is `none`, not empty content.
 #let _join-content(arr) = if arr.len() == 0 { [] } else { arr.join() }
+
+// Whether a page handle can carry a bind: a string, and — WHERE THERE IS A
+// SPINE TO ASK — one of its vertebrae, which is what keeps a minted page from
+// binding. With no rheo context there is no spine, and `_is-vertebra` answers
+// false for every handle; asking it there suppressed the binds of a handle
+// stood in by hand, which is exactly what `demo/pure/ligaments.typ` does under
+// plain Typst, failing its first assertion. Off rheo nothing is minted, so
+// there is nothing to skip.
+#let _bindable(p) = type(p) == str and (_rheo-ctx() == none or _is-vertebra(p))
+
 #let _ideas-binds(tagged: none, filter: none, index: none, ids: (), body: true, page: auto) = {
   let p = if page != auto { page } else { state("rheo-handle").get() }
-  if type(p) != str or not _is-vertebra(p) { return [] }
+  if not _bindable(p) { return [] }
   let out = if filter != none or index != none or tagged == none {
     _bind(_LIG-IDEAS, page: p)
   } else {
@@ -659,7 +669,7 @@
 // idea recompiles it. Off a vertebra, nothing (as `_ideas-binds`).
 #let _outline-bind(page: auto) = {
   let p = if page != auto { page } else { state("rheo-handle").get() }
-  if type(p) != str or not _is-vertebra(p) { return [] }
+  if not _bindable(p) { return [] }
   _bind(_LIG-OUTLINE, page: p)
 }
 
