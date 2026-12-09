@@ -524,6 +524,22 @@
       // indent are what make a block read as this note's apparatus, exactly as
       // its footnotes do, and a sibling of the card gets neither.
       _sweep-block()
+      // THE NOTE'S FRAGMENT, ON A REPLAY TOO. `#idea` emits `<div
+      // id="idea:x">` where the note is hatched (idea.typ's hidden anchor),
+      // but a card rebuilt here had none, so `#idea:x` resolved nowhere on a
+      // page that only REPLAYS the note. MEASURED on weeknotes.ohrg.org: a
+      // minted week page (`/ideas/26w49`) replays every section of the week
+      // through this rule, and `@rheo/contents-panel`, whose rows link to
+      // `#idea:<section>`, found none of its four targets, so the panel never
+      // tracked the reader — on all 27 minted weeks.
+      //
+      // A PLAIN ATTRIBUTE, NOT A LABEL. The note's Typst label lives at its
+      // hatching site and must stay unique across the bundle; this is only the
+      // html `id`, scoped to this one output page. A page that shows one note
+      // twice carries the id twice, and a fragment link lands on the first,
+      // which is the right one to land on. HTML only, as the hatching anchor
+      // is.
+      if id != none and _target() == "html" { html.elem("div", attrs: (id: id)) }
       _bracket(
         html.elem(
           "div",
