@@ -535,11 +535,32 @@
       //
       // A PLAIN ATTRIBUTE, NOT A LABEL. The note's Typst label lives at its
       // hatching site and must stay unique across the bundle; this is only the
-      // html `id`, scoped to this one output page. A page that shows one note
-      // twice carries the id twice, and a fragment link lands on the first,
-      // which is the right one to land on. HTML only, as the hatching anchor
-      // is.
-      if id != none and _target() == "html" { html.elem("div", attrs: (id: id)) }
+      // html `id`, scoped to this one output page. HTML only, as the hatching
+      // anchor is.
+      //
+      // ONCE PER PAGE, as idea.typ's anchor is "the note's ONE fragment". The
+      // same note can reach one output page several ways, and each would
+      // otherwise write the id again — MEASURED on this package's own
+      // `demo/rheo`, where four pages carried a duplicate: a tag window
+      // replaying a note hatched on the same page, a minted page whose own
+      // note a window replays back onto it, and two replays on one minted
+      // page. So the anchor is skipped when this page already has the id:
+      //   - the page is the note's own minted page, whose `<h1>` carries it;
+      //   - the note's hatching anchor (its label) is on this page;
+      //   - an earlier replay on this page already wrote it, read off the
+      //     `<rookery-replay>` stamps, which exist anyway — no new element.
+      // "This page" is `state("rheo-handle")`, which rheo publishes per
+      // vertebra and `rheo-document` per minted page. Off rheo it is `none`
+      // everywhere, so the whole document counts as one page, which it is.
+      if id != none and _target() == "html" {
+        let page = state("rheo-handle").get()
+        let on-page(loc) = state("rheo-handle").at(loc) == page
+        let own-minted = page != none and page == _note-page(id).handle
+        let hatched-here = query(label(id)).any(e => on-page(e.location()))
+        let replayed-here = query(selector(<rookery-replay>).before(here(), inclusive: false))
+          .any(e => e.value.at("rookery-replay", default: none) == id and on-page(e.location()))
+        if not (own-minted or hatched-here or replayed-here) { html.elem("div", attrs: (id: id)) }
+      }
       _bracket(
         html.elem(
           "div",
