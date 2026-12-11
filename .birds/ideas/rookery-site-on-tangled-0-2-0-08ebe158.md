@@ -22,7 +22,8 @@ rookery 0.2.0, so the site may assume it.
 ## Goal
 
 Readers see installation from releases (rheo ≥ 0.7.0), links to Tangled, and no "alpha / use at your own risk"
-framing. The site builds with rheo 0.7.0.
+framing. The site still builds with its current rheo pin. Moving the site itself to rheo 0.7.0 is a separate bird
+("site on rheo 0.7.0").
 
 ## Decisions already made — do not re-derive
 
@@ -67,11 +68,7 @@ number.
 6. **Getting started** `site/content/reference.typ`, `#setup("getting-started"`: change
    `releases = "freecomputinglab/rookery"` to `releases = "fcl.ohrg.org/rookery"`, and say in one sentence that
    this needs rheo 0.7.0 or newer.
-7. **Site pin** `site/rheo.toml`: `version = "0.6.4"` becomes `version = "0.7.0"`. In `site/build.sh`, the rheo
-   download (anchor `releases/download/${RHEO_VERSION}`) moves to
-   `https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo/${RHEO_VERSION}/rheo-x86_64-unknown-linux-gnu.zip`, where
-   `RHEO_VERSION` is `v0.7.0`. Keep the rest of the script.
-8. **`site/readme.md`**: the `@rookery/core` link goes to the Tangled URL. Delete the stale paragraph about pinning
+7. **`site/readme.md`**: the `@rookery/core` link goes to the Tangled URL. Delete the stale paragraph about pinning
    to a remote branch (anchor `pins `@rookery/core` to a remote`) and its `releases = "freecomputinglab/rookery"`
    block. Replace them with one sentence: the site builds against this checkout's packages (`path = ".."`).
 
@@ -91,6 +88,5 @@ rg -n -F 'fcl.ohrg.org/rookery' site/content/reference.typ site/content/packages
 cd site && rheo compile . --html                                                            # succeeds
 ```
 
-If the local `rheo` is older than 0.7.0 and refuses `version = "0.7.0"`, report that instead of reverting the pin.
 
-Touches: site/content/packages/*.typ, site/content/_lib/template.typ, site/style.css, site/content/index.typ, site/content/reference.typ, site/rheo.toml, site/build.sh, site/readme.md
+Touches: site/content/packages/*.typ, site/content/_lib/template.typ, site/style.css, site/content/index.typ, site/content/reference.typ, site/readme.md
