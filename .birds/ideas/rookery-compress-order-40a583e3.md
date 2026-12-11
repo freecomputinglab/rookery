@@ -37,7 +37,7 @@ fails this way. No test covers that path, which is why it went unnoticed.
 
 ## Steps
 
-All paths relative to `/home/lox/code/_fcl/rookery`.
+All paths relative to `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 1. In `search/0.1.1/src/compress.typ`, MOVE `#let _compress-corpus(...) = { ... }`, together
    with the whole comment block directly above it, to directly after the closing `}` of
@@ -76,7 +76,7 @@ All paths relative to `/home/lox/code/_fcl/rookery`.
 
 ## Verify
 
-From `/home/lox/code/_fcl/rookery/search/0.1.1`. `just check`'s `pnpm install` fails on NixOS
+From `/home/lox/code/_tangled/fcl.ohrg.org/rookery/search/0.1.1`. `just check`'s `pnpm install` fails on NixOS
 because of the `packageManager` pin, so run its steps directly:
 
 1. `typst compile --features html --root . --format pdf test/units.typ /dev/null` succeeds.

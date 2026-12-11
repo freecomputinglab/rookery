@@ -32,7 +32,7 @@ The Backlinks list may also contain NOTE backlinks, rendered as `<figure>`-wrapp
 
 ## The sites
 
-In `/home/lox/code/_fcl/rookery/core/0.1.1/src/core.css`. Run each `rg` from `/home/lox/code/_fcl/rookery/core/0.1.1`. Each printed one hit at filing, and line numbers are hints only.
+In `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/core.css`. Run each `rg` from `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`. Each printed one hit at filing, and line numbers are hints only.
 
 1. The link-row rules to generalise sit under the comment beginning `A page-row that's a bottomed-out WINDOW` (about line 691):
    `rg -n "A page-row that's a bottomed-out WINDOW" src/core.css`
@@ -65,7 +65,7 @@ In `/home/lox/code/_fcl/rookery/core/0.1.1/src/core.css`. Run each `rg` from `/h
 
 ## Verify
 
-Run from `/home/lox/code/_fcl/rookery/core/0.1.1`:
+Run from `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`:
 
 1. `just test` prints `units OK`.
 2. `cd demo/rheo && just check` passes.

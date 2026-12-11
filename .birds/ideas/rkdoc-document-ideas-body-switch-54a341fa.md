@@ -12,7 +12,7 @@ Documents the `body:` argument on `@rookery/core`'s `#ideas()`, in this site's o
 
 ## Where this work is destined to live
 
-This change describes an API that exists only on rookery's own `dev` branch (the package repository at `/home/lox/code/_fcl/rookery`, GitHub `freecomputinglab/rookery`), not yet on its `main`. The operator's plan is to land this bird's docs edit on a `dev` branch of this repository's `site/` (formerly the rookery.ohrg.org repo) as well, so the live, deployed documentation site is unaffected until both sides are ready to publish together. **Do not create or move any branch or bookmark yourself** — that is the operator's own step, separate from this bird. Just make the file edit described below; which branch it ends up committed to is decided outside this bird.
+This change describes an API that exists only on rookery's own `dev` branch (the package repository at `/home/lox/code/_tangled/fcl.ohrg.org/rookery`, GitHub `freecomputinglab/rookery`), not yet on its `main`. The operator's plan is to land this bird's docs edit on a `dev` branch of this repository's `site/` (formerly the rookery.ohrg.org repo) as well, so the live, deployed documentation site is unaffected until both sides are ready to publish together. **Do not create or move any branch or bookmark yourself** — that is the operator's own step, separate from this bird. Just make the file edit described below; which branch it ends up committed to is decided outside this bird.
 
 ## Precondition (human, before this bird flies)
 

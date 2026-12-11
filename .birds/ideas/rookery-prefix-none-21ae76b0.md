@@ -106,7 +106,7 @@ FROM ANY OTHER LABEL break when it is empty, because every string starts with `"
 
 ## Verify
 
-From `/home/lox/code/_fcl/rookery/core/0.1.1`:
+From `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`:
 
 1. `just test` runs the new `prefix-none.typ` and it passes. The only other failure allowed is
    the one already failing before this bird: "unfiltered ideas-view must bind the aggregate
@@ -118,7 +118,7 @@ From `/home/lox/code/_fcl/rookery/core/0.1.1`:
    and compare it with a build against the commit the flight started from:
    ```bash
    S=/tmp/claude-1000/prefix-none; mkdir -p $S; cd /home/lox/code/waterline
-   sed 's#^repo = "/home/lox/code/_fcl/rookery"#path = "<FLIGHT PATH>"#; /^branch = "dev"/d' rookery/rheo.toml > $S/rheo.toml
+   sed 's#^repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"#path = "<FLIGHT PATH>"#; /^branch = "dev"/d' rookery/rheo.toml > $S/rheo.toml
    rheo compile rookery --config $S/rheo.toml --html --build-dir $S/new --input today=$(date +%F)
    ```
    It must succeed in roughly the same time as before (about 46s). Compare against a build

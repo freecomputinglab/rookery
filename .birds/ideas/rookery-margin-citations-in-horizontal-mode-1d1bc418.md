@@ -13,7 +13,7 @@ Touches: core/0.1.1/src/bib.typ, core/0.1.1/src/state.typ, core/0.1.1/src/core.c
 
 ## Goal
 
-In `@rookery/core`'s horizontal footnote mode, citations move to the margin as well. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+In `@rookery/core`'s horizontal footnote mode, citations move to the margin as well. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 - Each citation in an idea keeps its normal inline marker (e.g. `(Knuth 1984)`).
 - Beside that marker, in the right margin, a note shows the FULL reference, like the citation sidenotes on https://anil.recoil.org/ideas/tessera-ghost-roads.

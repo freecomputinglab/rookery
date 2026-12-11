@@ -33,12 +33,12 @@ The controls are hidden until `data-rookery-ready` is set, and only `@rookery/se
 
 ## The sites
 
-1. Core's window-filter rules, at the end of `/home/lox/code/_fcl/rookery/core/0.1.1/src/core.css`. Find them with `rg -n 'window-filter' core/0.1.1/src/core.css` (run from `/home/lox/code/_fcl/rookery`). At filing:
+1. Core's window-filter rules, at the end of `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/core.css`. Find them with `rg -n 'window-filter' core/0.1.1/src/core.css` (run from `/home/lox/code/_tangled/fcl.ohrg.org/rookery`). At filing:
    - `[data-rookery="window-filter"]:not([data-rookery-ready]) > [data-rookery="window-filter-controls"] { display: none; }`, which is KEEP;
    - `[data-rookery="window-filter-controls"] { display: flex; flex-wrap: wrap; gap: 0.4em; margin-bottom: 0.75em; }`, which is CHANGE;
    - `[data-rookery="window-filter-pill"] { … }` and `[data-rookery="window-filter-pill"][aria-pressed="true"] { … }` under a comment beginning `THE PILL SHARES THE TAG CHIP'S SHAPE`, which is REMOVE;
    - `[data-rookery="window-filter"] figure[hidden] { display: none; }`, which is KEEP.
-2. Search's filter-panel look, in `/home/lox/code/_fcl/rookery/search/0.1.1/src/search.css`, under the heading comment `---- #panel ----` (`rg -n -- '---- #panel' search/0.1.1/src/search.css`, one hit, about line 799). The rules to mirror are `.panel { margin: 1rem 0; }`, `.panel-input { … }`, `.panel-input::placeholder { … }`, `.panel-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0 0; }`, `.panel-pill { … }`, `.panel-pill:hover { … }` and `.panel-pill[aria-pressed="true"] { … }`. Check whether these rules sit inside an enclosing block (for example an `@layer` or a nesting wrapper, since the file indents them). New rules must go inside the same block so they get the same cascade treatment.
+2. Search's filter-panel look, in `/home/lox/code/_tangled/fcl.ohrg.org/rookery/search/0.1.1/src/search.css`, under the heading comment `---- #panel ----` (`rg -n -- '---- #panel' search/0.1.1/src/search.css`, one hit, about line 799). The rules to mirror are `.panel { margin: 1rem 0; }`, `.panel-input { … }`, `.panel-input::placeholder { … }`, `.panel-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0 0; }`, `.panel-pill { … }`, `.panel-pill:hover { … }` and `.panel-pill[aria-pressed="true"] { … }`. Check whether these rules sit inside an enclosing block (for example an `@layer` or a nesting wrapper, since the file indents them). New rules must go inside the same block so they get the same cascade treatment.
 
 ## Steps
 
@@ -79,7 +79,7 @@ The controls are hidden until `data-rookery-ready` is set, and only `@rookery/se
 
 ## Verify
 
-From `/home/lox/code/_fcl/rookery`:
+From `/home/lox/code/_tangled/fcl.ohrg.org/rookery`:
 
 1. `cd core/0.1.1 && just test` prints `units OK`, and `cd core/0.1.1/demo/rheo && just check && just geom` passes (`demo/rheo OK`, `geom OK`).
 2. `cd search/0.1.1 && just check` passes (build, node tests, parity).

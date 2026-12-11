@@ -26,7 +26,7 @@ Closed, the interior is 28.81. Open, the region from the window's top edge to th
 
 ## The sites
 
-All in `/home/lox/code/_fcl/rookery/core/0.1.1/src/core.css`. Run each `rg` from `/home/lox/code/_fcl/rookery/core/0.1.1`. Each printed exactly one hit at filing, and the line numbers are hints only.
+All in `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/core.css`. Run each `rg` from `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`. Each printed exactly one hit at filing, and the line numbers are hints only.
 
 1. The closed summary (the "wash") is the rule `[data-rookery="window-details"]:not([open]) > [data-rookery="window-summary"] {` (about line 1355). It ends with `padding-bottom: 0.25em;` under a comment paragraph beginning `BALANCE, and it is a different sum`.
    `rg -n 'BALANCE, and it is a different sum' src/core.css`
@@ -51,7 +51,7 @@ All in `/home/lox/code/_fcl/rookery/core/0.1.1/src/core.css`. Run each `rg` from
 
 ## Verify
 
-Run from `/home/lox/code/_fcl/rookery/core/0.1.1`:
+Run from `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`:
 
 1. `just test` prints `units OK`.
 2. `cd demo/rheo && just check` passes.

@@ -12,7 +12,7 @@ Touches: core/0.1.1/src/template.typ, core/0.1.1/src/state.typ, core/0.1.1/src/b
 
 ## Goal
 
-Give `@rookery/core` (package `core/0.1.1`, pure Typst + CSS, **no JavaScript — keep it that way**) a second footnote mode. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+Give `@rookery/core` (package `core/0.1.1`, pure Typst + CSS, **no JavaScript — keep it that way**) a second footnote mode. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 - `footnotes: "vertical"` (the default, today's behaviour): an idea's footnotes are listed in a `Footnotes` block at the bottom of the idea.
 - `footnotes: "horizontal"`: each footnote's body is shown in the RIGHT MARGIN, beside the line where its marker sits, in the style of https://anil.recoil.org/ideas/tessera-ghost-roads. There is no Footnotes block at the bottom.

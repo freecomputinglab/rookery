@@ -81,6 +81,6 @@ Run from `core/0.1.1/` inside the flight:
 
 ## Human follow-up after landing
 
-Waterline resolves `@rookery` from this checkout at bookmark `dev` (its build logs `@rookery resolves from /home/lox/code/_fcl/rookery at branch dev`). Once this lands and `dev` points at it, `just dev` in waterline should compile again. A flight cannot check that.
+Waterline resolves `@rookery` from this checkout at bookmark `dev` (its build logs `@rookery resolves from /home/lox/code/_tangled/fcl.ohrg.org/rookery at branch dev`). Once this lands and `dev` points at it, `just dev` in waterline should compile again. A flight cannot check that.
 
 Touches: core/0.1.1/src/pure.typ, core/0.1.1/test/units.typ

@@ -24,16 +24,16 @@ Touches: core/0.1.1/src/idea.typ, core/0.1.1/demo/rheo/check.sh
 
 1. The anchor. Anchor (one hit, `core/0.1.1/src/idea.typ`, about line 529):
    ```
-   rg -n 'show figure.where\(kind: "rheo-idea-anchor"\): none' /home/lox/code/_fcl/rookery/core/0.1.1/src
+   rg -n 'show figure.where\(kind: "rheo-idea-anchor"\): none' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src
    ```
    Landmark: the block commented "Hidden referenceable anchor" inside `#let idea(`, followed by the line `[#figure([], kind: "rheo-idea-anchor", supplement: none)#label(id)]`. `id` there is the full label text (`idea:<name>`); `_norm(id)` (from `pure.typ`, already imported in `idea.typ`) gives the bare name.
 2. The demo checks that assume `loc-N`. Anchor (`core/0.1.1/demo/rheo/check.sh`):
    ```
-   rg -n 'loc-' /home/lox/code/_fcl/rookery/core/0.1.1/demo/rheo/check.sh
+   rg -n 'loc-' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/demo/rheo/check.sh
    ```
    Expected hits: the `idea-outline-row"><a href="[^"]*#loc-` grep (about line 160, inside the ideas/index.html checks) and the `#loc-\d+` regex (about line 495, the `relations.html` "Tagged phd outline" check) with its explanatory comment above it.
 
-If an anchor misses, widen the `rg` to `/home/lox/code/_fcl/rookery/core`; if still missing, stop and report.
+If an anchor misses, widen the `rg` to `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core`; if still missing, stop and report.
 
 ## Steps
 
@@ -45,7 +45,7 @@ If an anchor misses, widen the `rg` to `/home/lox/code/_fcl/rookery/core`; if st
    ```
    Keep the labelled figure line unchanged: `hyperlink.typ` recognises anchors by `e.kind == "rheo-idea-anchor"` and must keep working. Update the comment above the block ("it exports as <span id=\"loc-N\">") to say it now exports as `<div id="<name>">` and why a div (the `<p>` wrapping above).
 2. Do NOT change the heading's own `id` (`attrs: (id: id, ...)` on the `html.elem("h" + ...)`, which is `idea:<name>`); two elements may not share an id, and the heading keeps its existing one.
-3. Update `demo/rheo/check.sh`: in the `idea-outline-row` grep, the vertebra-anchor test can no longer key on `#loc-`; change it to detect an in-page fragment link (`href="#`) in an outline row instead, keeping its intent ("a row links at a vertebra anchor, not at a minted page"). In the `relations.html` regex, replace `#loc-\d+` with the note's name fragment (`#pinned` if that note's name is `pinned`; read the demo's source for the `Pinned` note to get its name, `rg -n 'Pinned' /home/lox/code/_fcl/rookery/core/0.1.1/demo/rheo`) and rewrite the comment above it, which explains why `loc-N` was matched loosely.
+3. Update `demo/rheo/check.sh`: in the `idea-outline-row` grep, the vertebra-anchor test can no longer key on `#loc-`; change it to detect an in-page fragment link (`href="#`) in an outline row instead, keeping its intent ("a row links at a vertebra anchor, not at a minted page"). In the `relations.html` regex, replace `#loc-\d+` with the note's name fragment (`#pinned` if that note's name is `pinned`; read the demo's source for the `Pinned` note to get its name, `rg -n 'Pinned' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/demo/rheo`) and rewrite the comment above it, which explains why `loc-N` was matched loosely.
 
 ## Non-goals
 
@@ -55,6 +55,6 @@ If an anchor misses, widen the `rg` to `/home/lox/code/_fcl/rookery/core`; if st
 
 ## VERIFY
 
-1. `cd /home/lox/code/_fcl/rookery/core/0.1.1 && just test` passes.
-2. `cd /home/lox/code/_fcl/rookery/core/0.1.1/demo/rheo && just check` passes (needs `rheo` on PATH; if it is not, say so).
+1. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1 && just test` passes.
+2. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/demo/rheo && just check` passes (needs `rheo` on PATH; if it is not, say so).
 3. In that demo's built HTML, `rg -c 'href="#loc-' build/html` reports no file whose in-page links to notes still use `loc-` (footnote and bibliography links may legitimately keep generated ids; report any remaining `#loc-` hits and what they point at rather than chasing them).

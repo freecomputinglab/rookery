@@ -10,7 +10,7 @@ closed: true
 ---
 A Typst label placed inside an `#idea` body, and referenced anywhere, fails the whole compile with `label <eg> occurs multiple times in the document`. This bird adds a public helper, `labelled(name, it)`, to `@rookery/core` 0.1.1. It attaches a real label to `it` only where the body is written, its canonical placement. Every copy of the body (the minted `ideas/<id>.html` page, a `#window` transclusion) renders `it` without a label. So `@name` resolves everywhere to the one canonical element.
 
-All paths below are relative to this repository's root (`/home/lox/code/_fcl/rookery`).
+All paths below are relative to this repository's root (`/home/lox/code/_tangled/fcl.ohrg.org/rookery`).
 
 ## Why it happens
 
@@ -70,7 +70,7 @@ Touches: core/0.1.1/src/state.typ, core/0.1.1/src/transclusion.typ, core/0.1.1/d
 
 ## After landing (for the human, not the worker)
 
-Waterline (`/home/lox/code/waterline`) consumes this package through `[packages.rookery] repo = "/home/lox/code/_fcl/rookery"`, `branch = "dev"` in its `rookery/rheo.toml`. rheo resolves that by git commit, not from the working tree. The change reaches waterline only once it is committed on `dev` here. Waterline has a parked bird waiting on that, "Restores the take-home's figure cross-references", which uses `labelled` in `rookery/grad/jobs/25-26/typst-summer/take-home.typ`.
+Waterline (`/home/lox/code/waterline`) consumes this package through `[packages.rookery] repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"`, `branch = "dev"` in its `rookery/rheo.toml`. rheo resolves that by git commit, not from the working tree. The change reaches waterline only once it is committed on `dev` here. Waterline has a parked bird waiting on that, "Restores the take-home's figure cross-references", which uses `labelled` in `rookery/grad/jobs/25-26/typst-summer/take-home.typ`.
 
 ## VERIFY
 

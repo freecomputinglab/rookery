@@ -13,7 +13,7 @@ Touches: core/0.1.1/src/window.typ, core/0.1.1/src/transclusion.typ, core/0.1.1/
 
 ## Goal
 
-`#window(..)` can render several ideas at once: named ones, `tagged:`, `filter:`. Make it honour `display-bibliography` (the flag added by the prerequisite bird "Add a display-bibliography flag") as a GROUP setting. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+`#window(..)` can render several ideas at once: named ones, `tagged:`, `filter:`. Make it honour `display-bibliography` (the flag added by the prerequisite bird "Add a display-bibliography flag") as a GROUP setting. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 - `auto` (the default): unchanged. Each rendered window carries its own References block after its body, as today.
 - `true`: no per-window References blocks. ONE References block after the LAST rendered window lists every work cited across all the rendered windows, de-duplicated.

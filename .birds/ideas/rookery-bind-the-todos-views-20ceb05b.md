@@ -44,7 +44,7 @@ Each binds UNFILTERED (no `tagged`), because the graph reads the whole corpus: d
 
 ## VERIFY
 
-1. From `todos/0.1.1`: `just test` passes. If it fails, run it on the nest (`/home/lox/code/_fcl/rookery/todos/0.1.1`) first; report a failure present there rather than fixing it. (`cfps` tests currently fail on a machine-local package-cache gap for `@rookery/todos:0.1.1`; that is not this package's test.)
+1. From `todos/0.1.1`: `just test` passes. If it fails, run it on the nest (`/home/lox/code/_tangled/fcl.ohrg.org/rookery/todos/0.1.1`) first; report a failure present there rather than fixing it. (`cfps` tests currently fail on a machine-local package-cache gap for `@rookery/todos:0.1.1`; that is not this package's test.)
 2. From `todos/0.1.1`: `just check` passes with no `ligaments harvest dropped malformed node(s)` warning in its output.
 3. `rg --hidden --no-ignore -c '_ideas-binds' todos/0.1.1/src` reports hits in views.typ, table.typ, search.typ and deck.typ.
 4. Orchestrator (not the worker): waterline full-build gate against the flight (waterline uses `todo-table`, `todos-list` and `todo-slipshow`), byte-identical HTML to `dev` on the same tree, 5 iterations.

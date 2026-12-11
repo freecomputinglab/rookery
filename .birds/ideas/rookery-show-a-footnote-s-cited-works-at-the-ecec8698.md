@@ -13,7 +13,7 @@ Touches: core/0.1.1/src/bib.typ, core/0.1.1/src/state.typ, core/0.1.1/src/core.c
 
 ## Goal
 
-In `@rookery/core`'s horizontal mode, a citation written INSIDE a footnote currently shows its reference nowhere. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+In `@rookery/core`'s horizontal mode, a citation written INSIDE a footnote currently shows its reference nowhere. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 Seen on waterline's `ideas/birdkeeping.html`. Footnote 1 ends "… (Wajcman 2009, p.131)."
 - The citation's own margin-note span (`<span data-rookery="sidenote" data-rookery-cite="cite">Wajcman, Gérard. 2009. …</span>`) is emitted INSIDE the footnote's margin note, mid-sentence.

@@ -42,5 +42,5 @@ Both functions below already run inside `context` and import `state.typ` (`#impo
 ## VERIFY
 
 1. From `core/0.1.1`: `just test` prints `units OK`.
-2. From `core/0.1.1/demo/rheo`: `just check` shows the same failure lines as on the nest (`/home/lox/code/_fcl/rookery/core/0.1.1/demo/rheo`, pre-existing: footnote marker, three `.idea-page-refs`, Knuth count) and no new ones.
+2. From `core/0.1.1/demo/rheo`: `just check` shows the same failure lines as on the nest (`/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/demo/rheo`, pre-existing: footnote marker, three `.idea-page-refs`, Knuth count) and no new ones.
 3. Orchestrator (not the worker): waterline full-build gate against the flight, byte-identical HTML to `dev` on the same tree, 5 iterations.

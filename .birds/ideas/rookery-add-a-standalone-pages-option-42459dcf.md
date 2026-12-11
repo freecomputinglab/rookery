@@ -14,7 +14,7 @@ Touches: core/0.1.1/src/template.typ, core/0.1.1/src/state.typ, core/0.1.1/src/u
 
 ## Goal
 
-Add a boolean option `standalone-pages` to `rookery.with(...)` in `@rookery/core` 0.1.1, defaulting to `true`. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+Add a boolean option `standalone-pages` to `rookery.with(...)` in `@rookery/core` 0.1.1, defaulting to `true`. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 - `true` (the default): today's behaviour, unchanged. `.marrow.typ` mints one standalone page per idea at `ideas/<slug>.html`.
 - `false`: no standalone pages are minted, and no `ideas/index.html` either. An idea's _hat_ (the strip along the top of an idea or window, holding its `[idea:<id>]` name, tags and date) shows the name as plain text, not a link: with no standalone page there is nothing for it to open. Every other link that would have pointed at a standalone page, such as an `@idea:<name>` reference or a window, points at the idea's in-context anchor instead, i.e. the place on its own page where the `#idea` was written.
@@ -76,10 +76,10 @@ Why: bower (a literate-programming tool that emits rookery projects) wants a boo
 
 ## Verify
 
-1. `cd /home/lox/code/_fcl/rookery/core/0.1.1 && just test` ends with `units OK`.
-2. `cd /home/lox/code/_fcl/rookery/core/0.1.1/demo/no-standalone && just check` exits 0 with no `FAIL:` line.
-3. `cd /home/lox/code/_fcl/rookery/core/0.1.1/demo/rheo && just check` still exits 0 with no `FAIL:` line, which shows the default is unchanged.
+1. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1 && just test` ends with `units OK`.
+2. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/demo/no-standalone && just check` exits 0 with no `FAIL:` line.
+3. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/demo/rheo && just check` still exits 0 with no `FAIL:` line, which shows the default is unchanged.
 
 ## Follow-up for the human, after landing
 
-bower (`/home/lox/code/_fcl/bower`) then adds `standalone-pages: false` to `ROOKERY_OPTIONS` in `src/emit.rs` (anchor: `rg -n 'const ROOKERY_OPTIONS' src`). bower's local builds use `--rookery-path /home/lox/code/_fcl/rookery`, so they pick the change up as soon as it lands in the nest. Builds from the git source wait for it to reach the branch they fetch.
+bower (`/home/lox/code/_fcl/bower`) then adds `standalone-pages: false` to `ROOKERY_OPTIONS` in `src/emit.rs` (anchor: `rg -n 'const ROOKERY_OPTIONS' src`). bower's local builds use `--rookery-path /home/lox/code/_tangled/fcl.ohrg.org/rookery`, so they pick the change up as soon as it lands in the nest. Builds from the git source wait for it to reach the branch they fetch.

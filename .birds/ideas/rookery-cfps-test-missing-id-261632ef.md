@@ -11,7 +11,7 @@ closed: false
 ---
 # Fixes cfps's own test, which fails on a missing `id`
 
-`just test` in `cfps/0.2.0/` (rookery, `/home/lox/code/_fcl/rookery`) fails with "dictionary does not contain key
+`just test` in `cfps/0.2.0/` (rookery, `/home/lox/code/_tangled/fcl.ohrg.org/rookery`) fails with "dictionary does not contain key
 'id'" at `cfps/0.2.0/src/panel.typ:150`, in `let binds = _ideas-binds(ids: rows.map(r => r.id))`. The 0.1.1 tree
 failed in exactly the same way before the 0.2.0 rename, so the bug predates the versioning work: some row in
 `rows` (built from `ideas(tagged: want, match: "all", values: true)` at ~line 101, then re-sorted at ~line 142)

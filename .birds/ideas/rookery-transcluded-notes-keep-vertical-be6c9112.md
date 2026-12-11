@@ -13,7 +13,7 @@ Touches: core/0.1.1/src/state.typ, core/0.1.1/src/bib.typ, core/0.1.1/src/transc
 
 ## Goal
 
-In `@rookery/core`'s horizontal footnote mode (`rookery(footnotes: "horizontal")`), a note TRANSCLUDED somewhere else always renders its footnotes and citations VERTICALLY: a Footnotes block and a visible References block at the bottom of the transcluded body, as in vertical mode. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+In `@rookery/core`'s horizontal footnote mode (`rookery(footnotes: "horizontal")`), a note TRANSCLUDED somewhere else always renders its footnotes and citations VERTICALLY: a Footnotes block and a visible References block at the bottom of the transcluded body, as in vertical mode. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 - "Transcluded" means a `#window`, and also `#idea-body`, the chromeless body render in core/0.1.1/src/window.typ.
 - Margin notes appear only on a note's own card: its page, its minted page, and wherever it is written with `#idea`.

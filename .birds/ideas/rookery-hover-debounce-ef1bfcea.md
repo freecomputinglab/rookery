@@ -24,7 +24,7 @@ This bird does not depend on any other. Another bird makes `select` a no-op when
 
 ## Locate
 
-Run all commands from `/home/lox/code/_fcl/rookery`.
+Run all commands from `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 - Row listener: `rg -n 'row.addEventListener\("pointerenter"' search/0.1.1/src` gives one hit in `search/0.1.1/src/modal.js` (line 152 when this was filed). It is inside the `for (const [i, hit] of hits.entries())` loop in `render`, which is inside `wireModal = (dialog, signal) =>`.
 - Preview wiring: `rg -n 'selection\(list, input, \(\) => renderPreview\(\)\)' search/0.1.1/src` gives one hit in `modal.js` (line 122): `const sel = selection(list, input, () => renderPreview());`.
@@ -88,7 +88,7 @@ If an anchor is missing, widen the search to the repo root. If it is still missi
 
 ## Verify
 
-From `/home/lox/code/_fcl/rookery/search/0.1.1`:
+From `/home/lox/code/_tangled/fcl.ohrg.org/rookery/search/0.1.1`:
 
 ```sh
 just build

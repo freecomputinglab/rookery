@@ -18,7 +18,7 @@ The search modal (`#search-modal`) selects a result row whenever the pointer ent
 
 ## Locate
 
-All commands run from the repo root `/home/lox/code/_fcl/rookery`.
+All commands run from the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 - The function: `rg -n 'const select = \(i\) => \{' search/0.1.1/src` gives one hit, in `search/0.1.1/src/selection.js` (line 46 at filing), inside the `selection(list, input, onSelect)` factory. `let selected = -1;` sits just above it (line 30) and is the state it reads.
 - Inside `select`, the line `const previous = selected;` comes right after the `els.length === 0` early return that calls `clear()`. Anchor: `rg -n 'const previous = selected;' search/0.1.1/src` gives one hit.
@@ -63,7 +63,7 @@ If an anchor is missing, widen the `rg` to the repo root. If it is still missing
 
 ## Verify
 
-From `/home/lox/code/_fcl/rookery/search/0.1.1`:
+From `/home/lox/code/_tangled/fcl.ohrg.org/rookery/search/0.1.1`:
 
 ```sh
 node --test test/*.test.mjs

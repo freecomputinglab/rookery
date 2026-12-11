@@ -48,7 +48,7 @@ Two things currently swallow a click on a chip, and both must be handled:
 
 ## The sites
 
-In `/home/lox/code/_fcl/rookery/search/0.1.1/`. Run each `rg` from `/home/lox/code/_fcl/rookery`.
+In `/home/lox/code/_tangled/fcl.ohrg.org/rookery/search/0.1.1/`. Run each `rg` from `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 1. The wiring: `search/0.1.1/src/window-filter.js`, function `wireWindowFilter(container)` (`rg -n 'export const wireWindowFilter' search/0.1.1/src`). It already finds the pills, handles their `click` by toggling `aria-pressed`, and re-applies the filter. Read how it applies the filter after a pill toggles, and reuse that path. Do NOT write a second filter pass.
 2. The stylesheet: `search/0.1.1/src/search.css`, inside its `@layer search { … }` block (`rg -n '^@layer search' search/0.1.1/src/search.css`). If a `---- #window filter ----` section exists (a sibling bird may have added it), put the rule there; otherwise add that section after the `---- #panel` section.
@@ -84,7 +84,7 @@ In `/home/lox/code/_fcl/rookery/search/0.1.1/`. Run each `rg` from `/home/lox/co
 
 ## Verify
 
-From `/home/lox/code/_fcl/rookery`:
+From `/home/lox/code/_tangled/fcl.ohrg.org/rookery`:
 
 1. `cd search/0.1.1 && just check` passes (build, all node tests including the new assertions, parity).
 2. `cd search/0.1.1/demo/rheo && just check` exits 0 with no `FAIL:` lines.

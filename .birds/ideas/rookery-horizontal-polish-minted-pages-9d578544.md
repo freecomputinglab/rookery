@@ -12,7 +12,7 @@ Touches: core/0.1.1/.marrow.typ, core/0.1.1/src/core.css, core/0.1.1/demo/sideno
 
 ## Goal
 
-Fix three defects in `@rookery/core`'s horizontal footnote mode, all found on the waterline site. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+Fix three defects in `@rookery/core`'s horizontal footnote mode, all found on the waterline site. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 1. **Minted note pages (`ideas/<slug>.html`) never show margin notes.** `.marrow.typ` renders a note's body FLAT under `<body>`: a `[data-rookery="head"]` div, then the paragraphs, then the Footnotes and References blocks, then the footer. There is NO `[data-rookery="box"]` card, and core.css only shows margin notes, and only splits, inside an "own card" box. On a minted page every margin note stays `display: none`, and no gutter is reserved.
 2. **Blockquotes (and lists) break the gutter alignment.** A margin note is a float whose width and negative margin come from `--_g: calc((100% + var(--_inset, 0px)) * f / (1 - f))`, where `100%` is the width of the note's containing block. For a note inside a `<blockquote>` or `<li>`, that block is narrower by the element's left border and padding. The note therefore lands short of, or past, the card's right edge.

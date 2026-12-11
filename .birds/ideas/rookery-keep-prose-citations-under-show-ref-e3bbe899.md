@@ -39,7 +39,7 @@ Rejected alternatives:
 
 ## Steps
 
-All paths are relative to the repository root, `/home/lox/code/_fcl/rookery`.
+All paths are relative to the repository root, `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 1. Open `core/0.1.1/src/hyperlink.typ` and find the `if rec == none` branch with `rg -nF 'Neither resolvable here' core/0.1.1/src`. Its body is a comment followed by the bare expression `it.element`.
 2. Replace that bare `it.element` with:

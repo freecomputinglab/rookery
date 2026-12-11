@@ -176,7 +176,7 @@ Run from `core/0.1.1`:
 ## Human follow-up after landing
 
 waterline resolves `@rookery` from this repository's `dev` branch by git ref
-(`[packages.rookery] repo = "/home/lox/code/_fcl/rookery"`, `branch = "dev"`),
+(`[packages.rookery] repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"`, `branch = "dev"`),
 so it sees the fix only once it is on `dev`. Then
 `just paper 2027-naples-mediatheory compile` in waterline should show the
 "Footnotes" label on its own line under the Naples abstract.

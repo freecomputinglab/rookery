@@ -58,7 +58,7 @@ ignore `hoist` for ordering. `bands:` still filters, as it does today.
 
 ## Where it goes
 
-All paths are relative to the repo root `/home/lox/code/_fcl/rookery`. Line
+All paths are relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`. Line
 numbers are from the time of filing and only hints.
 
 - **The `order` assert.** In `todo-table`, find
@@ -138,7 +138,7 @@ and the known limitation below.
 
 ## Verify
 
-Run from `/home/lox/code/_fcl/rookery/todos/0.1.1`:
+Run from `/home/lox/code/_tangled/fcl.ohrg.org/rookery/todos/0.1.1`:
 
 1. `just test` passes. That includes the new `units.typ` asserts and the new
    panic case, which `panics.sh` reports as panicking with `dependency cycle`.

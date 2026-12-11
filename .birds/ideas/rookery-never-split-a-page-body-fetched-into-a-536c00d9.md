@@ -9,7 +9,7 @@ deps:
 - blocked-by:rookery-revert-idea-margin-notes-to-vertical-on-917aaaf8
 closed: true
 ---
-Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 ## Goal
 

@@ -33,12 +33,12 @@ rheo's single-vertebra narrowed compile (sibling rheo-side bird `rh-single-verte
 
 Harness (same shape as waterline bird `wl-spike-passing-minted-pages-their-handle-57e3c165`, `/home/lox/code/waterline/.birds/ideas/`, which this bird's harness restates since that bird's own instructions forbid editing rookery or waterline source and require every experiment to run against a throwaway copy under `/tmp`):
 
-Waterline pins `@rookery` as a git ref (`[packages.rookery] repo = "/home/lox/code/_fcl/rookery"`, `branch = "dev"`, in `/home/lox/code/waterline/rookery/rheo.toml`), so an edited copy is only picked up through a custom config using `path =`:
+Waterline pins `@rookery` as a git ref (`[packages.rookery] repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"`, `branch = "dev"`, in `/home/lox/code/waterline/rookery/rheo.toml`), so an edited copy is only picked up through a custom config using `path =`:
 
 ```bash
 W=/tmp/search-marrow-spike; mkdir -p $W
-rsync -a --exclude .jj --exclude .git --exclude node_modules --exclude .birds /home/lox/code/_fcl/rookery/ $W/base/
-sed "s|^repo = \"/home/lox/code/_fcl/rookery\"|path = \"$W/base\"|; /^\[packages.rookery\]/,/^\[/{/^branch = \"dev\"/d}" \
+rsync -a --exclude .jj --exclude .git --exclude node_modules --exclude .birds /home/lox/code/_tangled/fcl.ohrg.org/rookery/ $W/base/
+sed "s|^repo = \"/home/lox/code/_tangled/fcl.ohrg.org/rookery\"|path = \"$W/base\"|; /^\[packages.rookery\]/,/^\[/{/^branch = \"dev\"/d}" \
   /home/lox/code/waterline/rookery/rheo.toml > $W/base.toml
 cd /home/lox/code/waterline && time rheo compile rookery --config $W/base.toml --html --input today=2026-09-27 --iterations --build-dir $W/b-base 2>&1 | tail -20
 ```

@@ -13,7 +13,7 @@ Touches: core/0.1.1/src/template.typ, core/0.1.1/src/state.typ, core/0.1.1/.marr
 
 ## Goal
 
-Let a project put footnotes and citations in the margin INDEPENDENTLY. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+Let a project put footnotes and citations in the margin INDEPENDENTLY. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 - `rookery()` gains `citations: auto | "vertical" | "horizontal"`, where `auto` (the default) follows `footnotes:`.
 - So `footnotes: "horizontal", citations: "vertical"` keeps margin footnotes but a normal References block with no citation margin notes.

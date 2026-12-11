@@ -57,7 +57,7 @@ out, and report back that the design session is still owed.
 - **The inverse relation** ("ideas produced from me") is computed once in
   `core/0.1.1/.marrow.typ`, by inverting every record's `from`, exactly as the
   `backlinks` map there inverts `links`. Anchor:
-  `rg -n --hidden 'NOTE backlinks: the inverse' /home/lox/code/_fcl/rookery/core/0.1.1`
+  `rg -n --hidden 'NOTE backlinks: the inverse' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`
   (one hit, `.marrow.typ` ~line 144). This is a separate map, not merged into
   `backlinks`.
 - **Exposed to readers:** `ideas()` in `src/data.typ`
@@ -143,14 +143,14 @@ custom properties that fall back to the `--idea-tag-*` ones.
 
 ## VERIFY
 
-1. `cd /home/lox/code/_fcl/rookery/core/0.1.1 && just test` prints `units OK`,
+1. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1 && just test` prints `units OK`,
    including the new `from` section.
-2. `cd /home/lox/code/_fcl/rookery/core/0.1.1/demo/rheo && just check` passes.
+2. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/demo/rheo && just check` passes.
    The demo resolves `@rookery/core` through a path override in its own
    `rheo.toml`, so it builds against this flight's source. `rheo` must be on
    PATH; it is not in the devShell. If it is missing, report that rather than
    skip the check.
-3. `rg -n 'from: \(\)' /home/lox/code/_fcl/rookery/core/0.1.1/src/idea.typ` hits
+3. `rg -n 'from: \(\)' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/idea.typ` hits
    the signature.
 4. A `#idea(<z>, from: (<does-not-exist>,))[]` added temporarily to the demo
    makes `rheo compile .` fail with an `@rookery/core` message naming the

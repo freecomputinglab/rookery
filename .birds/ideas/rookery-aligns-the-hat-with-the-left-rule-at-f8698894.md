@@ -30,7 +30,7 @@ CSS cannot read a rendered border width, so no `calc()` on the hat can match a b
 
 ## The sites (core/0.1.1 only; do not edit core/0.1.0)
 
-All in `/home/lox/code/_fcl/rookery/core/0.1.1/src/core.css`. Find each with the `rg` shown (run from `/home/lox/code/_fcl/rookery/core/0.1.1`). Each printed exactly one hit at filing, and the line numbers are hints only.
+All in `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/core.css`. Find each with the `rg` shown (run from `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`). Each printed exactly one hit at filing, and the line numbers are hints only.
 
 1. The hat's offset, inside the rule whose selector list begins `[data-rookery="box"] > [data-rookery="head"] > [data-rookery="tab"]` (about line 379):
    `rg -n 'margin-left: calc\(-1 \* var\(--idea-pad, 0.5em\) - var\(--idea-rule-width, 2px\)\)' src`
@@ -79,7 +79,7 @@ All in `/home/lox/code/_fcl/rookery/core/0.1.1/src/core.css`. Find each with the
 
 ## Verify
 
-Run from `/home/lox/code/_fcl/rookery/core/0.1.1`:
+Run from `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`:
 
 1. `just test` prints `units OK`.
 2. `cd demo/rheo && just check` passes (it runs `clean build` then `./check.sh`).

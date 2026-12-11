@@ -12,7 +12,7 @@ Touches: search/0.1.1/src/preview.js, search/0.1.1/test/extractnote.test.mjs
 
 ## Goal
 
-`@rookery/search`'s preview pane shows a note's body fetched from its minted page. When that page was built in `@rookery/core`'s horizontal footnote mode, the preview must render the footnotes and citations VERTICALLY: a Footnotes list and a visible References block at the bottom of the preview, never margin notes. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+`@rookery/search`'s preview pane shows a note's body fetched from its minted page. When that page was built in `@rookery/core`'s horizontal footnote mode, the preview must render the footnotes and citations VERTICALLY: a Footnotes list and a visible References block at the bottom of the preview, never margin notes. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 The preview is a narrow pane with no right gutter, so margin notes cannot work there. The transformation happens client-side in `extractNote`.
 
