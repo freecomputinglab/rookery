@@ -41,6 +41,6 @@ Paths 2 and 3 embed other vertebrae's notes into this page and bind nothing: `rg
 
 ## VERIFY
 
-1. From `search/0.1.1`: `just test` passes (if it fails, run it on the nest `/home/lox/code/_fcl/rookery/search/0.1.1` first and report a pre-existing failure rather than fixing it).
+1. From `search/0.1.1`: `just test` passes (if it fails, run it on the nest `/home/lox/code/_tangled/fcl.ohrg.org/rookery/search/0.1.1` first and report a pre-existing failure rather than fixing it).
 2. From `search/0.1.1/demo/rheo`: `just check` prints `demo/rheo OK`.
 3. `rg --hidden --no-ignore -c '_ideas-binds' search/0.1.1/src/corpus.typ` reports at least 2.

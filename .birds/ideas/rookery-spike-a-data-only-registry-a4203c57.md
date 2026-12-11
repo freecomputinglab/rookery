@@ -37,7 +37,7 @@ Scope every search at `core/0.1.1` and pass `--hidden`, because `.marrow.typ` is
 
 ## Setup
 
-1. Copy the package: `rm -rf /tmp/dor-pkg && cp -r /home/lox/code/_fcl/rookery /tmp/dor-pkg`.
+1. Copy the package: `rm -rf /tmp/dor-pkg && cp -r /home/lox/code/_tangled/fcl.ohrg.org/rookery /tmp/dor-pkg`.
 2. Copy the fixture: `rm -rf /tmp/dor-fx && cp -r /tmp/dor-pkg/core/0.1.1/demo/rheo /tmp/dor-fx`. In `/tmp/dor-fx/rheo.toml`, the `[packages.rookery]` table reads `path = "../../../.."`. Change it to `path = "/tmp/dor-pkg"`.
 3. Check the baseline: `cd /tmp/dor-fx && rheo compile . --html --iterations --build-dir /tmp/dor-fx-before`. The INFO line should read `5 convergence iteration(s)`. `rheo` is on PATH (0.6.4) and has `--iterations`. Keep `/tmp/dor-fx-before` to diff against later.
 
@@ -48,12 +48,12 @@ Scope every search at `core/0.1.1` and pass `--hidden`, because `.marrow.typ` is
 3. **Point the readers at the carrier.** In `_body-at` and the inline expansion in `src/transclusion.typ`, look the body up with `query(label("rookery-body:" + id)).first().value.raw` and flatten it there (`_flatten(raw)` for depth ≤ 1, `_flatten(raw, depth: d)` otherwise). If a reader only has `rec` and not the id, pass the id through. Every caller is already inside `context`.
 4. **Build the fixture again** into a fresh directory: `rheo compile . --html --iterations --build-dir /tmp/dor-fx-after`. Record the iteration line. Then check the output is unchanged: `diff -r /tmp/dor-fx-before/html /tmp/dor-fx-after/html`. Differences only in `loc-N` ids are acceptable if the rest is identical. Report anything else. A spike that changes output has not measured the same document.
 5. **Run the package tests** in the copy: `cd /tmp/dor-pkg/core/0.1.1 && just test`. If `units.typ`'s `raw:` fixture breaks, adjust it in the copy and note it.
-6. **Only if the fixture drops below 5 passes**, measure waterline too. `cp -r /home/lox/code/waterline/rookery /tmp/dor-wl`. In `/tmp/dor-wl/rheo.toml`, the `[packages.rookery]` table has `repo = "/home/lox/code/_fcl/rookery"` and `branch = "dev"`. Replace both lines with `path = "/tmp/dor-pkg"`, because a git ref reads only committed code, never the copy. Build with `rheo compile /tmp/dor-wl --html --iterations --input today=2026-09-26`, once against the unmodified package and once against the patched one, and record passes and wall time for each.
-7. **Write `docs/spikes/data-only-registry.md` in the project itself**, at `docs/spikes/` inside your flight path (NOT the main checkout `/home/lox/code/_fcl/rookery`, and not a `/tmp` copy), beside `per-note-registry.md`, and in its style: a title, a bolded one-line verdict, the conditions, before/after tables of iteration lines and wall time, and an explicit "unknowns" section. Include the patch as a fenced diff in the document, not as a separate file. If the count did not move, say so plainly. That is a real result, and it would point the 4th pass somewhere other than body storage.
+6. **Only if the fixture drops below 5 passes**, measure waterline too. `cp -r /home/lox/code/waterline/rookery /tmp/dor-wl`. In `/tmp/dor-wl/rheo.toml`, the `[packages.rookery]` table has `repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"` and `branch = "dev"`. Replace both lines with `path = "/tmp/dor-pkg"`, because a git ref reads only committed code, never the copy. Build with `rheo compile /tmp/dor-wl --html --iterations --input today=2026-09-26`, once against the unmodified package and once against the patched one, and record passes and wall time for each.
+7. **Write `docs/spikes/data-only-registry.md` in the project itself**, at `docs/spikes/` inside your flight path (NOT the main checkout `/home/lox/code/_tangled/fcl.ohrg.org/rookery`, and not a `/tmp` copy), beside `per-note-registry.md`, and in its style: a title, a bolded one-line verdict, the conditions, before/after tables of iteration lines and wall time, and an explicit "unknowns" section. Include the patch as a fenced diff in the document, not as a separate file. If the count did not move, say so plainly. That is a real result, and it would point the 4th pass somewhere other than body storage.
 
 ## Non-goals
 
-- **Do not edit `/home/lox/code/_fcl/rookery/core/` or anything in `/home/lox/code/waterline`.** All code changes happen in `/tmp` copies. The only project file written is the spike document, in the flight.
+- **Do not edit `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/` or anything in `/home/lox/code/waterline`.** All code changes happen in `/tmp` copies. The only project file written is the spike document, in the flight.
 - Do not touch `ideas()`/`src/data.typ`, the settings `.update()` block in `src/template.typ`, or the page-links beacon. Those belong to other birds or are already ruled out.
 - Do not attempt the `sys.inputs` graph idea. It is filed separately and depends on this result.
 - Do not run `jj` or `git`.

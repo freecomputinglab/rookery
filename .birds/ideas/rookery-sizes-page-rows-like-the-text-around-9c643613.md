@@ -25,7 +25,7 @@ To keep the two numbers from drifting, the footer's scale becomes one custom pro
 
 ## The sites
 
-All in `/home/lox/code/_fcl/rookery/core/0.1.1/src/core.css`. Run each `rg` from `/home/lox/code/_fcl/rookery/core/0.1.1`. Each printed exactly one hit at filing, and line numbers are hints only.
+All in `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/core.css`. Run each `rg` from `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`. Each printed exactly one hit at filing, and line numbers are hints only.
 
 1. The footer rule `[data-rookery="footer"] {` (about line 608), which contains `font-size: 0.85em;` right after a `border-top: 1px solid rgba(128, 128, 128, 0.3);` line:
    `rg -n 'border-top: 1px solid rgba\(128, 128, 128, 0.3\);' src/core.css`
@@ -64,7 +64,7 @@ All in `/home/lox/code/_fcl/rookery/core/0.1.1/src/core.css`. Run each `rg` from
 
 ## Verify
 
-Run from `/home/lox/code/_fcl/rookery/core/0.1.1`:
+Run from `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`:
 
 1. `just test` prints `units OK`.
 2. `cd demo/rheo && just check` passes.

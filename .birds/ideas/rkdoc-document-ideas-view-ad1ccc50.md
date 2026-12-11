@@ -13,7 +13,7 @@ Documents `#ideas-view`, the new companion to `#ideas` that lets a page declare 
 
 ## Where this work is destined to live
 
-This documents an API that exists only on rookery's own `dev` branch (the package repository at `/home/lox/code/_fcl/rookery`, GitHub `freecomputinglab/rookery`). The operator's plan is to land this bird's docs edit on a `dev` branch of this repository's `site/` (formerly the rookery.ohrg.org repo) too, so the live, deployed documentation site is unaffected until both sides are ready to publish together. **Do not create or move any branch or bookmark yourself** — that is the operator's own separate step. Just make the file edits described below.
+This documents an API that exists only on rookery's own `dev` branch (the package repository at `/home/lox/code/_tangled/fcl.ohrg.org/rookery`, GitHub `freecomputinglab/rookery`). The operator's plan is to land this bird's docs edit on a `dev` branch of this repository's `site/` (formerly the rookery.ohrg.org repo) too, so the live, deployed documentation site is unaffected until both sides are ready to publish together. **Do not create or move any branch or bookmark yourself** — that is the operator's own separate step. Just make the file edits described below.
 
 ## Precondition (human, before this bird flies)
 

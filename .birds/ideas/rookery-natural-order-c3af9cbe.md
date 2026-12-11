@@ -20,7 +20,7 @@ A rookery's browse listing currently orders ties by date (newest first, undated 
 
 ## Facts (pre-researched)
 
-All paths relative to `/home/lox/code/_fcl/rookery/search/0.1.1`.
+All paths relative to `/home/lox/code/_tangled/fcl.ohrg.org/rookery/search/0.1.1`.
 
 - The ranking rule exists twice, kept equal by `just parity`: JavaScript `searchSplit` in `src/score.js` and Typst `_rank` in `src/rank.typ`.
 - **JavaScript.** The final sort is (anchor `rg -n -F '(hasText ? 0 : dateCmp(a, b)) ||' src`, one hit, score.js:206, in `searchSplit`):
@@ -68,4 +68,4 @@ From the flight's `search/0.1.1`:
 3. `rg -n 'naturalKey' src/score.js` and `rg -n '_natural-key' src/rank.typ` each print at least one line.
 4. `bd status <this bird>` prints `in_flight` before alighting.
 
-Human follow-up after landing: run `just build` in `/home/lox/code/_fcl/rookery/search/0.1.1` so `dist/lib.js`, which bower's books load through `~/.cache/typst/packages/rookery/search/0.1.1`, carries the change.
+Human follow-up after landing: run `just build` in `/home/lox/code/_tangled/fcl.ohrg.org/rookery/search/0.1.1` so `dist/lib.js`, which bower's books load through `~/.cache/typst/packages/rookery/search/0.1.1`, carries the change.

@@ -35,14 +35,14 @@ Touches: core/0.1.1/src/state.typ, core/0.1.1/src/template.typ, core/0.1.1/src/i
 
 ## Locate
 
-1. State. `rg -n '#let _display-title = state' /home/lox/code/_fcl/rookery/core/0.1.1/src` — one hit, `state.typ` about line 252, under a comment block explaining it. Add the new state after it, with its own short comment saying why it is outside the display machinery (the prelude reason above).
-2. Template parameter. `rg -n 'display-title: auto,' /home/lox/code/_fcl/rookery/core/0.1.1/src/template.typ` — the hit inside `#let rookery(` (about line 626). Its type check: `rg -n 'type\(display-title\) == bool' /home/lox/code/_fcl/rookery/core/0.1.1/src` (about line 200). Its state update: `rg -n '_display-title.update\(display.title\)' /home/lox/code/_fcl/rookery/core/0.1.1/src` (about line 785). Make sure `_display-anchor` is imported into `template.typ` the same way `_display-title` is (check that file's `#import "state.typ": ...` line).
-3. HTML heading. `rg -n 'data-rookery: "title"\), title\)' /home/lox/code/_fcl/rookery/core/0.1.1/src/idea.typ` — one hit, about line 600, the title span inside `html.elem("h" + str(level + 1), ...)`. This code is inside the `#context { ... }` block that begins just after `#metadata((body: body, ...` (about line 357), so `_display-anchor.get()` can be called there directly. Import `_display-anchor` into `idea.typ` the way the other state variables are imported.
-4. Paged heading, for reference only (do not edit): `rg -n 'heading\(depth: level, title\)' /home/lox/code/_fcl/rookery/core/0.1.1/src/idea.typ`.
-5. CSS. `rg -n 'The permalink, on the tab above' /home/lox/code/_fcl/rookery/core/0.1.1/src/core.css` — the comment heading the permalink rule (about line 126); reuse its grey and put the new rule after that rule, with a one-sentence comment.
+1. State. `rg -n '#let _display-title = state' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src` — one hit, `state.typ` about line 252, under a comment block explaining it. Add the new state after it, with its own short comment saying why it is outside the display machinery (the prelude reason above).
+2. Template parameter. `rg -n 'display-title: auto,' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/template.typ` — the hit inside `#let rookery(` (about line 626). Its type check: `rg -n 'type\(display-title\) == bool' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src` (about line 200). Its state update: `rg -n '_display-title.update\(display.title\)' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src` (about line 785). Make sure `_display-anchor` is imported into `template.typ` the same way `_display-title` is (check that file's `#import "state.typ": ...` line).
+3. HTML heading. `rg -n 'data-rookery: "title"\), title\)' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/idea.typ` — one hit, about line 600, the title span inside `html.elem("h" + str(level + 1), ...)`. This code is inside the `#context { ... }` block that begins just after `#metadata((body: body, ...` (about line 357), so `_display-anchor.get()` can be called there directly. Import `_display-anchor` into `idea.typ` the way the other state variables are imported.
+4. Paged heading, for reference only (do not edit): `rg -n 'heading\(depth: level, title\)' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/idea.typ`.
+5. CSS. `rg -n 'The permalink, on the tab above' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/core.css` — the comment heading the permalink rule (about line 126); reuse its grey and put the new rule after that rule, with a one-sentence comment.
 6. Tests. `core/0.1.1/Justfile` recipe `test:` compiles fixtures under `test/` with `typst compile --features html --root . --format html test/<name>.typ /dev/null`. Read `test/styled.typ` for how a fixture imports the package.
 
-If an anchor misses, widen the `rg` to `/home/lox/code/_fcl/rookery/core`; if still missing, stop and report.
+If an anchor misses, widen the `rg` to `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core`; if still missing, stop and report.
 
 ## Steps
 
@@ -61,6 +61,6 @@ If an anchor misses, widen the `rg` to `/home/lox/code/_fcl/rookery/core`; if st
 
 ## VERIFY
 
-1. `cd /home/lox/code/_fcl/rookery/core/0.1.1 && just test` passes.
-2. `cd /home/lox/code/_fcl/rookery/core/0.1.1 && typst compile --features html --root . --format html test/display-anchor.typ /tmp/display-anchor.html && rg -c 'data-rookery="anchor"' /tmp/display-anchor.html` prints `2` (one per note in the fixture).
+1. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1 && just test` passes.
+2. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1 && typst compile --features html --root . --format html test/display-anchor.typ /tmp/display-anchor.html && rg -c 'data-rookery="anchor"' /tmp/display-anchor.html` prints `2` (one per note in the fixture).
 3. The same compile with the state update line removed from a copy of the fixture prints no `data-rookery="anchor"` hit (off by default).

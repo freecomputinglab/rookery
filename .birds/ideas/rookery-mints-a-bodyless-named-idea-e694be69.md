@@ -77,7 +77,7 @@ change.
 1. Open `core/0.1.1/src/idea.typ`. Locate the branch:
 
    ```
-   rg -n 'let \(name, body\) = if pos.len\(\) == 0' /home/lox/code/_fcl/rookery/core/0.1.1
+   rg -n 'let \(name, body\) = if pos.len\(\) == 0' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1
    ```
 
    One hit, `core/0.1.1/src/idea.typ` line ~151, inside `#let idea(level: 1, title: none` …
@@ -95,7 +95,7 @@ change.
 3. Open `core/0.1.1/test/units.typ`. Locate the fixture:
 
    ```
-   rg -n 'three legal positional shapes' /home/lox/code/_fcl/rookery/core/0.1.1
+   rg -n 'three legal positional shapes' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1
    ```
 
    One hit, `test/units.typ` line ~112, the section
@@ -146,13 +146,13 @@ change.
 
 ## VERIFY
 
-1. `cd /home/lox/code/_fcl/rookery/core/0.1.1 && just test` prints `units OK`.
+1. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1 && just test` prints `units OK`.
 2. With step 1's arm temporarily reverted, the same `just test` fails on the
    new "must mint the label" assertion. Restore the fix afterwards and re-run
    (1).
-3. `rg -n 'type\(pos.at\(0\)\) == label' /home/lox/code/_fcl/rookery/core/0.1.1/src/idea.typ`
+3. `rg -n 'type\(pos.at\(0\)\) == label' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/src/idea.typ`
    has one hit.
-4. `cd /home/lox/code/_fcl/rookery && just build` succeeds.
+4. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery && just build` succeeds.
 
 ## Human follow-up (not part of VERIFY)
 

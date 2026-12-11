@@ -22,7 +22,7 @@ is a genuine minted note. This was found on a consuming site (`maths.ohrg.org`, 
 
 **Side A — `@rookery/core`'s minted page omits the `<h1>` entirely when titleless.**
 
-`rg -n 'attrs: _themed(if use-title' /home/lox/code/_fcl/rookery/core` finds one hit, in
+`rg -n 'attrs: _themed(if use-title' /home/lox/code/_tangled/fcl.ohrg.org/rookery/core` finds one hit, in
 `core/0.1.1/.marrow.typ:340` (also present verbatim in `core/0.1.0/.marrow.typ:340` —
 same code, older version):
 
@@ -61,7 +61,7 @@ should adapt to, not something core should undo.
 
 **Side B — `@rookery/search`'s `preview.js` requires an `<h1>` to find anything at all.**
 
-`rg -n 'h1.idea, h1\[data-rookery="idea"\]' /home/lox/code/_fcl/rookery/search` finds
+`rg -n 'h1.idea, h1\[data-rookery="idea"\]' /home/lox/code/_tangled/fcl.ohrg.org/rookery/search` finds
 one hit, in `search/0.1.1/src/preview.js:72`, inside `extractNote(doc, pageUrl)`:
 
 ```js

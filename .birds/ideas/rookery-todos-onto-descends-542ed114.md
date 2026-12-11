@@ -41,7 +41,7 @@ Touches: todos/0.1.1/src/todo.typ, todos/0.1.1/src/tags.typ, todos/0.1.1/src/gra
   become `descends:`, explaining it as "comes after, and waits on". Add one sentence saying `from:`
   (lineage) is also accepted on `#todo`, passed to core, and never blocks.
 
-## Facts (verified at filing, in /home/lox/code/_fcl/rookery)
+## Facts (verified at filing, in /home/lox/code/_tangled/fcl.ohrg.org/rookery)
 
 - `#todo`'s argument: `rg -nF '  deps: (),' todos/0.1.1/src/todo.typ` (~line 130). It forwards `..args` to
   core's `#idea`, so `#todo(from: …)` already works.

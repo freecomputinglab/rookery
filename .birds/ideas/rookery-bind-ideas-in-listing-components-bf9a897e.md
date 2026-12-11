@@ -49,8 +49,8 @@ Re-run `rg --hidden --no-ignore -n '\bideas\(' --glob '*.typ' --glob '!**/demo/*
 
 ## VERIFY
 
-1. `cd /home/lox/code/_fcl/rookery/cfps/0.1.1 && just test` exits 0.
-2. `cd /home/lox/code/_fcl/rookery/pinboard/0.1.1 && just check` exits 0 (needs `rheo` on `PATH`).
-3. `cd /home/lox/code/_fcl/rookery/timeline/0.1.1 && just test` exits 0.
-4. `cd /home/lox/code/_fcl/rookery/slipshow/0.1.1 && just test` exits 0.
-5. The waterline full-build gate, confirming the real 1,767-page waterline build (which uses `filter-panel`, `pinboard`, and the cfps panel) still renders identically: `rsync -a --exclude build /home/lox/code/waterline/rookery/ /tmp/rv2-gate/rookery/`; in `/tmp/rv2-gate/rookery/rheo.toml`, under `[packages.rookery]`, replace the `repo = ...` line with `path = "/home/lox/code/_fcl/rookery"` and delete the `branch = "dev"` line; then from `/tmp/rv2-gate`: `rheo compile rookery --html --input today=2026-10-07 --iterations --build-dir /tmp/rv2-gate/build` must exit 0, print a `page(s)` summary of 1767 pages, and report 5 convergence iterations. Afterwards delete `/tmp/rv2-gate`. Never write into `/home/lox/code/waterline` itself.
+1. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/cfps/0.1.1 && just test` exits 0.
+2. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/pinboard/0.1.1 && just check` exits 0 (needs `rheo` on `PATH`).
+3. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/timeline/0.1.1 && just test` exits 0.
+4. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/slipshow/0.1.1 && just test` exits 0.
+5. The waterline full-build gate, confirming the real 1,767-page waterline build (which uses `filter-panel`, `pinboard`, and the cfps panel) still renders identically: `rsync -a --exclude build /home/lox/code/waterline/rookery/ /tmp/rv2-gate/rookery/`; in `/tmp/rv2-gate/rookery/rheo.toml`, under `[packages.rookery]`, replace the `repo = ...` line with `path = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"` and delete the `branch = "dev"` line; then from `/tmp/rv2-gate`: `rheo compile rookery --html --input today=2026-10-07 --iterations --build-dir /tmp/rv2-gate/build` must exit 0, print a `page(s)` summary of 1767 pages, and report 5 convergence iterations. Afterwards delete `/tmp/rv2-gate`. Never write into `/home/lox/code/waterline` itself.

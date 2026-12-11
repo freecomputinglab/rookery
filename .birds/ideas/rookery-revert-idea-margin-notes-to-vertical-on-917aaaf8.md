@@ -8,7 +8,7 @@ labels:
 deps: []
 closed: true
 ---
-Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 ## Goal
 

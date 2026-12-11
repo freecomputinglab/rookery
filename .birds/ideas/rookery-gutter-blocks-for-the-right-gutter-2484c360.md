@@ -13,7 +13,7 @@ Touches: core/0.1.1/src/gutter.typ, core/0.1.1/src/lib.typ, core/0.1.1/src/core.
 
 ## Goal
 
-Give `@rookery/core` (package `core/0.1.1`, pure Typst + CSS, NO JavaScript) a public function that places a block of arbitrary content in the RIGHT GUTTER. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+Give `@rookery/core` (package `core/0.1.1`, pure Typst + CSS, NO JavaScript) a public function that places a block of arbitrary content in the RIGHT GUTTER. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 ```
 #gutter(body, sticky: false)

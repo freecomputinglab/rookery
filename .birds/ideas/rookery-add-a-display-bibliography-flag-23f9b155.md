@@ -13,7 +13,7 @@ Touches: core/0.1.1/src/pure.typ, core/0.1.1/src/state.typ, core/0.1.1/src/idea.
 
 ## Goal
 
-A new display flag, `display-bibliography: auto | true | false`, on `#idea` (and `#ideate`), and a project default on `rookery()`. It controls whether an idea's own References block is VISIBLE. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+A new display flag, `display-bibliography: auto | true | false`, on `#idea` (and `#ideate`), and a project default on `rookery()`. It controls whether an idea's own References block is VISIBLE. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 - `auto` (the default): References show exactly when citations are vertical (`data-rookery-citations="vertical"` on the page's mode marker), which is today's behaviour.
 - `true`: References show even when citations are in the margin, so a reader gets both.

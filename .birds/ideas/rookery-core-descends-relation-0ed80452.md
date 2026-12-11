@@ -50,7 +50,7 @@ Touches: core/0.1.1/src/idea.typ, core/0.1.1/src/data.typ, core/0.1.1/src/state.
   `display-ancestors` and `display-descendants` on `#idea` and in `state.typ`, mirroring
   `display-parents`/`display-children` (`_display-parents`, `_display-children`).
 
-## Facts (verified at filing, in /home/lox/code/_fcl/rookery)
+## Facts (verified at filing, in /home/lox/code/_tangled/fcl.ohrg.org/rookery)
 
 - `#idea`'s signature: `rg -nF 'from: (), display: (:)' core/0.1.1/src/idea.typ` (one hit, ~line 72).
   `from` handling: `rg -nF 'resolved-from = from.map' core/0.1.1/src/idea.typ` (~459) and

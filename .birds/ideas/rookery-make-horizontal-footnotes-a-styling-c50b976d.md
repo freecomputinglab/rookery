@@ -12,7 +12,7 @@ Touches: core/0.1.1/src/bib.typ, core/0.1.1/src/state.typ, core/0.1.1/src/transc
 
 ## Goal
 
-Make `@rookery/core`'s `footnotes: "vertical" | "horizontal"` a STYLING-ONLY switch. On the html target, Typst emits the same elements in both modes, and CSS decides whether an idea shows margin notes or bottom blocks. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+Make `@rookery/core`'s `footnotes: "vertical" | "horizontal"` a STYLING-ONLY switch. On the html target, Typst emits the same elements in both modes, and CSS decides whether an idea shows margin notes or bottom blocks. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 **Why.** Today horizontal mode changes Typst's output through introspection:
 

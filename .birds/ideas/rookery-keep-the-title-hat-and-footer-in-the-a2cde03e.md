@@ -12,7 +12,7 @@ Touches: core/0.1.1/.marrow.typ, core/0.1.1/src/core.css, core/0.1.1/demo/sideno
 
 ## Goal
 
-On a split page or card, in `@rookery/core`'s horizontal footnote mode, EVERYTHING that belongs to the note keeps to the text column (the left `1 − f` of the width), not just the body. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+On a split page or card, in `@rookery/core`'s horizontal footnote mode, EVERYTHING that belongs to the note keeps to the text column (the left `1 − f` of the width), not just the body. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 Three defects, seen on waterline's blog:
 

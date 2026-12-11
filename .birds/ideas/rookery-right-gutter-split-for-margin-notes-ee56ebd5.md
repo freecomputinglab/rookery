@@ -13,7 +13,7 @@ Touches: core/0.1.1/src/pure.typ, core/0.1.1/src/state.typ, core/0.1.1/src/idea.
 
 ## Goal
 
-In `@rookery/core` (package `core/0.1.1`, pure Typst + CSS, NO JavaScript), each idea card gets its own RIGHT GUTTER to hold its margin notes. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+In `@rookery/core` (package `core/0.1.1`, pure Typst + CSS, NO JavaScript), each idea card gets its own RIGHT GUTTER to hold its margin notes. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 - **The split.** A top-level card that carries margin notes (footnotes or citations, in `footnotes: "horizontal"` mode) is split into a text column on the left and a gutter on the right. The gutter defaults to 1/3 of the card's width. The notes float into that gutter, so they never extend past the card's right edge.
 - **Cards without notes** keep the full width, as today.

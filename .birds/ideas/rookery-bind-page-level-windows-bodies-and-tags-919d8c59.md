@@ -48,6 +48,6 @@ Over-binding is safe (an unneeded recompile); under-binding is a stale page. The
 ## VERIFY
 
 1. From `core/0.1.1`: `just test` prints `units OK`.
-2. From `core/0.1.1/demo/rheo`: `just check`. It FAILS on the nest before this change too (footnote citation marker, three `.idea-page-refs` hat-clearance lines, a Knuth count). Pass means the same failure lines and no new ones; compare against the same command run in `/home/lox/code/_fcl/rookery/core/0.1.1/demo/rheo`.
+2. From `core/0.1.1/demo/rheo`: `just check`. It FAILS on the nest before this change too (footnote citation marker, three `.idea-page-refs` hat-clearance lines, a Knuth count). Pass means the same failure lines and no new ones; compare against the same command run in `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1/demo/rheo`.
 3. `rg --hidden --no-ignore -n '_LIG-IDEA-BODY \+ target, page: handle' core/0.1.1/.marrow.typ` has one hit.
 4. Orchestrator (not the worker): the waterline full-build gate. Copy `/home/lox/code/waterline/rookery` to `/tmp` without `build/`, point `[packages.rookery]` at the flight with `path =` (deleting `branch = "dev"`), compile `--html --input today=<date> --iterations`: exit 0, the same page count and 5 iterations as `dev` on the same tree, and byte-identical HTML.

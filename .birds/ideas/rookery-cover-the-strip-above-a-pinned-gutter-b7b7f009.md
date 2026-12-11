@@ -13,7 +13,7 @@ Touches: core/0.1.1/src/core.css, core/0.1.1/.marrow.typ, core/0.1.1/demo/sideno
 
 ## Goal
 
-Two fixes to `@rookery/core`'s horizontal footnote mode. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+Two fixes to `@rookery/core`'s horizontal footnote mode. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 1. **Cover the strip above a pinned gutter block.**
    - A `#gutter(body, sticky: true)` block pins at `top: var(--idea-gutter-top, 0px)`. On a site with a sticky header, `--idea-gutter-top` is the header's height plus a gap (waterline sets `7rem`).

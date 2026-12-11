@@ -36,7 +36,7 @@ Before starting, read that document. **If its verdict is that the body carrier c
 
 ## Setup
 
-1. `rm -rf /tmp/pig-pkg && cp -r /home/lox/code/_fcl/rookery /tmp/pig-pkg`, then apply the diff recorded in `docs/spikes/data-only-registry.md` to `/tmp/pig-pkg/core/0.1.1` by hand or with `patch`. Rebuild the fixture once to confirm it still matches that document's "after" iteration count.
+1. `rm -rf /tmp/pig-pkg && cp -r /home/lox/code/_tangled/fcl.ohrg.org/rookery /tmp/pig-pkg`, then apply the diff recorded in `docs/spikes/data-only-registry.md` to `/tmp/pig-pkg/core/0.1.1` by hand or with `patch`. Rebuild the fixture once to confirm it still matches that document's "after" iteration count.
 2. `rm -rf /tmp/pig-fx && cp -r /tmp/pig-pkg/core/0.1.1/demo/rheo /tmp/pig-fx`, and change its `[packages.rookery]` line `path = "../../../.."` to `path = "/tmp/pig-pkg"`.
 
 ## Steps
@@ -45,11 +45,11 @@ Before starting, read that document. **If its verdict is that the body carrier c
 2. **Read the graph from input when present.** Add one helper, e.g. `_graph()`, returning `json(bytes(sys.inputs.at("rookery-graph")))` when that key exists and `none` otherwise. Make the registry readers and `_page-links()` use it when it is not `none`, and skip the `_registry.update` write and the page-links beacon in that case. Titles in the graph are plain text, so where a reader needs a title as content, use the text.
 3. **Build with the graph supplied:** `rheo compile . --html --iterations --build-dir /tmp/pig-after --input rookery-graph="$(cat /tmp/pig-graph.json)"`. Record the iteration line and diff the HTML against a build without the input (`diff -r`). Differences that only come from plain-text titles or `loc-N` ids are acceptable if you list them. Report any others.
 4. **If the count is still above 2**, find what is left by disabling the remaining introspection one kind at a time (bibliography, body carrier queries, footnote numbering), at most four experiments, recording each count.
-5. **Write `docs/spikes/precomputed-idea-graph.md` in the project itself**, at `docs/spikes/` inside your flight path (NOT the main checkout `/home/lox/code/_fcl/rookery`, and not a `/tmp` copy), in the style of `per-note-registry.md`: a title, a bolded one-line verdict, the conditions, a table of iteration lines (baseline, data-only registry, graph from input, and each step-4 experiment), an unknowns section, and a closing paragraph on what producing the graph without a prior compile would take in rheo (a static scan of `#idea(` calls, or reusing the previous build's graph under `rheo watch`). That paragraph is analysis only.
+5. **Write `docs/spikes/precomputed-idea-graph.md` in the project itself**, at `docs/spikes/` inside your flight path (NOT the main checkout `/home/lox/code/_tangled/fcl.ohrg.org/rookery`, and not a `/tmp` copy), in the style of `per-note-registry.md`: a title, a bolded one-line verdict, the conditions, a table of iteration lines (baseline, data-only registry, graph from input, and each step-4 experiment), an unknowns section, and a closing paragraph on what producing the graph without a prior compile would take in rheo (a static scan of `#idea(` calls, or reusing the previous build's graph under `rheo watch`). That paragraph is analysis only.
 
 ## Non-goals
 
-- **Do not edit `/home/lox/code/_fcl/rookery/core/`, `/home/lox/code/_fcl/rheo`, or `/home/lox/code/waterline`.** Code changes happen in `/tmp` only. The only project file written is the spike document, in the flight.
+- **Do not edit `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/`, `/home/lox/code/_fcl/rheo`, or `/home/lox/code/waterline`.** Code changes happen in `/tmp` only. The only project file written is the spike document, in the flight.
 - Do not implement a rheo pre-pass, a static `#idea` scanner, or watch-mode graph reuse. They are what this spike sizes.
 - Do not try to pass note bodies through `sys.inputs`.
 - Do not run `jj` or `git`.

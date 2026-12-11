@@ -12,7 +12,7 @@ Touches: site/content/concepts.typ, site/content/reference.typ
 
 ## Precondition (human, before this bird flies)
 
-This documents two `@rookery/core` changes made in the rookery repo (`/home/lox/code/_fcl/rookery`):
+This documents two `@rookery/core` changes made in the rookery repo (`/home/lox/code/_tangled/fcl.ohrg.org/rookery`):
 
 - "Render note-style citations as core footnotes": a note-style bibliography such as `style: "chicago-notes"` turns every citation into a footnote.
 - "Claim native footnotes inside ideas": Typst's own `#footnote` works inside an idea, with no `footnote` import.

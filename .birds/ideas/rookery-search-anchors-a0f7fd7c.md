@@ -57,7 +57,7 @@ The motivating consumer is bower (`/home/lox/code/_fcl/bower`), which builds boo
 
 ## Steps
 
-All paths are relative to `/home/lox/code/_fcl/rookery`.
+All paths are relative to `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 1. **Site-root fallback in the marrow.** In `search/0.1.1/.marrow.typ`, compute each row's
    path as its `page` when that is set, and otherwise, when `origin` is a string, as
@@ -101,7 +101,7 @@ All paths are relative to `/home/lox/code/_fcl/rookery`.
 
 ## Verify
 
-From `/home/lox/code/_fcl/rookery/search/0.1.1`:
+From `/home/lox/code/_tangled/fcl.ohrg.org/rookery/search/0.1.1`:
 
 1. `just check` passes (build, unit tests, parity).
 2. `node --test test/extractnote.test.mjs` passes, including the new fragment cases.

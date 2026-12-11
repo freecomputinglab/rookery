@@ -25,7 +25,7 @@ This is a hypothesis about where the time goes. Step 1 measures it, and step 5 i
 
 ## Steps
 
-1. **Baseline.** Build the harness below against the NEST (`/home/lox/code/_fcl/rookery`, unmodified) and record three narrowed rebuilds, as described under "Harness".
+1. **Baseline.** Build the harness below against the NEST (`/home/lox/code/_tangled/fcl.ohrg.org/rookery`, unmodified) and record three narrowed rebuilds, as described under "Harness".
 2. In `state.typ`, directly above `_reg-merge`, add a module-level value built from `sys.inputs.at("rheo-ligaments", default: none)`: `none` when that is `none`, otherwise a dictionary `id -> record` from its `attaches` under `_LIG-IDEAS`, each record made by `_ligament-rec(entry)` and keyed by `entry.value.id`. Where two entries share an id, keep the first, which matches `_reg-merge`'s `if id not in merged` rule. Call it `_LIG-RECS`.
 3. Rewrite `_reg-final()` as: `let live = _registry.final(); if _LIG-RECS == none { live } else { (.._LIG-RECS, ..live) }`. The later spread wins, so a live record overrides its ligament copy, which is what `_reg-merge` does. Keep `_reg-merge(ligaments)` unchanged: `demo/pure/ligaments.typ` calls it with hand-built inputs (`rg -n '_reg-merge\(' core/0.1.1/demo/pure/ligaments.typ`, two hits), and it is the explicit-override path.
 4. In `outline.typ`, `_page-links(ligaments: auto)` calls `_reg-merge(_ligaments(override: ligaments))` (`rg --hidden --no-ignore -n 'let reg = _reg-merge\(_ligaments\(override: ligaments\)\)' core/0.1.1/src/outline.typ`, one hit). Use `_reg-final()` when `ligaments == auto`, and keep `_reg-merge(..)` for an explicit override.

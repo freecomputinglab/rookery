@@ -50,4 +50,4 @@ If an anchor prints nothing, widen the search to the flight root; if still nothi
 - In `core/0.1.1`, `just test` passes.
 - Report whether step 4's deliberate failure was observed.
 
-**After landing (human, not the worker):** bower compiles its books against `--rookery-path /home/lox/code/_fcl/rookery`, which reads this checkout's working tree directly. So the fix reaches bower's `watch` as soon as it lands in the nest. Consumers that fetch rookery by git ref need the `dev` bookmark moved onto the landing commit.
+**After landing (human, not the worker):** bower compiles its books against `--rookery-path /home/lox/code/_tangled/fcl.ohrg.org/rookery`, which reads this checkout's working tree directly. So the fix reaches bower's `watch` as soon as it lands in the nest. Consumers that fetch rookery by git ref need the `dev` bookmark moved onto the landing commit.

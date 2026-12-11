@@ -13,7 +13,7 @@ Touches: search/0.1.1/src/preview.js, search/0.1.1/test/extractnote.test.mjs
 
 ## Goal
 
-Remove `verticalizeNotes` from `@rookery/search`'s preview pane. `@rookery/core` now always emits the bottom Footnotes block and the References div on the html target, in both footnote modes, and decides with CSS whether margin notes or blocks show. The preview wraps the extracted note in `<div data-rookery="window" …>`, and core's CSS already renders a window's content vertically. So the client-side rebuild is now redundant, and would DUPLICATE the Footnotes block. Every path below is relative to the repo root `/home/lox/code/_fcl/rookery`.
+Remove `verticalizeNotes` from `@rookery/search`'s preview pane. `@rookery/core` now always emits the bottom Footnotes block and the References div on the html target, in both footnote modes, and decides with CSS whether margin notes or blocks show. The preview wraps the extracted note in `<div data-rookery="window" …>`, and core's CSS already renders a window's content vertically. So the client-side rebuild is now redundant, and would DUPLICATE the Footnotes block. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 ## What exists (researched)
 
