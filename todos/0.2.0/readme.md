@@ -94,7 +94,7 @@ it, so they cannot disagree:
 - **Both at once is refused.** `active: true` together with any `status:` is
   one field written twice, so write one of them.
 
-## 0.1.0 — a todo's dates are one log
+## 0.2.0 — a todo's dates are one log
 
 The first release of this package, version-aligned with `@rookery/core`,
 `@rookery/search` and `@rookery/timeline`; an alpha lineage up to
