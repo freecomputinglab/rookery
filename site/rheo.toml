@@ -21,5 +21,4 @@ title = "Rookery"
 title = "Rookery"
 
 [packages.rookery]
-repo = "https://github.com/freecomputinglab/rookery"
-branch = "dev"
+path = ".."

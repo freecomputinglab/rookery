@@ -1,0 +1,22 @@
+[package]
+name = "cfps"
+version = "0.2.0"
+compiler = "0.15.0"
+entrypoint = "src/lib.typ"
+authors = ["The Free Computing Lab <https://freecomputinglab.ohrg.org>"]
+license = "MIT"
+description = "A venue and its calls for @rookery/core — deadline, portal, and what happened when one was answered"
+repository = "https://github.com/freecomputinglab/rookery"
+
+[tool.rheo]
+min_version = "0.6.2"
+
+[tool.rheo.html]
+css_stylesheet = "src/cfps.css"
+
+# Supported range of each rookery package this one imports (CLAUDE.md, Versioning).
+# Typst imports are exact; `just check-versions` holds the pins in src/ to these.
+[tool.rookery.requires]
+core = ">=0.2.0, <0.3.0"
+timeline = ">=0.2.0, <0.3.0"
+todos = ">=0.2.0, <0.3.0"

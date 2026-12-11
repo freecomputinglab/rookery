@@ -10,8 +10,8 @@
   Nothing computes what to do next, as the graph already knows.
 
   ```typ
-  #import "@rookery/core:0.1.0": rookery
-  #import "@rookery/todos:0.1.0": todo, todos-ready, todo-graph-view
+  #import "@rookery/core:0.2.0": rookery
+  #import "@rookery/todos:0.2.0": todo, todos-ready, todo-graph-view
   #show: rookery
 
   #let TODAY = datetime(year: 2026, month: 8, day: 25)

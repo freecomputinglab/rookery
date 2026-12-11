@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Version policy for the @rookery packages (CLAUDE.md, "Versioning").
+
+  versions.py check                          policy checks behind `just check-versions`
+  versions.py bump PKG OLD NEW [--dry-run]   cut PKG/NEW and cascade to dependents
+
+A package's manifest declares, per rookery package its src/ imports:
+
+    [tool.rookery.requires]
+    core = ">=0.2.0, <0.3.0"
+
+Typst imports are exact, so the source pins one version; the range says which
+versions that pin may move to without a review.
+"""
+import re
+import shutil
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SPEC = re.compile(r"@rookery/([a-z-]+):(\d+\.\d+\.\d+)")
+SKIP_DIRS = {"dist", "node_modules", ".direnv", "build"}
+
+
+def vkey(v):
+    return tuple(int(x) for x in v.split("."))
+
+
+def satisfies(version, rng):
+    """`>=a.b.c, <d.e.f` style comparators, comma separated."""
+    for part in rng.split(","):
+        m = re.fullmatch(r"\s*(>=|<=|>|<|==|=)\s*(\d+\.\d+\.\d+)\s*", part)
+        if not m:
+            raise ValueError(f"unparseable range {rng!r}")
+        op, bound = m.group(1), vkey(m.group(2))
+        v = vkey(version)
+        ok = {">=": v >= bound, "<=": v <= bound, ">": v > bound,
+              "<": v < bound, "==": v == bound, "=": v == bound}[op]
+        if not ok:
+            return False
+    return True
+
+
+def packages():
+    """name -> sorted list of versions present in the tree."""
+    out = {}
+    for m in sorted(ROOT.glob("*/*/typst.toml")):
+        out.setdefault(m.parent.parent.name, []).append(m.parent.name)
+    for vs in out.values():
+        vs.sort(key=vkey)
+    return out
+
+
+def manifest(pkg, ver):
+    return tomllib.loads((ROOT / pkg / ver / "typst.toml").read_text())
+
+
+def requires(pkg, ver):
+    return manifest(pkg, ver).get("tool", {}).get("rookery", {}).get("requires", {})
+
+
+def text_files(d):
+    for p in d.rglob("*"):
+        if p.is_file() and not (set(p.relative_to(d).parts) & SKIP_DIRS):
+            try:
+                p.read_text()
+            except UnicodeDecodeError:
+                continue
+            yield p
+
+
+def src_imports(pkg, ver):
+    """{other package: {pinned versions}} for `#import "@rookery/x:v"` lines in
+    src/ and .marrow.typ, leaving out the package's own name."""
+    out = {}
+    d = ROOT / pkg / ver
+    files = list((d / "src").rglob("*.typ")) + [d / ".marrow.typ"]
+    for f in files:
+        if not f.is_file():
+            continue
+        for line in f.read_text().splitlines():
+            if re.match(r'\s*#?\s*(let\s+.*=\s*)?import\s+"@rookery/', line) and not line.lstrip().startswith("//"):
+                for name, v in SPEC.findall(line):
+                    if name != pkg:
+                        out.setdefault(name, set()).add(v)
+    return out
+
+
+def newest(pkgs, pkg):
+    return pkgs[pkg][-1]
+
+
+def check():
+    pkgs = packages()
+    fail = []
+    for pkg in pkgs:
+        ver = newest(pkgs, pkg)
+        req = requires(pkg, ver)
+        imps = src_imports(pkg, ver)
+        for dep in imps:
+            if dep not in req:
+                fail.append(f"{pkg}/{ver}: imports @rookery/{dep} but declares no [tool.rookery.requires] range for it")
+        for dep in req:
+            if dep not in imps:
+                fail.append(f"{pkg}/{ver}: declares a range for {dep} but src/ never imports it")
+        # Every exact pin to another package, wherever it is written.
+        for f in text_files(ROOT / pkg / ver):
+            for n, (name, v) in enumerate(
+                    ((m.group(1), m.group(2)) for line in f.read_text().splitlines() for m in SPEC.finditer(line)), 1):
+                if name == pkg or name not in req:
+                    continue
+                if not satisfies(v, req[name]):
+                    fail.append(f"{f.relative_to(ROOT)}: @rookery/{name}:{v} is outside the declared range {req[name]!r}")
+        for dep, rng in req.items():
+            if dep not in pkgs:
+                fail.append(f"{pkg}/{ver}: requires {dep}, which is not in this repo")
+                continue
+            if not any(satisfies(v, rng) for v in pkgs[dep]):
+                fail.append(f"{pkg}/{ver}: no {dep} in the tree satisfies {rng!r}")
+            for v in imps.get(dep, ()):
+                if v not in pkgs[dep]:
+                    fail.append(f"{pkg}/{ver}: pins {dep}:{v}, which is not in this repo")
+        # Closure: one version of each package reachable from this one.
+        seen = {}
+
+        def walk(p, v):
+            for dep, vs in src_imports(p, v).items():
+                for dv in vs:
+                    if dv in pkgs.get(dep, []) and dv not in seen.setdefault(dep, set()):
+                        seen[dep].add(dv)
+                        walk(dep, dv)
+        walk(pkg, ver)
+        for dep, vs in seen.items():
+            if len(vs) > 1:
+                fail.append(f"{pkg}/{ver}: its closure holds {dep} at {', '.join(sorted(vs, key=vkey))}; want exactly one")
+    for line in fail:
+        print(line)
+    if fail:
+        print("check-versions (policy): FAILED")
+        return 1
+    print(f"check-versions (policy) OK across {len(pkgs)} packages")
+    return 0
+
+
+def bump_plan(pkgs, pkg, old, new):
+    """Steps (pkg, old, new, {dep: new dep version}) in topological order."""
+    if old not in pkgs.get(pkg, []):
+        sys.exit(f"bump: no manifest at {pkg}/{old}/typst.toml")
+    if new in pkgs[pkg]:
+        sys.exit(f"bump: {pkg}/{new} already exists, refusing to overwrite")
+    newest_req = {p: requires(p, newest(pkgs, p)) for p in pkgs}
+    deps = {p: set(newest_req[p]) for p in pkgs}
+    order, done = [], set()
+
+    def visit(p):
+        if p in done:
+            return
+        done.add(p)
+        for d in deps[p]:
+            if d in pkgs:
+                visit(d)
+        order.append(p)
+    for p in pkgs:
+        visit(p)
+
+    steps = [(pkg, old, new, {})]
+    bumped = {pkg: new}
+    notes = []
+    for p in order:
+        if p == pkg:
+            continue
+        cur = newest(pkgs, p)
+        hit = {d: bumped[d] for d in newest_req[p] if d in bumped}
+        if not hit:
+            continue
+        admitted = {d: v for d, v in hit.items() if satisfies(v, newest_req[p][d])}
+        for d, v in hit.items():
+            if d not in admitted:
+                notes.append(f"{p}/{cur}: range {newest_req[p][d]!r} excludes {d} {v}; left alone"
+                             + (" for that edge" if admitted else ""))
+        if not admitted:
+            continue
+        a, b, c = vkey(cur)
+        nv = f"{a}.{b}.{c + 1}"
+        if nv in pkgs[p]:
+            sys.exit(f"bump: {p}/{nv} already exists")
+        steps.append((p, cur, nv, admitted))
+        bumped[p] = nv
+    return steps, notes
+
+
+def sub_tree(d, subs):
+    for f in text_files(d):
+        s = f.read_text()
+        t = s
+        for pat, rep in subs:
+            t = re.sub(pat, rep, t)
+        if t != s:
+            f.write_text(t)
+
+
+def cut(pkg, old, new, repins, pkgs):
+    src, dst = ROOT / pkg / old, ROOT / pkg / new
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*SKIP_DIRS))
+    subs = [
+        (rf"@rookery/{pkg}:{re.escape(old)}\b", f"@rookery/{pkg}:{new}"),
+        (rf"\b{pkg}/{re.escape(old)}\b", f"{pkg}/{new}"),
+    ]
+    for dep, dv in repins.items():
+        subs.append((rf"@rookery/{dep}:\d+\.\d+\.\d+", f"@rookery/{dep}:{dv}"))
+        # path-form references to the dependency's directory
+        for ov in pkgs[dep]:
+            subs.append((rf"\b{dep}/{re.escape(ov)}\b", f"{dep}/{dv}"))
+    sub_tree(dst, subs)
+    mf = dst / "typst.toml"
+    mf.write_text(re.sub(r'^version = "[^"]*"', f'version = "{new}"', mf.read_text(), count=1, flags=re.M))
+
+
+def bump(args):
+    dry = "--dry-run" in args
+    args = [a for a in args if a != "--dry-run"]
+    if len(args) != 3:
+        sys.exit("usage: bump PKG OLD NEW [--dry-run]")
+    pkg, old, new = args
+    pkgs = packages()
+    steps, notes = bump_plan(pkgs, pkg, old, new)
+    print("plan (topological order):")
+    for p, o, n, rp in steps:
+        pins = ", ".join(f"{d}->{v}" for d, v in rp.items()) or "(the bumped package)"
+        print(f"  {p}: {o} -> {n}   repin {pins}")
+    for n in notes:
+        print(f"  notice: {n}")
+    if dry:
+        return 0
+    for p, o, n, rp in steps:
+        cut(p, o, n, rp, pkgs)
+    print("cut done; run `just check-versions`")
+    return 0
+
+
+if __name__ == "__main__":
+    cmd, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+    if cmd == "check":
+        sys.exit(check())
+    if cmd == "bump":
+        sys.exit(bump(rest))
+    sys.exit(__doc__)

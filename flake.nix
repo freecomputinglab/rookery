@@ -18,6 +18,7 @@
             nodejs
             playwright-driver.browsers
             pnpm
+            python3
             typst
           ];
           # Playwright downloads its own browser binaries by default and those

@@ -13,7 +13,7 @@
 // The `outline` here is rookery's, not Typst's. That is the name a reader should
 // write, and the shadow costs nothing: every target other than `idea` proxies
 // straight through to Typst's own outline.
-#import "@rookery/core:0.1.0": footnote, idea, outline, window
+#import "@rookery/core:0.2.0": footnote, idea, outline, window
 
 // The template, applied once here instead of at the top of every file. The
 // handle is the vertebra's own — `concepts` for `content/concepts.typ` — so the

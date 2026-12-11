@@ -8,7 +8,8 @@ labels:
 - release-tangled
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-11T09:54:20+01:00
 ---
 # Works out a versioning dependency graph for rookery's packages
 

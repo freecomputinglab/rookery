@@ -9,8 +9,8 @@
   A meeting names the people it was with by pointing at the ideas that already stand for them, so the record and the person are the same kind of thing.
 
   ```typ
-  #import "@rookery/core:0.1.0": idea, rookery
-  #import "@rookery/meetings:0.1.0": meeting
+  #import "@rookery/core:0.2.0": idea, rookery
+  #import "@rookery/meetings:0.2.0": meeting
   #show: rookery
 
   #idea("doshi-velez-finale", title: [Finale Doshi-Velez])[A person.]
@@ -34,7 +34,7 @@
   Where a whole site's meetings share a page tag, bind the constructor once and write the tag nowhere else.
 
   ```typ
-  #import "@rookery/meetings:0.1.0": meetings
+  #import "@rookery/meetings:0.2.0": meetings
 
   #let meeting = meetings("digital-theory-lab", today: TODAY)
   #meeting(<blix-27-8-26>, with: <hagen-blix>, on: d)[..]

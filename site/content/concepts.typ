@@ -28,7 +28,7 @@
     You can use the `#ideate` function in combination with a Typst `#show` rule to _implicitly_ parcel your writing into ideas:
 
     ```typ
-    #import "@rookery/core:0.1.0": ideate
+    #import "@rookery/core:0.2.0": ideate
     #show: ideate
 
     = Let's get rolling
@@ -91,7 +91,7 @@
     (Using Typst's own `#footnote` will cause a compilation error.)
 
     ```typ
-    #import "@rookery/core:0.1.0": idea, footnote
+    #import "@rookery/core:0.2.0": idea, footnote
     #idea("etal")[
       A claim#footnote[The evidence.] worth qualifying.
     ]
@@ -162,7 +162,7 @@
     ]
 
     ```typ
-    #import "@rookery/core:0.1.0": hyperlink
+    #import "@rookery/core:0.2.0": hyperlink
     - @idea:first-idea
     - @idea:first-idea[My first idea]
     - #hyperlink(<first-idea>)[My first idea]
@@ -191,7 +191,7 @@
     You can produce a window on this idea like so:
 
     ```typ
-    #import "@rookery/core:0.1.0": window
+    #import "@rookery/core:0.2.0": window
     #window(<first-idea>)
     ```
 
@@ -227,7 +227,7 @@
     You can outline the ideas in a context like so:
 
     ```typ
-    #import "@rookery/core:0.1.0": idea, outline
+    #import "@rookery/core:0.2.0": idea, outline
     #outline(target: idea)
     ```
 
