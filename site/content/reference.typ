@@ -1047,16 +1047,12 @@
   ]
 
   #reference(<footnote-reference>, title: [`#footnote`])[
-    Rookery's own `#footnote`, which shadows Typst's and scopes a note to the
-    idea it is written in. Import it alongside `#idea` and write footnotes
-    exactly as before — the single positional argument is the footnote's body.
-    That import is needed in every file that writes a footnote, since Typst's
-    imports are per file; an idea body that reaches Typst's own `#footnote`
-    instead of rookery's fails the build, with an error naming the import to
-    add.
+    Rookery's own `#footnote` is equivalent to Typst's own inside an idea,
+    so importing it is optional. It remains exported for projects that already
+    import it. The single positional argument is the footnote's body.
 
     ```typ
-    #import "@rookery/core:0.2.0": idea, footnote
+    #import "@rookery/core:0.2.0": idea
     #idea("etal")[A claim#footnote[The evidence.] worth qualifying.]
     ```
 
