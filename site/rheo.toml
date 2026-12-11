@@ -1,0 +1,25 @@
+version = "0.6.4"
+content_dir = "content"
+
+[spine]
+exclude = ["_lib/**"]
+prelude = "_lib/prelude.typ"
+
+[[html.assets]]
+css_stylesheet = "./style.css"
+
+[[html.assets]]
+js_scripts = "./nav.js"
+
+[[html.assets]]
+js_scripts = "./tables.js"
+
+[pdf.spine]
+title = "Rookery"
+
+[epub.spine]
+title = "Rookery"
+
+[packages.rookery]
+repo = "https://github.com/freecomputinglab/rookery"
+branch = "dev"
