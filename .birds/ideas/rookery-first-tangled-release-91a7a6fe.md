@@ -26,6 +26,12 @@ Each package version the policy calls for is published to
 `https://releases.ohrg.org/tangled/fcl.ohrg.org/rookery/<name>-<version>/<name>-<version>.tar.gz`.
 Consumers can then select it with `[packages.rookery] releases = "fcl.ohrg.org/rookery"` in `rheo.toml`.
 
+**Decided (2026-12-11):** the first Tangled release is `@rookery/core:0.1.1` and **0.1.0** of every other
+package. GitHub stays as it is, with nothing more pushed there. The tree doesn't match this yet: every non-core
+package has only a `0.1.1/` directory, and each pins `@rookery/core:0.1.1` and its siblings at 0.1.1. The
+versioning-graph bird has to settle how those directories and pins become 0.1.0 before the move. `site/`'s
+imports (`@rookery/core:0.1.0`, `@rookery/search:0.1.0`) follow whatever it decides.
+
 ## Method
 
 **Before this:** the rookery bird "Works out a versioning dependency graph for rookery's packages", plus
