@@ -433,7 +433,7 @@
   // (`#todos-validate` reports it separately, and the graph payload still
   // carries it under `unresolved`.)
   let shown-names = rows.map(r => (r.name, true)).to-dict()
-  let shown-deps(r) = r.deps.filter(d => d not in graph.nodes or d in shown-names)
+  let shown-deps(r) = r.descends.filter(d => d not in graph.nodes or d in shown-names)
 
   // Unfiltered: an edge or a blocker status can point at a todo outside this
   // slice.

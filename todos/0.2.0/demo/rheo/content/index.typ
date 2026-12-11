@@ -40,7 +40,7 @@ the things that need no filtering surface of their own.
   title: [Parse the manifest],
   priority: 3,
   type: "bug",
-  deps: ("fetch",),
+  descends: ("fetch",),
   metadata: (estimate: 45, assignee: "lox", external-ref: "GH-412"),
   tags: ("phd",),
 )[
@@ -50,10 +50,10 @@ the things that need no filtering surface of their own.
 
 Two todos that both depend on #raw("parse") — the branch in the graph below.
 
-#todo("render", title: [Render output], deps: ("parse",), tags: ("frontend",))[
+#todo("render", title: [Render output], descends: ("parse",), tags: ("frontend",))[
   Blocked until the parser lands.
 ]
-#todo("style", title: [Style output], deps: ("parse",), type: "chore", tags: ("frontend",))[
+#todo("style", title: [Style output], descends: ("parse",), type: "chore", tags: ("frontend",))[
   Also blocked.
 ]
 
@@ -64,10 +64,10 @@ levels deep.
   "ship",
   title: [Ship it],
   priority: 9,
-  deps: ("render", "style"),
+  descends: ("render", "style"),
   tags: ("frontend", "phd"),
 )[The release itself.]
-#todo("docs", title: [Write the docs], type: "docs", deps: ("ship",))[Follows the release.]
+#todo("docs", title: [Write the docs], type: "docs", descends: ("ship",))[Follows the release.]
 
 A DEFERRED todo. Its `scheduled` date comes from `@rookery/timeline`, merged
 through `tags:` — this package takes no date parameters of its own, because
@@ -144,7 +144,7 @@ A STALE todo: open, and untouched since January.
 A todo whose dependency does not exist. A dangling dep is deliberately NOT an
 error — it is reported by `#todos-validate()` and drawn dashed in the graph.
 
-#todo("blog", title: [Write the blog post], deps: ("nope",))[Depends on a note that isn't here.]
+#todo("blog", title: [Write the blog post], descends: ("nope",))[Depends on a note that isn't here.]
 
 == A closed todo is not transcluded
 
@@ -170,7 +170,7 @@ no dependency, so these two are unrelated until one names the other.
 
 #let launch = epic("launch")
 #launch("launch-plan", title: [Draft the launch plan], priority: 6)[Kick-off.]
-#launch("launch-post", title: [Announce the launch], deps: ("launch-plan",))[Follows the plan.]
+#launch("launch-post", title: [Announce the launch], descends: ("launch-plan",))[Follows the plan.]
 
 == A close as a factory
 

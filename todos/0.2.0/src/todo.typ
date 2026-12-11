@@ -7,7 +7,7 @@
 
 // A todo is a rookery note tagged `todo`, plus whatever `todo-tags` folds in.
 //
-//   #todo("build", priority: 1, type: "bug", deps: ("fetch",))[Fix the parser.]
+//   #todo("build", priority: 1, type: "bug", descends: ("fetch",))[Fix the parser.]
 //   #todo[A frictionless todo — takes an auto id, same as `#idea`.]
 //
 // Composes `#idea` directly, merging the `todo` tag UNDER whatever tags the
@@ -72,7 +72,7 @@
 // AN AUTO-ID DEP IS FRAGILE, and this package cannot warn you about it here.
 // Rookery's unnamed notes take a sequence number from a counter, so `#todo[..]`
 // is `idea:1` — and that number SHIFTS when a note is inserted earlier in the
-// spine, while a `deps` entry naming it does not follow. Pin any todo that
+// spine, while a `descends` entry naming it does not follow. Pin any todo that
 // something else depends on: `#todo("fetch")[..]`.
 //
 // Typst gives package code no way to emit a build warning — there is no
@@ -127,13 +127,23 @@
   type: none,
   status: none,
   active: false,
-  deps: (),
   metadata: (:),
   tags: none,
   done: none,
   timeline: none,
   ..args,
 ) = {
+  // The old dependency argument is gone; `descends:` (core's ordering relation)
+  // replaced it. Read off the pass-through arguments so a stray one gets a
+  // pointer, not a silent drop.
+  assert(
+    "deps" not in args.named(),
+    message: "@rookery/todos: #todo's `deps:` is now `descends:`",
+  )
+  // `descends:` itself flows on to `#idea` in `..args`; here it is only READ, for
+  // the record and the binds, as one name or an array of them.
+  let descends = args.named().at("descends", default: ())
+  let descends = if std.type(descends) == label or std.type(descends) == str { (descends,) } else { descends }
   // ONCE, and everything below reads this rather than the `timeline:` argument —
   // the flat marker included, so `done:` and `timeline: (closed: ..)` cannot
   // produce different tags. See the derivation note below.
@@ -157,7 +167,6 @@
     // upstream rather than by being checked for here — which is what keeps the
     // two spellings of a close one write path.
     closed: log != none and CLOSED-STAGE in log,
-    deps: deps,
     metadata: metadata,
     // Rookery's own name normalizer, so a dep written as a bare name, a full
     // `idea:x` id or a label `<x>` all resolve to the same string — the same
@@ -183,11 +192,11 @@
   // note's own page and nowhere else.
   //
   // Normalized here as well as inside `todo-tags`, because the two are separate
-  // readers of the same argument and the stored deps are normalized too — a dep
+  // readers of the same argument and the stored descends are normalized too — a target
   // written as a bare name, an `idea:x` id or a label `<x>` has to reach the
   // graph as the one string either way.
   let full = {
-    todo-blocked-by(deps.map(_norm))
+    todo-blocked-by(descends.map(_norm))
     body
   }
   let mint = dated(idea)
@@ -202,7 +211,7 @@
   // OUTSIDE `full`, deliberately: this is `#todo`'s own return value, shown
   // exactly once, at the call site — see `todo-dep-binds`'s own comment for
   // why its bind cannot ride inside the replayed body instead.
-  minted + todo-dep-binds(deps.map(_norm))
+  minted + todo-dep-binds(descends.map(_norm))
 }
 
 // ---- #done — the same close, as a factory --------------------------------
@@ -211,11 +220,11 @@
 //   #done(d)[A closed todo with an auto id.]
 //
 //   #let closed-today = done(TODAY)     // the form worth having
-//   #closed-today("fetch", priority: 0, deps: ("parse",))[Fetch it.]
+//   #closed-today("fetch", priority: 0, descends: ("parse",))[Fetch it.]
 //
 // A FACTORY, exactly like `#epic` below and for the same reason: it returns a
 // `#todo` VARIANT with `done:` bound, so it keeps the whole call surface —
-// content bodies, all three id forms, `priority`, `type`, `deps`, `tags`,
+// content bodies, all three id forms, `priority`, `type`, `descends`, `tags`,
 // `scheduled`, `deadline`, a further `timeline:` of other stages — with no
 // argument list to reimplement here and none to fall out of date.
 //
@@ -240,7 +249,7 @@
 //
 //   #let launch = epic("launch")
 //   #launch("a")[Do a.]
-//   #launch("b", deps: ("a",))[Do b.]
+//   #launch("b", descends: ("a",))[Do b.]
 //
 // `epic(name)` returns a `#todo` VARIANT with the tag `epic-<name>` bound, so
 // membership in an epic is one more tag on the note and nothing else.
@@ -255,7 +264,7 @@
 //
 // AN EPIC IS A TAG, NOT A CONTAINMENT EDGE. It creates no parent/child
 // relationship and implies no dependency: todos are networked purely through
-// `deps:`, and two todos in one epic are unrelated until one names the other.
+// `descends:`, and two todos in one epic are unrelated until one names the other.
 // This is also why there is no `todo-parent` key anywhere in this package.
 //
 // The tag is namespaced `epic-<name>` per rookery's key convention, so it

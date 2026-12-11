@@ -52,7 +52,7 @@ nothing below is rendered specially.
 
 #todo(
   "note-onboarding", title: [Draft onboarding notes], priority: 2,
-  deps: ("legacy-import",),
+  descends: ("legacy-import",),
   tags: (slip-max-width: 18em),
 )[
   Meant to carry over the attendee list the old signup form kept, but that
@@ -78,7 +78,7 @@ nothing below is rendered specially.
 
 #todo(
   "audit-logs", title: [Audit the registration logs], priority: 3,
-  deps: ("kickoff",),
+  descends: ("kickoff",),
   tags: (slip-max-width: 24em),
 )[
   Check the registration system for duplicate or bounced signups before
@@ -87,7 +87,7 @@ nothing below is rendered specially.
 
 #todo(
   "collect-data", title: [Collect attendee dietary data], priority: 3,
-  deps: ("kickoff",),
+  descends: ("kickoff",),
   tags: (slip-max-width: 24em),
 )[
   A short form asking every attendee about allergies and preferences, closed
@@ -96,7 +96,7 @@ nothing below is rendered specially.
 
 #todo(
   "review-budget", title: [Review the catering budget], priority: 1,
-  deps: ("kickoff",),
+  descends: ("kickoff",),
   tags: (slip-max-width: 24em),
 )[
   Last year's per-head catering cost, checked against this year's quote
@@ -105,7 +105,7 @@ nothing below is rendered specially.
 
 #todo(
   "draft-notes", title: [Draft the welcome notes],
-  deps: ("kickoff",),
+  descends: ("kickoff",),
   tags: (slip-max-width: 24em),
 )[
   A page handed out at check-in: schedule, wifi password, where the bathrooms
@@ -116,7 +116,7 @@ nothing below is rendered specially.
 
 #todo(
   "compile-summary", title: [Compile the attendee summary], priority: 3,
-  deps: ("collect-data", "draft-notes"),
+  descends: ("collect-data", "draft-notes"),
   tags: (slip-max-width: 24em),
 )[
   One page combining the dietary form's results with whatever the welcome
@@ -126,7 +126,7 @@ nothing below is rendered specially.
 
 #todo(
   "merge-results", title: [Merge the audit and dietary results], priority: 2,
-  deps: ("audit-logs", "collect-data"),
+  descends: ("audit-logs", "collect-data"),
   tags: (slip-max-width: 24em),
 )[
   One clean roster: the audited registration list joined against who
@@ -135,7 +135,7 @@ nothing below is rendered specially.
 
 #todo(
   "publish-report", title: [Publish the budget report], priority: 2,
-  deps: ("review-budget", "draft-notes"),
+  descends: ("review-budget", "draft-notes"),
   tags: (slip-max-width: 24em),
 )[
   The reviewed catering budget, written up alongside the welcome notes'
@@ -144,7 +144,7 @@ nothing below is rendered specially.
 
 #todo(
   "ship-final", title: [Ship the retreat pack], priority: 4,
-  deps: ("merge-results", "publish-report"),
+  descends: ("merge-results", "publish-report"),
   tags: (slip-max-width: 45%),
 )[
   The roster and the budget report, bundled into one pack and sent to the
@@ -153,7 +153,7 @@ nothing below is rendered specially.
 
 #todo(
   "sign-off", title: [Sign off the retreat plan], priority: 2,
-  deps: ("compile-summary", "publish-report"),
+  descends: ("compile-summary", "publish-report"),
   tags: (slip-max-width: 45%),
 )[
   A last read of the attendee summary against the budget report before

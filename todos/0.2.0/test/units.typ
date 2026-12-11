@@ -30,9 +30,7 @@
 // Flat means the value is `none`, which is what makes it render as a pill.
 #assert.eq(todo-tags(priority: 1).at("todo-p1"), none)
 
-// VALUED keys carry data and render no pill, but their KEY is still present,
-// so `#window(tagged: "todo-deps")` still finds them.
-#assert.eq(todo-tags(deps: ("a", "b")).at("todo-deps"), ("a", "b"))
+// VALUED keys carry data and render no pill, but their KEY is still present.
 #assert.eq(todo-tags(metadata: (estimate: 30)).at("todo-metadata"), (estimate: 30))
 
 // `closed` on `todo-tags` is a BOOL, and it is DERIVED: `#todo` passes
@@ -45,17 +43,8 @@
 #assert.eq(todo-tags(closed: false).keys(), ("todo",))
 
 
-// EMPTY MEANS ABSENT for the valued keys — no meaningless class, no key that
-// reads as "has dependencies, namely none".
-#assert.eq(todo-tags(deps: ()).keys(), ("todo",))
+// EMPTY MEANS ABSENT for the valued keys — no meaningless class.
 #assert.eq(todo-tags(metadata: (:)).keys(), ("todo",))
-
-// Deps are normalized through the injected normalizer, so a full id and a bare
-// name land on the same string.
-#assert.eq(
-  todo-tags(deps: ("idea:a", "b"), norm: n => n.split(":").last()).at("todo-deps"),
-  ("a", "b"),
-)
 
 // LABELS ARE PLAIN, UNNAMESPACED rookery tags — not a parameter of ours.
 #assert.eq(todo-tags(tags: ("phd", "urgent")).keys(), ("todo", "phd", "urgent"))
@@ -63,7 +52,6 @@
 // The caller's own tags merge LAST and win outright on a collision, with no
 // deep merge. MEASURED: typst dictionary `+` is right-wins.
 #assert.eq(todo-tags(priority: 1, tags: ("todo-p1": "mine")).at("todo-p1"), "mine")
-#assert.eq(todo-tags(deps: ("a",), tags: ("todo-deps": ("z",))).at("todo-deps"), ("z",))
 
 // ---- readers — decode, never store twice ----------------------------------
 #assert.eq(is-todo(todo-tags()), true)
@@ -95,8 +83,6 @@
 #assert.eq(type-of(todo-tags(kind: "feature")), "feature")
 #assert.eq(type-of(todo-tags()), none)
 
-#assert.eq(deps-of(todo-tags(deps: ("a",))), ("a",))
-#assert.eq(deps-of(todo-tags()), ())
 #assert.eq(metadata-of(todo-tags()), (:))
 
 // THE LOG ALONE decides. The flat marker is an index into it, not a second
@@ -155,11 +141,11 @@
 //
 // Hand-built rows rather than a rookery registry: `todo-graph(rows: ..)` takes
 // an injected corpus precisely so the graph logic can be tested without a
-// document. The fields it reads are `name`, `deps`, `closed` and `tags-dict`.
+// document. The fields it reads are `name`, `descends`, `closed` and `tags-dict`.
 
-#let row(name, deps: (), closed: false, tags: (:)) = (
+#let row(name, descends: (), closed: false, tags: (:)) = (
   name: name,
-  deps: deps,
+  descends: descends,
   closed: closed,
   tags-dict: tags,
 )
@@ -167,53 +153,53 @@
 #let g(..rows) = todo-graph(rows: rows.pos())
 
 // Edges run FROM a todo TO what it depends on.
-#let simple = g(row("a"), row("b", deps: ("a",)))
+#let simple = g(row("a"), row("b", descends: ("a",)))
 #assert.eq(simple.edges, (("b", "a"),))
 #assert.eq(simple.unresolved, ())
 #assert.eq(simple.nodes.keys().sorted(), ("a", "b"))
 
 // A DANGLING dep is collected, not fatal — a description of a graph that dies
 // on the first typo is useless.
-#let dangling = g(row("a", deps: ("nope",)))
+#let dangling = g(row("a", descends: ("nope",)))
 #assert.eq(dangling.edges, ())
 #assert.eq(dangling.unresolved, (("a", "nope"),))
 
 // ---- find-cycle ------------------------------------------------------------
 #assert.eq(find-cycle(simple), ())
 // A three-node chain is still acyclic.
-#assert.eq(find-cycle(g(row("a"), row("b", deps: ("a",)), row("c", deps: ("b",)))), ())
+#assert.eq(find-cycle(g(row("a"), row("b", descends: ("a",)), row("c", descends: ("b",)))), ())
 // A diamond is acyclic too — this is the case a naive visited-set walk calls a
 // cycle, which is why the walk colours grey/black rather than just "seen".
 #assert.eq(
   find-cycle(g(
     row("a"),
-    row("b", deps: ("a",)),
-    row("c", deps: ("a",)),
-    row("d", deps: ("b", "c")),
+    row("b", descends: ("a",)),
+    row("c", descends: ("a",)),
+    row("d", descends: ("b", "c")),
   )),
   (),
 )
 // A two-node loop, and the path names the actual loop.
-#let two = find-cycle(g(row("c", deps: ("d",)), row("d", deps: ("c",))))
+#let two = find-cycle(g(row("c", descends: ("d",)), row("d", descends: ("c",))))
 #assert(two.len() == 3, message: "expected a 3-element cycle path, got " + repr(two))
 #assert.eq(two.first(), two.last())
 // A self-dependency is a cycle.
-#assert.eq(find-cycle(g(row("s", deps: ("s",)))), ("s", "s"))
+#assert.eq(find-cycle(g(row("s", descends: ("s",)))), ("s", "s"))
 
 // ---- is-blocked / blockers-of ---------------------------------------------
-#let chain = g(row("a"), row("b", deps: ("a",)))
+#let chain = g(row("a"), row("b", descends: ("a",)))
 #assert.eq(is-blocked(chain.nodes.at("b"), chain), true)
 #assert.eq(is-blocked(chain.nodes.at("a"), chain), false)
 #assert.eq(blockers-of(chain.nodes.at("b"), chain), ("a",))
 
 // Closing the dependency unblocks the dependent.
-#let settled = g(row("a", closed: true), row("b", deps: ("a",)))
+#let settled = g(row("a", closed: true), row("b", descends: ("a",)))
 #assert.eq(is-blocked(settled.nodes.at("b"), settled), false)
 #assert.eq(blockers-of(settled.nodes.at("b"), settled), ())
 
 // An UNRESOLVED dep does not block: it names nothing, so it can never close,
 // and treating it as a blocker would wedge a todo forever on a typo.
-#let ghost = g(row("a", deps: ("nope",)))
+#let ghost = g(row("a", descends: ("nope",)))
 #assert.eq(is-blocked(ghost.nodes.at("a"), ghost), false)
 
 // ---- is-ready --------------------------------------------------------------
@@ -247,8 +233,8 @@
 
 #let g-slice = todo-graph(rows: (
   row("done", closed: true),
-  row("open-a", deps: ("done",)),
-  row("open-b", deps: ("open-a",)),
+  row("open-a", descends: ("done",)),
+  row("open-b", descends: ("open-a",)),
 ))
 
 // `closed: true` is the default and changes nothing: every row, every edge.
@@ -309,13 +295,13 @@
 
 // a: no deps. b, c: both depend on a. d: depends on both b and c. The
 // horizontal case: b and c share a layer.
-#let dag = g(row("a"), row("b", deps: ("a",)), row("c", deps: ("a",)), row("d", deps: ("b", "c")))
+#let dag = g(row("a"), row("b", descends: ("a",)), row("c", descends: ("a",)), row("d", descends: ("b", "c")))
 #assert.eq(layer-of(dag), (a: 0, b: 1, c: 1, d: 2))
 #assert.eq(layers(dag), ((dag.nodes.at("a"),), (dag.nodes.at("b"), dag.nodes.at("c")), (dag.nodes.at("d"),)))
 
 // LONGEST path, not shortest: `e` depends on both `a` and `b`, so it sits one
 // layer below `b`, not level with it.
-#let longest = g(row("a"), row("b", deps: ("a",)), row("e", deps: ("a", "b")))
+#let longest = g(row("a"), row("b", descends: ("a",)), row("e", descends: ("a", "b")))
 #assert.eq(layer-of(longest).at("e"), 2)
 
 // A dangling dep gets a layer anyway — `nope` contributes nothing, so `a`
@@ -324,8 +310,8 @@
 #assert.eq(layer-of(dangling).at("a"), 0)
 
 // Within a layer: priority descending, then name, unprioritised last.
-#let rowp(name, deps: (), priority: 0) = (
-  name: name, deps: deps, closed: false, tags-dict: (:), priority: priority,
+#let rowp(name, descends: (), priority: 0) = (
+  name: name, descends: descends, closed: false, tags-dict: (:), priority: priority,
 )
 #let tied = g(rowp("hi", priority: 3), rowp("lo", priority: 1), rowp("none-pri"))
 #assert.eq(layers(tied).at(0).map(r => r.name), ("hi", "lo", "none-pri"))
@@ -345,7 +331,7 @@
 
 // Depth-first and not layer by layer: `a`'s whole branch lands before the next
 // dependency-free todo, even though `z` shares `a`'s layer.
-#let two-roots = g(row("a"), row("z"), row("a2", deps: ("a",)))
+#let two-roots = g(row("a"), row("z"), row("a2", descends: ("a",)))
 #assert.eq(dfs-of(two-roots).order, (a: 0, a2: 1, z: 2))
 
 // `roots-together` is the only thing the two deck directions disagree about:
@@ -366,14 +352,14 @@
 // ---- _deps-order — `order: "deps"` -----------------------------------------
 
 #import "/src/table.typ": _deps-order
-#let drow(name, deps: (), priority: 0) = (
-  name: name, deps: deps, closed: false, tags-dict: (:), priority: priority,
+#let drow(name, descends: (), priority: 0) = (
+  name: name, descends: descends, closed: false, tags-dict: (:), priority: priority,
 )
 #let names-of(rs) = rs.map(r => r.name)
 
 // Derived priority: a P0 blocker of a P4 todo outranks an unrelated P3 root.
 #let dp = _deps-order((
-  drow("blocker"), drow("urgent", deps: ("blocker",), priority: 4), drow("other", priority: 3),
+  drow("blocker"), drow("urgent", descends: ("blocker",), priority: 4), drow("other", priority: 3),
 ))
 #assert.eq(names-of(dp), ("blocker", "urgent", "other"))
 #assert.eq(dp.map(r => r.depth), (0, 1, 0))
@@ -381,27 +367,27 @@
 
 // Two blockers: appears once, at depth 1 under the first visited.
 #let two = _deps-order((
-  drow("a"), drow("b"), drow("c", deps: ("a", "b")),
+  drow("a"), drow("b"), drow("c", descends: ("a", "b")),
 ))
 #assert.eq(names-of(two), ("a", "c", "b"))
 #assert.eq(two.map(r => r.depth), (0, 1, 0))
 
 // Three-deep chain: depths 0, 1, 2 in preorder.
 #let chain = _deps-order((
-  drow("z", deps: ("y",)), drow("y", deps: ("x",)), drow("x"),
+  drow("z", descends: ("y",)), drow("y", descends: ("x",)), drow("x"),
 ))
 #assert.eq(names-of(chain), ("x", "y", "z"))
 #assert.eq(chain.map(r => r.depth), (0, 1, 2))
 
 // Projected rows: `todo-table` passes "p4"-style strings (or none), not ints.
 #let proj = _deps-order((
-  drow("blocker", priority: none), drow("urgent", deps: ("blocker",), priority: "p4"),
+  drow("blocker", priority: none), drow("urgent", descends: ("blocker",), priority: "p4"),
   drow("aaa", priority: "p3"),
 ))
 #assert.eq(names-of(proj), ("blocker", "urgent", "aaa"))
 
 // A dep outside the row set leaves the row a root.
-#let outside = _deps-order((drow("a", deps: ("gone",)),))
+#let outside = _deps-order((drow("a", descends: ("gone",)),))
 #assert.eq(outside.map(r => r.depth), (0,))
 
 // ---- todo-slip-keys — the @rookery/slipshow key functions -----------------
@@ -415,14 +401,14 @@
 // and a group of one gets no row, so the whole deck stacks. `(dk.row)(..)`,
 // not `dk.row(..)`: Typst refuses to call a dictionary value with method
 // syntax, since a stored key could collide with a built-in method name.
-#let sk-chain = g(row("a"), row("b", deps: ("a",)))
+#let sk-chain = g(row("a"), row("b", descends: ("a",)))
 #let dk = todo-slip-keys(sk-chain)
 #assert.eq((dk.row)(reg("a")), none)
 #assert.eq((dk.row)(reg("b")), none)
 
 // Two todos released by the same parent share a row, which is the one thing
 // that spans horizontally whatever the direction.
-#let dkf = todo-slip-keys(g(row("a"), row("b", deps: ("a",)), row("c", deps: ("a",))))
+#let dkf = todo-slip-keys(g(row("a"), row("b", descends: ("a",)), row("c", descends: ("a",))))
 #assert.eq((dkf.row)(reg("a")), none)
 #assert.ne((dkf.row)(reg("b")), none)
 #assert.eq((dkf.row)(reg("b")), (dkf.row)(reg("c")))
@@ -443,7 +429,7 @@
 #let chain10 = g(..names10.enumerate().map(((i, n)) => if i == 0 {
   rowp(n)
 } else {
-  rowp(n, deps: (names10.at(i - 1),))
+  rowp(n, descends: (names10.at(i - 1),))
 }))
 #let dk10 = todo-slip-keys(chain10)
 #assert.eq(names10.sorted(key: n => (dk10.order)(reg(n))), names10)
@@ -462,7 +448,7 @@
 #let classes = g(
   row("done", closed: true),
   row("open-dep"),
-  row("blocked", deps: ("open-dep",)),
+  row("blocked", descends: ("open-dep",)),
   row("ready"),
   row("deferred", tags: timeline-tags(scheduled: d(2026, 12, 1))),
 )
@@ -480,10 +466,10 @@
   row("open-dep"),
   row("other-dep"),
   row("shut", closed: true),
-  row("waiting", deps: ("open-dep",)),
-  row("satisfied", deps: ("shut",)),
-  row("dangling", deps: ("nowhere",)),
-  row("two-deps", deps: ("other-dep", "open-dep")),
+  row("waiting", descends: ("open-dep",)),
+  row("satisfied", descends: ("shut",)),
+  row("dangling", descends: ("nowhere",)),
+  row("two-deps", descends: ("other-dep", "open-dep")),
 )
 #let dke = todo-slip-keys(edg)
 #assert.eq((dke.edges)(reg("waiting")), ("open-dep",))
@@ -496,7 +482,7 @@
 // the same reason `is-blocked` does not let one block a todo.
 #assert.eq((dke.edges)(reg("dangling")), ())
 
-// Two open deps come back in `deps` order, not sorted.
+// Two open deps come back in `descends` order, not sorted.
 #assert.eq((dke.edges)(reg("two-deps")), ("other-dep", "open-dep"))
 
 // A registry row absent from `graph.nodes` — a slip that is not a todo —

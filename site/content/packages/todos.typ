@@ -24,7 +24,7 @@
   /* Priorities run the way birds' do, a higher number being more important with
      no ceiling, so escalating something never means renumbering everything
      below it. */
-  #todo("parse", title: [Parse it], priority: 9, type: "bug", deps: ("fetch",))[..]
+  #todo("parse", title: [Parse it], priority: 9, type: "bug", descends: ("fetch",))[..]
 
   /* parse waits on fetch, fetch is closed, so parse is what surfaces here.
      Every view needing a now takes today: explicitly and panics without one. */
@@ -35,12 +35,12 @@
   == Grouping todos into an epic
 
   An epic is a tag with a constructor bound to it rather than a container.
-  Two todos in one epic stay unrelated until one names the other in `deps:`, as the epic groups them without ordering them.
+  Two todos in one epic stay unrelated until one names the other in `descends:`, as the epic groups them without ordering them.
 
   ```typ
   #let launch = epic("launch")
   #launch("plan", priority: 5)[Kick-off.]
-  #launch("post", deps: ("plan",))[Follows the plan.]
+  #launch("post", descends: ("plan",))[Follows the plan.]
   ```
 
   == A todo in full
@@ -56,7 +56,7 @@
     [`type`], [`none`], [One of `task`, `bug`, `feature`, `epic`, `chore`, `docs` or `question`, adopted from `br` so that a reader coming from beads meets the same words. Anything else is refused.],
     [`status`], [`none`], [`"in-progress"`, `"deferred"` or `"draft"`. A closed todo is written with `done:` and a blocked one is derived, so neither is a status.],
     [`active`], [`false`], [The shorthand for `status: "in-progress"`.],
-    [`deps`], [`()`], [The names of the todos this one waits on. See "Dependencies" below.],
+    [`descends`], [`()`], [The names of the todos this one comes after, and waits on. It is core's ordering relation, passed through to `#idea`. See "Dependencies" below.],
     [`tags`], [`none`], [Plain rookery tags, which are the todo's labels. They are not namespaced, so they keep filtering and theming like any other tag.],
     [`metadata`], [`(:)`], [A dictionary for what a todo carries that nothing here reads: an estimate, an assignee, a close reason. It is stored as the valued `todo-metadata` tag and reaches `filter:` callbacks and the JSON export.],
     [`scheduled`, `deadline`], [`none`], [Dates, taken from `@rookery/timeline`, which `#todo` is built on.],
@@ -114,14 +114,17 @@
 
   == Dependencies
 
-  A todo names what it waits on in `deps:`, and that is the only edge there is.
+  A todo names what it comes after in `descends:`, and that is the only edge there is that blocks.
+  It is core's ordering relation, which `#todo` passes straight through to `#idea`, so it takes one name or an array.
+  `from:` (lineage) is also accepted on `#todo` and goes to core in the same way, but it never blocks.
+  The old `deps:` argument is gone, and passing it panics with a pointer to `descends:`.
   There is no parent key and no containment tree: an epic is a tag, and two todos in the same epic are unrelated until one names the other.
 
   ```typ
-  #todo("docs", deps: ("ship",))[Write the user guide.]
+  #todo("docs", descends: ("ship",))[Write the user guide.]
   ```
 
-  A todo with dependencies opens with a one-row `Blocked by` record linking to each blocker, in the same two-column shape `@rookery/meetings` gives its `with:` record.
+  A todo that descends from others opens with a one-row `Blocked by` record linking to each blocker, in the same two-column shape `@rookery/meetings` gives its `with:` record.
   It lists only blockers that are open and resolvable, so a closed dependency and a dangling one (a name nothing mints) leave the record absent and not empty.
   It appears on the note's own page and inside a `#window` of it, and only on HTML and EPUB.
   Restyle it with `--todo-fields-gutter`, `--todo-fields-line` and `--todo-fields-gap`; the gutter falls back to `--timeline-gutter`, so setting that one property lines it up with a meeting's record.
@@ -135,16 +138,16 @@
     [`blockers-of(row, graph)`], [The dependencies that exist and are not closed.],
     [`is-blocked(row, graph)`], [Whether `blockers-of` is non-empty. A dangling dependency can never close, so it never blocks.],
     [`is-ready(row, graph, today:)`], [Open, unblocked, and not deferred past `today`. A `scheduled` date in the future defers a todo; no `scheduled` entry defers nothing.],
-    [`todos()`], [Every todo as a row, with `priority`, `kind`, `status`, `closed`, `closed-on`, `deps` and `metadata` already read.],
+    [`todos()`], [Every todo as a row, with `priority`, `kind`, `status`, `closed`, `closed-on`, `descends` and `metadata` already read.],
   )
 
   Blocked, ready and stale are never stored as tags.
-  They are questions about the graph and the calendar as they stand now, and a tag would drift out of step with the deps and dates that define it without anything reporting the drift.
+  They are questions about the graph and the calendar as they stand now, and a tag would drift out of step with the `descends` and dates that define it without anything reporting the drift.
 
-  A cycle is a build error, but it cannot be caught where you write the `#todo`, because `deps: ("b",)` is legal before `b` exists.
+  A cycle is a build error, but it cannot be caught where you write the `#todo`, because `descends: ("b",)` is legal before `b` exists.
   The graph only exists once the registry is final, so every view runs the cycle check before it renders and panics with the full path: `dependency cycle: c -> d -> c`.
   A todo something else depends on should be named.
-  An unnamed `#todo[..]` takes a sequence id, and that number shifts when a note is inserted earlier in the file while a `deps` entry naming it stays put.
+  An unnamed `#todo[..]` takes a sequence id, and that number shifts when a note is inserted earlier in the file while a `descends` entry naming it stays put.
 
   == The views
 
@@ -194,7 +197,7 @@
 
   `#todo-graph-view(today:, closed: true)` draws the dependency graph as an SVG, client-side, from a JSON payload.
   The drawing reads top-down, unblocked work on the top row, so an arrow means "unblocks" and not "depends on".
-  That reverses the direction `deps:` points in, and only in the picture.
+  That reverses the direction `descends:` points in, and only in the picture.
   With JavaScript off, the linked list beside the payload stays in place.
 
   `closed: false` draws open todos only, which paired with that top row is exactly the ready work.
@@ -385,7 +388,7 @@
     [`edges:`], [`blockers-of`, so a blocked slide is fed by a curve from each open blocker.],
   )
 
-  `edges:` is `blockers-of` and not `deps`, which means a satisfied dependency and a dangling one draw nothing.
+  `edges:` is `blockers-of` and not `descends`, which means a satisfied dependency and a dangling one draw nothing.
   Every curve therefore starts at an open todo, green to red where the blocker is ready and red to red where it is blocked itself.
   Your own `row:`, `order:`, `class:` or `edges:` wins outright.
   A slide that is not a todo gets none of the four and sorts last, so a classed non-todo slide in a todo deck needs its own `class:`, or it loses its `slip-class`.
@@ -409,14 +412,14 @@
     table.header([Key], [Value]),
 
     [`id`], [Rookery's full id, such as `idea:65`.],
-    [`name`], [The short name `deps:` refers to.],
+    [`name`], [The short name `descends:` refers to.],
     [`title`], [Flattened plain text.],
     [`closed`], [A boolean, always present.],
     [`priority`], [An integer, omitted when unprioritised.],
     [`type`], [Omitted when none.],
     [`status`], [`"open"`, `"in-progress"`, `"deferred"`, `"draft"` or `"closed"`.],
     [`closed-on`], [ISO `YYYY-MM-DD`, omitted when open.],
-    [`deps`], [An array of names, omitted when empty.],
+    [`descends`], [An array of names, omitted when empty.],
     [`tags`], [An array of tag names, omitted when untagged.],
     [`metadata`], [Scalar entries only, omitted when empty. A value that is not a plain scalar is dropped and not forced into JSON.],
     [`created`], [ISO `YYYY-MM-DD`, omitted when undated.],
@@ -453,7 +456,6 @@
     [`priority-of(t)`], [The priority as an integer; `0` when unprioritised.],
     [`type-of(t)`], [The todo's type, or `none`.],
     [`status-of(t)`], [`"closed"`, `"in-progress"`, `"deferred"`, `"draft"` or `"open"`.],
-    [`deps-of(t)`], [The dependency names; `()` when there are none.],
     [`metadata-of(t)`], [The metadata dictionary; `(:)` when there is none.],
     [`epic-of(t)`], [The name of the epic the todo belongs to, or `none`.],
   )

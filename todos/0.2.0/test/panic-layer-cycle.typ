@@ -1,4 +1,4 @@
 #import "/src/lib.typ": todo-graph, layer-of
 
-#let row(name, deps: ()) = (name: name, deps: deps, closed: false, tags-dict: (:))
-#layer-of(todo-graph(rows: (row("c", deps: ("d",)), row("d", deps: ("c",)))))
+#let row(name, descends: ()) = (name: name, descends: descends, closed: false, tags-dict: (:))
+#layer-of(todo-graph(rows: (row("c", descends: ("d",)), row("d", descends: ("c",)))))
