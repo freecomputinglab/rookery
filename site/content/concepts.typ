@@ -87,11 +87,11 @@
 
   #concept("footnotes", title: [Footnotes])[
     A footnote belongs to the idea in which you write it, just as @idea:citations[citations] do.
-    So that rookery can track them correctly, you need to use the `footnote` function imported from rookery in ideas, rather than the Typst native function.
-    (Using Typst's own `#footnote` will cause a compilation error.)
+    Write footnotes with Typst's ordinary `#footnote`.
+    Rookery claims every one you write in an idea's body, so there is nothing to import.
 
     ```typ
-    #import "@rookery/core:0.2.0": idea, footnote
+    #import "@rookery/core:0.2.0": idea
     #idea("etal")[
       A claim#footnote[The evidence.] worth qualifying.
     ]
@@ -105,6 +105,7 @@
     On a standalone page, footnotes appear before the @idea:idea[context and backlinks listings].
 
     A footnote written outside an idea's context proxies the #link("https://typst.app/docs/reference/model/footnote/")[native Typst function] so that it behaves normally.
+    A footnote produced at layout time, inside a `context` block or by a show rule, is not claimed by the idea and lands in the page's endnotes.
 
     What you write _inside_ a footnote belongs to the idea as well, and not to the footnote.
     A @idea:citations[citation] in a footnote is claimed by the surrounding idea and listed in its References,#footnote[As this one is @maedje2022typst. Look for it in this idea's References block below, rather than in the footnote itself.] and a @idea:windows[window] or an `@idea:` reference in a footnote registers its backlink exactly as it would in the idea's own prose.
@@ -124,6 +125,11 @@
     ```
 
     You must use `bytes(read(...))` rather than a path to pass a reference file, but rookery bibliographies otherwise work the same as #link("https://typst.app/docs/reference/model/bibliography/")[Typst bibliographies].
+
+    A note-style bibliography, such as `"chicago-notes"`, `"chicago-shortened-notes"`, `"chicago-fullnotes"`, `"turabian-fullnote-8"` or `"modern-humanities-research-association"`, turns each citation into a footnote of its idea.
+    The footnote holds the work's full reference in bibliography form.
+    It shows wherever that idea's footnotes show, including the right margin when you set `footnotes: "horizontal"`.
+    A custom note-class `.csl` file opts in with `citations: "notes"`.
 
     Once a rookery is configured with a bibliography, you can cite as you naturally would in Typst @maedje2022typst.
     Bibliographies will appear at the bottom of every idea with a citation under a 'References' heading.
