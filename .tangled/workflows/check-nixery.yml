@@ -36,8 +36,7 @@ when:
 engine: nixery
 
 # curl, xz and unzip are for the pinned Typst and rheo downloads below;
-# poppler-utils is for pdftotext; chromium is for the demos' headless geom.sh
-# measurements. The rest mirror flake.nix's devShell.
+# poppler-utils is for pdftotext. The rest mirror flake.nix's devShell.
 dependencies:
   nixpkgs:
     - cacert
@@ -46,7 +45,6 @@ dependencies:
     - pnpm
     - python3
     - poppler-utils
-    - chromium
 
 environment:
   npm_config_manage_package_manager_versions: "false"
@@ -352,7 +350,9 @@ steps:
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
       export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      cd "$CORE_DIR/demo/sidenotes" && just check
+      # check.sh only: geom.sh measures layout in headless Chromium, which depends
+      # on the fonts installed, so it runs locally (`just geom`) with the browser suites.
+      cd "$CORE_DIR/demo/sidenotes" && just clean build && ./check.sh
 
   - name: core notes demo compiles and asserts
     command: |
