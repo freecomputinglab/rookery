@@ -1,6 +1,6 @@
 # site/ — rookery.ohrg.org
 
-The documentation site for [`@rookery/core`](https://github.com/freecomputinglab/rookery),
+The documentation site for [`@rookery/core`](https://tangled.org/fcl.ohrg.org/rookery),
 built with [Rheo](https://rheo.ohrg.org) — and written with rookery. It deploys to
 rookery.ohrg.org from this directory (Cloudflare Pages, `wrangler.toml`).
 
@@ -13,13 +13,6 @@ just watch   # live-rebuild and open
 just build   # one-shot HTML into build/html/
 ```
 
-Note that `rheo.toml`'s `[packages.rookery]` table pins `@rookery/core` to a remote
-repository and branch.
-So as not to be affected by breakages in development, set it to releases:
-
-```toml
-[packages.rookery]
-releases = "freecomputinglab/rookery"
-```
+The site builds against the packages in this checkout (`path = ".."` in `rheo.toml`).
 
 

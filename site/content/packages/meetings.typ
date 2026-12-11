@@ -3,7 +3,7 @@
   date: datetime(year: 2026, month: 8, day: 20),
 )
 
-#idea(<rookery-meetings>, tag: "alpha-package", title: [`@rookery/meetings`])[
+#idea(<rookery-meetings>, tag: "package", title: [`@rookery/meetings`])[
   Mints a meeting as an idea, recording who was in the room, when it happened, and what was said.
 
   A meeting names the people it was with by pointing at the ideas that already stand for them, so the record and the person are the same kind of thing.

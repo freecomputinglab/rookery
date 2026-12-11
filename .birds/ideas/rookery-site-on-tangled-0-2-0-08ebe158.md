@@ -7,7 +7,8 @@ priority: 3
 labels:
 - site-0-2-0
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-11T11:38:05+01:00
 ---
 # Presents rookery's packages as released 0.2.0 on Tangled, without the alpha warnings
 

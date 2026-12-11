@@ -23,10 +23,10 @@
 
   ```toml
   [packages.rookery]
-  releases = "freecomputinglab/rookery"
+  releases = "fcl.ohrg.org/rookery"
   ```
 
-  This allows Rheo to discover the rookery packages.
+  This allows Rheo to discover the rookery packages, and needs Rheo 0.7.0 or newer.
   Rheo has a built-in development server which will incrementally update your browser as you edit source files:
 
   ```bash

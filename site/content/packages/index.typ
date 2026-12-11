@@ -3,19 +3,11 @@
   date: datetime(year: 2026, month: 8, day: 20),
 )
 
-#idea(<alpha-packages>)[
+#idea(<packages>)[
 
-  The following packages are alpha software, and thus subject to API breakages, bugs, and unlikely behavior.
-  *Use them at your own risk!*
+  These are the extension packages built on `@rookery/core`, each released on its own at 0.2.0.
+  One line in `rheo.toml` selects them all: the `[packages.rookery]` table from @idea:getting-started[getting started].
 
-  In order to take this risk, you need to update your Rheo project to use rookery's `dev` branch:
-
-  ```toml
-  [packages.rookery]
-  repo = "https://github.com/freecomputinglab/rookery"
-  branch = "dev"
-  ```
-
-  #window(tagged: "alpha-package", limit: 1)
+  #window(tagged: "package")
 ]
 

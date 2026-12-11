@@ -3,7 +3,7 @@
   date: datetime(year: 2026, month: 8, day: 20),
 )
 
-#idea(<rookery-slipshow>, tag: "alpha-package", title: [`@rookery/slipshow`])[
+#idea(<rookery-slipshow>, tag: "package", title: [`@rookery/slipshow`])[
   Renders a set of ideas as an endlessly scrolling presentation, with a camera that moves between slips rather than cutting from one slide to the next.
 
   A slip is an idea, so a deck is a query over ideas.

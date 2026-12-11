@@ -17,7 +17,7 @@
   When rookeries are compiled with #link("https://rheo.ohrg.org")[Rheo], every idea can be rendered as a webpage, a PDF, or an EPUB, at any time.
   This is true also for _collections_ of ideas, ranging from a set of ideas with the same @idea:tags[tags] to your entire rookery.
 
-  One use case for rookery is searchable documentation sites, just like this site, which is (yep, you betcha!) #link("https://github.com/freecomputinglab/rookery.ohrg.org")[itself a rookery].
+  One use case for rookery is searchable documentation sites, just like this site, which is (yep, you betcha!) #link("https://tangled.org/fcl.ohrg.org/rookery/tree/main/site")[itself a rookery].
   It can also be used as a Typst alternative for #link("https://maths.ohrg.org/")[an organization site], #link("https://www.ohrg.org/")[a blog], or a #link("https://weeknotes.ohrg.org/")[research journal].
   More generally, rookery allows you to structure content in such a way that it is interlinked, easy to grow over time, and capable of being viewed in multiple different orders.
   It thus also makes a good basis for context engineering workflows and LLM-assisted development.
