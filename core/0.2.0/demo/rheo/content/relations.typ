@@ -70,3 +70,15 @@ A transcluded window of the same note:
 #idea(<frankfurt-school>, title: [The Frankfurt School])[
   Critical theory: reason turned against its own instrumental uses.
 ]
+
+// `descends:` — the ORDERING relation: this idea comes after the ones it
+// names. `from:` above is lineage only; the two are independent. Both
+// tolerate a target that names no idea.
+#idea(<descends-later>, title: [Descends Later],
+  descends: <descends-earlier>, from: <not-yet-written>)[
+  Waits on the earlier idea.
+]
+
+#idea(<descends-earlier>, title: [Descends Earlier])[
+  Comes first.
+]

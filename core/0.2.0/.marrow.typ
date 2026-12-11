@@ -89,7 +89,7 @@
 // any package) sourcing `ideas(tags:, match:)` straight into feeds's
 // `items()` is the primary one; this exists for what that route cannot
 // reach, e.g. a hand-authored page syndicating itself.
-#import "@rookery/core:0.2.0": _registry-final, _reg-final, _note-page, _pfx, _dir, _c, _index-page, _standalone-pages, ideas, _head, _permalink, _permalink-tab, _themed, _tags-color-rules, _handle-title, _page-links, _page-tag-selectors, _page-href, _body-at, _footnoted, _refs-block, _own-cited-keys, _window-depth, _idea-page-template, _syndicate, _display-context, _display-backlinks, _display-parents, _display-children, _display-title, _show-parent-tag, _show-child-tag, _display-final, _page-titles, _plain, _visible-tags, _tags-attr, window, hyperlink, _ref-text, _ref-text-live, _rec-label, _assert-unique-names, _dup-warning-content, _tag-pred, _footnote-mode, _citation-mode, _margin-cite, _bind, _idea-ligaments, _LIG-IDEA, _LIG-IDEA-BODY, _LIG-TAG, _LIG-IDEAS, _LIG-PAGE-LINKS, _LIG-OUTLINE, _outline-live-by-page, _attach, _page-links-live, _norm-tags, _excluded-ids, _fn-block
+#import "@rookery/core:0.2.0": _registry-final, _reg-final, _note-page, _pfx, _dir, _c, _index-page, _standalone-pages, ideas, _head, _permalink, _permalink-tab, _themed, _tags-color-rules, _handle-title, _page-links, _page-tag-selectors, _page-href, _body-at, _footnoted, _refs-block, _own-cited-keys, _window-depth, _idea-page-template, _syndicate, _display-context, _display-backlinks, _display-parents, _display-children, _display-ancestors, _display-descendants, _display-title, _assert-no-descends-cycle, _show-parent-tag, _show-child-tag, _display-final, _page-titles, _plain, _visible-tags, _tags-attr, window, hyperlink, _ref-text, _ref-text-live, _rec-label, _assert-unique-names, _dup-warning-content, _tag-pred, _footnote-mode, _citation-mode, _margin-cite, _bind, _idea-ligaments, _LIG-IDEA, _LIG-IDEA-BODY, _LIG-TAG, _LIG-IDEAS, _LIG-PAGE-LINKS, _LIG-OUTLINE, _outline-live-by-page, _attach, _page-links-live, _norm-tags, _excluded-ids, _fn-block
 
 #context {
   // Two notes sharing a name, checked once here at bundle root rather than
@@ -115,6 +115,8 @@
   let display-backlinks = _display-backlinks.final()
   let display-parents = _display-parents.final()
   let display-children = _display-children.final()
+  let display-ancestors = _display-ancestors.final()
+  let display-descendants = _display-descendants.final()
   let display-title = _display-title.final()
   let show-parent-tag = _show-parent-tag.final()
   let show-child-tag = _show-child-tag.final()
@@ -239,29 +241,39 @@
 
   // NOTE produced-from: the inverse of every note's recorded `from`, exactly
   // as `backlinks` above inverts `links`. A separate map, not merged into
-  // `backlinks` — a `from` antagonism is not an ordinary outbound link, and
-  // nothing renders this yet.
+  // `backlinks` — a `from` antagonism is not an ordinary outbound link.
   //
-  // THE MISSING/EXCLUDED CHECK LIVES HERE, not inside `#idea`'s own
-  // registration — the registry is genuinely final at this bundle-root
-  // pass, so checking it here costs nothing a note's own registration would
-  // otherwise pay in convergence (see `resolved-from`'s banner, idea.typ).
-  // EXCLUDED IS NOT MISSING, the same distinction `#hyperlink` draws through
-  // `_excluded-ids`: a `from` target dropped from this build by its own
-  // `exclude-tags` is silently absent, not a panic — a genuine typo still
-  // panics.
-  let excluded = _excluded-ids.final()
+  // A TARGET THAT NAMES NO NOTE IS SKIPPED, whether it is missing or was
+  // dropped from this build by its own `exclude-tags`: `from` is lineage
+  // only, and a note may name work not yet written. The check lives here,
+  // not inside `#idea`'s own registration — the registry is genuinely final
+  // at this bundle-root pass, so it costs nothing a note's own registration
+  // would otherwise pay in convergence (see `resolved-from`'s banner,
+  // idea.typ).
   let produced-from = (:)
   for (src, rec) in merged.pairs() {
     for parent in rec.at("from", default: ()) {
-      if parent not in merged {
-        if parent in excluded { continue }
-        panic("@rookery/core: #idea's `from` names unknown note '" + parent + "'")
-      }
+      if parent not in merged { continue }
       let seen = produced-from.at(parent, default: ())
       if src not in seen { produced-from.insert(parent, seen + (src,)) }
     }
   }
+
+  // NOTE descended-by: the inverse of every note's recorded `descends`, the
+  // ORDERING relation (`from` is lineage only). Built exactly like
+  // `produced-from`: a target naming no note contributes no edge.
+  let descended-by = (:)
+  for (src, rec) in merged.pairs() {
+    for anc in rec.at("descends", default: ()) {
+      if anc not in merged { continue }
+      let seen = descended-by.at(anc, default: ())
+      if src not in seen { descended-by.insert(anc, seen + (src,)) }
+    }
+  }
+  // CYCLE CHECK, over `descends` alone (`from` cycles stay unchecked): panics
+  // naming the ids on a cycle. The walk is `_assert-no-descends-cycle`
+  // (pure.typ), where the panic test can reach it without a rheo build.
+  _assert-no-descends-cycle(merged)
 
   // PAGE backlinks: pages that link to a note in their own right, rather than
   // through a note they contain. Each page appears ONCE per note however many
@@ -673,6 +685,14 @@
           let v = rec.at("display", default: (:)).at("children", default: auto)
           if v == auto { display-children } else { v }
         }
+        let use-ancestors = {
+          let v = rec.at("display", default: (:)).at("ancestors", default: auto)
+          if v == auto { display-ancestors } else { v }
+        }
+        let use-descendants = {
+          let v = rec.at("display", default: (:)).at("descendants", default: auto)
+          if v == auto { display-descendants } else { v }
+        }
 
         // Both parts are the SAME shape — a titled section, heading first —
         // so the stylesheet can treat them as one thing and lay them out
@@ -763,13 +783,24 @@
         // read straight off this note's record. Children answers the inverse
         // — "what was produced out of this" — from `produced-from`, built
         // above next to `backlinks`.
-        let parents = if not use-parents { () } else { rec.at("from", default: ()) }
+        let parents = if not use-parents { () } else { rec.at("from", default: ()).filter(p => p in merged) }
         let children = if not use-children { () } else { produced-from.at(id, default: ()) }
         // One id per group, kept in its first (highest) group: a note that is
         // both a parent and an ordinary backlink (its body also links here in
         // prose) is listed once, as a parent — `from:` is the more specific
         // claim about the relationship.
+        // `descends:` is the ordering relation and is listed after Parents and
+        // Children, with Ancestors read off this record and Descendants off
+        // `descended-by`. De-duplicated the same way: first group wins.
+        let ancestors = if not use-ancestors { () } else {
+          rec.at("descends", default: ()).filter(a => a in merged)
+        }
+        let descendants = if not use-descendants { () } else { descended-by.at(id, default: ()) }
         let marked = parents + children.filter(c => c not in parents)
+        let marked = marked + ancestors.filter(a => a not in marked)
+        let marked = marked + descendants.filter(d => d not in marked)
+        let ancestors = ancestors.filter(a => a not in parents and a not in children)
+        let descendants = descendants.filter(d => d not in parents and d not in children and d not in ancestors)
         // `use-backlinks` gates ONLY the ordinary, unmarked half of this
         // section — a parent or child still appears with `display-backlinks:
         // false`, because that flag answers "does this note's body get
@@ -779,14 +810,16 @@
 
         let relation-window(bare-id, role) = window(
           (bare-id,), folded: true, unfurl: 1,
-          relation: if (role == "parent" and show-parent-tag) or (role == "child" and show-child-tag) { role } else { none },
+          relation: if (role == "parent" and show-parent-tag) or (role == "child" and show-child-tag) or (role == "ancestor" and show-parent-tag) or (role == "descendant" and show-child-tag) { role } else { none },
         )
 
         let backlinks-part = if (
-          parents.len() == 0 and children.len() == 0 and plain-back.len() == 0 and gated-back-pages.len() == 0
+          parents.len() == 0 and children.len() == 0 and ancestors.len() == 0 and descendants.len() == 0 and plain-back.len() == 0 and gated-back-pages.len() == 0
         ) { [] } else {
           let parent-rows = parents.map(p => relation-window(p.trim(_pfx(), at: start), "parent")).join()
           let child-rows = children.map(c => relation-window(c.trim(_pfx(), at: start), "child")).join()
+          let ancestor-rows = ancestors.map(a => relation-window(a.trim(_pfx(), at: start), "ancestor")).join()
+          let descendant-rows = descendants.map(d => relation-window(d.trim(_pfx(), at: start), "descendant")).join()
           // FOLDED and `unfurl: 1`, always: a backlink list is an index of what
           // points here, and a reader following one wants to see which notes
           // those are before reading any of them in full. `unfurl` is pinned
@@ -825,7 +858,7 @@
               if href == none { shown } else { link(href, shown) }
             }))
           }
-          section(_c("backlinks"), "backlinks", [Backlinks], parent-rows + child-rows + note-rows + page-rows)
+          section(_c("backlinks"), "backlinks", [Backlinks], parent-rows + child-rows + ancestor-rows + descendant-rows + note-rows + page-rows)
         }
 
         if context-part != [] or backlinks-part != [] {

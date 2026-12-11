@@ -1051,17 +1051,17 @@
     + "integer (the number of leading blocks to show) — got " + repr(v),
 )
 
-// The thirteen keys a `display:` dictionary and its matching `display-*`
+// The fifteen keys a `display:` dictionary and its matching `display-*`
 // arguments may set. `#idea` and `#window` each use a different subset of
 // these — the union lives here once so the validation and the panic message
 // below share one list instead of drifting apart.
 #let _DISPLAY-KEYS = (
-  "context", "backlinks", "parents", "children", "background", "date", "frame",
+  "context", "backlinks", "parents", "children", "ancestors", "descendants", "background", "date", "frame",
   "name", "label", "tags", "title", "right-gutter", "bibliography",
 )
 
 // Merges a `display:` dictionary with a set of individual `display-*`
-// override flags into one dictionary carrying all thirteen `_DISPLAY-KEYS`,
+// override flags into one dictionary carrying all fifteen `_DISPLAY-KEYS`,
 // always. For each key, an override in `flags` that is not `auto` wins;
 // otherwise `dict`'s own value for that key is used, if present; otherwise
 // the result is `auto`.
@@ -1273,3 +1273,38 @@
 // `name:` as a function, this beacon does not require `separator: heading`,
 // since it carries its own value rather than reading one off a heading.
 #let ideate-name(name) = [#metadata((rookery-ideate-name: name))]
+
+
+// Panics when the `descends` relation over `recs` (id -> record) has a cycle,
+// naming the ids on it. Depth-first over EXISTING targets only: a target that
+// names no record contributes no edge, the same tolerance the windows have.
+// `from` is lineage only and is never walked. Called once from `.marrow.typ`
+// at bundle root, where the registry is final.
+#let _assert-no-descends-cycle(recs) = {
+  let done = (:)
+  for start-id in recs.keys() {
+    if start-id in done { continue }
+    let path = (start-id,)
+    let idxs = (0,)
+    while path.len() > 0 {
+      let cur = path.last()
+      let i = idxs.last()
+      let edges = recs.at(cur).at("descends", default: ()).filter(t => t in recs)
+      if i >= edges.len() {
+        done.insert(cur, true)
+        let _ = path.pop()
+        let _ = idxs.pop()
+        continue
+      }
+      idxs.last() = i + 1
+      let nxt = edges.at(i)
+      if nxt in path {
+        let cyc = path.slice(path.position(x => x == nxt)) + (nxt,)
+        panic("@rookery/core: descends cycle: " + cyc.join(" -> "))
+      }
+      if nxt in done { continue }
+      path.push(nxt)
+      idxs.push(0)
+    }
+  }
+}

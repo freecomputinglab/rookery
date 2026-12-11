@@ -39,6 +39,8 @@
   display-backlinks,
   display-parents,
   display-children,
+  display-ancestors,
+  display-descendants,
   display-background,
   display-date,
   display-frame,
@@ -172,6 +174,14 @@
   assert(
     type(display-children) == bool,
     message: "@rookery/core: `display-children` must be a boolean — got " + repr(display-children),
+  )
+  assert(
+    type(display-ancestors) == bool,
+    message: "@rookery/core: `display-ancestors` must be a boolean — got " + repr(display-ancestors),
+  )
+  assert(
+    type(display-descendants) == bool,
+    message: "@rookery/core: `display-descendants` must be a boolean — got " + repr(display-descendants),
   )
   assert(
     type(display-background) == bool,
@@ -627,6 +637,8 @@
   display-backlinks: auto,
   display-parents: auto,
   display-children: auto,
+  display-ancestors: auto,
+  display-descendants: auto,
   display-background: auto,
   display-date: auto,
   display-frame: auto,
@@ -661,7 +673,8 @@
     display,
     (
       "context": display-context, backlinks: display-backlinks, parents: display-parents,
-      children: display-children, background: display-background,
+      children: display-children, ancestors: display-ancestors, descendants: display-descendants,
+      background: display-background,
       date: display-date, frame: display-frame, name: display-name, label: display-label,
       tags: display-tags, title: display-title, "right-gutter": display-right-gutter,
       "bibliography": display-bibliography,
@@ -694,6 +707,8 @@
     backlinks: if display.backlinks == auto { backlinks } else { display.backlinks },
     parents: if display.parents == auto { true } else { display.parents },
     children: if display.children == auto { true } else { display.children },
+    ancestors: if display.ancestors == auto { true } else { display.ancestors },
+    descendants: if display.descendants == auto { true } else { display.descendants },
     background: if display.background == auto { true } else { display.background },
     date: if display.date == auto { false } else { display.date },
     frame: if display.frame == auto { true } else { display.frame },
@@ -720,6 +735,8 @@
     display.backlinks,
     display.parents,
     display.children,
+    display.ancestors,
+    display.descendants,
     display.background,
     display.date,
     display.frame,
@@ -787,6 +804,8 @@
   _display-backlinks.update(display.backlinks)
   _display-parents.update(display.parents)
   _display-children.update(display.children)
+  _display-ancestors.update(display.ancestors)
+  _display-descendants.update(display.descendants)
   _backlinks.update(backlinks)
   _display-background.update(display.background)
   _display-date.update(display.date)

@@ -21,7 +21,7 @@
   _is-inline, _join, _merge-base-tags, _nest-outline, _norm, _norm-tags, _note-file, _outbound,
   _derived-title, _derived-title-with, _own-cited-keys, _plain, _plain-with, _rec-label, _ref-text, _resolve-excluded, _resolve-tags-color, _sort-ids,
   _project, _split-tag-list, _tag-pred, _truncate, _truncate-split, _blank, _heading-only, _level-of, _sel-level, _inert, _no-content, _slug, _id-slug, _name-slug, _h3, _b36, _ideate-tag-value, _ideate-name-value,
-  _resolve-display, _DISPLAY-KEYS, _rechild, _rebody, _strip-labelled, _footnotes, _number-footnotes, _spread,
+  _resolve-display, _assert-no-descends-cycle, _DISPLAY-KEYS, _rechild, _rebody, _strip-labelled, _footnotes, _number-footnotes, _spread,
   footnote, idea, idea-href, idea-path, ideas, slug,
   tag-index, window,
 )
@@ -154,6 +154,41 @@
   ideas().filter(r => r.id == "idea:idea-units-from-single-child").at(0).from,
   ("idea:idea-units-from-parent-b",),
   message: "#idea's `from:` must accept a single name as well as an array",
+)
+
+// ---- #idea — `descends:` resolves to the full ids it waits on, in order ----
+// Declared before its targets, like `from:` above.
+#idea(<idea-units-desc-child>, title: [Later],
+  descends: (<idea-units-desc-a>, <idea-units-desc-b>))
+#idea(<idea-units-desc-a>, title: [Earlier A])
+#idea(<idea-units-desc-b>, title: [Earlier B])
+#context assert.eq(
+  ideas().filter(r => r.id == "idea:idea-units-desc-child").at(0).descends,
+  ("idea:idea-units-desc-a", "idea:idea-units-desc-b"),
+  message: "#idea's `descends:` must resolve to full ids, in the order given",
+)
+// `descends:` is independent of `from:`.
+#context assert.eq(
+  ideas().filter(r => r.id == "idea:idea-units-desc-child").at(0).from,
+  (),
+  message: "`descends:` must not count as lineage",
+)
+
+// ---- #idea — a lone `descends:` name is a one-element array ----------------
+#idea(<idea-units-desc-single>, title: [Single], descends: <idea-units-desc-a>)
+#context assert.eq(
+  ideas().filter(r => r.id == "idea:idea-units-desc-single").at(0).descends,
+  ("idea:idea-units-desc-a",),
+  message: "#idea's `descends:` must accept a single name as well as an array",
+)
+
+// ---- #idea — a `from:`/`descends:` naming no idea still compiles -----------
+#idea(<idea-units-missing-target>, title: [Dangling],
+  from: <idea-units-no-such-note>, descends: <idea-units-no-such-note>)
+#context assert.eq(
+  ideas().filter(r => r.id == "idea:idea-units-missing-target").at(0).from,
+  ("idea:idea-units-no-such-note",),
+  message: "a missing `from:` target stays on the record",
 )
 
 // ---- _plain — a `raw` span must contribute its text, not a hole ------------
@@ -925,7 +960,7 @@
 // ---- _resolve-display — merges a `display:` dict with `display-*` flags ---
 //
 // All thirteen keys are always present, `auto` where nobody had an opinion.
-#assert.eq(_resolve-display((:), (:), "#t").len(), 13)
+#assert.eq(_resolve-display((:), (:), "#t").len(), 15)
 #assert.eq(_resolve-display((:), (:), "#t").frame, auto)
 // The dictionary supplies a value.
 #assert.eq(_resolve-display((frame: false), (:), "#t").frame, false)
@@ -997,3 +1032,12 @@ third]
 #let _plain-node = [a #rotate(5deg)[b]]
 #assert.eq(_number-footnotes(_plain-node, 1, n => [#n]).node, _plain-node)
 #assert.eq(_number-footnotes(_plain-node, 1, n => [#n]).next, 1)
+
+// ---- _assert-no-descends-cycle — acyclic and dangling graphs pass ----------
+// (the cycle panic itself is asserted by `test/panics.sh`)
+#_assert-no-descends-cycle((
+  "a": (descends: ("b", "c")),
+  "b": (descends: ("c",)),
+  "c": (descends: ("gone",)),
+  "d": (from: ("a",)),
+))

@@ -7,7 +7,8 @@ priority: 3
 labels:
 - feat-idea-descends
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-11T11:41:52+01:00
 ---
 # Adds a blocking `descends:` relation to core's `#idea`, beside lineage-only `from:`
 

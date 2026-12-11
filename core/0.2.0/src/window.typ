@@ -132,6 +132,8 @@
   display-backlinks: auto,
   display-parents: auto,
   display-children: auto,
+  display-ancestors: auto,
+  display-descendants: auto,
   display-title: auto,
   display-right-gutter: auto,
   display-bibliography: auto,
@@ -152,8 +154,8 @@
   filter: none,
   sort: auto,
 ) = {
-  assert(relation in (none, "parent", "child"),
-    message: "@rookery/core: #window's `relation` must be none, \"parent\" or \"child\" — got " + repr(relation))
+  assert(relation in (none, "parent", "child", "ancestor", "descendant"),
+    message: "@rookery/core: #window's `relation` must be none, \"parent\", \"child\", \"ancestor\" or \"descendant\" — got " + repr(relation))
   assert(
     unfurl == auto or (type(unfurl) == int and unfurl >= 0),
     message: "@rookery/core: #window's `unfurl` must be auto or a non-negative "
@@ -210,7 +212,8 @@
       date: display-date, tags: display-tags, frame: display-frame,
       name: display-name, label: display-label, background: display-background,
       "context": display-context, backlinks: display-backlinks,
-      parents: display-parents, children: display-children, title: display-title,
+      parents: display-parents, children: display-children,
+      ancestors: display-ancestors, descendants: display-descendants, title: display-title,
       "right-gutter": display-right-gutter, "bibliography": display-bibliography,
     ),
     "#window's",
@@ -236,8 +239,8 @@
     unknown.len() == 0,
     message: "@rookery/core: #window got unknown named argument(s) " + repr(unknown)
       + " — every argument #window honours is a declared one; the display "
-      + "flags are display-background, display-backlinks, display-children, "
-      + "display-context, display-date, display-frame, display-name, "
+      + "flags are display-ancestors, display-background, display-backlinks, display-children, "
+      + "display-context, display-date, display-descendants, display-frame, display-name, "
       + "display-label, display-parents, display-tags, display-title, "
       + "display-right-gutter and display-bibliography.",
   )

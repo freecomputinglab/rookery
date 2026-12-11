@@ -235,6 +235,8 @@
 // defaults.
 #let _display-parents = state("rheo-idea-show-parents", true)
 #let _display-children = state("rheo-idea-show-children", true)
+#let _display-ancestors = state("rheo-idea-show-ancestors", true)
+#let _display-descendants = state("rheo-idea-show-descendants", true)
 
 // Whether a parent/child window in a minted note's Backlinks wears a
 // "parent"/"child" pill in its hat. Default on, like the rows themselves.
@@ -304,6 +306,8 @@
   backlinks: _display-backlinks,
   parents: _display-parents,
   children: _display-children,
+  ancestors: _display-ancestors,
+  descendants: _display-descendants,
   background: _display-background,
   date: _display-date,
   frame: _display-frame,
