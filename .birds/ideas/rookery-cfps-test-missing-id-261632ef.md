@@ -7,7 +7,8 @@ priority: 3
 labels:
 - fix-cfps-test-id
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-11T10:51:19+01:00
 ---
 # Fixes cfps's own test, which fails on a missing `id`
 
