@@ -11,14 +11,14 @@
 #import "graph.typ": *
 #import "target.typ": *
 
-// `deps` is an array of already-normalized handles. Blockedness is NOT derived
+// `descends` is an array of already-normalized handles. Blockedness is NOT derived
 // here: `blockers-of` is the one place that decides which of a todo's deps are
 // still in its way, and a one-key row is what lets this call it rather than
-// restate it — it reads `row.deps` and nothing else.
+// restate it — it reads `row.descends` and nothing else.
 #let todo-blocked-by(deps) = if deps.len() > 0 {
   context {
     let graph = todo-graph()
-    let open = blockers-of((deps: deps), graph)
+    let open = blockers-of((descends: deps), graph)
     if open.len() > 0 {
       html.elem("dl", attrs: (class: "todo-fields"), {
         html.elem("dt", "Blocked by")

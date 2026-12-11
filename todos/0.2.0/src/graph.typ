@@ -4,7 +4,7 @@
 // data and the validation, so a project can build its own views on the same
 // footing the shipped ones stand on.
 
-#import "@rookery/core:0.2.0": ideas, tag-data
+#import "@rookery/core:0.2.0": ideas, tag-data, _norm
 #import "@rookery/timeline:0.2.0": is-scheduled-now, scheduled-of
 #import "target.typ": *
 #import "tags.typ": *
@@ -40,7 +40,8 @@
         status: status-of(tags),
         closed: is-closed(tags),
         closed-on: closed-on(tags),
-        deps: deps-of(tags),
+        // Core's `descends` holds full ids; the graph keys on names.
+        descends: e.descends.map(_norm),
         metadata: metadata-of(tags),
       )
     })
@@ -53,13 +54,13 @@
 // needs `todos()`, and tags.typ must not depend on this module.
 #let priority-scale() = todos().map(r => r.priority).filter(p => p > 0).dedup().sorted().rev()
 
-// ---- todo-graph() — adjacency over `todo-deps` ----------------------------
+// ---- todo-graph() — adjacency over `descends` ----------------------------
 //
 // Returns `(nodes: (name -> row), edges: ((from, to), ..), unresolved: ((from,
 // dep), ..))`, where an edge runs FROM a todo TO something it depends on.
 //
 // Keyed by `name` — the id with rookery's prefix stripped — because that is
-// what an author writes in `deps: ("fetch",)` and what rookery's `_norm` maps
+// what an author writes in `descends: ("fetch",)` and what rookery's `_norm` maps
 // every accepted form onto. Deps were already normalized at write time
 // (`todo-tags`), so no id arithmetic happens here: matching is a dictionary
 // lookup against the rows `todos()` returned. Do NOT rebuild ids with rookery's
@@ -76,7 +77,7 @@
   let edges = ()
   let unresolved = ()
   for t in rows {
-    for d in t.deps {
+    for d in t.descends {
       if d in nodes { edges.push((t.name, d)) } else { unresolved.push((t.name, d)) }
     }
   }
@@ -143,7 +144,7 @@
 // package calls this before rendering.
 //
 // WHY IT CANNOT RUN AT THE `#todo` CALL SITE, which is what you might expect:
-// `#todo("a", deps: ("b",))` is perfectly legal before `b` exists, and the
+// `#todo("a", descends: ("b",))` is perfectly legal before `b` exists, and the
 // graph only exists once the registry is final. There is no moment during
 // authoring at which a cycle is visible. So the guarantee is assembled from two
 // halves instead — every view checks, and `#todos-validate()` below lets a
@@ -154,7 +155,7 @@
   if cycle.len() > 0 {
     panic(
       "@rookery/todos: dependency cycle: " + cycle.join(" -> ")
-        + ". Todos are networked purely through `deps:`, so this graph has no "
+        + ". Todos are networked purely through `descends:`, so this graph has no "
         + "order to render — break the loop by removing one of these edges.",
     )
   }
@@ -170,13 +171,13 @@
 // Blocked: at least one dependency exists and is not yet closed. An UNRESOLVED
 // dep does not block — it names nothing, so it can never close, and treating it
 // as a blocker would wedge a todo forever on a typo.
-#let is-blocked(row, graph) = row.deps.any(d => {
+#let is-blocked(row, graph) = row.descends.any(d => {
   let dep = graph.nodes.at(d, default: none)
   dep != none and not dep.closed
 })
 
 // Which dependencies are blocking, for a view that wants to say why.
-#let blockers-of(row, graph) = row.deps.filter(d => {
+#let blockers-of(row, graph) = row.descends.filter(d => {
   let dep = graph.nodes.at(d, default: none)
   dep != none and not dep.closed
 })
@@ -220,7 +221,7 @@
 
   let numeric = ()
   for (name, row) in graph.nodes {
-    for d in row.deps {
+    for d in row.descends {
       // An auto id is rookery's counter value: digits and nothing else.
       if d.len() > 0 and d.clusters().all(c => c in ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9")) {
         numeric.push(name + " -> " + d)

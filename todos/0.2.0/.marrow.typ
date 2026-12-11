@@ -43,7 +43,7 @@
   if e.status != none { row.insert("status", e.status) }
   let closed-on = _iso(e.closed-on)
   if closed-on != none { row.insert("closed-on", closed-on) }
-  if e.deps.len() > 0 { row.insert("deps", e.deps) }
+  if e.descends.len() > 0 { row.insert("descends", e.descends) }
   let tags = e.tags-dict.keys()
   if tags.len() > 0 { row.insert("tags", tags) }
   let metadata = _scalar-metadata(e.metadata)

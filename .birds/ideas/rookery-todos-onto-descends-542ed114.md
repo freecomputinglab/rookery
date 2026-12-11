@@ -8,7 +8,8 @@ labels:
 - feat-idea-descends
 deps:
 - blocked-by:rookery-core-descends-relation-0ed80452
-closed: false
+closed: true
+closed-at: 2026-12-11T12:22:26+01:00
 ---
 # Moves `@rookery/todos` from `deps:` onto core's `descends:`
 

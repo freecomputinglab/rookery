@@ -108,7 +108,7 @@
 // the value) is the surface that "renders as a pill"; surface 2 (VALUED) is explicitly
 // the one that renders none, because its value is a date, a URL, an id, a bag of
 // metadata — something to filter BY KEY, not a name a pill can wear. So `timeline-log`,
-// `todo-deps` and a site's own `cfp-venue` drop out by construction, with no list of
+// `descends` and a site's own `cfp-venue` drop out by construction, with no list of
 // exceptions to keep in step with anybody's model.
 //
 // THREE MORE THINGS ARE DROPPED, all of them facts another group already states:
@@ -162,7 +162,7 @@
   assert-acyclic(todo-graph(rows: rows))
   let names = rows.map(r => r.name)
   let by-name = rows.map(r => (r.name, r)).to-dict()
-  let in-set(r) = r.deps.filter(d => d in by-name)
+  let in-set(r) = r.descends.filter(d => d in by-name)
   let children = (:)
   for r in rows {
     for d in in-set(r) {

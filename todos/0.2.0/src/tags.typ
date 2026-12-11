@@ -11,7 +11,7 @@
 //    `tags:todo&!tags:todo-closed` in a search bar lists open todos with no
 //    rookery-todos code involved at all.
 //
-// 2. VALUED — `todo-closed`, `todo-deps`, `todo-metadata`. A valued tag renders
+// 2. VALUED — `todo-closed`, `todo-metadata`. A valued tag renders
 //    no pill but IS still presence-filterable by key, because rookery's tag
 //    predicate tests keys (MEASURED: `"a" in (a: 1)` is `true`). So most
 //    attributes need no duplication into surface 1; only the ones you want to
@@ -26,10 +26,10 @@
 //    log.
 //
 // DERIVED, NEVER STORED: `blocked`, `ready`, `stale`. Tagging them would let
-// them go stale against the deps and dates that define them. See `graph.typ`.
+// them go stale against the `descends` and dates that define them. See `graph.typ`.
 //
 // DELIBERATELY ABSENT: any parent/child key. Todos are networked purely through
-// `todo-deps`; an epic is a tag, not a containment edge.
+// `descends:`; an epic is a tag, not a containment edge.
 
 // The log readers and the reserved stage names this package builds on. `closed`
 // is one of rookery-timeline's three reserved stages, so this package names it
@@ -75,9 +75,8 @@
 )
 
 // The valued keys. Namespaced with a `todo-` prefix per rookery's convention:
-// a key becomes a CSS class fragment, and a bare `deps` is a generic name two
+// a key becomes a CSS class fragment, and a bare `metadata` is a generic name two
 // packages could both claim.
-#let DEPS-KEY = "todo-deps"
 #let METADATA-KEY = "todo-metadata"
 
 // `todo-closed` is a flat presence marker, not a valued key. The date a
@@ -107,16 +106,15 @@
 //
 // `tags` is the caller's own — labels, and anything else they want — and it is
 // MERGED LAST so a caller naming one of our keys wins outright. There is no
-// deep merge; a caller who writes `tags: (todo-deps: ..)` means it.
+// deep merge; a caller who writes `tags: (todo-metadata: ..)` means it.
 //
 // `norm` is rookery's `_norm`, passed IN rather than imported here, so this
 // module keeps no rookery dependency of its own and stays unit-testable with a
 // stub. `todo.typ` supplies the real one.
 //
-// EMPTY MEANS ABSENT for the valued keys: an empty `deps` array or an empty
-// `metadata` dict emits NO KEY. A key present with an empty value would read as
+// EMPTY MEANS ABSENT for the valued keys: an empty `metadata` dict emits NO KEY. A key present with an empty value would read as
 // "has dependencies, namely none", and would put a meaningless
-// `.idea-tag-todo-deps` class on the note.
+// `.idea-tag-todo-metadata` class on the note.
 //
 // `closed: false` LIKEWISE EMITS NOTHING. Presence is the status signal here,
 // so a `todo-closed` key valued `false` would mark every open todo as closed to
@@ -135,7 +133,6 @@
   active: false,
   // A BOOL saying whether the log records a close, not a date. `#todo` derives it.
   closed: false,
-  deps: (),
   metadata: (:),
   norm: it => it,
 ) = {
@@ -195,15 +192,6 @@
   // why deriving it is what collapsed two write paths into one.
   if closed == true { out.insert(CLOSED-KEY, none) }
 
-  if deps != none {
-    assert(
-      type(deps) == array,
-      message: "@rookery/todos: `deps` must be an array of note names — got "
-        + repr(deps),
-    )
-    if deps.len() > 0 { out.insert(DEPS-KEY, deps.map(norm)) }
-  }
-
   if metadata != none {
     assert(
       type(metadata) == dictionary,
@@ -234,9 +222,6 @@
 
 // The date it closed, from the log — the only place it is stored.
 #let closed-on(tags) = stage-date(tags, CLOSED-STAGE)
-
-// The names this todo depends on, already normalized at write time.
-#let deps-of(tags) = tags.at(DEPS-KEY, default: ())
 
 // The catch-all bag: estimate, assignee, close-reason, external-ref, whatever
 // a project put there.

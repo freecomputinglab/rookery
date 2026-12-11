@@ -10,7 +10,7 @@ Todos, epics and a dependency DAG over [`@rookery/core`](../../core/0.2.0) notes
 #let TODAY = datetime(year: 2026, month: 8, day: 25)
 
 #todo("fetch", title: [Fetch the source], priority: 0, done: datetime(year: 2026, month: 8, day: 1))[...]
-#todo("parse", title: [Parse it], priority: 9, type: "bug", deps: ("fetch",))[...]
+#todo("parse", title: [Parse it], priority: 9, type: "bug", descends: ("fetch",))[...]
 
 #todos-ready(today: TODAY)
 #todo-graph-view(today: TODAY)
@@ -67,7 +67,7 @@ before anything reads them, so they cannot disagree:
   prose: `done: (timestamp: d, note: [Landed as ..])`.
 - **`#done(date)` is a factory**, the same shape as `#epic(name)`: it returns a
   `#todo` variant with `done:` bound and keeps the entire call surface —
-  content bodies, all three id forms, `priority`, `deps`, `tags`, a further
+  content bodies, all three id forms, `priority`, `descends`, `tags`, a further
   `timeline:` of other stages. It curries rather than taking the date as a
   leading positional argument because `#todo`'s first positional is the note's
   ID, and a date there would take that slot.
@@ -144,7 +144,7 @@ A todo note opens with a one-row record naming the todos still in front of it,
 the same two-column shape `@rookery/meetings` gives its `with:` record:
 
 ```typst
-#todo("docs", deps: ("ship",))[Write the user guide.]
+#todo("docs", descends: ("ship",))[Write the user guide.]
 ```
 
 renders `docs`'s own page with a `Blocked by` row linking to `ship`, and the
@@ -218,12 +218,11 @@ The payoff is concrete and costs this package nothing: **`tags:todo&!tags:todo-c
 in a search bar lists open todos**, with no rookery-todos code involved.
 
 **2. Valued.** No pill, but the KEY is still present, so a valued tag is still
-presence-filterable — `#window(tagged: "todo-deps")` finds every todo with
-dependencies.
+presence-filterable — `#window(tagged: "todo-metadata")` finds every todo with
+metadata.
 
 | key | value |
 | --- | --- |
-| `todo-deps` | array of note names |
 | `todo-metadata` | dictionary — estimate, assignee, close-reason, external-ref, … |
 
 **`todo-closed` is a surface 1 key**, and it is worth saying why it did
@@ -447,7 +446,7 @@ survives.
 
 What it leaves out, all of it a fact another group already states:
 
-- **Valued keys** — `timeline-log`, `todo-deps`, a site's own `cfp-venue`. That is
+- **Valued keys** — `timeline-log`, `todo-metadata`, a site's own `cfp-venue`. That is
   the three tag surfaces above doing the work: the flat surface is the one that
   renders as a pill, and a valued key holds a date, a URL or an id, which a reader
   filters by key rather than wears as a name.
@@ -582,7 +581,7 @@ order — the earliest date first, or the latest — with in-progress rows still
 hoisted above either and undated rows still sorting last by priority.
 
 `order: "deps"` reads the list as a dependency tree. A todo is stacked under
-each of its deps that is itself in the listed rows (after `filter`, `tag-filter`,
+each of its `descends` targets that is itself in the listed rows (after `filter`, `tag-filter`,
 `overdue` and `bands`); a dep that is closed, filtered out or names no todo is
 ignored. Roots, and the todos stacked under any row, sort by the highest
 priority anywhere in their stack, then name, and a row is followed by its whole
@@ -689,8 +688,8 @@ of them a tag on any `#todo`:
   slide's rail is fed by a curve down from each of theirs. See
   `@rookery/slipshow`'s readme, "The connector curves", for what is drawn.
 
-**`edges:` is `blockers-of` and not `deps`, and the difference is the whole
-behaviour.** `blockers-of` keeps the deps that EXIST and are NOT CLOSED, so
+**`edges:` is `blockers-of` and not `descends`, and the difference is the whole
+behaviour.** `blockers-of` keeps the `descends` targets that EXIST and are NOT CLOSED, so
 two kinds of dependency draw nothing at all:
 
 - a **satisfied** dep — the same rule `graph-slice` already keeps for the
@@ -777,7 +776,7 @@ click navigation at all.
 
 `blocked`, `ready` and `stale` are questions about the graph and the calendar as
 they stand right now, not facts about a note. Tagging them would let them drift
-out of step with the deps and dates that define them, and nothing would report
+out of step with the `descends` and dates that define them, and nothing would report
 the drift.
 
 `is-ready` is open **and** unblocked **and** not deferred past the reference
@@ -793,17 +792,22 @@ happened.
 
 ## No parent edges
 
-Todos are networked **purely** through `deps:`. There is no `todo-parent` key
-and no containment tree.
+Todos are networked **purely** through `descends:`: this todo comes after the
+ones it names, and waits on them while they are open. `descends:` is core's
+ordering relation, passed straight through `#todo` to `#idea`, which stores and
+validates it (one name or an array). `from:` (lineage) is also accepted on
+`#todo`, passed to core, and never blocks. There is no `todo-parent` key and no
+containment tree. The old dependency argument is gone: passing it panics with a
+pointer to `descends:`.
 
 An epic is therefore a tag, not a parent: `#epic("launch")` returns a `#todo`
 variant with `epic-launch` bound, and two todos in one epic are unrelated until
-one names the other in its `deps:`.
+one names the other in its `descends:`.
 
 ```typst
 #let launch = epic("launch")
 #launch("plan", priority: 5)[Kick-off.]
-#launch("post", deps: ("plan",))[Follows the plan.]
+#launch("post", descends: ("plan",))[Follows the plan.]
 ```
 
 The factory keeps `#todo`'s entire call surface — content bodies, all three
@@ -812,7 +816,7 @@ The factory keeps `#todo`'s entire call surface — content bodies, all three
 ## A cycle is a build error
 
 ...but it **cannot** be caught at the `#todo` call site, and it is worth knowing
-why. `#todo("a", deps: ("b",))` is perfectly legal before `b` exists; the graph
+why. `#todo("a", descends: ("b",))` is perfectly legal before `b` exists; the graph
 only exists once the registry is final. There is no moment during authoring at
 which a cycle is visible.
 
@@ -832,7 +836,7 @@ build that has not actually broken. Pass `strict: true` to turn them into errors
 
 **Pin any todo something else depends on.** Rookery's unnamed notes take a
 sequence number, so `#todo[..]` is `idea:1` — and that number *shifts* when a
-note is inserted earlier in the spine, while a `deps` entry naming it does not
+note is inserted earlier in the spine, while a `descends` entry naming it does not
 follow.
 
 ## There is no wall clock
@@ -950,8 +954,8 @@ and want the same rows and edges.
 
 **The drawing reads top-down: unblocked work on the top row, arrows running
 down to what it unblocks.** So an arrow means *"unblocks"*, not *"depends on"* —
-the reverse of how the `deps:` you write points. That is a drawing decision
-only: `deps:` in the Typst API and `from`/`to` in the JSON payload both still
+the reverse of how the `descends:` you write points. That is a drawing decision
+only: `descends:` in the Typst API and `from`/`to` in the JSON payload both still
 describe the dependency, unchanged.
 
 Pair it with `closed: false` and the top row is exactly the ready work.
@@ -987,14 +991,14 @@ Each row:
 | key | value |
 | --- | --- |
 | `id` | rookery's full id, e.g. `idea:65` |
-| `name` | the short name `deps:` refers to |
+| `name` | the short name `descends:` refers to |
 | `title` | flattened plain text (never the authored content) |
 | `closed` | boolean, always present |
 | `priority` | integer, omitted when unprioritised |
 | `type` | omitted when none |
 | `status` | `"open"`, `"in-progress"`, `"deferred"`, `"draft"` or `"closed"` |
 | `closed-on` | ISO `YYYY-MM-DD`, omitted when open |
-| `deps` | array of names, omitted when empty |
+| `descends` | array of names, omitted when empty |
 | `tags` | array of tag names, omitted when untagged |
 | `metadata` | scalar (`str`/`int`/`float`/`bool`) entries only, omitted when empty |
 | `created` | ISO `YYYY-MM-DD`, omitted when undated |

@@ -120,7 +120,7 @@
   // The todos this one WAITS ON, as `#slipshow`'s `edges:` — so a blocked
   // slide's rail is fed by a curve down from each dependency's.
   //
-  // `blockers-of` (`graph.typ`) IS EXACTLY THE RIGHT READER and `n.deps` is
+  // `blockers-of` (`graph.typ`) IS EXACTLY THE RIGHT READER and `n.descends` is
   // not: it keeps the deps that exist AND are still open, which is what makes
   // both silences below correct.
   //

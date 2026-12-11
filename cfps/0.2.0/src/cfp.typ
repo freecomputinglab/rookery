@@ -228,7 +228,7 @@
   // into the log as a `CLOSED-STAGE` entry — and `priority:`, which this
   // constructor exposes directly rather than banning.
   //
-  // `deps:`/`metadata:`/`active:`/`status:`/`type:` are deliberately NOT
+  // `descends:`/`metadata:`/`active:`/`status:`/`type:` are deliberately NOT
   // parameters here: `todo(..)` accepts all of them, but nothing about a cfp
   // asks for @rookery/todos' dependency graph or its own todo-kind vocabulary.
   // Left at `todo(..)`'s own defaults.
