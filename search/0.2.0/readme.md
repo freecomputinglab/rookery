@@ -24,7 +24,7 @@ spelled out below.
 #search-bar()
 ```
 
-## 0.1.0
+## 0.2.0
 
 The first release of this package, alongside `@rookery/core`,
 `@rookery/timeline` and `@rookery/todos`, which share the number
