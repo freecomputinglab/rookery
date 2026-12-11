@@ -1,0 +1,3 @@
+build/
+.rheo-binary/
+fonts/*.ttf

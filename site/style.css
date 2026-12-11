@@ -1,0 +1,707 @@
+/* Inter, for note titles. `@import` has to be the first rule in the file or
+   browsers drop it. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* Berkeley Mono, self-hosted because it is licensed. The urls are relative to
+   `build/html/style.css`, so the files have to land at `build/html/fonts/` —
+   rheo copies no static directories, so the Justfile does that copy. */
+@font-face {
+  font-family: 'Berkeley Mono';
+  src: url('./fonts/BerkeleyMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Berkeley Mono';
+  src: url('./fonts/BerkeleyMono-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Berkeley Mono';
+  src: url('./fonts/BerkeleyMono-Oblique.ttf') format('truetype');
+  font-weight: 400;
+  font-style: oblique;
+}
+
+@font-face {
+  font-family: 'Berkeley Mono';
+  src: url('./fonts/BerkeleyMono-Bold-Oblique.ttf') format('truetype');
+  font-weight: 700;
+  font-style: oblique;
+}
+
+:root {
+  --background-color: #fdfdfd;
+  --text-color: #1a1a1a;
+  --link-color: #1a1a1a;
+  --blockquote-border: #e6e6e6;
+  --blockquote-text: #606060;
+  --muted: #6b6b6b;
+  --accent: #b4791a;
+  --rule: #e6e6e6;
+  /* Mono for site furniture and identifiers (wordmark, nav, `[idea:etal]`),
+     Inter for everything that is writing — split by what a thing is, not by
+     where it sits. */
+  --mono-font: 'Berkeley Mono', monospace;
+  --heading-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Nav entries and note ids are the same kind of small mono label. In `rem`,
+     not `em`: an id sits inside headings of several sizes. */
+  --label-size: 0.85rem;
+  /* The hover fill a note id takes. The package injects the same value as
+     `--idea-link-color` on its own elements, but the nav has no `.idea-*`
+     ancestor to inherit it from — keep the two in step. */
+  --hover-fill: rgba(230, 140, 0, 0.16);
+  /* What an outbound link's underline takes on hover; the accent rather than
+     the translucent fill, which barely shows as a 2px line. */
+  --idea-external-color: var(--accent);
+  /* One hue per kind of idea, and the only place any of them is written down:
+     `TAG-COLORS` in content/template.typ names these properties rather than
+     repeating their values, so a hue changed here changes the pill, the
+     outline tick and the search chip together. Matched lightness and low
+     saturation, so the colour says which kind without shouting. */
+  --tag-concept: #b4791a;
+  --tag-reference: #3f6790;
+  --tag-setup: #3f7a52;
+  --tag-faq: #7a4d84;
+  /* Not a kind but a warning — the tag every alpha package stub carries.
+     Deliberately the most saturated of the set, and redder than
+     `--tag-concept` so the two never read as the same tag. */
+  --tag-alpha-package: #c2571a;
+}
+
+/* Header / nav, rendered by `site-header` in content/template.typ, which marks
+   the current page `.active`. The anchors are Typst's, wrapped in the
+   class-carrying element, so every selector here reaches through to `a`.
+
+   Sticky, since these pages are long, which means it needs an opaque
+   background of its own — `body`'s paints the canvas, not this box. The rule
+   under it is the same colour as the left rule on an idea and on a window, so
+   the site's hairlines read as one system. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--background-color);
+  border-bottom: 1px solid var(--hover-fill);
+  padding-top: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.site-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+  padding-bottom: 0.6rem;
+}
+
+/* Typst wraps a loose run of inline content in an anonymous `<p>`, so those
+   `<p>`s — not the elements inside them — are the actual flex items here, and
+   their default 1em margin would set the bar's height. */
+.site-header-inner > p {
+  margin: 0;
+}
+
+/* Uppercase, not small-caps: Berkeley Mono has no small-caps, so the browser
+   would synthesise them at the wrong weight. */
+.wordmark a {
+  font-family: var(--mono-font);
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+.wordmark.active a,
+.wordmark a:hover {
+  color: var(--accent);
+}
+
+/* Pushed to the far end of the bar. Below the Responsive breakpoint this
+   becomes a dropdown toggled by `.nav-toggle`. */
+.site-nav {
+  margin-left: auto;
+}
+
+.site-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+}
+
+.site-nav li {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+}
+
+/* Padding on the link itself, not on `:hover`, so the bar does not shift when
+   the pointer crosses an entry. Same 2px/3px the package gives a note id. */
+.site-nav a {
+  font-family: var(--mono-font);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0 2px;
+  border-radius: 3px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  background-color: var(--hover-fill);
+  color: var(--text-color);
+}
+
+.site-nav li.active a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The GitHub mark, rendered by `site-header` as an inline `svg` inheriting
+   `currentColor`, so only the anchor's colour has to change on hover. Muted at
+   rest like a nav entry, and given the same 2px/3px hover pill. `display:
+   flex` rather than `inline` so the box is the icon's own height and the bar
+   does not grow a line-height's worth of slack around it. */
+.source-link {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 3px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.source-link:hover {
+  background-color: var(--hover-fill);
+  color: var(--text-color);
+}
+
+/* Nav toggle (hamburger), hidden until the Responsive section shows it; the
+   icon's own shape lives here since it does not change with viewport width.
+
+   Three bars positioned by hand rather than stacked with `gap`, because a
+   gap-based stack cannot hold a bar at an angle without it also sliding.
+   Driven by `aria-expanded` alone — `nav.js` toggles only that attribute, so
+   there is no second `.open` class to drift out of step with. */
+.nav-toggle {
+  display: none;
+  position: relative;
+  width: 1.4rem;
+  height: 1rem;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.nav-toggle-bar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: currentColor;
+  border-radius: 1px;
+  transition: transform 0.2s ease, opacity 0.2s ease, top 0.2s ease;
+}
+
+.nav-toggle-bar:nth-child(1) {
+  top: 0;
+}
+
+.nav-toggle-bar:nth-child(2) {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.nav-toggle-bar:nth-child(3) {
+  top: 100%;
+  transform: translateY(-100%);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(1) {
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(3) {
+  top: 50%;
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-toggle-bar,
+  .site-nav {
+    transition: none;
+  }
+}
+
+/* Search: the trigger and modal come from `@rookery/search`; this site only
+   dresses them, mostly by setting the package's `--rookery-search-*`
+   properties. The few plain rules below do win despite the package's
+   stylesheet loading later, because it wraps everything in
+   `@layer rookery-search` and unlayered CSS beats layered CSS. Check the layer
+   before ever reaching for `!important`.
+
+   The properties sit on `.site-header-inner` because the trigger and the
+   `<dialog>` are siblings, so they need a common ancestor. */
+.site-header-inner {
+  --rookery-search-fg: var(--text-color);
+  --rookery-search-bg: var(--background-color);
+  /* The same line an idea draws down its left edge. */
+  --rookery-search-border: var(--hover-fill);
+  --rookery-search-radius: 3px;
+  /* The same fill nav entries and note ids take. */
+  --rookery-search-hover: var(--hover-fill);
+  --rookery-search-name-color: var(--muted);
+  /* Neutral, not amber: a backdrop dims the whole page, and an amber dim would
+     tint colours the theme never touches. */
+  --rookery-search-backdrop: rgba(0, 0, 0, 0.4);
+  --rookery-search-mark: var(--hover-fill);
+}
+
+/* Mono and small, like the nav beside it — the search input is furniture, not
+   writing. */
+.rookery-search-input {
+  font-family: var(--mono-font);
+  font-size: var(--label-size);
+}
+
+.rookery-search-input::placeholder {
+  color: var(--muted);
+}
+
+/* A result is a note's name, so Inter, with the id beside it in mono. */
+.rookery-search-title {
+  font-family: var(--heading-font);
+}
+
+.rookery-search-id {
+  font-family: var(--mono-font);
+}
+
+/* The package asks for an undecorated row from inside its layer, so this
+   file's unlayered `a { text-decoration: underline }` overrides it; only the
+   site can take the underline back off. */
+.rookery-search-row {
+  text-decoration: none;
+}
+
+.hero {
+  margin: 0 0 1.5rem;
+}
+
+/* Fill the measure rather than sit at intrinsic size, and drop the block
+   margin the Media rules add, since `.hero` owns the spacing. */
+.hero img {
+  width: 100%;
+  border-radius: 3px;
+  margin: 0;
+}
+
+html {
+  /* Every navigational affordance here lands on a fragment, which the sticky
+     header would otherwise cover. Clears the bar plus a little air. */
+  scroll-padding-top: 4rem;
+  /* Silent insurance against a `min()`/`calc(100vw - …)` miscalculation in a
+     package this site does not control, not a fix for a known overflow. */
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1em;
+  line-height: 1.3;
+  margin: 0 auto;
+  padding: 50px;
+  /* Wider than a prose measure wants, because this is not pure prose: at 36em
+     the reference tables cramped into three columns and the ```typ blocks grew
+     their own scrollbar. `em`, so the measure follows the reader's text size. */
+  max-width: 50em;
+}
+
+/* Site prose headings — small-caps, since these are section labels rather than
+   an idea's own name. */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-color);
+  font-family: var(--heading-font);
+  font-variant: small-caps;
+  font-weight: normal;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+/* An idea's own title, set as written and never small-capped: a title is the
+   note's name, and small-caps would relabel it. Both classes show the same
+   title, on the note's heading and in a `#window` summary. */
+.idea-title,
+.idea-window-title {
+  font-family: var(--heading-font);
+  font-variant: normal;
+}
+
+/* A span, not a block: the summary lays its parts out on one line. */
+.idea-window-title {
+  margin: 0;
+}
+
+/* The id, in the family the site keeps for machinery, named rather than
+   inherited since its two contexts would otherwise give it Inter and the
+   body's sans. Left as written, since `[idea:rookery]` is an identifier to be
+   copied verbatim.
+
+   The size is not ours to set: `core.css` carries `.idea-label { font-size:
+   var(--idea-label-size, 0.57rem) }` at the same specificity and loads later,
+   and the package's own arithmetic measures against that variable. To change
+   it, pass `label-size` in the theme or set `--idea-label-size` on `:root`. */
+.idea-label {
+  font-family: var(--mono-font);
+  font-variant: normal;
+}
+
+/* Tag colours. Every tag wears `idea-tag-<tag>` on the card, the heading, an
+   outline row and the hat pill, and `@rookery/search` puts the same class on
+   its result chips — so one hue per tag colours the kind everywhere.
+
+   The pills are not here: rookery 0.4.0 colours those from the `tags-color`
+   theme key in content/template.typ, which names the same `--tag-*` properties.
+   The card and the heading are left alone on purpose — the pill already says
+   the kind beside them, and colouring the title would make the typography
+   argue with the prose. What follows covers the two places a reader is
+   scanning many notes at once. */
+/* The tick on an outline row. Recolouring the marker rather than the row's
+   text keeps a long index legible while still letting the eye group kinds down
+   the column; only the colour, so the package keeps the marker's dimensions. */
+.idea-outline-row.idea-tag-concept::before {
+  border-top-color: var(--tag-concept);
+}
+
+.idea-outline-row.idea-tag-reference::before {
+  border-top-color: var(--tag-reference);
+}
+
+.idea-outline-row.idea-tag-setup::before {
+  border-top-color: var(--tag-setup);
+}
+
+.idea-outline-row.idea-tag-faq::before {
+  border-top-color: var(--tag-faq);
+}
+
+.idea-outline-row.idea-tag-alpha-package::before {
+  border-top-color: var(--tag-alpha-package);
+}
+
+/* A search result's chips, rendered in the browser and so out of reach of
+   `tags-color`, which emits its inline style at compile time. `color-mix` with
+   no fallback deliberately: where it is unsupported the chip keeps the
+   package's neutral fill, which beats writing every hue out a second time. 14%
+   is the package's own default strength. */
+.rookery-search-tag.idea-tag-concept {
+  color: var(--tag-concept);
+  background-color: color-mix(in oklab, var(--tag-concept) 14%, transparent);
+}
+
+.rookery-search-tag.idea-tag-reference {
+  color: var(--tag-reference);
+  background-color: color-mix(in oklab, var(--tag-reference) 14%, transparent);
+}
+
+.rookery-search-tag.idea-tag-setup {
+  color: var(--tag-setup);
+  background-color: color-mix(in oklab, var(--tag-setup) 14%, transparent);
+}
+
+.rookery-search-tag.idea-tag-faq {
+  color: var(--tag-faq);
+  background-color: color-mix(in oklab, var(--tag-faq) 14%, transparent);
+}
+
+.rookery-search-tag.idea-tag-alpha-package {
+  color: var(--tag-alpha-package);
+  background-color: color-mix(in oklab, var(--tag-alpha-package) 14%, transparent);
+}
+
+a {
+  color: var(--link-color);
+  text-decoration: underline;
+}
+
+/* Two kinds of link, two weights of response: staying inside the rookery dims
+   the whole link, leaving thickens the underline in the accent and leaves the
+   text alone. The `[href^="http"]` test holds because rheo emits every
+   in-project link as a depth-relative path. Inside an idea, rookery's own
+   stylesheet draws the same distinction. */
+a:not([href^="http"]):hover {
+  opacity: 0.7;
+}
+
+a[href^="http"]:hover {
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+ul, ol {
+  padding-left: 2em;
+  margin: 1em 0;
+}
+
+li {}
+
+/* Typst's html export writes a bare `<table>` — a `#table`'s widths, insets and
+   strokes do not survive — so the whole look of a table lives here. Horizontal
+   rules only: a row is a name and a sentence about it, and a full grid would
+   box each sentence rather than separate the rows. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25em 0;
+  font-size: 0.95em;
+  line-height: 1.25;
+}
+
+th, td {
+  padding: 0.4em 0.6em;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Column labels are section labels, not content. */
+th {
+  color: var(--muted);
+  font-family: var(--heading-font);
+  font-variant: small-caps;
+  font-weight: normal;
+}
+
+/* A row's first cell names the parameter; it stays on one line and the
+   description column absorbs the wrapping. */
+tbody td:first-child {
+  white-space: nowrap;
+}
+
+/* An identifier written as `code` has no break opportunity in it, so a cell
+   holding one is as wide as the whole token — which is how a table comes to be
+   wider than the prose around it. `break-word` rather than `anywhere`: only
+   the latter feeds the break into intrinsic sizing, letting auto table layout
+   squeeze a column down to a single character. */
+td code {
+  overflow-wrap: break-word;
+}
+
+/* Flush with the surrounding prose: with no side rules, the leading inset
+   would read as an indent. */
+th:first-child, td:first-child {
+  padding-left: 0;
+}
+
+th:last-child, td:last-child {
+  padding-right: 0;
+}
+
+img, video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1.5em 0;
+}
+
+code {
+  font-family: 'Courier New', monospace;
+  background-color: #f5f5f5;
+  padding: 0.2em 0.4em;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+/* Fenced blocks: `pre` carries the background, since an inline `code` one only
+   fills each line's glyph box rather than a full rectangle. */
+pre {
+  background-color: #f5f5f5;
+  padding: 1em;
+  border-radius: 3px;
+  overflow-x: auto;
+}
+
+pre code {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: 1em;
+}
+
+blockquote {
+  margin: 1.5em 0;
+  padding-left: 1em;
+  border-left: 2px solid var(--blockquote-border);
+  color: var(--blockquote-text);
+  font-style: italic;
+}
+
+hr {
+  height: 1px;
+  background-color: var(--blockquote-border);
+  border: none; /* removes default border */
+}
+
+section[role="doc-endnotes"] {
+  margin-top: 2em;
+  padding-top: 1em;
+  border-top: 1px solid var(--blockquote-border);
+}
+
+section[role="doc-endnotes"] ol li a[role="doc-backlink"] {
+  padding-right: 0.2em;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+    font-size: 0.9em;
+  }
+
+  /* The search modal needs nothing here: it hides its preview pane and `<kbd>`
+     hint below the package's own 40em breakpoint, which already covers this
+     range. The trigger button does — see the `:has()` selector below. */
+
+  /* Below this width the nav no longer fits beside the wordmark and search
+     trigger, so it leaves the inline flow and the toggle takes over. `nowrap`
+     is what makes "always one line" true for what remains. */
+  .site-header-inner {
+    flex-wrap: nowrap;
+    padding-bottom: 0.4rem;
+  }
+
+  /* Thinner bar, where vertical space above the fold is scarcer. */
+  .site-header {
+    padding-top: 0.4rem;
+  }
+
+  .nav-toggle {
+    display: inline-block;
+  }
+
+  /* `.site-nav`'s `margin-left: auto` stops pushing its siblings once it goes
+     out of flow below, so the search trigger takes that job over — but on its
+     wrapping `<p>`, which is the actual flex item, not on the button, which is
+     not. Eating the free space to its left pushes the trigger and the toggle
+     to the right edge as a pair. */
+  .site-header-inner > p:has(> .rookery-search-trigger) {
+    margin-left: auto;
+  }
+
+  /* Absolute so it does not force the bar onto a second line, positioned
+     against `.site-header` (sticky counts as positioned) so the dropdown spans
+     the full bar. Hidden with `visibility`/`opacity` rather than `display`,
+     which cannot be transitioned. `margin-left: 0` cancels the auto margin
+     above. */
+  .site-nav {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-left: 0;
+    background-color: var(--background-color);
+    border-bottom: 1px solid var(--hover-fill);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  }
+
+  .site-header-inner:has(.nav-toggle[aria-expanded="true"]) .site-nav {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .site-nav ul {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 0.4rem 0;
+  }
+
+  /* No left padding, so the dropdown's rows line up with the wordmark; right
+     padding stays for breathing room. */
+  .site-nav li {
+    justify-content: flex-start;
+    padding: 0.5rem 1.2rem 0.5rem 0;
+  }
+
+  /* Tables stop being grids here and become one card per row. Three columns
+     need a measure to share, and a phone — with the reference page's tables
+     two or three `.idea-box`es deep — has none to spare, so the row grows past
+     its container and the page scrolls sideways. Stacked, each cell gets the
+     full width in turn. The `<thead>` goes with the grid; its labels move into
+     the cells via the `data-label` `tables.js` copies from each `<th>`. */
+  table {
+    display: block;
+    margin: 1em 0;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody,
+  tbody tr,
+  tbody td {
+    display: block;
+  }
+
+  /* The row is the card, so it takes over the rule and the vertical rhythm the
+     cells carried as a grid. */
+  tbody tr {
+    padding: 0.7em 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  tbody td {
+    border-bottom: none;
+    padding: 0;
+  }
+
+  /* With the columns gone there is nothing left to absorb the wrapping, so the
+     name is free to wrap like everything else. */
+  tbody td:first-child {
+    white-space: normal;
+  }
+
+  tbody td + td {
+    margin-top: 0.2em;
+  }
+
+  /* Only the middle columns are labelled: the first cell is the row's title
+     and the last is prose that already says what it is, so a bare default
+     value in between is the one thing that needs saying. */
+  tbody td:not(:first-child):not(:last-child)[data-label]::before {
+    content: attr(data-label);
+    margin-right: 0.4em;
+    color: var(--muted);
+    font-family: var(--heading-font);
+    font-variant: small-caps;
+  }
+}
