@@ -3,7 +3,7 @@
   date: datetime(year: 2026, month: 8, day: 20),
 )
 
-#idea(<rookery-bibtex>, tag: "alpha-package", title: [`@rookery/bibtex`])[
+#idea(<rookery-bibtex>, tag: "package", title: [`@rookery/bibtex`])[
   Reads a `.bib` file and mints one idea per reference, keyed and titled from the entry itself, so a work is a note like any other and anything that cites it says so with a backlink.
 
   Write a citation by hand where you have something to say about the work, and sweep the rest of the bibliography with `all()`.

@@ -3,7 +3,7 @@
   date: datetime(year: 2026, month: 8, day: 20),
 )
 
-#idea(<rookery-search>, tag: "alpha-package", title: [`@rookery/search`])[
+#idea(<rookery-search>, tag: "package", title: [`@rookery/search`])[
   Provides a full-text search interface for rookery ideas, as seen in #link("https://rookery.ohrg.org")[rookery's docsite], or #link("https://ohrg.org")[one] of #link("https://weeknotes.ohrg.org")[these] #link("https://maths.ohrg.org")[sites].
 
   Ideas are ranked by name, by title, and by full text.

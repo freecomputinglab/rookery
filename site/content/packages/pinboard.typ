@@ -3,7 +3,7 @@
   date: datetime(year: 2026, month: 8, day: 20),
 )
 
-#idea(<rookery-pinboard>, tag: "alpha-package", title: [`@rookery/pinboard`])[
+#idea(<rookery-pinboard>, tag: "package", title: [`@rookery/pinboard`])[
   Arranges ideas as draggable cards on a board that remembers where each one was put, after the structural method of John McPhee, which lays out the components of a piece until a sequence appears among them.
 
   A board with no arguments is every note in the rookery, as cards.

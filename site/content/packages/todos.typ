@@ -3,7 +3,7 @@
   date: datetime(year: 2026, month: 8, day: 20),
 )
 
-#idea(<rookery-todos>, tag: "alpha-package", title: [`@rookery/todos`])[
+#idea(<rookery-todos>, tag: "package", title: [`@rookery/todos`])[
   Writes todos and epics as ideas with a dependency graph over them, so a rookery can say for itself what is ready to work, what is blocked, and what has gone stale.
 
   A todo is an idea with a priority, a state and a list of the todos it waits on.

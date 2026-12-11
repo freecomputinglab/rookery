@@ -3,7 +3,7 @@
   date: datetime(year: 2026, month: 8, day: 20),
 )
 
-#idea(<rookery-cfps>, tag: "alpha-package", title: [`@rookery/cfps`])[
+#idea(<rookery-cfps>, tag: "package", title: [`@rookery/cfps`])[
   Models a venue and the calls it puts out.
   Each call is a single idea carrying its deadline, its portal, and what happened when it was answered.
 

@@ -66,10 +66,6 @@
   --tag-reference: #3f6790;
   --tag-setup: #3f7a52;
   --tag-faq: #7a4d84;
-  /* Not a kind but a warning — the tag every alpha package stub carries.
-     Deliberately the most saturated of the set, and redder than
-     `--tag-concept` so the two never read as the same tag. */
-  --tag-alpha-package: #c2571a;
 }
 
 /* Header / nav, rendered by `site-header` in content/template.typ, which marks
@@ -167,7 +163,7 @@
   font-weight: 600;
 }
 
-/* The GitHub mark, rendered by `site-header` as an inline `svg` inheriting
+/* The source mark, rendered by `site-header` as an inline `svg` inheriting
    `currentColor`, so only the anchor's colour has to change on hover. Muted at
    rest like a nav entry, and given the same 2px/3px hover pill. `display:
    flex` rather than `inline` so the box is the icon's own height and the bar
@@ -406,10 +402,6 @@ h1, h2, h3, h4, h5, h6 {
   border-top-color: var(--tag-faq);
 }
 
-.idea-outline-row.idea-tag-alpha-package::before {
-  border-top-color: var(--tag-alpha-package);
-}
-
 /* A search result's chips, rendered in the browser and so out of reach of
    `tags-color`, which emits its inline style at compile time. `color-mix` with
    no fallback deliberately: where it is unsupported the chip keeps the
@@ -433,11 +425,6 @@ h1, h2, h3, h4, h5, h6 {
 .rookery-search-tag.idea-tag-faq {
   color: var(--tag-faq);
   background-color: color-mix(in oklab, var(--tag-faq) 14%, transparent);
-}
-
-.rookery-search-tag.idea-tag-alpha-package {
-  color: var(--tag-alpha-package);
-  background-color: color-mix(in oklab, var(--tag-alpha-package) 14%, transparent);
 }
 
 a {

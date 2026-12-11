@@ -3,7 +3,7 @@
   date: datetime(year: 2026, month: 8, day: 20),
 )
 
-#idea(<rookery-timeline>, tag: "alpha-package", title: [`@rookery/timeline`])[
+#idea(<rookery-timeline>, tag: "package", title: [`@rookery/timeline`])[
   Keeps a dated lifecycle log on the tags of an idea, from when it was created to whatever stages a ladder of its own names, and draws the rail that orders them.
 
   A lifecycle is a dictionary of stage names to dates, folded into the note's own tags, so it travels with the note and any view that can read tags can read it.
