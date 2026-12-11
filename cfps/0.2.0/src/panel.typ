@@ -115,6 +115,7 @@
         let venue-name = t.at(CFP-VENUE-KEY, default: none)
         let v = if venue-name == none { (title: none, href: none, schools: ()) } else { venue-of(venue-name) }
         (
+          id: r.id,
           label: r.label,
           target: r.href,
           schools: v.schools,
