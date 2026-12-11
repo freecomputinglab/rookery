@@ -395,6 +395,7 @@
         // `#idea`'s `from:` named them. JSON-safe strings only, as with
         // `tags` above.
         from: rec.at("from", default: ()),
+        descends: rec.at("descends", default: ()),
         // A REFERENCE IN THE BODY READS AS ITS TARGET'S NAME here too, through the
         // same one-per-walk resolver the title and the label use: a search over
         // `#idea("draft")[Write @idea:nz-man post]` has to match the words a

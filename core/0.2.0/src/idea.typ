@@ -69,7 +69,7 @@
   (if r.len() > 4096 { r.slice(0, 4096) } else { r }) + "#" + str(r.len())
 }
 
-#let idea(level: 1, title: none, tags: (), tag: none, base-tags: none, exclude-tags: (), created: none, handle: auto, from: (), display: (:), display-date: auto, display-tags: auto, display-frame: auto, display-name: auto, display-label: auto, display-background: auto, display-context: auto, display-backlinks: auto, display-parents: auto, display-children: auto, display-title: auto, display-right-gutter: auto, display-bibliography: auto, references-title: [References], ..args) = {
+#let idea(level: 1, title: none, tags: (), tag: none, base-tags: none, exclude-tags: (), created: none, handle: auto, from: (), descends: (), display: (:), display-date: auto, display-tags: auto, display-frame: auto, display-name: auto, display-label: auto, display-background: auto, display-context: auto, display-backlinks: auto, display-parents: auto, display-children: auto, display-ancestors: auto, display-descendants: auto, display-title: auto, display-right-gutter: auto, display-bibliography: auto, references-title: [References], ..args) = {
   // Same leniency as `#window`/`#ideas-outline`/`#ideas`: a single tag needs
   // no array ceremony. Without this, a bare string reached `v.tags.map(...)`
   // below and further down at render time — str has no `.map`, so the error
@@ -120,11 +120,21 @@
     message: "@rookery/core: #idea's `from` must be a note name or an array of "
       + "them — a label, a string, or a prefixed form like <idea:x> — got " + repr(from),
   )
+  // `descends` is the ORDERING relation, beside `from`'s lineage-only one:
+  // this note comes after the notes it names and waits on them. It takes
+  // exactly what `from` takes. Stored on the record; only `descends` is
+  // checked for cycles (`.marrow.typ`).
+  let descends = if type(descends) == label or type(descends) == str { (descends,) } else { descends }
+  assert(
+    type(descends) == array and descends.all(f => type(f) == label or type(f) == str),
+    message: "@rookery/core: #idea's `descends` must be a note name or an array of "
+      + "them — a label, a string, or a prefixed form like <idea:x> — got " + repr(descends),
+  )
   let display = _resolve-display(
     display,
     (
       "context": display-context, backlinks: display-backlinks, parents: display-parents,
-      children: display-children, background: display-background,
+      children: display-children, ancestors: display-ancestors, descendants: display-descendants, background: display-background,
       date: display-date, frame: display-frame, name: display-name, label: display-label,
       tags: display-tags, title: display-title, "right-gutter": display-right-gutter,
       "bibliography": display-bibliography,
@@ -142,8 +152,8 @@
     unknown.len() == 0,
     message: "@rookery/core: #idea got unknown named argument(s) " + repr(unknown)
       + " — every argument #idea honours is a declared one; the display flags "
-      + "are display-background, display-backlinks, display-children, "
-      + "display-context, display-date, display-frame, display-name, "
+      + "are display-ancestors, display-background, display-backlinks, display-children, "
+      + "display-context, display-date, display-descendants, display-frame, display-name, "
       + "display-label, display-parents, display-tags, display-title, "
       + "display-right-gutter and display-bibliography.",
   )
@@ -457,6 +467,9 @@
       // bundle root, where reading it costs nothing a note's own
       // registration pass would otherwise pay in convergence.
       let resolved-from = from.map(f => idea-key(f))
+      // `descends` resolved the same way, and under the same deferral: a
+      // target naming no idea is kept here and contributes nothing later.
+      let resolved-descends = descends.map(f => idea-key(f))
 
       // `raw` is the body BEFORE flattening, kept alongside the flattened one
       // so a `#window` with a nested-window budget can re-flatten at a smaller
@@ -488,6 +501,7 @@
         links: links,
         tag-links: tag-links,
         from: resolved-from,
+        descends: resolved-descends,
         tags: tags,
         // `display` carries `context`/`backlinks`/`title` as `auto` (the
         // default) when unset, meaning "use the document-wide
