@@ -49,6 +49,10 @@ dependencies:
 environment:
   npm_config_manage_package_manager_versions: "false"
   SSL_CERT_FILE: /etc/ssl/certs/ca-bundle.crt
+  # The image sets no locale, so grep runs in C, where `.` is one byte and
+  # cannot match a three-byte curly apostrophe in pdftotext's output. glibc
+  # has C.UTF-8 built in, so no locale archive is needed.
+  LC_ALL: C.UTF-8
   # Inside the workspace so the cache below can keep it (the default store is
   # under $HOME, which does not persist). /tangled/workspace is where the
   # checkout lives on nixery (rheo's ci.yml).
