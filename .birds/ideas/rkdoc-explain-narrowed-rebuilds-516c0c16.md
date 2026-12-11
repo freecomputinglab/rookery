@@ -16,11 +16,11 @@ PARKED on purpose: this bird is filed `parked` so fan-out never picks it up. rhe
 
 ## Where this work is destined to live
 
-This section describes `[watch] narrow`, a feature that exists on rheo's own `feat/performance` branch, and `#ideas-view`, which exists only on rookery's `dev` branch. The operator's plan is to land this bird's docs edit on a `dev` branch of this repository's `site/` (formerly the rookery.ohrg.org repo) too, so the live, deployed documentation site keeps describing only what is actually shipped until both sides are ready to publish together. **Do not create or move any branch or bookmark yourself** — that is the operator's own separate step. Just make the file edit described below.
+This section describes rheo's `[watch] narrow` (now on rheo's `main`, `crates/core/src/config/mod.rs`; check the released rheo the site pins in `site/rheo.toml` carries it) and core 0.2.0's `#ideas-view`. The docs site is `site/` in rookery itself (`/home/lox/code/_tangled/fcl.ohrg.org/rookery`, on Tangled with only `main`), and it builds against this checkout's own packages (`site/rheo.toml`: `[packages.rookery] path = ".."`). So the site always documents the packages in the same commit, and there is no `dev` branch or GitHub resolution to wait for.
 
 ## Precondition (human, before this bird flies)
 
-Depends on the sibling bird "Document ideas-view" (`rkdoc-document-ideas-view-ad1ccc50`) landing first, since this section links to and assumes that reference entry exists. That bird in turn needs rookery's `dev` on GitHub to carry `#ideas-view` (see its own precondition). Confirm both are satisfied, and confirm the performance caveat below still holds (ask the operator, or check `wl-enable-narrowed-rebuilds-for-the-rookery-9025483b`'s own status in the waterline repository) before unparking.
+Depends on the sibling bird "Document ideas-view" (`rkdoc-document-ideas-view-ad1ccc50`) landing first, since this section links to and assumes that reference entry exists. Confirm it is retired, and confirm the performance caveat below still holds (ask the operator, or check `wl-enable-narrowed-rebuilds-for-the-rookery-9025483b`'s status in the waterline repository) before unparking.
 
 ## Goal
 
@@ -42,7 +42,7 @@ Add one new `#concept(...)` section to `site/content/concepts.typ`, covering:
 5. The opt-in caveat, stated plainly and without hedging: a page that reads across vertebrae any OTHER way than through ligaments — directly touching another page's state, say, or any mechanism this concept page has not named — goes stale under a narrowed rebuild and nothing will warn you. This is why the setting defaults off.
 6. A link to rheo's own docs for the authoritative mechanism description (name the actual contract document rather than paraphrase its guarantees): rheo's `docs/contract.md`, "Ligaments" section (in the rheo repository, not this one — describe it as an external reference rather than linking a path that doesn't resolve on the built site, e.g. "documented in rheo's own `docs/contract.md`, under 'Ligaments'").
 
-Decide placement before writing: `site/content/concepts.typ` groups topic explainers (currently "Hatching ideas" and "Referencing ideas" — confirmed with `rg -n '^#concept\(' site/content/concepts.typ`, two hits); `site/content/faq.typ` is phrased as reader questions and answers (confirmed with `rg -n '^#faq\(' site/content/faq.typ`, three hits, each titled as a question). This content is an explainer of a mechanism, not an answer to a single question, so it belongs in `site/content/concepts.typ` as a third `#concept(...)` section — do not put it in `faq.typ`.
+Decide placement before writing: `site/content/concepts.typ` groups topic explainers (twelve `#concept` sections as of 2026-12-11 — list them with `rg -n '^#concept\(' site/content/concepts.typ`); `site/content/faq.typ` is phrased as reader questions and answers (confirmed with `rg -n '^#faq\(' site/content/faq.typ`, three hits, each titled as a question). This content is an explainer of a mechanism, not an answer to a single question, so it belongs in `site/content/concepts.typ` as a third `#concept(...)` section — do not put it in `faq.typ`.
 
 ## Touches
 
@@ -63,12 +63,12 @@ site/content/concepts.typ
 
 ## VERIFY
 
-From this repository's root:
+From the repository root:
 
 ```
-just build
+cd site && rheo compile . --html
 rg -n '#concept\("narrowed-rebuilds"' site/content/concepts.typ
 rg -n 'idea-body:' site/content/concepts.typ
 ```
 
-`just build` exits 0. The first `rg` finds the new section. The second finds the ligament-key table's `idea-body:` row.
+`rheo compile` succeeds. The first `rg` finds the new section. The second finds the ligament-key table's `idea-body:` row.
