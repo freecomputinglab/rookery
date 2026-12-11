@@ -25,15 +25,16 @@
 
   Pinboard has no query of its own, because rookery already has one.
   Narrow with `ideas(..)` and hand the rows in.
+  A caller that narrows this way should query through `#ideas-view` rather than `#ideas()`, for the same incremental-rebuild reason explained on the @idea:ideas-view-reference[`#ideas-view`] reference page.
 
   ```typ
-  #import "@rookery/core:0.2.0": ideas
+  #import "@rookery/core:0.2.0": ideas-view
 
   /* Naming a board gives it a memory. Positions live in the reader's own
      browser under rookery-pinboard:<id>, keyed on each note's registry name, so
      a layout belongs to the reader rather than the document and renaming a
      board starts it empty. */
-  #pinboard(id: "outline-board", notes: ideas(tagged: "outline"), folded: false)
+  #context ideas-view(tagged: "outline", fn: rows => pinboard(id: "outline-board", notes: rows, folded: false))
 
   /* layout: places a card the board has never seen before, and only such a
      card. Once something has been dragged, neither the layout nor the order of
