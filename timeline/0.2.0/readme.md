@@ -13,7 +13,7 @@ them.
 ]
 ```
 
-## 0.1.0 — renamed from `@rookery/core-dates`
+## 0.2.0 — renamed from `@rookery/core-dates`
 
 This package was `@rookery/core-dates` up to 0.5.0 (released) and 0.6.0
 (unreleased). The rename is not cosmetic: `dates` named one field of what it now
