@@ -1,0 +1,27 @@
+# A RELEASE IS A PUSHED TAG `<name>-<version>` (e.g. core-0.2.0), which names one
+# package version and is also its key in the releases bucket. Packages are
+# versioned independently, so one tag publishes one package version. A push to
+# main publishes nothing. A manual run builds the newest version of every
+# package and publishes nothing. Objects land at
+# tangled/fcl.ohrg.org/rookery/<tag>/<tag>.tar.gz. The logic is in .tangled/scripts/release-package.sh.
+when:
+  - event: [push]
+    tag: ["*-*"]
+  - event: [manual]
+
+engine: microvm
+image: nixos
+
+# microvm takes a flat list, looked up in the image's nixpkgs.
+dependencies:
+  - awscli2
+  - just
+  - nodejs
+  - pnpm
+
+environment:
+  npm_config_manage_package_manager_versions: "false"
+
+steps:
+  - name: Build and release the tagged package version
+    command: bash .tangled/scripts/release-package.sh
