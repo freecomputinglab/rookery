@@ -93,7 +93,22 @@ The tree is the first Tangled release: every package is at 0.2.0.
   a package's transitive closure holds one version of `core` and of each
   sibling.
 - **Releases are cut by pushing a tag**, as in rheo. The Tangled repo has only
-  `main`; there is no `dev`.
+  `main`; there is no `dev`. To release a package version:
+  1. Land the version on `main` (`just check-versions` passes; the `check`
+     workflow is green).
+  2. Tag the commit `<name>-<version>` (e.g. `core-0.2.0`) and push the tag.
+     One tag releases one package version.
+  3. The `publish-packages` workflow runs `.tangled/scripts/release-package.sh`.
+     It fails if `<name>/<version>/typst.toml` is missing or does not declare
+     that version, skips a version already in the bucket, and otherwise builds
+     the archive and uploads it to
+     `tangled/fcl.ohrg.org/rookery/<tag>/<tag>.tar.gz`.
+  4. Check `https://releases.ohrg.org/tangled/fcl.ohrg.org/rookery/<tag>/<tag>.tar.gz`
+     returns 200. A project selects it with
+     `[packages.rookery] releases = "fcl.ohrg.org/rookery"` in `rheo.toml`.
+
+  A manual run of `publish-packages` builds the newest version of every package
+  and publishes nothing. A push to `main` publishes nothing.
 - **`@rheo/rehydrate` is an external exact pin** (`0.1.0`), outside this policy.
 - `core/0.1.0` is frozen history; leave it alone.
 
@@ -291,12 +306,12 @@ git ref with no build step at all: `src/` is checked in and carries a
 working entrypoint, stylesheet AND (via the source block) JavaScript on its
 own; only the optimized bundle is genuinely missing outside a release.
 
-`.github/workflows/publish-packages.yml` handles two cases per package: a
-`package.json` present means `pnpm install && pnpm run build`; its absence
-means no build step at all. The release archive step tars `src/` always, and
-ADDS `dist/` on top of it when the build produced one — so
-`core`/`timeline`/`meetings`/`bibtex`/`cfps` ship their `src/` directly, and
-`search`/`todos`/`slipshow`/`pinboard` ship both `src/`
+`.tangled/scripts/release-package.sh` (run by the `publish-packages` workflow)
+handles two cases per package: a `package.json` present means
+`pnpm install && pnpm run build`; its absence means no build step at all. The
+release archive step tars `src/` always, and ADDS `dist/` on top of it when the
+build produced one — so `core`/`timeline`/`meetings`/`bibtex`/`cfps` ship their
+`src/` directly, and `search`/`todos`/`slipshow`/`pinboard` ship both `src/`
 (entrypoint, stylesheet, source-mode scripts) and `dist/` (the optimized JS
 bundle).
 

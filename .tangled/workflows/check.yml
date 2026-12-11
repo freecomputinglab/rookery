@@ -1,0 +1,412 @@
+# Tests and lints. Deliberately NOT folded into publish-packages.yml: a release
+# run must not be gated on a demo build. These run on pull requests into main.
+#
+# No rookery package version is written in this file: each step tests the NEWEST
+# version directory of its package, found from the tree, so a version bump
+# needs no edit here.
+when:
+  - event: [pull_request]
+    branch: [main]
+
+engine: microvm
+image: nixos
+
+# microvm takes a flat list, looked up in the image's nixpkgs. curl, xz and unzip
+# are for the pinned Typst and rheo downloads below; poppler-utils is for
+# pdftotext; the rest mirror flake.nix's devShell (the browser suites run in
+# that devShell itself, which carries the nixpkgs Playwright browsers).
+dependencies:
+  - curl
+  - xz
+  - unzip
+  - just
+  - nodejs
+  - pnpm
+  - python3
+  - typst
+  - poppler-utils
+
+environment:
+  npm_config_manage_package_manager_versions: "false"
+
+steps:
+  # Each package's version under test is the newest `<pkg>/<version>/` holding
+  # a `typst.toml`, written to `.ci-env` as `<PKG>_DIR` (e.g. `CORE_DIR=<pkg>/<version>`).
+  # A spindle has no $GITHUB_ENV, so every later step that needs the values
+  # runs `. ./.ci-env` first.
+  - name: Resolve the version of each package under test
+    command: |
+      set -euo pipefail
+      shopt -s nullglob
+      # Version-sorted, so a package's last manifest is its newest version.
+      declare -A dirs=()
+      while IFS= read -r manifest; do
+        dir=${manifest#./}
+        dir=${dir%/typst.toml}
+        dirs[${dir%%/*}]=$dir
+      done < <(printf '%s\n' ./*/*/typst.toml | sort -V)
+      : > .ci-env
+      for pkg in "${!dirs[@]}"; do
+        key=${pkg^^}
+        echo "${key//-/_}_DIR=${dirs[$pkg]}" | tee -a .ci-env
+      done
+      sed -i 's/^/export /' .ci-env
+
+  # Pinned to the version this repo is developed against, and the one all
+  # manifests declare as their `compiler` floor. Installed from the release
+  # tarball rather than a third-party action: one pinned URL is easier to audit
+  # than a moving package set. Later steps put it on PATH ahead of the
+  # workflow's dependencies.
+  - name: Install Typst 0.15.1
+    command: |
+      set -euo pipefail
+      curl -fsSL -o typst.tar.xz \
+        https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz
+      tar -xJf typst.tar.xz
+
+  # Pinned to the OLDEST rheo the manifests declare as their floor, NOT to the
+  # newest rheo: the point is that the DECLARED floor is the floor actually
+  # tested, so a package that reaches for a newer surface fails here instead of
+  # on a user's machine. rheo reads `min_version` itself and refuses a package
+  # above the running version, so this step and that check have to agree.
+  #
+  # The floor is set by three requirements stacked up, not by the Typst surface.
+  # The reserved `rheo-page:<handle>` link dest that core's `_resolve-dest`
+  # emits is only rewritten into a depth-correct href from 0.6.0. A namespace
+  # rheo does not ship resolves, via the `[packages.<ns>]` table a project needs
+  # to say where `@rookery` comes from, from 0.6.1. Locating a package's
+  # `.marrow.typ` for a package fetched from a ref (keyed by its resolved
+  # commit) works from 0.6.2. And a namespace resolves from a directory on disk
+  # (`path`), which is what every `[packages.rookery] path = "../../../.."` in
+  # this repo's demos and examples asks for, from 0.6.3: so the version
+  # installed here is set by the demos' floor rather than the packages' own.
+  #
+  # Pinned URL AND pinned digest, for the same auditability reason the Typst
+  # step gives: a re-uploaded asset fails this step rather than silently
+  # changing what CI tested.
+  - name: Install rheo 0.6.3 (the floor the demo projects need)
+    command: |
+      set -euo pipefail
+      # Digest of the v0.6.3 rheo-x86_64-unknown-linux-gnu.zip asset, published
+      # 2026-09-15. Read it back with (note the exact asset name: matching on
+      # "linux-gnu.zip" also catches the aarch64 build, and `digest` comes back
+      # "sha256:"-prefixed, which `sha256sum -c` will not accept):
+      #   gh release view v0.6.3 --repo freecomputinglab/rheo --json assets \
+      #     --jq '.assets[] | select(.name == "rheo-x86_64-unknown-linux-gnu.zip") | .digest' \
+      #     | cut -d: -f2
+      # BUMP THIS IN THE SAME EDIT AS THE URL BELOW: the `sha256sum -c` is what
+      # makes a re-uploaded or wrong-version asset fail here rather than silently
+      # changing what CI tested.
+      sha256="15c6f8d9b61f37020e252fe97e7ad4fbfb437289b1241f40b56e791bde81d3e0"
+      curl -fsSL -o rheo.zip \
+        https://github.com/freecomputinglab/rheo/releases/download/v0.6.3/rheo-x86_64-unknown-linux-gnu.zip
+      echo "$sha256  rheo.zip" | sha256sum -c -
+      unzip -q rheo.zip -d rheo-bin
+      chmod +x rheo-bin/rheo
+      # The release binary is built for generic Linux: it asks for
+      # /lib64/ld-linux-x86-64.so.2, which NixOS does not have, and links
+      # libssl, libcrypto and libgcc_s. Point it at nix store copies instead.
+      out() { nix build --no-link --print-out-paths "nixpkgs#$1"; }
+      glibc=$(out glibc.out); ssl=$(out openssl.out); gcc=$(out stdenv.cc.cc.lib)
+      nix run nixpkgs#patchelf -- \
+        --set-interpreter "$glibc/lib/ld-linux-x86-64.so.2" \
+        --set-rpath "$glibc/lib:$ssl/lib:$gcc/lib" \
+        rheo-bin/rheo
+      rheo-bin/rheo --version   # must print: rheo 0.6.3
+
+  # First, because it is the cheapest failure in the repo and the one that
+  # silently ships a broken release: a version directory cut by copying and
+  # bumping only the manifest leaves `.marrow.typ` importing its predecessor.
+  - name: Package specs agree with their manifests
+    command: just check-versions
+
+  - name: core unit fixture
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      cd "$CORE_DIR" && just test
+
+  # `@rookery` IS A CUSTOM NAMESPACE, NOT A TYPST-UNIVERSE ONE, so there is
+  # no registry to download it from: it resolves only where the package
+  # cache already holds it. search's entrypoint imports `@rookery/core` for
+  # `ideas` and `note-href`, and `just parity` compiles that file through
+  # `typst eval`, so without this the parity step dies with
+  # `error: package not found`.
+  #
+  # THE WHOLE NAMESPACE, not one package, and this is the same one-line
+  # setup CLAUDE.md prescribes for a developer's machine. Linking a single
+  # package in is the documented mistake: under a namespace link the target
+  # resolves back into the repo, where `<pkg>/` already exists, and
+  # `ln -sfn TARGET DIR` then writes the link INSIDE it, leaving a
+  # self-referential `<pkg>/<pkg>`.
+  #
+  # Only `search` needs it by spec. `core`'s own fixture imports
+  # `/src/lib.typ` and `demo/pure` imports `../../src/lib.typ`, both by
+  # path, which is why those two steps pass without it.
+  - name: Resolve the @rookery namespace from this checkout
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      cache="${XDG_CACHE_HOME:-$HOME/.cache}/typst/packages"
+      mkdir -p "$cache"
+      ln -s "$PWD" "$cache/rookery"
+      # Fail HERE with something legible rather than inside a typst error later.
+      test -f "$cache/rookery/$CORE_DIR/typst.toml"
+
+  # `search`, `todos`, `slipshow` and `pinboard` each import
+  # `@rheo/rehydrate:0.1.0` from their entrypoint, for the `RheoRehydrate`
+  # global their own scripts re-wire widgets through after a `rheo watch`
+  # morph. `rheo` resolves the `@rheo` namespace itself, so every rheo demo
+  # below would fetch this on its own, but the fixtures and parity
+  # harnesses run under BARE `typst eval`/`typst compile`, which knows only
+  # the package cache, and `just parity` dies there with
+  # `package not found (searched for @rheo/rehydrate:0.1.0)`.
+  #
+  # Pinned URL AND pinned digest, like the rheo step above: read the digest
+  # back with `gh release view rehydrate-0.1.0 --repo
+  # freecomputinglab/rheo-packages --json assets --jq '.assets[0].digest'`
+  # (it comes back "sha256:"-prefixed, which `sha256sum -c` will not
+  # accept). The archive unpacks as `typst.toml`, `src/` and `dist/` with no
+  # wrapping directory, so it extracts straight into the version dir.
+  - name: Install @rheo/rehydrate 0.1.0 into the package cache
+    command: |
+      set -euo pipefail
+      sha256="87ef8e8a673aee4f24d49cddb59275083293d2f2305c746e60de8b557a18aa38"
+      curl -fsSL -o rehydrate.tar.gz \
+        https://github.com/freecomputinglab/rheo-packages/releases/download/rehydrate-0.1.0/rehydrate-0.1.0.tar.gz
+      echo "$sha256  rehydrate.tar.gz" | sha256sum -c -
+      dest="${XDG_CACHE_HOME:-$HOME/.cache}/typst/packages/rheo/rehydrate/0.1.0"
+      mkdir -p "$dest"
+      tar -xzf rehydrate.tar.gz -C "$dest"
+      test -f "$dest/typst.toml"
+
+  # AFTER the namespace-symlink step: timeline binds `#dated-idea` from
+  # `@rookery/core`, one line, and enough to need the cache. Buildless like
+  # core itself, so no vite step.
+  #
+  # `just test` here runs TWO fixtures: `test/units.typ` asserts values, and
+  # `test/view.typ` + `test/check.sh` assert the markup `#timeline-view`
+  # produces, which a paged compile cannot see.
+  - name: timeline unit and view fixtures
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      cd "$TIMELINE_DIR" && just test
+
+  # AFTER the namespace-symlink step, like every step that resolves a package
+  # by coordinate: meetings imports BOTH `@rookery/core` and
+  # `@rookery/timeline`. Buildless like those two, so no vite step.
+  #
+  # `just test` here runs TWO fixtures: `test/units.typ` asserts the values
+  # `#meeting` derives (the `occurred` log entry, the `created` date `on:`
+  # sets, the synthesized title), and `test/view.typ` plus `test/check.sh`
+  # assert the markup, including that the record and the rail come ABOVE the
+  # note's prose, which is document order and so invisible to the value
+  # fixture.
+  - name: meetings unit and view fixtures
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      cd "$MEETINGS_DIR" && just test
+
+  # bibtex is buildless like meetings (pure Typst, no vite) and imports
+  # `@rookery/core` for the notes its `#citation` constructor builds, so it
+  # sits after the namespace-resolution step above. Its recipe compiles two PDF
+  # fixtures and four HTML ones, echoing each one's stderr: the sweep fixtures
+  # assert on the WARNINGS a sweep emits, so the output is the test.
+  - name: bibtex unit and sweep fixtures
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      cd "$BIBTEX_DIR" && just test
+
+  # cfps is buildless and imports `@rookery/core`, so it sits after the
+  # namespace-resolution step. Its fixture currently fails at src/panel.typ
+  # ("dictionary does not contain key 'id'"), a known failure tracked
+  # separately; it stays in the check so the failure is visible.
+  - name: cfps unit fixture
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      cd "$CFPS_DIR" && just test
+
+  # `just test` and `just parity` answer different questions: `just test`
+  # is this package's own node suite (the panels, the island, the URL
+  # state, the selection model, the row builder, the note extractor), and
+  # `just parity` is the only thing keeping the Typst and JavaScript copies
+  # of the ranking rule from drifting: two leaf scorers and the tiering
+  # rule above them. Both are needed. `just build` first: both later
+  # recipes import `src/`, but a build failure is worth catching here too,
+  # since the publish workflow only builds on a release tag.
+  - name: search build, unit suite and parity
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$SEARCH_DIR" && just build && just test && just parity
+
+  # This repo's definition of "lint" is that a package's demo compiles
+  # (CLAUDE.md, "Build"). `demo/pure` is plain `typst compile`, so it runs
+  # anywhere. `just build`, not a hand-copied subset of its `typst compile`
+  # lines, so a new root added to the Justfile is gated in CI automatically.
+  #
+  # What's left here is what the rheo demo's own native-Typst build (below)
+  # cannot cover: `excluded.typ`'s `--input` pair (`rheo compile` forwards no
+  # `--input` at all) and `root-prefix.typ`/`theme.typ`'s non-default
+  # `prefix:`/`theme:`, which is document-wide state and cannot share a
+  # document with content that hardcodes the default.
+  - name: core pure demo compiles and checks, HTML and PDF
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$CORE_DIR/demo/pure" && just build
+
+  # The rheo half of core's coverage, and the only thing that proves
+  # package-`.marrow.typ` still mints: `check.sh` asserts on the OUTPUT
+  # (minted note pages, backlinks, depth-relative hrefs, and the generated
+  # `@layer rookery-tags` rules), none of which `demo/pure` can reach.
+  #
+  # AFTER the namespace-symlink step above, not before: the demo's
+  # `.marrow.typ` needs `@rookery/core` to resolve from the cache.
+  - name: core rheo demo compiles and asserts, under the declared floor
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$CORE_DIR/demo/rheo" && just check
+
+  # `footnotes: "horizontal"`'s own fixture: margin notes beside the text
+  # instead of a Footnotes block, HTML only. A separate project from
+  # `demo/rheo` above because that one pins the vertical default and must stay
+  # unchanged.
+  - name: core sidenotes demo compiles and asserts
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$CORE_DIR/demo/sidenotes" && just check
+
+  - name: core notes demo compiles and asserts
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$CORE_DIR/demo/notes" && just check
+
+  # The same content compiled a SECOND way, plain `typst compile`, no rheo:
+  # one document, one compile pass, no minted pages, asserted by
+  # `check-native.sh`, not merely compiled. AFTER the namespace-symlink step,
+  # for the same reason as the rheo build above: the content imports
+  # `@rookery/core` by coordinate.
+  - name: core rheo demo's rookery compiles and asserts without rheo too
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$CORE_DIR/demo/rheo" && just check-typst
+
+  # search's own rheo fixture. Its `check.sh` asserts what neither the
+  # `node --test` suite nor the parity harness can see: that rheo copied
+  # `dist/lib.js` and `dist/search.css` into the output, that BOTH are
+  # linked from every page at the right depth-relative prefix
+  # (`rookery/...` at the root, `../rookery/...` one level down), that the
+  # JSON island parses with one row per note, and that every href in it
+  # resolves to a file on disk.
+  #
+  # AFTER the namespace-symlink step, like core's own, and after the
+  # `search build, unit suite and parity` step above, because `dist/` is
+  # gitignored and rheo cannot resolve the package until vite has written it.
+  - name: search rheo demo compiles and asserts
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$SEARCH_DIR/demo/rheo" && just check
+
+  # todos needs three things in this order, which is why it sits here rather
+  # than beside the unit fixtures above:
+  #   - it is a BUILT package (its release ships `dist/lib.js`, gitignored),
+  #     so vite has to run before rheo can resolve the release path;
+  #   - it hard-imports BOTH `@rookery/core` and `@rookery/timeline`, so it
+  #     must follow the namespace symlink;
+  #   - `just test-js` covers the graph layout, which is the half of this
+  #     package the Typst fixture cannot reach.
+  - name: todos build, unit fixture and graph tests
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$TODOS_DIR" && just build && just test && just test-js
+
+  # `just check` builds the demo and then asserts on its OUTPUT. The one
+  # assertion it exists for is the `.todo-search-row[hidden]` CSS rule:
+  # without it `#todos-search` sets `hidden` on every non-matching row and
+  # the stylesheet un-hides all of them, so the filter reorders the list and
+  # removes nothing. That compiles clean, passes the unit and JS suites, and
+  # looks correct in the markup; it is only wrong on screen.
+  - name: todos rheo demo compiles and asserts
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$TODOS_DIR" && just check
+
+  # slipshow's demo reads the combined PDF with `pdftotext` (the
+  # `poppler-utils` dependency above) to prove no HTML tag leaks into a paged
+  # compile. The script's `2>/dev/null` on that call means an absent binary
+  # would otherwise kill it silently under `set -e`, so check it here.
+  - name: pdftotext is available
+    command: command -v pdftotext
+
+  # AFTER the namespace-symlink step, like every rheo demo above: this package
+  # imports `@rookery/core` by coordinate. AFTER its own `just build`, because
+  # `dist/` is gitignored and rheo cannot resolve the package until vite has
+  # written it.
+  - name: slipshow build, unit fixtures and rheo demo
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$SLIPSHOW_DIR" && just build && just test && just test-js && just check
+
+  # AFTER the namespace-symlink step, like every rheo demo above: these example
+  # projects import `@rookery/core` by coordinate. AFTER slipshow's own
+  # `just build` above, because `dist/` is gitignored and rheo cannot resolve
+  # the package until vite has written it.
+  - name: slipshow examples compile
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$SLIPSHOW_DIR" && just examples
+
+  # `just check` builds `dist/` and then the demo whose built HTML
+  # `test/browser/board.mjs` asserts against, so the browser step below has a
+  # fixture to serve.
+  - name: pinboard build, unit suite and rheo demo
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$PINBOARD_DIR" && just build && just test-js && just check
+
+  # Real-engine tests across WebKit (the Safari engine) and Chromium. LAST,
+  # because every suite asserts against a package's BUILT demo and the demos
+  # are built by the steps above.
+  #
+  # GECKO RUNS LOCALLY, NOT HERE, which `ROOKERY_BROWSER_ENGINES` is for: its
+  # synthetic pointer input is unreliable on a runner (`pinboard-board`'s drag
+  # moved 55px of 60 on one run and 0 on the next, with both other engines
+  # green each time). Only the engine list narrows; every suite and every
+  # assertion still runs.
+  #
+  # Run inside the flake's devShell, which hands the harness the nixpkgs
+  # Playwright driver and browsers (PLAYWRIGHT_CORE, PLAYWRIGHT_BROWSERS_PATH).
+  # Nothing is downloaded, so there is nothing to cache.
+  - name: Browser suites across WebKit and Chromium
+    command: |
+      set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export ROOKERY_BROWSER_ENGINES=webkit,chromium
+      nix develop --command just browser
