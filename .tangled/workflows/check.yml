@@ -26,7 +26,6 @@ dependencies:
   - nodejs
   - pnpm
   - python3
-  - typst
   - poppler-utils
 
 environment:
@@ -58,14 +57,15 @@ steps:
   # Pinned to the version this repo is developed against, and the one all
   # manifests declare as their `compiler` floor. Installed from the release
   # tarball rather than a third-party action: one pinned URL is easier to audit
-  # than a moving package set. Later steps put it on PATH ahead of the
-  # workflow's dependencies.
+  # than a moving package set. Every later step puts it first on PATH; nixpkgs'
+  # typst is deliberately not a dependency, so a step that forgets fails loudly.
   - name: Install Typst 0.15.1
     command: |
       set -euo pipefail
       curl -fsSL -o typst.tar.xz \
         https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz
       tar -xJf typst.tar.xz
+      ./typst-x86_64-unknown-linux-musl/typst --version | grep -q '^typst 0\.15\.1 '
 
   # Pinned to the OLDEST rheo the manifests declare as their floor, NOT to the
   # newest rheo: the point is that the DECLARED floor is the floor actually
@@ -90,6 +90,7 @@ steps:
   - name: Install rheo 0.6.3 (the floor the demo projects need)
     command: |
       set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       # Digest of the v0.6.3 rheo-x86_64-unknown-linux-gnu.zip asset, published
       # 2026-09-15. Read it back with (note the exact asset name: matching on
       # "linux-gnu.zip" also catches the aarch64 build, and `digest` comes back
@@ -121,11 +122,15 @@ steps:
   # silently ships a broken release: a version directory cut by copying and
   # bumping only the manifest leaves `.marrow.typ` importing its predecessor.
   - name: Package specs agree with their manifests
-    command: just check-versions
+    command: |
+      set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      just check-versions
 
   - name: core unit fixture
     command: |
       set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$CORE_DIR" && just test
 
@@ -149,6 +154,7 @@ steps:
   - name: Resolve the @rookery namespace from this checkout
     command: |
       set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cache="${XDG_CACHE_HOME:-$HOME/.cache}/typst/packages"
       mkdir -p "$cache"
@@ -174,6 +180,7 @@ steps:
   - name: Install @rheo/rehydrate 0.1.0 into the package cache
     command: |
       set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       sha256="87ef8e8a673aee4f24d49cddb59275083293d2f2305c746e60de8b557a18aa38"
       curl -fsSL -o rehydrate.tar.gz \
         https://github.com/freecomputinglab/rheo-packages/releases/download/rehydrate-0.1.0/rehydrate-0.1.0.tar.gz
@@ -193,6 +200,7 @@ steps:
   - name: timeline unit and view fixtures
     command: |
       set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$TIMELINE_DIR" && just test
 
@@ -209,6 +217,7 @@ steps:
   - name: meetings unit and view fixtures
     command: |
       set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$MEETINGS_DIR" && just test
 
@@ -220,6 +229,7 @@ steps:
   - name: bibtex unit and sweep fixtures
     command: |
       set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$BIBTEX_DIR" && just test
 
@@ -230,6 +240,7 @@ steps:
   - name: cfps unit fixture
     command: |
       set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$CFPS_DIR" && just test
 
