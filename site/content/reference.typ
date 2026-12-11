@@ -1214,7 +1214,7 @@
     It is the one way a page stops depending on every note's wording.
     Pair it with @idea:ideas-view-reference[`#ideas-view`], which is what lets the page declare that narrowed dependency to rheo, so a change to a note's prose elsewhere in the corpus does not recompile it.
 
-    Each row is a dictionary of ten fields, in every call:
+    Each row is a dictionary of these ten fields, or nine with `body: false`, which leaves out `body`:
 
     #table(
       columns: (auto, auto, 1fr),
