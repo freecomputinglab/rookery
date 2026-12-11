@@ -33,6 +33,11 @@ and nothing more is pushed there. Only `main` exists on Tangled. A release is cu
 at 0.2.0, once the spindle's tag-triggered publish workflow exists. bower and waterline then move their pins
 from `0.1.1` to `0.2.0` with `releases = "fcl.ohrg.org/rookery"`.
 
+**Blocked on rheo 0.7.0 (2026-12-11):** the docs and consumers select releases with
+`releases = "fcl.ohrg.org/rookery"`, a shorthand only rheo 0.7.0 understands. The operator releases rheo 0.7.0
+first. The nine `*-0.2.0` tags were created and then deleted unpushed. Recreate them on the commit where `check`
+passes, after rheo 0.7.0 is out.
+
 ## Method
 
 **Before this:** the rookery bird "Works out a versioning dependency graph for rookery's packages", plus
