@@ -17,11 +17,11 @@ Goal: rookery core has two relations between ideas.
   them. It replaces todos' `deps:` (a later bird moves todos onto it).
 
 Both are stored on the idea's record, both tolerate a target that does not exist, and only `descends:`
-is checked for cycles. This bird changes core only. It edits `core/0.1.1` **in place**, because 0.1.1
-has never been published (it is not on `main`). Do not run `just bump`, and do not create a new version
+is checked for cycles. This bird changes core only. It edits `core/0.2.0` **in place**, because 0.2.0
+has not been released yet (no `core-0.2.0` tag exists). Do not run `just bump`, and do not create a new version
 directory.
 
-Touches: core/0.1.1/src/idea.typ, core/0.1.1/src/data.typ, core/0.1.1/src/state.typ, core/0.1.1/.marrow.typ, core/0.1.1/test/units.typ, core/0.1.1/test/panics.sh (new), core/0.1.1/test/panic-*.typ (new), core/0.1.1/Justfile, core/0.1.1/readme.md
+Touches: core/0.2.0/src/idea.typ, core/0.2.0/src/data.typ, core/0.2.0/src/state.typ, core/0.2.0/.marrow.typ, core/0.2.0/test/units.typ, core/0.2.0/test/panics.sh (new), core/0.2.0/test/panic-*.typ (new), core/0.2.0/Justfile, core/0.2.0/readme.md
 
 ## Decisions already made (do not re-derive)
 
@@ -41,7 +41,7 @@ Touches: core/0.1.1/src/idea.typ, core/0.1.1/src/data.typ, core/0.1.1/src/state.
   an excluded one already is. A todo may name work not yet written.
 - **Cycles:** a cycle in `descends:` panics with a message containing `descends cycle` and naming the
   ids on the cycle. Check it once, where the bundle root already walks every record's `from`
-  (`produced-from` in `core/0.1.1/.marrow.typ`). Do it by depth-first search over resolved, existing
+  (`produced-from` in `core/0.2.0/.marrow.typ`). Do it by depth-first search over resolved, existing
   targets only. `from:` cycles stay unchecked.
 - **Rendering on the minted page:** `descends:` gets the same treatment as Parents and Children. Two
   windows, **Ancestors** (what this idea descends from, read off its record) and **Descendants** (the
@@ -52,19 +52,19 @@ Touches: core/0.1.1/src/idea.typ, core/0.1.1/src/data.typ, core/0.1.1/src/state.
 
 ## Facts (verified at filing, in /home/lox/code/_tangled/fcl.ohrg.org/rookery)
 
-- `#idea`'s signature: `rg -nF 'from: (), display: (:)' core/0.1.1/src/idea.typ` (one hit, ~line 72).
-  `from` handling: `rg -nF 'resolved-from = from.map' core/0.1.1/src/idea.typ` (~459) and
-  `rg -nF 'from: resolved-from' core/0.1.1/src/idea.typ` (~490).
-- Row export: `rg -nF 'from: rec.at("from"' core/0.1.1/src/data.typ` (~397).
-- Bundle root: `rg -n 'produced-from' core/0.1.1/.marrow.typ` (built ~254-262). The unknown-parent panic
-  is `rg -nF "names unknown note" core/0.1.1/.marrow.typ` (~259). The Parents/Children windows are
-  `rg -nF 'relation-window(' core/0.1.1/.marrow.typ` (~782-789).
-- Display state: `rg -n '_display-parents|_display-children' core/0.1.1/src/state.typ` (~236-237 and
+- `#idea`'s signature: `rg -nF 'from: (), display: (:)' core/0.2.0/src/idea.typ` (one hit, ~line 72).
+  `from` handling: `rg -nF 'resolved-from = from.map' core/0.2.0/src/idea.typ` (~459) and
+  `rg -nF 'from: resolved-from' core/0.2.0/src/idea.typ` (~490).
+- Row export: `rg -nF 'from: rec.at("from"' core/0.2.0/src/data.typ` (~397).
+- Bundle root: `rg -n 'produced-from' core/0.2.0/.marrow.typ` (built ~254-262). The unknown-parent panic
+  is `rg -nF "names unknown note" core/0.2.0/.marrow.typ` (~259). The Parents/Children windows are
+  `rg -nF 'relation-window(' core/0.2.0/.marrow.typ` (~782-789).
+- Display state: `rg -n '_display-parents|_display-children' core/0.2.0/src/state.typ` (~236-237 and
   305-306).
-- Tests: `core/0.1.1/test/units.typ` has `from:` units under
+- Tests: `core/0.2.0/test/units.typ` has `from:` units under
   `// ---- #idea — \`from:\` resolves to the full ids of its parents` (~136-156). Core has no panic
-  harness. Copy `todos/0.1.1/test/panics.sh` (`expect_panic <file> <substring>`) to `core/0.1.1/test/`,
-  and wire it into `core/0.1.1/Justfile`'s `test:` recipe (see how `todos/0.1.1/Justfile`'s `test:` does).
+  harness. Copy `todos/0.2.0/test/panics.sh` (`expect_panic <file> <substring>`) to `core/0.2.0/test/`,
+  and wire it into `core/0.2.0/Justfile`'s `test:` recipe (see how `todos/0.2.0/Justfile`'s `test:` does).
 
 ## Steps
 
@@ -78,7 +78,7 @@ Touches: core/0.1.1/src/idea.typ, core/0.1.1/src/data.typ, core/0.1.1/src/state.
    - an idea whose `from:` names a missing note compiles;
    - panic files plus `test/panics.sh` for a non-array/non-label `descends:` value (message names
      `descends`) and for a two-idea `descends:` cycle (`descends cycle`).
-4. Document `descends:` next to `from:` in `core/0.1.1/readme.md`. Say lineage versus ordering in one
+4. Document `descends:` next to `from:` in `core/0.2.0/readme.md`. Say lineage versus ordering in one
    line each, and that both tolerate missing targets.
 
 ## Non-goals
@@ -89,8 +89,8 @@ Touches: core/0.1.1/src/idea.typ, core/0.1.1/src/data.typ, core/0.1.1/src/state.
 
 ## VERIFY
 
-1. In `core/0.1.1`: `just test` exits 0, including the new `panics.sh` cases.
+1. In `core/0.2.0`: `just test` exits 0, including the new `panics.sh` cases.
 2. From the rookery root: `just check-versions` exits 0.
-3. `rg -n 'descends' core/0.1.1/src/idea.typ core/0.1.1/src/data.typ core/0.1.1/.marrow.typ` shows the
+3. `rg -n 'descends' core/0.2.0/src/idea.typ core/0.2.0/src/data.typ core/0.2.0/.marrow.typ` shows the
    argument, the row field, the cycle check and the windows.
 4. `bd status <this bird>` after landing reports `retired`.

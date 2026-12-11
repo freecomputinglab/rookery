@@ -15,7 +15,7 @@ closed: false
 Flown once and cast. Two blockers, both measured:
 
 - Under rheo, `show footnote.entry: none` written in a page (or in a package that page applies) never reaches the endnote section. Typst styles `<section role="doc-endnotes">` with the styles shared by the WHOLE document body, and rheo puts its `rheo-handle` anchor figures (rendered as `<div id=..>` by `rheo.typ`) before the page's `#include`, outside any rule the page installs. Only rheo itself could install the rule at document level (e.g. an opt-in `[html]` flag), which no rheo-tests reference output depends on.
-- Reading footnote numbers from a `counter` through `context` and collecting bodies by `query` cost extra layout passes: `core/0.1.1/demo/rheo` (already at 5 passes) stopped converging, and the banner above `_footnoted` in `bib.typ` records the same counter approach failing on waterline. A show rule on rookery's own `<rkfn>` marker fires and avoids the endnotes, but has the same counter/query convergence problem.
+- Reading footnote numbers from a `counter` through `context` and collecting bodies by `query` cost extra layout passes: `core/0.2.0/demo/rheo` (already at 5 passes) stopped converging, and the banner above `_footnoted` in `bib.typ` records the same counter approach failing on waterline. A show rule on rookery's own `<rkfn>` marker fires and avoids the endnotes, but has the same counter/query convergence problem.
 
 The literal-number walk stays. Its concrete defects are fixed by the birds that replaced this one.
 
@@ -58,34 +58,34 @@ What this replaces today: `_footnotes` and `_number-footnotes` (pure.typ) walk a
 
 ## Locate by anchor
 
-Relative to `core/0.1.1/` in the flight. Search from the flight root if an anchor misses. If it still misses, report and stop.
+Relative to `core/0.2.0/` in the flight. Search from the flight root if an anchor misses. If it still misses, report and stop.
 
 - `rg -n '#let _footnoted-inner\(' core` → `src/bib.typ`. Also `#let _footnoted\(body\)` directly below it.
 - `rg -n 'show FNK: it => std.footnote' core` → `src/template.typ`.
 - `rg -n '^#let FNK = <rkfn>' core` → `src/pure.typ`. `#let _footnotes\(node\)` and `#let _number-footnotes\(` follow it.
 - `rg -n '^#let footnote\(body\)' core` → `src/idea.typ`.
-- `rg -n 'rookery-fn' core/0.1.1/src` → every payload reader to remove (pure.typ, bib.typ, links.typ, state.typ, template.typ, transclusion.typ).
-- `rg -n '#let _fn-side\(|#let _fn-ref\(|#let _fn-block-html\(' core/0.1.1/src` → `src/state.typ`.
-- Unit tests that name the deleted functions: `rg -n '_footnotes|_number-footnotes|rkfn|FNK' core/0.1.1/test`. Rewrite those that test the BEHAVIOUR (numbering, nesting) against the new path, and delete those that only test the deleted helpers.
+- `rg -n 'rookery-fn' core/0.2.0/src` → every payload reader to remove (pure.typ, bib.typ, links.typ, state.typ, template.typ, transclusion.typ).
+- `rg -n '#let _fn-side\(|#let _fn-ref\(|#let _fn-block-html\(' core/0.2.0/src` → `src/state.typ`.
+- Unit tests that name the deleted functions: `rg -n '_footnotes|_number-footnotes|rkfn|FNK' core/0.2.0/test`. Rewrite those that test the BEHAVIOUR (numbering, nesting) against the new path, and delete those that only test the deleted helpers.
 
 ## Steps
 
 1. Template rule swap and CSS (design 1).
 2. Rewrite `_footnoted` / `_footnoted-inner` (design 2, 4).
 3. Make `_promote-cites` mint native footnotes (design 5).
-4. Delete the old machinery (design 3). Then `rg -n 'rkfn|FNK|rookery-fn|_number-footnotes|_footnotes\(' core/0.1.1/src` must print nothing.
-5. Add a fixture `test/footnotes.typ` (compiled `--format html` by a new line in the `test` recipe of `core/0.1.1/Justfile`, before the ligaments line) with: two ideas each holding two footnotes (numbering restarts per idea); a footnote in a figure caption and one inside `#context [..]`; `#set footnote(numbering: "a")`; `A#footnote[x] <fn1> and B#footnote(<fn1>)`; `C#footnote[y] <fny> see @fny`; a footnote in prose outside any idea; a nested `#idea` inside an idea's body. Use `assert`s inside `context` over `query(footnote)` counts and the rendered note blocks where practical; at minimum the file must compile.
+4. Delete the old machinery (design 3). Then `rg -n 'rkfn|FNK|rookery-fn|_number-footnotes|_footnotes\(' core/0.2.0/src` must print nothing.
+5. Add a fixture `test/footnotes.typ` (compiled `--format html` by a new line in the `test` recipe of `core/0.2.0/Justfile`, before the ligaments line) with: two ideas each holding two footnotes (numbering restarts per idea); a footnote in a figure caption and one inside `#context [..]`; `#set footnote(numbering: "a")`; `A#footnote[x] <fn1> and B#footnote(<fn1>)`; `C#footnote[y] <fny> see @fny`; a footnote in prose outside any idea; a nested `#idea` inside an idea's body. Use `assert`s inside `context` over `query(footnote)` counts and the rendered note blocks where practical; at minimum the file must compile.
 
 ## Non-goals
 
 - Do not change the HTML/CSS class names or element shapes of `_fn-ref`, `_fn-side`, `_fn-block-html`, beyond the optional `shown:` argument.
 - Do not touch `_strip-labelled`, `_rebody`, ideate, plain-text walkers.
 - Do not redesign citations beyond design point 5.
-- Do not touch `core/0.1.0/`. Do not fix `demo/pure/ligaments.typ` (already failing on `dev`).
+- Do not touch `core/0.1.0/`. Do not fix `demo/pure/ligaments.typ` (already failing).
 
 ## VERIFY
 
-From `core/0.1.1/` in the flight:
+From `core/0.2.0/` in the flight:
 
 1. `typst compile --features html --root . --format pdf test/units.typ /dev/null` exits 0.
 2. `typst compile --features html --root . --format html test/footnotes.typ /tmp/fn.html` exits 0, and `rg -c 'data-rookery="footnote"' /tmp/fn.html` is at least 4.
@@ -94,6 +94,6 @@ From `core/0.1.1/` in the flight:
 
 ## Human follow-up after landing (not for the worker)
 
-Waterline imports the removed `footnote` by name in `rookery/nest/blog/template.typ` and `rookery/nest/weeknotes/_lib/prelude.typ` (`#import "@rookery/core:0.1.1": footnote, …`). Drop `footnote` from both import lists BEFORE moving rookery's `dev` bookmark, or waterline stops compiling. Then compare a footnote-heavy page (a dissertation chapter) before and after.
+Waterline imports the removed `footnote` by name in `rookery/nest/blog/template.typ` and `rookery/nest/weeknotes/_lib/prelude.typ` (`#import "@rookery/core:0.2.0": footnote, …`). Drop `footnote` from both import lists BEFORE moving rookery's `dev` bookmark, or waterline stops compiling. Then compare a footnote-heavy page (a dissertation chapter) before and after.
 
-Touches: core/0.1.1/src/bib.typ, core/0.1.1/src/pure.typ, core/0.1.1/src/idea.typ, core/0.1.1/src/lib.typ, core/0.1.1/src/links.typ, core/0.1.1/src/state.typ, core/0.1.1/src/template.typ, core/0.1.1/src/transclusion.typ, core/0.1.1/src/core.css, core/0.1.1/test/units.typ, core/0.1.1/test/footnotes.typ, core/0.1.1/Justfile
+Touches: core/0.2.0/src/bib.typ, core/0.2.0/src/pure.typ, core/0.2.0/src/idea.typ, core/0.2.0/src/lib.typ, core/0.2.0/src/links.typ, core/0.2.0/src/state.typ, core/0.2.0/src/template.typ, core/0.2.0/src/transclusion.typ, core/0.2.0/src/core.css, core/0.2.0/test/units.typ, core/0.2.0/test/footnotes.typ, core/0.2.0/Justfile

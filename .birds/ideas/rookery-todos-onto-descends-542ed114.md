@@ -16,9 +16,9 @@ Goal: todos are ordered by core's `descends:` relation (added to `#idea` by the 
 depends on) instead of todos' own `deps:` argument and its `todo-deps` tag. `#todo(descends: …)`
 replaces `#todo(deps: …)`. Blocking, the table's dependency order, the graph's layers, the deck's rail
 curves and the views all read `descends` off the idea rows. `deps:` is gone: passing it panics with a
-pointer to `descends:`. This edits `todos/0.1.1` **in place** (unpublished). Do not run `just bump`.
+pointer to `descends:`. This edits `todos/0.2.0` **in place** (unpublished). Do not run `just bump`.
 
-Touches: todos/0.1.1/src/todo.typ, todos/0.1.1/src/tags.typ, todos/0.1.1/src/graph.typ, todos/0.1.1/src/fields.typ, todos/0.1.1/src/table.typ, todos/0.1.1/src/deck.typ, todos/0.1.1/src/views.typ, todos/0.1.1/.marrow.typ, todos/0.1.1/test/, todos/0.1.1/demo/, todos/0.1.1/readme.md, slipshow/0.1.1/examples/dag/content/corpus.typ, cfps/0.1.1/src/cfp.typ
+Touches: todos/0.2.0/src/todo.typ, todos/0.2.0/src/tags.typ, todos/0.2.0/src/graph.typ, todos/0.2.0/src/fields.typ, todos/0.2.0/src/table.typ, todos/0.2.0/src/deck.typ, todos/0.2.0/src/views.typ, todos/0.2.0/.marrow.typ, todos/0.2.0/test/, todos/0.2.0/demo/, todos/0.2.0/readme.md, slipshow/0.2.0/examples/dag/content/corpus.typ, cfps/0.2.0/src/cfp.typ
 
 ## Decisions already made (do not re-derive)
 
@@ -34,7 +34,7 @@ Touches: todos/0.1.1/src/todo.typ, todos/0.1.1/src/tags.typ, todos/0.1.1/src/gra
   `#window(tagged: "todo-deps")` therefore stops matching, which is intended. Rename the graph row field
   `deps` to `descends`, everywhere it is read: `graph.typ`, `table.typ` `_deps-order`, `deck.typ`,
   `views.typ`, `fields.typ` (`todo-blocked-by`, `todo-dep-binds`), the `.marrow.typ` `row.insert("deps", …)`,
-  and any JS that reads that key. `todos/0.1.1/src/layout.js` has a local `deps` map over `edges` (`e.from`,
+  and any JS that reads that key. `todos/0.2.0/src/layout.js` has a local `deps` map over `edges` (`e.from`,
   `e.to`). That is a variable name, not the key, so check whether it reads the row key before renaming.
   Internal helper names may keep `deps` where they are private, but nothing user-visible says `deps`.
 - **Prose:** the readme's "Todos are networked **purely** through `deps:`" and every `deps:` example
@@ -43,18 +43,18 @@ Touches: todos/0.1.1/src/todo.typ, todos/0.1.1/src/tags.typ, todos/0.1.1/src/gra
 
 ## Facts (verified at filing, in /home/lox/code/_tangled/fcl.ohrg.org/rookery)
 
-- `#todo`'s argument: `rg -nF '  deps: (),' todos/0.1.1/src/todo.typ` (~line 130). It forwards `..args` to
+- `#todo`'s argument: `rg -nF '  deps: (),' todos/0.2.0/src/todo.typ` (~line 130). It forwards `..args` to
   core's `#idea`, so `#todo(from: …)` already works.
-- Tag: `rg -nF 'DEPS-KEY' todos/0.1.1/src` (`tags.typ` ~80, 204, and `deps-of` ~239).
-- Graph: `rg -n 'deps' todos/0.1.1/src/graph.typ`: row build `deps: deps-of(tags)` (~43), adjacency (~79),
+- Tag: `rg -nF 'DEPS-KEY' todos/0.2.0/src` (`tags.typ` ~80, 204, and `deps-of` ~239).
+- Graph: `rg -n 'deps' todos/0.2.0/src/graph.typ`: row build `deps: deps-of(tags)` (~43), adjacency (~79),
   `find-cycle` with "Todos are networked purely through `deps:`" (~157), `is-blocked` (~173).
-- Tests: `todos/0.1.1/test/units.typ` (~47 `deps` hits: tags ~35-66, `deps-of` ~98, find-cycle ~170-216,
+- Tests: `todos/0.2.0/test/units.typ` (~47 `deps` hits: tags ~35-66, `deps-of` ~98, find-cycle ~170-216,
   blockers/layers ~250-318, `_deps-order` ~366-404, slip keys ~418-446, edges ~465-500),
   `test/panics.sh` with `panic-deps-order-cycle.typ` and `panic-layer-cycle.typ`, and `test/*.mjs`.
-  `todos/0.1.1/Justfile` has `test:`, `test-js:` and `check:`.
-- Other users of `deps:` in rookery: `rg -n 'deps:' todos/0.1.1/demo slipshow/0.1.1/examples/dag cfps/0.1.1/src`
+  `todos/0.2.0/Justfile` has `test:`, `test-js:` and `check:`.
+- Other users of `deps:` in rookery: `rg -n 'deps:' todos/0.2.0/demo slipshow/0.2.0/examples/dag cfps/0.2.0/src`
   (the todos demo about 7, slipshow's DAG corpus 10, cfps a comment saying it deliberately takes no deps).
-  `slipshow/0.1.1/examples/dag/check.sh` checks the DAG example.
+  `slipshow/0.2.0/examples/dag/check.sh` checks the DAG example.
 
 ## Steps
 
@@ -73,8 +73,8 @@ Touches: todos/0.1.1/src/todo.typ, todos/0.1.1/src/tags.typ, todos/0.1.1/src/gra
 
 ## VERIFY
 
-1. In `todos/0.1.1`: `just test` and `just test-js` exit 0.
-2. In `slipshow/0.1.1/examples/dag`: `sh check.sh` exits 0.
-3. `rg -n 'deps:|todo-deps|DEPS-KEY' todos/0.1.1 slipshow/0.1.1/examples/dag` finds only the panic message
+1. In `todos/0.2.0`: `just test` and `just test-js` exit 0.
+2. In `slipshow/0.2.0/examples/dag`: `sh check.sh` exits 0.
+3. `rg -n 'deps:|todo-deps|DEPS-KEY' todos/0.2.0 slipshow/0.2.0/examples/dag` finds only the panic message
    and its test.
 4. From the rookery root: `just check-versions` exits 0.
