@@ -6,7 +6,8 @@ priority: 3
 labels:
 - doc-ideas-view
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-11T11:39:19+01:00
 ---
 Documents the `body:` argument on `@rookery/core`'s `#ideas()`, in this site's own reference page, so a reader of rookery's docs learns that a row can be fetched without its body and why that matters.
 
