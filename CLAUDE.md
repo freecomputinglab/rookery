@@ -7,7 +7,7 @@ dated meeting notes (`meetings`), a BibTeX reader and `#citation` note
 constructor (`bibtex`), an endlessly scrolling presentation over notes
 (`slipshow`), a board of draggable cards for arranging notes by hand
 (`pinboard`), and venues with their calls and deadlines (`cfps`). Each package
-lives in `<name>/<version>/` (e.g. `search/0.1.1/`)
+lives in `<name>/<version>/` (e.g. `search/0.2.0/`)
 and mirrors the same layout: `typst.toml`, `src/`, and a `Justfile`, plus a
 `flake.nix` where the package pins a toolchain of its own (`search` for
 node/pnpm, `slipshow` likewise). Four of them (`search`, `todos`, `slipshow`,
@@ -62,6 +62,40 @@ todo: `#cfp` mints through `todo(..)` rather than hand-rolling a closing flag,
 so closedness, priority and the dated log all come from the packages that
 already define them. Both of its source files carry all three edges —
 `src/cfp.typ:31-33` and `src/panel.typ:16-18`.
+
+## Versioning
+
+The tree is the first Tangled release: every package is at 0.2.0.
+
+- **Semver while 0.x.** A minor bump is breaking (a changed signature or
+  output); a patch is a fix or a new opt-in flag.
+- **Ranges.** Typst imports are exact-only, so each package declares what it
+  supports in its manifest, one entry per rookery package its `src/` imports
+  (hard edges only; `core` has no table):
+
+  ```toml
+  [tool.rookery.requires]
+  core = ">=0.2.0, <0.3.0"
+  timeline = ">=0.2.0, <0.3.0"
+  ```
+
+  Typst ignores `[tool.*]`. The default range for a dependency is
+  `>=<current>, <0.(minor+1).0`. The exact `@rookery/x:v` pin in `src/` is the
+  newest in-tree version inside the range.
+- **`just bump PKG OLD NEW` cascades.** It copies `PKG/OLD` to `PKG/NEW`, then
+  walks dependents in topological order: each package whose newest
+  `[tool.rookery.requires]` range admits NEW gets a patch dir of its own with
+  its exact pins moved, and its dependents are walked in turn. A dependent
+  whose range excludes NEW is left alone and named in a notice. `--dry-run`
+  prints the plan. The logic is `scripts/versions.py`.
+- **`just check-versions` enforces it.** Specs resolve to dirs that exist; every
+  pin in a newest dir sits inside its declared range; every import has a range;
+  a package's transitive closure holds one version of `core` and of each
+  sibling.
+- **Releases are cut by pushing a tag**, as in rheo. The Tangled repo has only
+  `main`; there is no `dev`.
+- **`@rheo/rehydrate` is an external exact pin** (`0.1.0`), outside this policy.
+- `core/0.1.0` is frozen history; leave it alone.
 
 ## Build
 
@@ -137,7 +171,7 @@ packages" below) and `rheo
 compile` a test project that imports it. No per-package devShell needed
 either for most work: this repo's own root `flake.nix`/`.envrc` provide
 `just` and `typst`, and direnv finds them by walking up from anywhere under
-the repo. `search/0.1.1` and `slipshow/0.1.1` each carry their own `flake.nix`
+the repo. `search/0.2.0` and `slipshow/0.2.0` each carry their own `flake.nix`
 on top of that, for `node`/`pnpm` pinned to that package specifically.
 
 ## Pattern: consuming the injected `rheo-context`
@@ -225,7 +259,7 @@ rheo present at all.
   on this machine) — readable from package scope without any `ctx:`
   parameter.
 - `@rookery/core` uses this pattern throughout and takes NO `ctx` parameter at
-  all: see `core/0.1.1/src/lib.typ`'s `_rheo-ctx()`/`_target()` helpers.
+  all: see `core/0.2.0/src/lib.typ`'s `_rheo-ctx()`/`_target()` helpers.
 
 DO NOT assert or panic when rheo is absent under this pattern — that's
 Pattern A's job for packages that genuinely can't function without rheo.

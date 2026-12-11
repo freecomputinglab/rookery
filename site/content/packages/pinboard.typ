@@ -9,8 +9,8 @@
   A board with no arguments is every note in the rookery, as cards.
 
   ```typ
-  #import "@rookery/core:0.1.0": idea, rookery
-  #import "@rookery/pinboard:0.1.0": pinboard
+  #import "@rookery/core:0.2.0": idea, rookery
+  #import "@rookery/pinboard:0.2.0": pinboard
   #show: rookery
 
   #idea("outline", title: [Outline])[..]
@@ -27,7 +27,7 @@
   Narrow with `ideas(..)` and hand the rows in.
 
   ```typ
-  #import "@rookery/core:0.1.0": ideas
+  #import "@rookery/core:0.2.0": ideas
 
   /* Naming a board gives it a memory. Positions live in the reader's own
      browser under rookery-pinboard:<id>, keyed on each note's registry name, so

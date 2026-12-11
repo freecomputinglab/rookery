@@ -9,8 +9,8 @@
   Write a citation by hand where you have something to say about the work, and sweep the rest of the bibliography with `all()`.
 
   ```typ
-  #import "@rookery/core:0.1.0": rookery
-  #import "@rookery/bibtex:0.1.0": bibtex
+  #import "@rookery/core:0.2.0": rookery
+  #import "@rookery/bibtex:0.2.0": bibtex
   #show: rookery
 
   /* Typst cannot call a dictionary key directly, so bind the factory's

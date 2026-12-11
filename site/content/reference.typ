@@ -37,7 +37,7 @@
   Do so in `index.typ` (or create a new file if you prefer):
 
   ```typ
-  #import "@rookery/core:0.1.0": idea
+  #import "@rookery/core:0.2.0": idea
   #idea[I want to hatch ideas with rookery.]
   ```
 
@@ -51,7 +51,7 @@
   You can configure your rookery by calling a show rule after you import it.
 
   ```typ
-  #import "@rookery/core:0.1.0": rookery
+  #import "@rookery/core:0.2.0": rookery
   #show: rookery.with(
     // Names are now `note:etal` rather than `idea:etal`
     prefix: "note",
@@ -66,7 +66,7 @@
 
   ```typ
   // template.typ
-  #import "@rookery/core:0.1.0": rookery
+  #import "@rookery/core:0.2.0": rookery
   #let template(doc) = {
     show: rookery.with(
       theme: THEME,
@@ -150,7 +150,7 @@
     You can theme rookery using a show rule:
 
     ```typ
-    #import "@rookery/core:0.1.0": rookery
+    #import "@rookery/core:0.2.0": rookery
     #show: rookery.with(
       theme: (
         // the accent every rookery link takes on hover
@@ -516,7 +516,7 @@
       One idea's tag names, as a flat array.
 
       ```typ
-      #import "@rookery/core:0.1.0": idea, idea-tag-names
+      #import "@rookery/core:0.2.0": idea, idea-tag-names
 
       #idea("etal", title: [Et al.], tags: (note: none, draft: none, priority: 1))[
         Attribution flattens a crowd into one name.
@@ -544,7 +544,7 @@
       One tag's value on one idea.
 
       ```typ
-      #import "@rookery/core:0.1.0": idea, idea-tag-value
+      #import "@rookery/core:0.2.0": idea, idea-tag-value
 
       #idea("etal", title: [Et al.], tags: (note: none, priority: 1))[
         Attribution flattens a crowd into one name.
@@ -574,7 +574,7 @@
       take — and must be called inside `#context`.
 
       ```typ
-      #import "@rookery/core:0.1.0": idea, idea-href
+      #import "@rookery/core:0.2.0": idea, idea-href
 
       #idea("etal", title: [Et al.])[
         Attribution flattens a crowd into one name.
@@ -599,7 +599,7 @@
       root rather than from here.
 
       ```typ
-      #import "@rookery/core:0.1.0": idea, idea-path
+      #import "@rookery/core:0.2.0": idea, idea-path
 
       #idea("etal", title: [Et al.])[
         Attribution flattens a crowd into one name.
@@ -623,7 +623,7 @@
       design — where `#ideas`' `body` field only hands over plain text.
 
       ```typ
-      #import "@rookery/core:0.1.0": idea, idea-body
+      #import "@rookery/core:0.2.0": idea, idea-body
 
       #idea("etal", title: [Et al.])[
         Attribution flattens a crowd into one name.
@@ -664,7 +664,7 @@
       still gets core's CSS with it.
 
       ```typ
-      #import "@rookery/core:0.1.0": idea, ideas, idea-row
+      #import "@rookery/core:0.2.0": idea, ideas, idea-row
 
       #idea(
         "etal",
@@ -744,7 +744,7 @@
       that owns the list item itself.
 
       ```typ
-      #import "@rookery/core:0.1.0": idea, ideas, idea-row-body
+      #import "@rookery/core:0.2.0": idea, ideas, idea-row-body
 
       #idea(
         "etal",
@@ -883,7 +883,7 @@
       none left at either end.
 
       ```typ
-      #import "@rookery/core:0.1.0": ideate, slug
+      #import "@rookery/core:0.2.0": ideate, slug
       #show: ideate.with(
         separator: heading.where(level: 2),
         name: (h, labels) => "sec-" + slug(h),
@@ -1003,7 +1003,7 @@
     @idea:hyperlinks[hyperlinks].
 
     ```typ
-    #import "@rookery/core:0.1.0": hyperlink
+    #import "@rookery/core:0.2.0": hyperlink
     #hyperlink("etal")[see this]
     #hyperlink(<etal>, hyperlink-target-minted: false)[see this, in context]
     ```
@@ -1056,7 +1056,7 @@
     add.
 
     ```typ
-    #import "@rookery/core:0.1.0": idea, footnote
+    #import "@rookery/core:0.2.0": idea, footnote
     #idea("etal")[A claim#footnote[The evidence.] worth qualifying.]
     ```
 
@@ -1088,7 +1088,7 @@
     remember a second name:
 
     ```typ
-    #import "@rookery/core:0.1.0": idea, outline
+    #import "@rookery/core:0.2.0": idea, outline
     #outline(target: idea, scope: "page", depth: 2)   // the ideas on this page
     #outline()                                        // Typst's own, over headings
     ```
@@ -1141,7 +1141,7 @@
     six arguments with no `target:` to write:
 
     ```typ
-    #import "@rookery/core:0.1.0": ideas-outline
+    #import "@rookery/core:0.2.0": ideas-outline
     #ideas-outline(scope: "page", depth: 2)
     ```
 
@@ -1176,7 +1176,7 @@
     `ideas` has to be called inside `#context`, since it reads the rookery's registry:
 
     ```typ
-    #import "@rookery/core:0.1.0": ideas
+    #import "@rookery/core:0.2.0": ideas
     #context {
       for e in ideas(tagged: "concept") [- #link(e.href, e.label)]
     }
@@ -1266,7 +1266,7 @@
       ride a row at all.
 
       ```typ
-      #import "@rookery/core:0.1.0": ideas, tag-index
+      #import "@rookery/core:0.2.0": ideas, tag-index
 
       #let INDEX = tag-index((
         cycle: (family: "cycle-"),                      // -> "26-27"
@@ -1314,7 +1314,7 @@
       @idea:idea-tag-value-reference[`#idea-tag-value`] answer for one idea at a time.
 
       ```typ
-      #import "@rookery/core:0.1.0": ideas, tag-data
+      #import "@rookery/core:0.2.0": ideas, tag-data
       #context {
         let tags = tag-data()
         // -> ("idea:etal": (phd: none, priority: 1), ..)

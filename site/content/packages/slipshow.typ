@@ -9,8 +9,8 @@
   A slip is an idea, so a deck is a query over ideas.
 
   ```typ
-  #import "@rookery/core:0.1.0": rookery
-  #import "@rookery/slipshow:0.1.0": slip, slipshow
+  #import "@rookery/core:0.2.0": rookery
+  #import "@rookery/slipshow:0.2.0": slip, slipshow
   #show: rookery
 
   #slip("opening")[Welcome. This deck has three slips and no options.]

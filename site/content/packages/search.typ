@@ -10,8 +10,8 @@
   This index can power a search modal or an inline filter panel.
 
   ```typ
-  #import "@rookery/core:0.1.0": rookery
-  #import "@rookery/search:0.1.0": search-bar, filter-panel
+  #import "@rookery/core:0.2.0": rookery
+  #import "@rookery/search:0.2.0": search-bar, filter-panel
   #show: rookery
 
   /* Modal-based search bar with a limited number of ideas in the base view. */

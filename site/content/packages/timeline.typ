@@ -9,8 +9,8 @@
   A lifecycle is a dictionary of stage names to dates, folded into the note's own tags, so it travels with the note and any view that can read tags can read it.
 
   ```typ
-  #import "@rookery/core:0.1.0": idea, rookery
-  #import "@rookery/timeline:0.1.0": timeline-tags, timeline-view
+  #import "@rookery/core:0.2.0": idea, rookery
+  #import "@rookery/timeline:0.2.0": timeline-tags, timeline-view
   #show: rookery
 
   #let NOW = datetime(year: 2027, month: 1, day: 5)
@@ -37,7 +37,7 @@
   The package also ships a skin, so the stages can be arguments instead of a fragment you merge yourself.
 
   ```typ
-  #import "@rookery/timeline:0.1.0": idea, rookery, window
+  #import "@rookery/timeline:0.2.0": idea, rookery, window
 
   /* Writing the same stage twice, once as an argument and again inside
      timeline:, is an error rather than a last-one-wins. Number a stage that

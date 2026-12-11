@@ -10,8 +10,8 @@
   The venue is the thing that recurs and the call is the round, so a programme you apply to three years running is one `#venue` and three `#cfp`s pointing at it by label.
 
   ```typ
-  #import "@rookery/core:0.1.0": rookery
-  #import "@rookery/cfps:0.1.0": cfps
+  #import "@rookery/core:0.2.0": rookery
+  #import "@rookery/cfps:0.2.0": cfps
   #show: rookery
 
   #let TODAY = datetime(year: 2026, month: 6, day: 1)
