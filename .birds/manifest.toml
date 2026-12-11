@@ -1,0 +1,8 @@
+schema = 1
+prefix = "rookery"
+backend = "auto"
+ideas = "auto"
+survey = true
+
+[markup]
+dialect = "md"
