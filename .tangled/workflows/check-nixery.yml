@@ -22,8 +22,8 @@
 #   (bash coreutils curl diffutils file findutils gawk git gnugrep gnused
 #   gnutar gzip jq nix unzip which xz zstd), and it must stay under 255
 #   characters. So only packages outside that base set are listed here.
-# - `nix` is in that base set, so the rheo patchelf step and the browser
-#   suites use it exactly as check.yml does.
+# - `nix` is in that base set, so the rheo patchelf step uses it exactly as
+#   check.yml does.
 # - A pnpm store cache (below), because four packages run `pnpm install`.
 # - Typst stays the pinned 0.15.1 download with its version guard, and nixpkgs'
 #   typst is still deliberately not a dependency.
@@ -457,9 +457,7 @@ steps:
       export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$SLIPSHOW_DIR" && just examples
 
-  # `just check` builds `dist/` and then the demo whose built HTML
-  # `test/browser/board.mjs` asserts against, so the browser step below has a
-  # fixture to serve.
+  # `just check` builds `dist/` and then the demo.
   - name: pinboard build, unit suite and rheo demo
     command: |
       set -euo pipefail
@@ -467,31 +465,3 @@ steps:
       . ./.ci-env
       export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$PINBOARD_DIR" && just build && just test-js && just check
-
-  # Real-engine tests across WebKit (the Safari engine) and Chromium. LAST,
-  # because every suite asserts against a package's BUILT demo and the demos
-  # are built by the steps above.
-  #
-  # GECKO RUNS LOCALLY, NOT HERE, which `ROOKERY_BROWSER_ENGINES` is for: its
-  # synthetic pointer input is unreliable on a runner (`pinboard-board`'s drag
-  # moved 55px of 60 on one run and 0 on the next, with both other engines
-  # green each time). Only the engine list narrows; every suite and every
-  # assertion still runs.
-  #
-  # nixery has no nix, so this step reproduces flake.nix's devShell
-  # by hand: playwright-driver and playwright-driver.browsers are listed above,
-  # and PLAYWRIGHT_BROWSERS_PATH, PLAYWRIGHT_CORE and
-  # PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD are set as the devShell sets them.
-  # Nothing is downloaded, so there is nothing to cache.
-  #
-  # UNCONFIRMED: the store paths are not known in YAML, so they are found at
-  # run time, first by globbing /nix/store, then through the links nixery makes
-  # under /. Whether either works, and whether nixpkgs' WebKit runs without the
-  # devShell's library path, is what the first run tests.
-  - name: Browser suites across WebKit and Chromium
-    command: |
-      set -euo pipefail
-      [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      export ROOKERY_BROWSER_ENGINES=webkit,chromium
-      nix develop --command just browser

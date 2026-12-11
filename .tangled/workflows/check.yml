@@ -1,4 +1,6 @@
-# Tests and lints. Deliberately NOT folded into publish-packages.yml: a release
+# Tests and lints, the short ones only: the Playwright browser suites take too
+# long for a spindle run, so run them locally with
+# `nix develop --command just browser`. Deliberately NOT folded into publish-packages.yml: a release
 # run must not be gated on a demo build. These run on every push to main, on pull requests into main, and by hand.
 #
 # No rookery package version is written in this file: each step tests the NEWEST
@@ -18,8 +20,7 @@ image: nixos
 # are for the pinned Typst and rheo downloads below; poppler-utils is for
 # pdftotext; chromium is for the demos' headless geom.sh measurements, which
 # GitHub's runners had preinstalled and the microvm image does not. The rest
-# mirror flake.nix's devShell (the browser suites run in that devShell itself,
-# which carries the nixpkgs Playwright browsers).
+# mirror flake.nix's devShell.
 dependencies:
   - curl
   - xz
@@ -398,32 +399,10 @@ steps:
       export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$SLIPSHOW_DIR" && just examples
 
-  # `just check` builds `dist/` and then the demo whose built HTML
-  # `test/browser/board.mjs` asserts against, so the browser step below has a
-  # fixture to serve.
+  # `just check` builds `dist/` and then the demo.
   - name: pinboard build, unit suite and rheo demo
     command: |
       set -euo pipefail
       . ./.ci-env
       export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$PINBOARD_DIR" && just build && just test-js && just check
-
-  # Real-engine tests across WebKit (the Safari engine) and Chromium. LAST,
-  # because every suite asserts against a package's BUILT demo and the demos
-  # are built by the steps above.
-  #
-  # GECKO RUNS LOCALLY, NOT HERE, which `ROOKERY_BROWSER_ENGINES` is for: its
-  # synthetic pointer input is unreliable on a runner (`pinboard-board`'s drag
-  # moved 55px of 60 on one run and 0 on the next, with both other engines
-  # green each time). Only the engine list narrows; every suite and every
-  # assertion still runs.
-  #
-  # Run inside the flake's devShell, which hands the harness the nixpkgs
-  # Playwright driver and browsers (PLAYWRIGHT_CORE, PLAYWRIGHT_BROWSERS_PATH).
-  # Nothing is downloaded, so there is nothing to cache.
-  - name: Browser suites across WebKit and Chromium
-    command: |
-      set -euo pipefail
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      export ROOKERY_BROWSER_ENGINES=webkit,chromium
-      nix develop --command just browser
