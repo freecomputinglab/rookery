@@ -673,14 +673,14 @@
         created: datetime(year: 2026, month: 8, day: 20),
       )[Attribution flattens a crowd into one name.]
 
-      #context html.elem("ul", ideas(tagged: "note").map(e => idea-row(
+      #context ideas-view(tagged: "note", fn: rows => html.elem("ul", rows.map(e => idea-row(
         when: e.created.display("[day] [month repr:short]"),
         iso: e.created.display("[year]-[month]-[day]"),
         title: e.label,
         href: e.href,
         tags: e.tags,
         badges: e.tags.map(t => (text: t, tag: t)),
-      )).join())
+      )).join()))
       ```
 
       The row is fed from @idea:ideas-reference[`#ideas`] rather than from the
@@ -753,7 +753,7 @@
         created: datetime(year: 2026, month: 8, day: 20),
       )[Attribution flattens a crowd into one name.]
 
-      #context html.elem("ul", ideas(tagged: "note").map(e => html.elem(
+      #context ideas-view(tagged: "note", fn: rows => html.elem("ul", rows.map(e => html.elem(
         // the `<li>` is the caller's, with its own classes and attributes
         "li",
         attrs: (class: "my-row", data-my-kind: "note"),
@@ -763,7 +763,7 @@
           title: e.label,
           href: e.href,
         ),
-      )).join())
+      )).join()))
       ```
 
       The split is forced rather than tidy: `@rookery/search` ships two widgets
@@ -1176,10 +1176,10 @@
     `ideas` has to be called inside `#context`, since it reads the rookery's registry:
 
     ```typ
-    #import "@rookery/core:0.2.0": ideas
-    #context {
-      for e in ideas(tagged: "concept") [- #link(e.href, e.label)]
-    }
+    #import "@rookery/core:0.2.0": ideas-view
+    #context ideas-view(tagged: "concept", fn: rows => {
+      for e in rows [- #link(e.href, e.label)]
+    })
     ```
 
     #table(
@@ -1216,7 +1216,7 @@
 
     If your page renders ideas without ever reading their bodies, pass `body: false`.
     It is the one way a page stops depending on every note's wording.
-    Pair it with `#ideas-view`, documented separately, which is what lets the page declare that narrowed dependency to rheo, so a change to a note's prose elsewhere in the corpus does not recompile it.
+    Pair it with @idea:ideas-view-reference[`#ideas-view`], which is what lets the page declare that narrowed dependency to rheo, so a change to a note's prose elsewhere in the corpus does not recompile it.
 
     Each row is a dictionary of ten fields, in every call:
 
@@ -1283,9 +1283,9 @@
         stage: (from: stage-of),                        // derived
       ))
 
-      #context {
-        for e in ideas(index: INDEX) [- #e.kind, due #e.deadline]
-      }
+      #context ideas-view(index: INDEX, fn: rows => {
+        for e in rows [- #e.kind, due #e.deadline]
+      })
       ```
 
       Each field names exactly one extractor:
@@ -1322,11 +1322,13 @@
       @idea:idea-tag-value-reference[`#idea-tag-value`] answer for one idea at a time.
 
       ```typ
-      #import "@rookery/core:0.2.0": ideas, tag-data
+      #import "@rookery/core:0.2.0": ideas-view, tag-data
       #context {
         let tags = tag-data()
         // -> ("idea:etal": (phd: none, priority: 1), ..)
-        for e in ideas() [- #e.label: #repr(tags.at(e.id))]
+        ideas-view(fn: rows => {
+          for e in rows [- #e.label: #repr(tags.at(e.id))]
+        })
       }
       ```
 
@@ -1343,6 +1345,69 @@
       package's constructors, so a bare `tags()` would be shadowed by that
       parameter inside every one of their bodies.
     ]
+  ]
+
+  #reference(<ideas-view-reference>, title: [`#ideas-view`])[
+    `#ideas-view` is the companion to @idea:ideas-reference[`#ideas`] for a page that draws ideas.
+    It runs the same query, but instead of handing you the rows it takes a function from rows to content, calls it, and returns what that function drew.
+    Called inside `#context`, like `#ideas`:
+
+    ```typ
+    #import "@rookery/core:0.2.0": idea, ideas-view
+    #context ideas-view(tagged: "concept", fn: rows => {
+      for e in rows [- #link(e.href, e.label)]
+    })
+    ```
+
+    Think of it as a view in the database sense: a query plus a presentation.
+    `#ideas` is only the query, a plain read.
+    A function cannot both return an array and tell rheo what it depended on, so a read can never say; a view can, because it holds the presentation too.
+    That declaration is what lets rheo rebuild only the pages whose ideas changed.
+
+    What a view depends on follows from the query.
+    Unfiltered, it depends on every idea in the rookery.
+    Given `tagged:`, it depends only on ideas carrying those tags.
+    A `filter:` or an `index:` cannot be narrowed from the outside, so a query using either still watches the whole corpus.
+    Whatever the query, it also depends on the body of every idea it shows you, unless you pass `body: false`.
+
+    Reach for `#ideas-view` whenever a page is about to render ideas.
+    Keep plain `#ideas()` for code that only needs the data, such as a lookup table, a join or a count, with nothing drawn from the result in the same place.
+
+    #table(
+      columns: (auto, auto, 1fr),
+      table.header([Argument], [Type], [Description]),
+      [`tagged`],
+      [#type-string | #type-array | #type-dict | #type-none],
+      [The @idea:tags[tags] to narrow the corpus to, with the meanings `#ideas` gives it. Also narrows what the view depends on.],
+
+      [`match`],
+      [#type-string],
+      [Whether a matching idea carries `"any"` of those tags, the default, or `"all"` of them.],
+
+      [`filter`],
+      [#type-function | #type-none],
+      [A predicate over the idea's tag dictionary, as for `#ideas`. The view then watches the whole corpus.],
+
+      [`sort`],
+      [#type-string | #type-auto],
+      [The order the rows come in, as for `#ideas`.],
+
+      [`index`],
+      [#type-dict | #type-none],
+      [A @idea:tag-index-reference[`#tag-index`] projection merged onto every row. The view then watches the whole corpus.],
+
+      [`values`],
+      [#type-bool],
+      [Whether each row carries `tags-dict`, as for `#ideas`.],
+
+      [`body`],
+      [#type-bool],
+      [Whether the rows carry `body`, and so whether the view depends on the body of each idea it shows. On by default; `false` drops both.],
+
+      [`fn`],
+      [#type-function],
+      [Positional, and last. Takes the array of rows and returns content.],
+    )
   ]
 
 ]

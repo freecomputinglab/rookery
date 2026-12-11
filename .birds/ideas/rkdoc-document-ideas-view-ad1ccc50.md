@@ -7,7 +7,8 @@ labels:
 - doc-ideas-view
 deps:
 - blocked-by:rkdoc-document-ideas-body-switch-54a341fa
-closed: false
+closed: true
+closed-at: 2026-12-11T11:40:33+01:00
 ---
 Documents `#ideas-view`, the new companion to `#ideas` that lets a page declare what it depends on for rheo's incremental rebuilds, and converts this site's own rendering examples to it where they render content.
 
