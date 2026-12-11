@@ -9,7 +9,8 @@ labels:
 - human
 deps:
 - blocked-by:rookery-rookery-versioning-graph-a87e4e9e
-closed: false
+closed: true
+closed-at: 2026-12-11T11:36:17+01:00
 ---
 # Releases rookery's first versions from Tangled
 
