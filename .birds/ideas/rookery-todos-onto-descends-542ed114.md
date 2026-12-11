@@ -18,7 +18,13 @@ replaces `#todo(deps: …)`. Blocking, the table's dependency order, the graph's
 curves and the views all read `descends` off the idea rows. `deps:` is gone: passing it panics with a
 pointer to `descends:`. This edits `todos/0.2.0` **in place** (unpublished). Do not run `just bump`.
 
-Touches: todos/0.2.0/src/todo.typ, todos/0.2.0/src/tags.typ, todos/0.2.0/src/graph.typ, todos/0.2.0/src/fields.typ, todos/0.2.0/src/table.typ, todos/0.2.0/src/deck.typ, todos/0.2.0/src/views.typ, todos/0.2.0/.marrow.typ, todos/0.2.0/test/, todos/0.2.0/demo/, todos/0.2.0/readme.md, slipshow/0.2.0/examples/dag/content/corpus.typ, cfps/0.2.0/src/cfp.typ
+Touches: todos/0.2.0/src/todo.typ, todos/0.2.0/src/tags.typ, todos/0.2.0/src/graph.typ, todos/0.2.0/src/fields.typ, todos/0.2.0/src/table.typ, todos/0.2.0/src/deck.typ, todos/0.2.0/src/views.typ, todos/0.2.0/.marrow.typ, todos/0.2.0/test/, todos/0.2.0/demo/, todos/0.2.0/readme.md, slipshow/0.2.0/examples/dag/content/corpus.typ, cfps/0.2.0/src/cfp.typ, site/content/packages/todos.typ
+
+**Also the docs page (added 2026-12-11).** `site/content/packages/todos.typ` now documents todos in full,
+including `deps:`, "Blocked by", `blockers-of` and the cycle error (sections "A todo in full" and "Dependencies").
+When todos moves to `descends:`, update that page in the same change: every `deps:` example and mention becomes
+`descends:`, and the prose follows the `lachlanify` skill. Check with `rg -n 'deps' site/content/packages/todos.typ`
+(only intended mentions remain) and `cd site && rheo compile . --html`.
 
 ## Decisions already made (do not re-derive)
 
