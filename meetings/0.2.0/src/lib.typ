@@ -17,7 +17,7 @@
 // second source of `idea`, `window` and `rookery` — and a consumer star-importing
 // several rookery packages resolves those names by import order, so an undecorated
 // `window` arriving from here would silently shadow @rookery/todos' skinned one.
-// Aliased, this module exports its own five names and nothing else.
+// Aliased, this module exports its own seven names and nothing else.
 #import "@rookery/core:0.2.0" as core
 #import "@rookery/timeline:0.2.0" as tl
 
@@ -115,7 +115,7 @@
 // has happened from what is booked; that package refuses to guess one and panics
 // with a message naming the fix. A project stamps its build date in as an input and
 // passes it once, here — a per-call `today:` overrides it for one meeting. A
-// document that sets its own `#set document(date:)` needs neither.
+// document's own `#set document(date:)` is no substitute: timeline reads none.
 #let meetings(..names, today: none) = {
   assert(
     names.named().len() == 0,

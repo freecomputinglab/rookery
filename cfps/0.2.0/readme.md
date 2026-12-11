@@ -1,6 +1,6 @@
 # @rookery/cfps
 
-A venue and its calls for [`@rookery/core`](../../core/0.1.0): a durable place
+A venue and its calls for [`@rookery/core`](../../core/0.2.0): a durable place
 things are heard from, and one round of it — a deadline, a portal, and what
 happened when it was answered.
 
@@ -37,7 +37,10 @@ happened when it was answered.
 ```
 
 `#venue`'s `title:` defaults to `auto`, which titles the venue by its own
-id — an authored `title:`, as in the example above, overrides it.
+id — an authored `title:`, as in the example above, overrides it. Beyond that
+it takes `call:` (the venue's standing submissions page), `school:` (a host
+institution, or an array of them), `tags:` and `display-tags:`. It takes none of
+the todo arguments; those belong to `#cfp`.
 
 ## A call and its answer are one note
 
@@ -60,7 +63,10 @@ and closing nothing. Two rounds of one programme are two `#cfp`s sharing one
 
 `kind`/`ladder` are not this package's vocabulary, so `cfps(..)` is a
 factory: bind it to a caller's own once, and it hands back the four names
-that vocabulary makes possible.
+that vocabulary makes possible. (`cfp.typ`'s own `cfps` returns `venue`, `cfp`
+and `cfp-state`; the package entrypoint shadows it with one that adds `panel`.
+`real-stage-of(tags, today:)` is not part of the factory: it is a top-level
+export.)
 
 ```typst
 #let (venue, cfp, cfp-state, panel) = cfps(kinds: (
@@ -132,7 +138,10 @@ for the argument in full; this package just inherits it, one level up.
 ## `#cfp` IS a `#todo`
 
 `#cfp` is built on [`@rookery/todos`](../../todos/0.2.0)' own `todo(..)`, not
-a bare tagged note, and that buys a reader two things for free. A cfp shows
+a bare tagged note, and that buys a reader two things for free. The todo
+arguments — `scheduled:`, `priority:`, `work:`, `estimated:` and `apply:` — are
+`#cfp`'s, next to `venue:`, `kind:`, `deadline:`, `timeline:` and `today:`; the
+venue has none of them. A cfp shows
 up in `#todo-table` with no separate wiring — an open call is
 work outstanding, the same as any other todo — and it closes CORRECTLY the
 moment it is answered or its deadline lapses: `#cfp` computes the real close
@@ -204,8 +213,9 @@ site this package was ported from:
 
 ## What it owns
 
-- `venue`/`venue-<kind>`, flat tags marking a note as a venue, and one per
-  call kind it hosts.
+- `venue`, the flat tag marking a note as a venue, and `venue-<kind>`, one per
+  call kind, stamped on each `#cfp` note rather than on the venue. A venue
+  gets `venue` and no kind tag.
 - `venue-call` (a venue's own standing submissions page) and `venue-school`
   (an array of host-institution names, for a joint programme).
 - `cfp`, the flat marker `panel:` filters rows on — stamped directly in
@@ -223,7 +233,7 @@ site this package was ported from:
 
 - Typst 0.15.0 or later (`typst.toml`'s `compiler` floor).
 - rheo 0.6.2 or later (`min_version`).
-- [`@rookery/core:0.2.0`](../../core/0.1.0),
+- [`@rookery/core:0.2.0`](../../core/0.2.0),
   [`@rookery/timeline:0.2.0`](../../timeline/0.2.0) and
   [`@rookery/todos:0.2.0`](../../todos/0.2.0). All three are hard imports —
   `#cfp` is a skin on `@rookery/todos`' own `todo(..)`, which is itself a

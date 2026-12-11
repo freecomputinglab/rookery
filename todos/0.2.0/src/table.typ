@@ -244,8 +244,8 @@
   // regardless of what actually blocks it.
   corpus: none,
   // The reference date `is-ready` defers against. Passed through to
-  // @rookery/timeline, which panics if neither this nor a document date is
-  // available — NOTHING HERE CALLS `datetime.today()`, which returns 1980-01-01 under
+  // @rookery/timeline, which panics if it is missing. NOTHING HERE CALLS
+  // `datetime.today()`, which returns 1980-01-01 under
   // a reproducible build and does not error while doing it.
   today: none,
   // The pill groups, in order. Each is a field this function projects below; a caller
@@ -350,8 +350,8 @@
   //
   // IT NEEDS A `today:`. Nothing in this package may call `datetime.today()` (it
   // returns 1980-01-01 under a reproducible build and does not error), and unlike the
-  // predicates in `when.typ` a countdown has no tag dictionary to resolve a
-  // document-date fallback from — so with no `today:` passed, no row is measured and
+  // predicates in `when.typ` a countdown has no tag dictionary to hand
+  // `today:` on to — so with no `today:` passed, no row is measured and
   // no countdown band drawn (priority still bands where it applies).
   show-countdown: true,
   // WHETHER A ROW WHOSE DATE HAS PASSED IS LISTED AT ALL. `true` lists it and paints

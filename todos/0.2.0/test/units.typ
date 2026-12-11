@@ -1,5 +1,5 @@
 // Unit fixture for @rookery/todos' pure helpers. Run with `just test`
-// from `rookery-todos/0.6.0`. No runner: an `assert` that fails fails the
+// from `@rookery/todos`. No runner: an `assert` that fails fails the
 // compile with a line number, and a passing compile is the green light.
 
 #import "/src/lib.typ": *
@@ -114,7 +114,7 @@
 // function of two arguments and is where every claim about `done:` lives.
 //
 // THE POINT OF EVERY ASSERT BELOW is that `done:` produces the SAME log as
-// `timeline: (closed: ..)` — one write path, per this package's 0.6.0 note. The
+// `timeline: (closed: ..)` — one write path. The
 // two refusals (`done: true`, and a close given twice) cannot be asserted on:
 // Typst has no way to catch a panic, so they are covered by the messages in
 // `todo.typ` and by reading them.
@@ -227,7 +227,7 @@
 // Deferral is what makes this br's `ready` and not merely "not blocked".
 // Built through `timeline-tags(..)` rather than by hardcoding `the `scheduled` log stage`, which is
 // what this fixture used to do — and exactly the drift the exported stage names
-// exist to prevent. As of 0.6.0 there is no such key: it is a stage in the log.
+// exist to prevent. There is no such key: it is a stage in the log.
 #let deferred = g(row("x", tags: timeline-tags(scheduled: d(2026, 12, 1))))
 #assert.eq(is-ready(deferred.nodes.at("x"), deferred, today: NOW), false)
 #let arrived = g(row("x", tags: timeline-tags(scheduled: d(2026, 8, 1))))

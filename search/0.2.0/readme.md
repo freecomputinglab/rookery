@@ -1,6 +1,6 @@
 # @rookery/search
 
-Fuzzy search over the notes in a [`@rookery/core`](../../core/0.1.0) — by
+Fuzzy search over the notes in a [`@rookery/core`](../../core/0.2.0) — by
 id and title, and by full text — a Typst primitive that ranks them, a JSON
 index of the corpus, an inline search bar, a site-wide overlay modal, and a
 faceted filter panel.
@@ -28,7 +28,7 @@ spelled out below.
 
 The first release of this package, alongside `@rookery/core`,
 `@rookery/timeline` and `@rookery/todos`, which share the number
-deliberately. An alpha lineage numbered up to 0.6.0 preceded it and has been
+deliberately. An alpha lineage preceded it and has been
 retired wholesale; what it worked out is described below as the package rather
 than as a sequence of deltas.
 
@@ -471,9 +471,10 @@ Typst-side a parse is about 60 microseconds, and a build parses once — the
 split happens before the ranking loop rather than per row.
 
 Carrying each note's tags in the JSON island costs about **18 bytes a note**.
-MEASURED at 40 tagged notes, with bodies under the previous release's 1200-cluster prefix cap:
-51.1 KB -> 51.8 KB, so +723 B, +1.4%. The per-note cost is unchanged now the cap
-is a term budget; the percentage is larger, the rest of the row having shrunk.
+MEASURED at 40 tagged notes, before bodies became a term budget (they were then
+capped at a 1200-cluster prefix): 51.1 KB -> 51.8 KB, so +723 B, +1.4%. The per-note
+cost is unchanged by the term budget; the percentage is larger, the rest of the row
+having shrunk.
 **That is why there is no `tag-search: false` switch to match `body-search:
 false`**: 18 bytes a note does not earn a knob, where `body-search: false`
 removes the largest field in the row — a tenth of the island, measured above —
@@ -755,7 +756,7 @@ configure it where you invoke the package in your own files:
 MEASURED on weeknotes.ohrg.org (56 indexed notes, 69 output pages): the island
 goes from **54,610 bytes to 5,456**, a tenth of the size, and the whole build
 from 17 MB to 14 MB — the island ships inline on every page, so its bytes are
-multiplied by the page count. The `body-chars` cap bounds that cost; this
+multiplied by the page count. The `body-terms` budget bounds that cost; this
 removes it.
 
 No JavaScript counterpart is needed, and that is by construction rather than
@@ -811,8 +812,11 @@ package's JavaScript wires together.
   can target one bar without touching the rest.
 - `index` — emit the JSON island alongside the bar. `true` by default; pass
   `false` on every bar after the first on a page, so one island serves them all.
-- `body-chars` — forwarded to `#search-index`'s cap on each row's body text, in
-  clusters. 1200 by default; `none` for no cap.
+- `body-terms` — forwarded to `#search-index`: how many of a note's most distinctive
+  terms its row keeps as `body`. 48 by default; a positive integer.
+- `df-ceiling` — forwarded to `#search-index`: terms shared by more than this
+  percentage of the indexed notes are dropped first. 40 by default; an integer from 1
+  to 100.
 - `body-search` — forwarded to `#search-index`. `false` leaves body text out of
   the island entirely, so the bar searches ids and titles only. See "Ids and
   titles only" above.
@@ -989,7 +993,7 @@ without them ever disagreeing about what "best match" means.
 - `trigger` — emit the trigger button. `true` by default; `false` for markup
   only, when you want to open the dialog from your own button.
 - `trigger-label` — the trigger's `aria-label` ("Search" by default).
-- `index` / `elem-id` / `body-chars` / `body-search` / `tags` / `match` — the
+- `index` / `elem-id` / `body-terms` / `df-ceiling` / `body-search` / `tags` / `match` — the
   same parameters `#search-bar` takes, forwarded to `#search-index` unchanged.
   With `body-search: false` the modal searches ids and titles only, and its pane
   shows "No preview" rather than a keyword row wherever the note's page cannot be
@@ -1677,7 +1681,7 @@ read from the page's own `#search-index` pointer at runtime instead:
 
 ### The row is not this package's
 
-Each row is `#idea-row` from [`@rookery/core`](../../core/0.1.0) — the same row
+Each row is `#idea-row` from [`@rookery/core`](../../core/0.2.0) — the same row
 `#timeline-upcoming` draws — so its markup, its date column and its chips are documented there,
 and a project that has themed `.idea-tag-<tag>` for a note's hat has already themed
 the chips here. What this package styles is the panel's own chrome around them: the
@@ -1771,7 +1775,7 @@ the text box and, on a synced `#filter-panel`, the tag-pill set. `#panel`
 checks it at build time and names the field:
 
 ```
-a synced panel reserves `state` — `<key>.q` is the filter box and `<key>.t`
+a synced panel reserves `t` — `<key>.q` is the filter box and `<key>.t`
 is the tag-pill set. Rename the projected field, or drop `sync:`.
 ```
 

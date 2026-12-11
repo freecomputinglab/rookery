@@ -1,6 +1,6 @@
 # @rookery/todos
 
-Todos, epics and a dependency DAG over [`@rookery/core`](../../core/0.1.0) notes.
+Todos, epics and a dependency DAG over [`@rookery/core`](../../core/0.2.0) notes.
 
 ```typst
 #import "@rookery/core:0.2.0": rookery
@@ -97,8 +97,8 @@ it, so they cannot disagree:
 ## 0.2.0 — a todo's dates are one log
 
 The first release of this package, version-aligned with `@rookery/core`,
-`@rookery/search` and `@rookery/timeline`; an alpha lineage up to
-0.6.0 preceded it and has been retired. The one thing worth carrying forward
+`@rookery/search` and `@rookery/timeline`; an alpha lineage preceded it
+and has been retired. The one thing worth carrying forward
 from it is the shape of a todo's dates, because a project coming off the alpha
 has call sites to change.
 
@@ -226,9 +226,9 @@ dependencies.
 | `todo-deps` | array of note names |
 | `todo-metadata` | dictionary — estimate, assignee, close-reason, external-ref, … |
 
-**`todo-closed` moved to surface 1 in 0.6.0**, and it is worth saying why it did
+**`todo-closed` is a surface 1 key**, and it is worth saying why it did
 not simply disappear. The DATE a todo closed lives in the log, with every other
-dated event in its life — that is the whole point of 0.6.0. But rookery's tag
+dated event in its life — that is the whole point of the single log. But rookery's tag
 predicate and rookery-search's `tags:` query both test KEYS, so a fact living only
 inside a tag's VALUE is invisible to them, and `tags:todo&!tags:todo-closed` — the
 payoff named at the top of surface 1 — would have been lost to buy tidiness.
@@ -246,8 +246,7 @@ reads as closed; `closed-on` reads only the log, the one place the date is store
   the filtering and theming that is the point.
 - **Dates come from [`@rookery/timeline`](../../timeline/0.2.0)** —
   `#todo("x", deadline: d, timeline: (activated: d2))`, or the older
-  `#todo("x", tags: timeline-tags(deadline: d))`. One concept, one package, and as of
-  0.6.0 one log.
+  `#todo("x", tags: timeline-tags(deadline: d))`. One concept, one package, one log.
 - **`created` is rookery core's own**, forwarded straight through `#todo`. There
   is no `updated` beside it any more; `updated-of(row)` in rookery-timeline
   derives last-touched from the log instead.
@@ -256,8 +255,10 @@ reads as closed; `closed-on` reads only the log, the one place the date is store
 
 `todos-list`, `todos-ready`, `todos-blocked` and `todos-stale` each take
 `windows: false`. Set it and every row renders as a folded
-[`#window`](../../core/0.1.0) — the todo's own body, one click away, in place —
-instead of a link to its minted page.
+[`#window`](../../core/0.2.0) — the todo's own body, one click away, in place —
+instead of a link to its minted page. `todos-ready` also takes `limit:`, which keeps
+only the first that many rows once they are ordered by priority; `none`, the
+default, keeps all of them.
 
 ```typst
 #todos-ready(today: TODAY, windows: true)
@@ -286,7 +287,7 @@ ready todos becomes a backlink on all twenty. It is not suppressible, and should
 not be — the view really does reference those notes, and hiding that from the
 backlink walk would make the walk lie.
 
-This needed a fix in `@rookery/core` 0.5.0 to work at all. The backlink walk
+This needed a fix in `@rookery/core` to work at all. The backlink walk
 reads a page's content at template time, which cannot enter a `context` block,
 and these views must run inside one; a window emitted from there used to
 announce itself to nobody. rookery now labels `#window`'s announce marker and
@@ -625,6 +626,18 @@ same shape `#panel` takes for `facet-rows:`; a line whose groups are all absent 
 `facets:` is dropped, so narrowing one argument needs no edit to the other. Every
 group on one unlabelled line is `pill-rows: ((facets: ("epic", "tag", "state", "priority")),)`.
 
+The rest of the panel's shape is five more arguments, all optional:
+
+- **`visible:`** is how many rows show before the list scrolls, `8` by default;
+  `none` removes the height and lets the list flow.
+- **`noun:`** is the plural in the live count, `"todos"` by default.
+- **`haystack:`** is what the filter box matches against, per row; `none` falls back to
+  the row's own label, name and body.
+- **`when:`** is the date adapter, a function over a row: the deadline where there
+  is one, else the scheduled date, by default.
+- **`render:`** replaces the whole row. The default is `#idea-row-body`; this is for a
+  caller with a genuinely different row, and under it `badge-pills:` has no effect.
+
 **`sync:` opts the whole panel into URL state**, forwarded straight to
 `@rookery/search`'s `#panel` unchanged: `sync: "t"` puts the filter box in
 `?t.q=` and each pill group in its own repeated parameter — `?t.epic=`,
@@ -771,12 +784,12 @@ the drift.
 date. The deferral clause is what makes it br's `ready` rather than merely "not
 blocked" — a todo scheduled for next week is not work you can pick up now.
 
-`stale` changed meaning in 0.6.0 and is now worth the name. It used to read
-rookery core's `updated`, which resolved from the DOCUMENT's date when a todo did
-not carry one of its own — so on most projects it measured how old the document
-was rather than whether anything had happened. It reads the todo's own log now:
-touching a todo puts an entry in it, and that is what "untouched" is measured
-against.
+`stale` reads the todo's own log: touching a todo puts an entry in it, and that
+is what "untouched" is measured against. It does not read rookery core's
+`updated`, which core no longer has, and which would have resolved from the
+DOCUMENT's date when a todo did not carry one of its own — so on most projects it
+would have measured how old the document was rather than whether anything had
+happened.
 
 ## No parent edges
 
@@ -824,8 +837,8 @@ follow.
 
 ## There is no wall clock
 
-Every view needing a "now" takes an explicit `today:`, falling back to the
-document's `#set document(date:)`, and panics if neither is available.
+Every view needing a "now" takes an explicit `today:` and panics if it is
+missing; there is no fallback to the document's own date.
 
 **No function in this package calls `datetime.today()`.** It returns
 1980-01-01 wherever `SOURCE_DATE_EPOCH` is set for reproducible builds
@@ -994,11 +1007,11 @@ produced.
 
 ## Requirements
 
-- `@rookery/core` 0.6.0 and `@rookery/timeline` 0.6.0. Both are hard imports.
+- `@rookery/core` 0.2.0 and `@rookery/timeline` 0.2.0. Both are hard imports.
 - `@rookery/search`, optionally: `#todos-search`'s `tags:` expression and its
   `sync:` argument (see above) both feature-detect that package at wire time
   rather than importing it, and degrade to doing nothing without it.
-- rheo 0.6.0 or later, inherited from rookery's own floor.
+- rheo 0.6.2 or later (`min_version`).
 - A built package: `dist/` must exist before a project sees an edit.
 
 ## Development

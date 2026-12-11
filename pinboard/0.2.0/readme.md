@@ -1,6 +1,6 @@
 # @rookery/pinboard
 
-A board of draggable cards for arranging [`@rookery/core`](../../core/0.1.0)
+A board of draggable cards for arranging [`@rookery/core`](../../core/0.2.0)
 notes by hand. The motivating use is John McPhee's structural method: write
 each component of a piece on its own card, put the cards where you can see
 them all at once, and move them around until a sequence appears. A card can be
@@ -32,7 +32,7 @@ is no second set of properties to keep in step.
   (`rookery-pinboard:<id>`) a saved layout keys on. A project running two
   boards gives them two ids; renaming a board's id starts a fresh layout
   under a new key. Defaults to `"default"`.
-- **`notes:`** an explicit array of [`ideas()`](../../core/0.1.0) rows to show
+- **`notes:`** an explicit array of [`ideas()`](../../core/0.2.0) rows to show
   instead of the whole corpus. `none` (the default) shows every note. This is
   how a caller narrows the board without this package growing a query
   language of its own: `ideas(tagged: "..")` already narrows, and the result is
@@ -80,7 +80,7 @@ full-board layout would put it.
 
 ## Requirements
 
-- `@rookery/core` 0.1.0. A hard import.
+- `@rookery/core` 0.2.0. A hard import.
 - rheo 0.6.2 or later.
 - A built package: `dist/` must exist before a project sees an edit.
 
