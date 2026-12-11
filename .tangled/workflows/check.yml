@@ -1,7 +1,11 @@
-# Tests and lints, the short ones only: the Playwright browser suites take too
-# long for a spindle run, so run them locally with
-# `nix develop --command just browser`. Deliberately NOT folded into publish-packages.yml: a release
-# run must not be gated on a demo build. These run on every push to main, on pull requests into main, and by hand.
+# Tests and lints, the short ones only. The Playwright browser suites take too
+# long for a spindle run, and the demos' geom.sh layout checks depend on the
+# fonts installed, so both run locally: `nix develop --command just browser`,
+# and `just geom` in core's sidenotes and rheo demos.
+#
+# Deliberately NOT folded into publish-packages.yml: a release run must not be
+# gated on a demo build. These run on every push to main, on pull requests into
+# main, and by hand.
 #
 # No rookery package version is written in this file: each step tests the NEWEST
 # version directory of its package, found from the tree, so a version bump
@@ -18,9 +22,7 @@ image: nixos
 
 # microvm takes a flat list, looked up in the image's nixpkgs. curl, xz and unzip
 # are for the pinned Typst and rheo downloads below; poppler-utils is for
-# pdftotext; chromium is for the demos' headless geom.sh measurements, which
-# GitHub's runners had preinstalled and the microvm image does not. The rest
-# mirror flake.nix's devShell.
+# pdftotext. The rest mirror flake.nix's devShell.
 dependencies:
   - curl
   - xz
@@ -30,7 +32,6 @@ dependencies:
   - pnpm
   - python3
   - poppler-utils
-  - chromium
 
 environment:
   npm_config_manage_package_manager_versions: "false"
@@ -303,7 +304,9 @@ steps:
       set -euo pipefail
       . ./.ci-env
       export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      cd "$CORE_DIR/demo/sidenotes" && just check
+      # check.sh only: geom.sh measures layout in headless Chromium, which depends
+      # on the fonts installed, so it runs locally (`just geom`) with the browser suites.
+      cd "$CORE_DIR/demo/sidenotes" && just clean build && ./check.sh
 
   - name: core notes demo compiles and asserts
     command: |
