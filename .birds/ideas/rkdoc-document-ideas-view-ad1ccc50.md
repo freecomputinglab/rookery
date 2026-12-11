@@ -13,11 +13,11 @@ Documents `#ideas-view`, the new companion to `#ideas` that lets a page declare 
 
 ## Where this work is destined to live
 
-This documents an API that exists only on rookery's own `dev` branch (the package repository at `/home/lox/code/_tangled/fcl.ohrg.org/rookery`, GitHub `freecomputinglab/rookery`). The operator's plan is to land this bird's docs edit on a `dev` branch of this repository's `site/` (formerly the rookery.ohrg.org repo) too, so the live, deployed documentation site is unaffected until both sides are ready to publish together. **Do not create or move any branch or bookmark yourself** — that is the operator's own separate step. Just make the file edits described below.
+The docs site is `site/` in rookery itself (`/home/lox/code/_tangled/fcl.ohrg.org/rookery`, on Tangled with only `main`), and it builds against this checkout's own packages (`site/rheo.toml`: `[packages.rookery] path = ".."`). So the site always documents the packages in the same commit, and there is no `dev` branch or GitHub resolution to wait for.
 
 ## Precondition (human, before this bird flies)
 
-`#ideas-view` must already be pushed to rookery's `dev` on GitHub (landed by the rookery bird "Add ideas-view", `rookery-add-ideas-view-22184532`). This site resolves `@rookery` from there (`site/rheo.toml`: `[packages.rookery] repo = "https://github.com/freecomputinglab/rookery"`, `branch = "dev"`). If `just build` fails with an unknown-import error naming `ideas-view`, the precondition was not met: stop and report rather than editing `site/rheo.toml` or working around it.
+`#ideas-view` already exists in core 0.2.0 (`rg -n 'ideas-view' core/0.2.0/src/data.typ`), so nothing has to land first.
 
 Also depends on the sibling bird "Document ideas body switch" (same file, `site/content/reference.typ`) landing first, so the two docs edits do not collide on the same region of the file.
 
@@ -38,7 +38,7 @@ site/content/reference.typ, site/content/packages/pinboard.typ
    - When to reach for which: `#ideas-view` whenever a page is about to render ideas; plain `#ideas()` when you only need the data (a lookup table, a join, a count) and nothing is drawn from the result directly in the same place.
    - A code example in the same style as `#ideas`'s own, e.g.:
      ```typ
-     #import "@rookery/core:0.1.1": idea, ideas-view
+     #import "@rookery/core:0.2.0": idea, ideas-view
      #context ideas-view(tagged: "concept", fn: rows => {
        for e in rows [- #link(e.href, e.label)]
      })
@@ -55,16 +55,16 @@ site/content/reference.typ, site/content/packages/pinboard.typ
 ## Non-goals
 
 - Do not touch the `#ideas` reference's own argument table or row-field table beyond what step 2's third bullet already covers (its one example line).
-- Do not convert any example whose `#import` line still names `@rookery/core:0.1.0` to a different package version as a side effect of this bird — that version mismatch (several existing examples import `:0.1.0` while the live site pins `:0.1.1` via `site/rheo.toml`'s `[packages.rookery]`) is a separate, pre-existing inconsistency, out of scope here; if your edits touch an import line, update only `ideas` to `ideas-view` in the name list, not the version.
+- Every example on the site imports `@rookery/core:0.2.0`. Keep that version in anything you add.
 - Do not touch `site/content/concepts.typ` or `site/content/faq.typ` — that is the dependent bird "Explain narrowed rebuilds".
 
 ## VERIFY
 
-From this repository's root:
+From the repository root:
 
 ```
-just build
+cd site && rheo compile . --html
 rg -n 'ideas-view' site/content/reference.typ site/content/packages/pinboard.typ
 ```
 
-`just build` exits 0 (requires the precondition above — if it fails on an unknown import, stop and report). The `rg` shows hits in both files, at minimum one per site converted in step 2.
+`rheo compile` succeeds. The `rg` shows hits in both files, at minimum one per site converted in step 2.
