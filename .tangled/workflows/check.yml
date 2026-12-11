@@ -1,12 +1,15 @@
 # Tests and lints. Deliberately NOT folded into publish-packages.yml: a release
-# run must not be gated on a demo build. These run on pull requests into main.
+# run must not be gated on a demo build. These run on every push to main, on pull requests into main, and by hand.
 #
 # No rookery package version is written in this file: each step tests the NEWEST
 # version directory of its package, found from the tree, so a version bump
 # needs no edit here.
 when:
+  - event: [push]
+    branch: [main]
   - event: [pull_request]
     branch: [main]
+  - event: [manual]
 
 engine: microvm
 image: nixos
