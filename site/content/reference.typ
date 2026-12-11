@@ -1208,7 +1208,15 @@
       [`values`],
       [#type-bool],
       [Whether each row also carries a `tags-dict` field holding the idea's whole tag dictionary, values included. Off by default, and absent rather than empty when off, so a consumer cannot read `(:)` off a row and conclude the idea is untagged.],
+
+      [`body`],
+      [#type-bool],
+      [Whether each row carries a `body` field. On by default. `false` omits it, so a reader of the row cannot depend on a note's prose at all — the field is absent rather than present-and-empty, the same discipline `values` already documents for `tags-dict`.],
     )
+
+    If your page renders ideas without ever reading their bodies, pass `body: false`.
+    It is the one way a page stops depending on every note's wording.
+    Pair it with `#ideas-view`, documented separately, which is what lets the page declare that narrowed dependency to rheo, so a change to a note's prose elsewhere in the corpus does not recompile it.
 
     Each row is a dictionary of ten fields, in every call:
 
