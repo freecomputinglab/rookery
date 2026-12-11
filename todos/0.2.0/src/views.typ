@@ -14,8 +14,8 @@
 //  2. It takes `today:` where it needs a reference date, and never calls
 //     `datetime.today()`. That returns 1980-01-01 under a reproducible build
 //     and DOES NOT ERROR — a stale-todo report built on it would silently list
-//     the whole project. @rookery/timeline resolves `today:` against the
-//     document date and panics when neither is available.
+//     the whole project. @rookery/timeline requires `today:` and
+//     panics when there is none.
 
 #import "@rookery/core:0.2.0": window, _ideas-binds
 #import "@rookery/timeline:0.2.0": timeline-tags, is-overdue, updated-of

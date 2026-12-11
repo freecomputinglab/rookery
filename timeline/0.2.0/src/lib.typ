@@ -4,7 +4,7 @@
 // DICTIONARY rather than through a wrapper around `#idea`. The whole interface
 // is a fragment builder you merge into a `tags:` argument:
 //
-//   #import "@rookery/timeline:0.2.0": dates
+//   #import "@rookery/timeline:0.2.0": timeline-tags
 //   #idea("ship", tags: timeline-tags(deadline: datetime(year: 2026, month: 9, day: 1)))[..]
 //
 // THAT SHAPE IS THE POINT. The CORE of this package imports @rookery/core not
@@ -43,8 +43,8 @@
 //
 //   - every date is author-supplied; nothing here is auto-stamped
 //   - NO FUNCTION IN THIS PACKAGE MAY CALL `datetime.today()`
-//   - a predicate needing a "now" takes an explicit `today:`, falling back to
-//     the document's own `#set document(date:)`, and panics rather than guess
+//   - a predicate needing a "now" requires an explicit `today:`, and panics
+//     rather than fall back to the document's own date
 //
 // This package reads no rheo context, no `sys.inputs` and no state, and ships
 // no JavaScript. TWO functions are not pure functions of their arguments,

@@ -1,7 +1,7 @@
 // Whether we are compiling under rheo and to what.
 //
 // A DELIBERATE COPY of rookery's, not an import of it. The originals are
-// `_rheo-ctx` and `_target` in `rookery/0.6.0/src/base.typ`, where they are
+// `_rheo-ctx` and `_target` in `@rookery/core`'s `src/base.typ`, where they are
 // underscore-private: six lines of `sys.inputs` read, against making rookery
 // widen its public surface with something no author would ever call.
 // `sys.inputs` is readable from any package's scope, so the copy behaves

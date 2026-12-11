@@ -1,6 +1,6 @@
 # @rookery/meetings
 
-A meeting note for [`@rookery/core`](../../core/0.1.0): who was in the room, when
+A meeting note for [`@rookery/core`](../../core/0.2.0): who was in the room, when
 it happened, and what was said.
 
 ```typst
@@ -22,11 +22,18 @@ it happened, and what was said.
 ```
 
 That note's synthesized title is `Meeting with Finale Doshi-Velez on 10.9.26` —
-asserted in `test/units.typ`. `#meeting` wraps `#idea` and adds exactly two
-arguments, `with:` and `on:`, and both feed that title: they are the one thing
-this package knows about a meeting that `#idea`'s own untitled-note fallback
-cannot reach, which otherwise names a meeting by the first sixty characters of
-whatever happened to be typed first in its body.
+asserted in `test/units.typ`. `#meeting` wraps `#idea` and adds two arguments of its own,
+`with:` and `on:`, and both feed that title: they are the one thing this
+package knows about a meeting that `#idea`'s own untitled-note fallback cannot
+reach, which otherwise names a meeting by the first sixty characters of
+whatever happened to be typed first in its body. It also takes `today:`,
+`created:`, `scheduled:`, `deadline:`, `tags:`, `tag:` and `timeline:`.
+`tags:` and `tag:` fold into the note's tags, and `scheduled:`, `deadline:`
+and `timeline:` go into its log through `@rookery/timeline` alongside the
+`occurred` entry `on:` writes. `created:` and `on:` are the same date for a
+meeting, so give one of them, not both. A meeting with `on:` and no `with:` is
+titled `Meeting on <date>`, and its record is drawn only when `with:` is
+non-empty.
 
 A meeting given no `<label>` of its own also needs an ID, not just a title —
 and for the DATELESS `with:`-only case, the title cannot supply one. Core
@@ -137,20 +144,20 @@ rejected too:
 `#meeting` draws a rail under its record by calling `@rookery/timeline`'s
 `#timeline-view`, which needs a reference date to say what has already
 happened versus what is still booked. Typst has no wall clock, and timeline
-will not guess one on your behalf — with none available it panics, naming both
-fixes:
+will not guess one on your behalf — with none given it panics, naming the
+fix:
 
 ```
-@rookery/timeline: this view needs a reference date and there is none. Typst has no wall clock — `datetime.today()` returns 1980-01-01 under a reproducible build — so pass one explicitly, e.g. `today: datetime(year: 2026, month: 8, day: 25)`, or set the document's own date with `#set document(date: ..)`.
+@rookery/timeline: this view needs a reference date — pass one explicitly, e.g. `today: datetime(year: 2026, month: 8, day: 25)`. Typst has no wall clock (`datetime.today()` returns 1980-01-01 under a reproducible build), so there is nothing to fall back to. Got none
 ```
 
 `#meeting` passes its own `today:` straight through to that call. It is a
 `meetings(..)` FACTORY argument (below) — a project stamps its build date in
 once, at the factory call, rather than at every meeting — and it is
 overridable per call, for the rare meeting that needs a different reference
-date than the rest of the page. A document that already sets its own
-`#set document(date:)` needs neither: `#timeline-view` falls back to that
-before it panics.
+date than the rest of the page. A document's own
+`#set document(date:)` is not a substitute: `#timeline-view` reads no document
+date, so a meeting with no `today:` panics.
 
 ## The record, and where it goes
 
@@ -246,7 +253,7 @@ header.
 
 - Typst 0.15.0 or later (`typst.toml`'s `compiler` floor).
 - rheo 0.6.2 or later (`min_version`).
-- [`@rookery/core:0.2.0`](../../core/0.1.0) and
+- [`@rookery/core:0.2.0`](../../core/0.2.0) and
   [`@rookery/timeline:0.2.0`](../../timeline/0.2.0), both imported as aliased
   modules (`import ... as core`, `import ... as tl`) rather than star-imported.
   A Typst module re-exports every top-level binding it holds, star-imported

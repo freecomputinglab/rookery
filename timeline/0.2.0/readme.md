@@ -1,6 +1,6 @@
 # @rookery/timeline
 
-A dated lifecycle log for [`@rookery/core`](../../core/0.1.0) notes, contributed as
+A dated lifecycle log for [`@rookery/core`](../../core/0.2.0) notes, contributed as
 tag metadata — the events, the ladders that order them, and the rail that draws
 them.
 
@@ -15,8 +15,7 @@ them.
 
 ## 0.2.0 — renamed from `@rookery/core-dates`
 
-This package was `@rookery/core-dates` up to 0.5.0 (released) and 0.6.0
-(unreleased). The rename is not cosmetic: `dates` named one field of what it now
+This package was `@rookery/core-dates` in its alpha lineage. The rename is not cosmetic: `dates` named one field of what it now
 owns, which is a note's **lifecycle** — an ordered sequence of dated entries, the
 derivations over them (`stage-of`, `is-settled`, `rung`, `next-stage`), and
 `#timeline-view`, the rail that draws them.
@@ -26,7 +25,7 @@ are not states: a deadline is a date *attached to* a note, where `closed` is a s
 the note is *in*. Those are the store's most-used reserved names, so `states` would
 be misnamed for exactly them — and following that name honestly argues for moving
 plans back out into their own keys, which is org-mode's split and this package's own
-original design, undoing the unification 0.6.0 made deliberately. `timeline` covers
+original design, undoing the unification this package makes deliberately. `timeline` covers
 plans and events alike without claiming either is a state, and it is the word the
 code had already reached for: `history-of(row)` is the reader that merges
 rookery's `created` with the log.
@@ -42,7 +41,7 @@ on this exact line.
 
 | was | is |
 | --- | --- |
-| `@rookery/core-dates` 0.5.0 and 0.6.0 | `@rookery/timeline:0.2.0` |
+| `@rookery/core-dates`, the alpha lineage | `@rookery/timeline:0.2.0` |
 | the `date-log` tag key | `timeline-log` |
 | `dates(scheduled:, deadline:, timeline:)` | `timeline-tags(scheduled:, deadline:, timeline:)` |
 | `log-view(..)` | `timeline-view(..)` |
@@ -132,7 +131,7 @@ arguments is `(:)`, which merges into anything and changes nothing.
 One key: `timeline-log`, holding an array of `(stage: <str>, timestamp: <datetime>, ..)`,
 **sorted by date**.
 
-It is namespaced with a `date-` prefix per rookery's key convention: a tag key
+It is namespaced with a `timeline-` prefix per rookery's key convention: a tag key
 becomes a CSS class fragment (`.idea-tag-timeline-log`, which you can style or theme
 like any other tag), and a bare `log` is a generic name two packages could both
 reach for and silently collide over. Because it is a *valued* tag it renders no
@@ -272,7 +271,7 @@ functions and need no registry read of their own. Walking the corpus is one
 ### The log's own readers
 
 ```typst
-timeline-of(t)                  // -> ((stage: "submitted", on: ..), ..) or ()
+timeline-of(t)                  // -> ((stage: "submitted", timestamp: ..), ..) or ()
 stage-date(t, "longlisted")// -> that entry's date; the LATEST where it repeats
 has-stage(t, "offered")    // -> bool
 entered-of(t)              // -> the FIRST entry's date — "in flight since"
@@ -303,7 +302,7 @@ filters and sorts by should be free.
 `updated-of(row)` is DERIVED: the log's last entry where there is one, else
 `created`. It reads the row's own `tags-dict`, which only `#ideas(values:
 true)` supplies — a row fetched without it reads as an empty log rather than
-failing on a missing field. Rookery 0.6.0 removed its own `updated` field, on
+failing on a missing field. Rookery core has no `updated` field of its own, on
 the grounds that a hand-maintained "last touched" is a second date the author
 has to remember and one that can contradict what actually happened to the
 note. For the first time this function means something the note itself knows.
@@ -312,7 +311,7 @@ note. For the first time this function means something the note itself knows.
 
 ```typst
 history-of(row)
-// -> ((stage: "created", on: ..), (stage: "deadline", on: ..), ..)
+// -> ((stage: "created", timestamp: ..), (stage: "deadline", timestamp: ..), ..)
 ```
 
 `created` LEADS and is not written into the log — one store per fact, one view
@@ -595,7 +594,7 @@ Every class is a published contract: `.timeline` on the list, `.timeline-event`
 per row plus exactly one of `.timeline-past` / `.timeline-future` /
 `.timeline-expected`, `.timeline-stage`, `.timeline-when` and `.timeline-note` inside, `.timeline-current`
 alongside `.timeline-past` on the one row that is the current stage, and
-`.timeline-today` on the divider. Six custom properties theme it without
+`.timeline-today` on the divider. Seven custom properties theme it without
 overriding a rule — `--timeline-line`, `--timeline-fg`, `--timeline-muted`,
 `--timeline-dot`, `--timeline-gap`, `--timeline-note`, `--timeline-gutter` (the
 width of the date column, and what the line's position is measured from).
@@ -619,7 +618,7 @@ The rail's sibling: `#timeline-view` draws ONE note's log down a line, this draw
 ONE ROW PER NOTE across a whole corpus, ordered by what is coming next.
 
 ```typst
-#import "@rookery/timeline:0.2.0": upcoming, DEADLINE-STAGE, SCHEDULED-STAGE
+#import "@rookery/timeline:0.2.0": timeline-upcoming, DEADLINE-STAGE, SCHEDULED-STAGE
 
 #timeline-upcoming(
   tags: "submission",
@@ -767,7 +766,7 @@ this stays on the declarative side of that line — the same register as `stage:
 project may want the queue inside somebody else's widget:
 
 ```typst
-#import "@rookery/timeline:0.2.0": upcoming-rows
+#import "@rookery/timeline:0.2.0": timeline-upcoming-rows
 #import "@rookery/search:0.2.0": filter-panel
 
 #filter-panel(
@@ -904,7 +903,7 @@ its own environment and write the resulting literal into the `.typ`.
 
 ## Requirements
 
-- `@rookery/core` 0.6.0, for `created` on an `#ideas()` row, for `tag-index`, and
+- `@rookery/core` 0.2.0, for `created` on an `#ideas()` row, for `tag-index`, and
   for the `ideas()` registry read `#timeline-upcoming` does. The CORE of this package imports
   it not at all — a tag fragment is a plain dictionary, and `dated(mint)` takes its
   constructor as an argument — but the `idea` binding and `#timeline-upcoming` both do.

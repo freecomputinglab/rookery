@@ -7,7 +7,8 @@ priority: 3
 labels:
 - site-package-docs
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-11T11:50:30+01:00
 ---
 # Brings each package readme in line with its 0.2.0 source
 

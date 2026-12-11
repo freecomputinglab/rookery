@@ -695,6 +695,7 @@ never gets one, the same rule core states for a tag like `depends-on`):
 | `slip-class` | `#slip(class: ..)` |
 | `slip-row` | `#slip(row: ..)` |
 | `slip-max-width` | `#slip(max-width: ..)` |
+| `slip-transition` | `#slip(transition: ..)`, `"fade"` or `"none"` |
 | `slip-step` | `#slip(steps: true)`, each row's 1-based position |
 
 Flat keys are filterable by core's own `#ideas(tagged:)`/`#window(tagged:)` and
@@ -703,8 +704,10 @@ other tag — `tags:slip-fullscreen` finds every fullscreen slip in a rookery
 without this package's help. A project reading these off a tag dictionary
 directly (say, walking `ideas(values: true)` itself to style or list slips)
 can use this package's own accessors rather than re-deriving the key names:
-`is-slip(tags)`, `is-fullscreen(tags)`, `enter-of(tags)`, `background-of(tags)`,
-`order-of(tags)`, `class-of(tags)`, `row-of(tags)`, `max-width-of(tags)` —
+`is-slip(tags)`, `is-fullscreen(tags)`, `is-joined(tags)`, `is-over(tags)`,
+`is-replace(tags)`, `enter-of(tags)`, `background-of(tags)`, `order-of(tags)`,
+`class-of(tags)`, `row-of(tags)`, `max-width-of(tags)`, `transition-of(tags)`,
+`step-of(tags)` —
 each takes the tag DICTIONARY (`row.tags-dict`), not a note name, the same
 convention `src/tags.typ` uses throughout.
 

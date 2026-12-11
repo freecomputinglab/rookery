@@ -192,8 +192,8 @@
 // plan to wait, which is why this asks `scheduled-of(..) == none or ..` rather
 // than `is-scheduled-now(..)` alone.
 //
-// `today:` is passed through to rookery-timeline, which resolves it against the
-// document date and panics if neither is available. NOTHING HERE CALLS
+// `today:` is passed through to rookery-timeline, which requires it and
+// panics if it is missing. NOTHING HERE CALLS
 // `datetime.today()`: it returns 1980-01-01 under a reproducible build and does
 // not error while doing it.
 #let is-ready(row, graph, today: none) = {

@@ -1,7 +1,7 @@
 # @rookery/bibtex
 
 A BibTeX reader and a `#citation` note constructor for
-[`@rookery/core`](../../core/0.1.0) notes — parse a `.bib` file once, then mint
+[`@rookery/core`](../../core/0.2.0) notes — parse a `.bib` file once, then mint
 one note per reference, titled and keyed from the entry itself.
 
 ```typst
@@ -10,14 +10,14 @@ one note per reference, titled and keyed from the entry itself.
 
 #let refs = bibtex(read("refs.bib"))
 
-#refs.citation("badiou2002")[
-  #refs.fields("badiou2002")
+#(refs.citation)("badiou2002")[
+  #(refs.fields)("badiou2002")
 ]
 ```
 
-`badiou2002` is the BibTeX key. `#refs.citation(..)` mints a note titled
+`badiou2002` is the BibTeX key. `citation(..)` mints a note titled
 `Badiou, *Ethics* (2002)` — derived from the entry, not typed by hand — tagged
-`citation` by default; `#refs.fields(..)` renders every field the entry
+`citation` by default; `fields(..)` renders every field the entry
 carries as an HTML definition list, for a body that just wants the record
 laid out.
 
@@ -59,10 +59,9 @@ parsed bibliography:
 Typst `ref`, caught by Typst's own reference checking if the key is wrong), a
 bare label, or a string computed at build time.
 
-A dictionary field holding a function cannot be called with `#refs.citation(..)`
-under Typst 0.15.1 — `cannot directly call dictionary keys as functions` — so
-call through parenthesized field access instead: `#(refs.citation)(..)`,
-`#(refs.all)()`.
+A dictionary field holding a function cannot be called directly under Typst
+0.15.1 — `cannot directly call dictionary keys as functions` — so call through
+parenthesized field access instead: `#(refs.citation)(..)`, `#(refs.all)()`.
 
 ## `all()` — minting the rest of the bibliography
 
@@ -74,7 +73,7 @@ alphabetical key order:
 ```typst
 #let refs = bibtex(read("refs.bib"))
 
-#refs.citation(<etal2002>)[The one you want to say something about.]
+#(refs.citation)(<etal2002>)[The one you want to say something about.]
 #(refs.all)()
 ```
 
@@ -162,7 +161,7 @@ so `show-fields` says which fields to leave out:
 or on a single call, without touching the factory default:
 
 ```typst
-#refs.fields("badiou2002", show-fields: ("urldate": false))
+#(refs.fields)("badiou2002", show-fields: ("urldate": false))
 ```
 
 It's a dictionary mapping a field name to a boolean, and its shape is what
@@ -215,7 +214,7 @@ sees exactly what you'd expect.
 
 No build step and no JavaScript: `typst.toml`'s `entrypoint` points straight
 at `src/`, so an edit takes effect immediately. `citation(..)` calls into
-`@rookery/core` 0.1.0 for `idea`; nothing else here imports it.
+`@rookery/core` 0.2.0 for `idea`; nothing else here imports it.
 
 ## Development
 
