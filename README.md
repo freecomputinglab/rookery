@@ -1,3 +1,9 @@
+> [!IMPORTANT]
+> **This GitHub repository is a read-only mirror.** The source of truth is on Tangled:
+> **https://tangled.org/fcl.ohrg.org/rookery**
+>
+> Open issues and pull requests there. Anything pushed here is overwritten by the next mirror run.
+
 ![Rookery](assets/header.png)
 
 # rookery
