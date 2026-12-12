@@ -1,7 +1,8 @@
 # The shape every example under `examples/` copies. `version` matches the
-# `min_version` this package's `typst.toml` declares and the rheo version
-# `.github/workflows/check.yml` installs — do not raise it here; the point of
-# the floor is that the declared floor is the one tested.
+# `min_version` this package's `typst.toml` declares — do not raise it here;
+# the point of the floor is that the declared floor is the one tested.
+# `.tangled/workflows/check.yml` installs rheo 0.6.3, one patch above it,
+# because the `path` override below needs 0.6.3 to resolve.
 #
 # An example adds `formats = ["html", "pdf"]` only where it asserts something
 # about paged output (a `#slipshow` compiled outside HTML renders
@@ -28,9 +29,10 @@ exclude = ["lib.typ"]
 #
 # An example is also meant to be COPIED OUT of this repo, where a relative
 # path four levels up no longer resolves to anything. A copy taken elsewhere
-# needs this block replaced with however that project already resolves
-# `@rookery` — a `releases`/`repo` source (see this repo's own CLAUDE.md,
-# "Local development against a live rheo project") — or dropped entirely if
-# the package cache already has it.
+# needs this block replaced with the published releases, which need rheo
+# 0.7.0:
+#
+#   [packages.rookery]
+#   releases = "fcl.ohrg.org/rookery"
 [packages.rookery]
 path = "../../../.."
