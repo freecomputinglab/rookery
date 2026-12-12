@@ -47,14 +47,13 @@
 // written out, so dropping `content/packages.typ` next to `faq.typ` puts
 // `packages` in the bar with no edit to this file.
 //
-// This reads `sys.inputs.rheo-context` rather than calling `rheo-context()`,
+// This reads `sys.inputs.rheo-spine` rather than calling `rheo-context()`,
 // which rheo injects into spine files only. What it reaches is spine-wide, so
 // the one missing fact is which page this is, and `template` takes that as
 // `current-page` from the prelude instead.
 #let SITE-PAGES = {
-  let flat = sys.inputs
-    .at("rheo-context", default: (:))
-    .at("spine-flat", default: ())
+  let spine = sys.inputs.at("rheo-spine", default: none)
+  let flat = (if spine == none { () } else { spine.get("spine-flat") })
     .filter(v => v.at("path", default: none) != none and v.at("handle", default: none) != none)
 
   // A leading segment every spine path shares is rheo's `content_dir`, which is
