@@ -8,14 +8,14 @@ echo "Timestamp: $(date)"
 # Setup paths
 REPO_DIR="$(pwd)"
 RHEO_VERSION="v$(grep '^version' "$REPO_DIR/rheo.toml" | sed 's/version = "\(.*\)"/\1/')"
-RHEO_CACHE="$REPO_DIR/.rheo-binary"
+RHEO_CACHE="$REPO_DIR/.rheo-binary/$RHEO_VERSION"
 RHEO_BIN="$RHEO_CACHE/rheo"
 
-# Download rheo binary from GitHub release if not cached
+# Download rheo binary from releases.ohrg.org if not cached
 if [ ! -f "$RHEO_BIN" ]; then
   echo "Downloading rheo ${RHEO_VERSION}..."
   mkdir -p "$RHEO_CACHE"
-  curl -sL "https://github.com/freecomputinglab/rheo/releases/download/${RHEO_VERSION}/rheo-x86_64-unknown-linux-gnu.zip" -o /tmp/rheo.zip
+  curl -fsSL "https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo/${RHEO_VERSION}/rheo-x86_64-unknown-linux-gnu.zip" -o /tmp/rheo.zip
   unzip -o /tmp/rheo.zip -d "$RHEO_CACHE"
   chmod +x "$RHEO_BIN"
   rm /tmp/rheo.zip

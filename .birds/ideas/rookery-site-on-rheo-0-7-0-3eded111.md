@@ -8,7 +8,8 @@ labels:
 - site-0-2-0
 deps:
 - blocked-by:rookery-release-0-2-0-02e6d741
-closed: false
+closed: true
+closed-at: 2026-12-12T12:47:42+01:00
 ---
 # Builds rookery's docs site with rheo 0.7.0
 
