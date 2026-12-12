@@ -7,9 +7,9 @@ priority: 4
 labels:
 - release-tangled
 - human
-- parked
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-12T12:43:51+01:00
 ---
 # Releases rookery 0.2.0 from Tangled
 
