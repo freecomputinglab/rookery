@@ -11,7 +11,7 @@ watch:
 
 # Compiles every root in this demo, HTML and PDF, both with --features html
 # (mandatory regardless of format — see root.typ). The repo-root
-# .github/workflows/check.yml runs THIS RECIPE ("rookery pure demo compiles",
+# .tangled/workflows/check.yml runs THIS RECIPE ("rookery pure demo compiles",
 # `cd core/0.2.0/demo/pure && just build`), so a root added here is picked up
 # by CI with no second edit.
 #
