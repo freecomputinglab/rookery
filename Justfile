@@ -104,6 +104,27 @@ browser:
         echo "browser: no suites yet — nothing to run"
     fi
 
+# Points Typst's `@rookery` namespace at this checkout, as CI does, so every
+# `<pkg>/<version>` here resolves by spec. Refuses to replace a real directory
+# that holds anything but dangling links; move it aside first.
+link-cache:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cache="${XDG_CACHE_HOME:-$HOME/.cache}/typst/packages"
+    target="$cache/rookery"
+    mkdir -p "$cache"
+    if [ -L "$target" ]; then
+        rm "$target"
+    elif [ -d "$target" ]; then
+        if find "$target" -mindepth 1 \( -type f -o \( -type l -exec test -e {} \; \) \) -print -quit | grep -q .; then
+            echo "link-cache: $target holds real packages or live links; move it aside first" >&2
+            exit 1
+        fi
+        rm -rf "$target"
+    fi
+    ln -s "$PWD" "$target"
+    echo "link-cache: $target -> $PWD"
+
 # Cuts `<pkg>/<new>/` from `<pkg>/<old>/`, then cascades through the packages
 # that depend on it (scripts/versions.py, CLAUDE.md "Versioning"): each
 # dependent whose newest `[tool.rookery.requires]` range admits the new version

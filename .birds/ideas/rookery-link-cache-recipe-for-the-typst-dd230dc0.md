@@ -8,7 +8,8 @@ labels:
 - feat-link-cache
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-18T11:19:21+01:00
 ---
 ## Problem
 

@@ -162,6 +162,9 @@ cannot be changed apart.
 
 ## Local development against a live rheo project
 
+`just link-cache` links the whole checkout as the `rookery` namespace, as CI does, and is the usual way to set this up.
+The manual per-package recipe below is still right for linking a single package from a different checkout.
+
 `@rookery/<pkg>` resolves from the Typst package cache
 (`~/.cache/typst/packages/rookery/<pkg>/<version>`). As in `rheo-packages`,
 this is a REAL directory that can hold either a symlink into a checkout or a
