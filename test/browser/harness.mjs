@@ -117,8 +117,29 @@ export const run = async (suiteName, fn) => {
   const { webkit, chromium, firefox } = await loadPlaywright();
   const launchers = { webkit, chromium, firefox };
   for (const engine of ENGINES) {
-    const browser = await launchers[engine].launch();
+    let browser;
     try {
+      // A launch that never resolves would hang every engine after it.
+      let launchTimer;
+      try {
+        browser = await Promise.race([
+          launchers[engine].launch(),
+          new Promise((_, reject) => {
+            launchTimer = setTimeout(
+              () =>
+                reject(
+                  new Error(
+                    `${engine} did not launch within 20s ` +
+                      `(narrow the run with ROOKERY_BROWSER_ENGINES to skip it)`,
+                  ),
+                ),
+              20_000,
+            );
+          }),
+        ]);
+      } finally {
+        clearTimeout(launchTimer);
+      }
       const context = await browser.newContext();
       // An engine can launch and then die before its first page: WPE's
       // MiniBrowser aborting on EGL leaves `newPage` waiting forever. One
@@ -149,7 +170,7 @@ export const run = async (suiteName, fn) => {
       await fn({ browser, engine, newPage });
     } catch (err) {
       console.error(`FAIL ${suiteName} [${engine}]: ${err.message}`);
-      await browser.close().catch(() => {});
+      await browser?.close().catch(() => {});
       process.exit(1);
     }
     console.log(`ok ${suiteName} [${engine}]`);
