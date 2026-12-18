@@ -9,7 +9,8 @@ labels:
 - austringer
 deps:
 - blocked-by:rookery-browser-recipe-runs-newest-versions-only-a23a78d3
-closed: false
+closed: true
+closed-at: 2026-12-18T11:22:51+01:00
 ---
 ## Problem
 

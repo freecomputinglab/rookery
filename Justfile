@@ -113,10 +113,17 @@ browser:
 
 # Points Typst's `@rookery` namespace at this checkout, as CI does, so every
 # `<pkg>/<version>` here resolves by spec. Refuses to replace a real directory
-# that holds anything but dangling links; move it aside first.
+# that holds anything but dangling links; move it aside first. Refuses to run
+# from a birds flight, whose directory does not outlive the flight.
 link-cache:
     #!/usr/bin/env bash
     set -euo pipefail
+    case "$PWD" in
+        */.birds/workspaces/*)
+            echo "link-cache: run this from the main checkout, not a birds flight ($PWD is deleted when the flight lands)" >&2
+            exit 1
+            ;;
+    esac
     cache="${XDG_CACHE_HOME:-$HOME/.cache}/typst/packages"
     target="$cache/rookery"
     mkdir -p "$cache"
