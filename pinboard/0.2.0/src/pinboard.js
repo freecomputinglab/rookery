@@ -22,7 +22,7 @@
 // whatever a board's boot already did to it — so `init` has to run again,
 // exactly as it did on first load, and running it twice on the same board has
 // to be safe. `layOutBoard` gets that safety from a fresh wiring per board
-// (`@rheo/rehydrate`'s `wiring`, below), which drops the previous pass's
+// (this module's `wiring`, below), which drops the previous pass's
 // drag, collapse and selection listeners before wiring a new set on whatever
 // the morph left behind. An asset change still reloads the page outright,
 // where nothing here runs at all.
@@ -42,15 +42,17 @@ import { loadBoard, saveCard } from "./store.js";
 // `makeSelectable` — so one signal keyed on the board scopes all three, rather
 // than a wiring per module.
 //
-// `@rheo/rehydrate` keeps the per-key controller bookkeeping. READ AT CALL
-// TIME: script execution order between two packages is whatever order a
-// consuming project imported them in, which neither package can see.
-//
-// The fallback returns a signal without aborting a previous one, which is only
-// reached on a rheo too old to have injected the helper — and that is a rheo too
-// old to morph, so it reloads the page and there is no previous pass to drop.
-const wiring = (key) =>
-  globalThis.RheoRehydrate?.wiring?.(key) ?? new AbortController().signal;
+// The registry is this module's own: a WeakMap keyed by the board element, so a
+// detached node is not held. It does not use `RheoRehydrate.wiring`, because on
+// first load this module runs before `@rheo/rehydrate`'s deferred script, so the
+// first pass would get a signal nothing can abort.
+const passes = new WeakMap();
+const wiring = (key) => {
+  passes.get(key)?.abort();
+  const controller = new AbortController();
+  passes.set(key, controller);
+  return controller.signal;
+};
 
 // Recomputes `--pinboard-height` (read by `src/pinboard.css`) from every
 // card's own bottom edge, so the board both grows and shrinks with its
@@ -185,8 +187,8 @@ if (document.readyState === "loading") {
 // reloads the page and never calls this.
 //
 // RE-RUNNING `init()` IS SAFE: `layOutBoard` aborts its own previous pass's
-// listeners before wiring a new set (`@rheo/rehydrate`'s `wiring`, keyed on
-// the board, the same helper `@rookery/search`'s `panel.js` uses), and
+// listeners before wiring a new set (this module's `wiring`, keyed on the
+// board), and
 // every boot-time DOM write it makes — the custom properties, the
 // position/collapsed restore — is a write rather than an append, so
 // repeating it changes nothing a second time. Nothing needs preserving by

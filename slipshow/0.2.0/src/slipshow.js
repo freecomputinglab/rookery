@@ -70,16 +70,19 @@ let opening = false;
 // before anything is re-bound, the same shape `@rookery/search` and
 // `@rookery/todos` use for the same reason.
 //
-// `@rheo/rehydrate` keeps the controller bookkeeping; the key is `document`,
-// the node these page-level listeners hang off. READ AT CALL TIME: script
-// execution order between two packages is whatever order a consuming project
-// imported them in, which neither package can see.
-//
-// The fallback returns a signal without aborting a previous one, which is only
-// reached on a rheo too old to have injected the helper — and that is a rheo too
-// old to morph, so it reloads the page and there is no previous pass to drop.
-const wiring = (key) =>
-  globalThis.RheoRehydrate?.wiring?.(key) ?? new AbortController().signal;
+// The registry is this module's own: a WeakMap keyed by the object a pass wires
+// (here `document`, the node these page-level listeners hang off), so a
+// detached node is not held. It does not use `RheoRehydrate.wiring`, because on
+// first load this module runs before `@rheo/rehydrate`'s deferred script, so the
+// first pass would get a signal nothing can abort. Being module-local also keeps
+// the `document` key apart from other packages that wire `document`.
+const passes = new WeakMap();
+const wiring = (key) => {
+  passes.get(key)?.abort();
+  const controller = new AbortController();
+  passes.set(key, controller);
+  return controller.signal;
+};
 
 // The index of the LAST slip a progressive deck should be showing, given the
 // two pieces of state that decide it. `-1` — show nothing — whenever `started`
