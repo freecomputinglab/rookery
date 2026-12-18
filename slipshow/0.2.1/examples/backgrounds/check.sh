@@ -77,7 +77,7 @@ PY
 img_present 'data:image/png;base64,' 'png' || note "no PNG image (data: URI or file) anywhere in build/html"
 img_present 'data:image/jpeg;base64,' 'jpg|jpeg' || note "no JPEG image (data: URI or file) anywhere in build/html"
 if find "$H" -name '*.html' -print0 | xargs -0 grep -l 'url(' >/dev/null 2>&1; then
-  note "found a literal url( in the built HTML — an image background must be a data: URI"
+  note "found a literal url( in the built HTML — an image background is a data: URI or an <img src>, never a CSS url(..)"
 fi
 
 # 5. THE DEPTH ASSERTION: nested/deep.html reaches the same PNG bytes as
