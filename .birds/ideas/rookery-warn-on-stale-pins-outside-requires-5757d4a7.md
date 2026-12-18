@@ -8,7 +8,8 @@ labels:
 - fix-stale-pin-warning
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-18T11:19:15+01:00
 ---
 ## Problem
 

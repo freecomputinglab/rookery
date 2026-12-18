@@ -94,6 +94,7 @@ def newest(pkgs, pkg):
 def check():
     pkgs = packages()
     fail = []
+    warn = []
     for pkg in pkgs:
         ver = newest(pkgs, pkg)
         req = requires(pkg, ver)
@@ -108,7 +109,11 @@ def check():
         for f in text_files(ROOT / pkg / ver):
             for n, (name, v) in enumerate(
                     ((m.group(1), m.group(2)) for line in f.read_text().splitlines() for m in SPEC.finditer(line)), 1):
-                if name == pkg or name not in req:
+                if name == pkg:
+                    continue
+                if name not in req:
+                    if name in pkgs and v != newest(pkgs, name):
+                        warn.append(f"{f.relative_to(ROOT)}: @rookery/{name}:{v} is not the newest in-tree {name} ({newest(pkgs, name)}); outside [tool.rookery.requires], so a bump will not repin it")
                     continue
                 if not satisfies(v, req[name]):
                     fail.append(f"{f.relative_to(ROOT)}: @rookery/{name}:{v} is outside the declared range {req[name]!r}")
@@ -134,6 +139,8 @@ def check():
         for dep, vs in seen.items():
             if len(vs) > 1:
                 fail.append(f"{pkg}/{ver}: its closure holds {dep} at {', '.join(sorted(vs, key=vkey))}; want exactly one")
+    for line in warn:
+        print(f"warning: {line}")
     for line in fail:
         print(line)
     if fail:
