@@ -34,3 +34,7 @@ For option 2, file or do the edit together with the next core release. If the se
 ## Done when
 
 The decision is recorded in this bird's `## Decision` section, and any edit it calls for is either landed or filed.
+
+## Decision
+
+Neutralise. Shipped package source names no site: keep each number, describe the site instead. `search/0.2.1/src/search.css` changes in this bird. The four `core` lines wait for core's next cut, in the bird "Drop site name from core comments".
