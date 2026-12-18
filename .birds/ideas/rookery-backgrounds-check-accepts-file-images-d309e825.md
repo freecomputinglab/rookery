@@ -8,7 +8,8 @@ labels:
 - austringer
 deps:
 - blocked-by:rookery-cut-0-2-1-for-the-rehydrate-fixes-8c6d1ed8
-closed: false
+closed: true
+closed-at: 2026-12-18T11:00:52+01:00
 ---
 ## Problem
 

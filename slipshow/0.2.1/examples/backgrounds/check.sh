@@ -53,34 +53,61 @@ for i, s in enumerate(secs):
 print("  fullscreen: 2 sections, each carrying a background layer or a gradient")
 PY
 
-# 4. Both image formats reach the markup as `data:` URIs, and a
-#    `background-image: url(..)` never does — this package copies no image
-#    and rewrites no stylesheet, so a `url(` anywhere would mean an image
-#    background regressed to a path-based one.
-grep -rq 'data:image/png;base64,' "$H" || note "no PNG data: URI anywhere in build/html"
-grep -rq 'data:image/jpeg;base64,' "$H" || note "no JPEG data: URI anywhere in build/html"
+# 4. Both image formats reach the markup, either inlined as `data:` URIs or
+#    as an `<img src>` naming an existing file relative to its page, and a
+#    `background-image: url(..)` never does — this package rewrites no
+#    stylesheet, so a `url(` anywhere would mean an image background
+#    regressed to a path-based one.
+img_present() { # $1 = data-URI prefix, $2 = file extension regex
+  grep -rqF "$1" "$H" && return 0
+  python3 - "$H" "$2" <<'PY'
+import os, re, sys
+root, ext = sys.argv[1], sys.argv[2]
+for d, _, files in os.walk(root):
+    for f in files:
+        if not f.endswith('.html'):
+            continue
+        h = open(os.path.join(d, f)).read()
+        for src in re.findall(r'<img[^>]*\ssrc="([^"]+)"', h):
+            if re.search(r'\.(' + ext + r')$', src) and os.path.isfile(os.path.join(d, src)):
+                sys.exit(0)
+sys.exit(1)
+PY
+}
+img_present 'data:image/png;base64,' 'png' || note "no PNG image (data: URI or file) anywhere in build/html"
+img_present 'data:image/jpeg;base64,' 'jpg|jpeg' || note "no JPEG image (data: URI or file) anywhere in build/html"
 if find "$H" -name '*.html' -print0 | xargs -0 grep -l 'url(' >/dev/null 2>&1; then
   note "found a literal url( in the built HTML — an image background must be a data: URI"
 fi
 
-# 5. THE DEPTH ASSERTION: nested/deep.html embeds the byte-identical PNG
-#    payload as fullscreen.html's own root-level image slip. A
-#    `url(pattern.png)` would have resolved against a different directory at
-#    each depth and broken one of the two; the data: URI does not care.
+# 5. THE DEPTH ASSERTION: nested/deep.html reaches the same PNG bytes as
+#    fullscreen.html's own root-level image slip. Inlined, the two data: URIs
+#    are identical; as files, each page's depth-relative `<img src>` resolves
+#    against its own directory to the same file.
 python3 - "$fs" "$deep" <<'PY' || fail=1
-import re, sys
-fs_html = open(sys.argv[1]).read()
-deep_html = open(sys.argv[2]).read()
-m1 = re.search(r'data:image/png;base64,[A-Za-z0-9+/=]+', fs_html)
-m2 = re.search(r'data:image/png;base64,[A-Za-z0-9+/=]+', deep_html)
-if not m1:
-    print("FAIL: fullscreen.html carries no PNG data: URI"); sys.exit(1)
-if not m2:
-    print("FAIL: nested/deep.html carries no PNG data: URI"); sys.exit(1)
-if m1.group(0) != m2.group(0):
-    print("FAIL: fullscreen.html and nested/deep.html embed different PNG payloads for the same source image")
+import os, re, sys
+pages = {"fullscreen.html": sys.argv[1], "nested/deep.html": sys.argv[2]}
+html = {n: open(p).read() for n, p in pages.items()}
+uri = {n: re.search(r'data:image/png;base64,[A-Za-z0-9+/=]+', h) for n, h in html.items()}
+if all(uri.values()):
+    if uri["fullscreen.html"].group(0) != uri["nested/deep.html"].group(0):
+        print("FAIL: fullscreen.html and nested/deep.html embed different PNG payloads for the same source image")
+        sys.exit(1)
+    print("  depth: nested/deep.html embeds a byte-identical PNG payload to the root page")
+    sys.exit(0)
+files = {}
+for n, h in html.items():
+    m = re.search(r'<div class="slip-bg"[^>]*>\s*<img[^>]*\ssrc="([^"]+\.png)"', h)
+    if not m:
+        print(f"FAIL: {n} carries no PNG data: URI and no slip-bg <img> naming a .png"); sys.exit(1)
+    path = os.path.join(os.path.dirname(pages[n]), m.group(1))
+    if not os.path.isfile(path):
+        print(f"FAIL: {n} references {m.group(1)}, which does not exist"); sys.exit(1)
+    files[n] = path
+if not os.path.samefile(*files.values()):
+    print("FAIL: fullscreen.html and nested/deep.html reference different PNG files for the same source image")
     sys.exit(1)
-print("  depth: nested/deep.html embeds a byte-identical PNG payload to the root page")
+print("  depth: nested/deep.html references the same PNG file as the root page")
 PY
 
 # 6. The PDF build exists and is transparent (`src/slipshow.typ`: "no
