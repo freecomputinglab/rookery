@@ -85,18 +85,14 @@ const APPLE =
 // the page's, so the key is `document`. `wirePanel` takes its own per-container
 // wiring instead, since it is public API a site may call on its own schedule.
 //
-// The registry is this module's own, keyed by the object a pass wires; a
-// `WeakMap` holds no detached node alive. It does not use `RheoRehydrate.wiring`:
-// on first load this module runs before `@rheo/rehydrate`'s deferred script, so
-// the first pass would get a signal nothing can abort. A module-local map also
-// keeps this package's `document` key apart from other packages that wire it.
-const passes = new WeakMap();
-const wiring = (key) => {
-  passes.get(key)?.abort();
-  const controller = new AbortController();
-  passes.set(key, controller);
-  return controller.signal;
-};
+// `@rheo/rehydrate` keeps the controller bookkeeping. READ AT CALL TIME: script
+// execution order between two packages is whatever order a consuming project
+// imported them in, which neither package can see. The fallback returns a
+// signal without aborting a previous one, which is only reached on a rheo too
+// old to have injected the helper — and that is a rheo too old to morph, so it
+// reloads the page and there is no previous pass to drop.
+const wiring = (key) =>
+  globalThis.RheoRehydrate?.wiring?.(key) ?? new AbortController().signal;
 
 export const init = async () => {
   const signal = wiring(document);

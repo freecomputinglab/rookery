@@ -11,7 +11,7 @@
 
   ```typ
   #import "@rookery/core:0.2.0": rookery
-  #import "@rookery/cfps:0.2.0": cfps
+  #import "@rookery/cfps:0.2.1": cfps
   #show: rookery
 
   #let TODAY = datetime(year: 2026, month: 6, day: 1)

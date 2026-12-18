@@ -1,5 +1,5 @@
 // A deck drawn from a tag query.
-#import "@rookery/slipshow:0.2.0": slip, slipshow
+#import "@rookery/slipshow:0.2.1": slip, slipshow
 #set document(title: "Deck")
 
 = Deck

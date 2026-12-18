@@ -49,19 +49,17 @@
 // `wire` on a survivor without dropping its old listeners first would double-fire
 // every keystroke and every pill press.
 //
-// The registry is this module's own: a WeakMap keyed by the object a pass wires
-// (the search container), so a detached node is not held. It does not use
-// `RheoRehydrate.wiring`, because on first load this module runs before
-// `@rheo/rehydrate`'s deferred script, so the first pass would get a signal
-// nothing can abort. The name is `wirings` because `passes` is this module's
-// exported row filter.
-const wirings = new WeakMap();
-const wiring = (key) => {
-  wirings.get(key)?.abort();
-  const controller = new AbortController();
-  wirings.set(key, controller);
-  return controller.signal;
-};
+// `@rheo/rehydrate` keeps the per-key controller bookkeeping, so the
+// WeakMap-not-an-expando reasoning lives there once instead of in every package
+// that needs it. READ AT CALL TIME: script execution order between two packages
+// is whatever order a consuming project imported them in, which neither package
+// can see.
+//
+// The fallback returns a signal without aborting a previous one, which is only
+// reached on a rheo too old to have injected the helper — and that is a rheo too
+// old to morph, so it reloads the page and there is no previous pass to drop.
+const wiring = (key) =>
+  globalThis.RheoRehydrate?.wiring?.(key) ?? new AbortController().signal;
 
 export function score(haystack, query) {
   if (!query) return 0;

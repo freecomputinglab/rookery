@@ -1,6 +1,6 @@
 // A pinboard over the notes tagged `bed`.
 #import "@rookery/core:0.2.0": ideas
-#import "@rookery/pinboard:0.2.0": pinboard
+#import "@rookery/pinboard:0.2.1": pinboard
 #set document(title: "Board")
 
 = Board

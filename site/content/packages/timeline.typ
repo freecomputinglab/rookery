@@ -262,7 +262,7 @@
   A project that hands those rows to `filter-panel` must import `@rookery/search` in its own files, because rheo scans only a project's own imports and the panel's stylesheet and script would otherwise never arrive.
 
   ```typ
-  #import "@rookery/search:0.2.0": filter-panel
+  #import "@rookery/search:0.2.1": filter-panel
 
   #filter-panel(
     rows: timeline-upcoming-rows(tags: "submission", within: 90, today: NOW),

@@ -2,7 +2,7 @@
 // panel over the notes. `core` and `search` are named here because a project
 // using `search` imports both in its own files.
 #import "@rookery/core:0.2.0": idea
-#import "@rookery/search:0.2.0": filter-panel
+#import "@rookery/search:0.2.1": filter-panel
 
 #set document(title: "Elderfield Community Garden", date: datetime(year: 2026, month: 6, day: 1))
 

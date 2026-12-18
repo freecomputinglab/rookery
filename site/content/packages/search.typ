@@ -11,7 +11,7 @@
 
   ```typ
   #import "@rookery/core:0.2.0": rookery
-  #import "@rookery/search:0.2.0": search-bar, filter-panel
+  #import "@rookery/search:0.2.1": search-bar, filter-panel
   #show: rookery
 
   /* Modal-based search bar with a limited number of ideas in the base view. */
@@ -46,7 +46,7 @@
   Both read one island and rank by one rule, so a site can offer both without them disagreeing about the best match.
 
   ```typ
-  #import "@rookery/search:0.2.0": search-modal
+  #import "@rookery/search:0.2.1": search-modal
 
   #search-modal()
   #search-modal(placeholder: "Search ideas", limit: 30, trigger-label: "Search")
@@ -170,7 +170,7 @@
 
   ```typ
   #import "@rookery/core:0.2.0": ideas, tag-index
-  #import "@rookery/search:0.2.0": panel
+  #import "@rookery/search:0.2.1": panel
 
   #let INDEX = tag-index((
     sort: (family: "sort-"),
@@ -329,7 +329,7 @@
   It must be called inside `#context`, because it reads the registry, and it returns data you can filter and count rather than content.
 
   ```typ
-  #import "@rookery/search:0.2.0": search-ideas
+  #import "@rookery/search:0.2.1": search-ideas
 
   #context {
     for e in search-ideas("") {

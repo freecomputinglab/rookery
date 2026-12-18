@@ -65,7 +65,7 @@ already define them. Both of its source files carry all three edges —
 
 ## Versioning
 
-The tree is the first Tangled release: every package is at 0.2.0.
+The first Tangled release put every package at 0.2.0; search, slipshow, pinboard, todos and cfps have 0.2.1 patch releases.
 
 - **Semver while 0.x.** A minor bump is breaking (a changed signature or
   output); a patch is a fix or a new opt-in flag.

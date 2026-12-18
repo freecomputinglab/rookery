@@ -11,7 +11,7 @@
 
   ```typ
   #import "@rookery/core:0.2.0": rookery
-  #import "@rookery/todos:0.2.0": todo, todos-ready, todo-graph-view
+  #import "@rookery/todos:0.2.1": todo, todos-ready, todo-graph-view
   #show: rookery
 
   #let TODAY = datetime(year: 2026, month: 8, day: 25)
@@ -355,8 +355,8 @@
   `#todo-slipshow()` lays the whole todo corpus out as an `@rookery/slipshow` deck, read depth-first and stacking down the screen.
 
   ```typ
-  #import "@rookery/slipshow:0.2.0": slipshow
-  #import "@rookery/todos:0.2.0": todo-slipshow
+  #import "@rookery/slipshow:0.2.1": slipshow
+  #import "@rookery/todos:0.2.1": todo-slipshow
 
   #todo-slipshow()
   ```
@@ -434,7 +434,7 @@
   It sits over `@rookery/timeline`'s skin, so `idea` here is already dated and a note written through it takes the log arguments as well as the todo ones.
 
   ```typ
-  #import "@rookery/todos:0.2.0": idea, rookery, todo, window
+  #import "@rookery/todos:0.2.1": idea, rookery, todo, window
   ```
 
   `window` is the one name this layer overrides: a closed todo is not transcluded.

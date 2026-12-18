@@ -9,7 +9,8 @@ labels:
 - release-0-2-1
 deps:
 - blocked-by:rookery-module-local-rehydrate-wiring-elsewhere-6336cbc9
-closed: false
+closed: true
+closed-at: 2026-12-18T10:59:55+01:00
 ---
 ## Problem
 

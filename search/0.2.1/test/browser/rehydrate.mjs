@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { serve, requireBuild, run } from "../../../../test/browser/harness.mjs";
 
 const ROOT = new URL("../../demo/rheo/build/html/", import.meta.url).pathname;
-requireBuild(`${ROOT}index.html`, "cd search/0.2.0/demo/rheo && just check");
+requireBuild(`${ROOT}index.html`, "cd search/0.2.1/demo/rheo && just check");
 
 const DIALOG = "dialog[data-rookery-search]";
 

@@ -1,5 +1,5 @@
 #import "@rookery/core:0.2.0": rookery
-#import "@rookery/search:0.2.0": search-modal
+#import "@rookery/search:0.2.1": search-modal
 
 // One colour per kind of idea this site hatches, for the tag pills in an idea's
 // hat. The hues are declared once in `style.css`'s `:root`, and named here as

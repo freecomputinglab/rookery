@@ -10,7 +10,7 @@
 
   ```typ
   #import "@rookery/core:0.2.0": idea, rookery
-  #import "@rookery/pinboard:0.2.0": pinboard
+  #import "@rookery/pinboard:0.2.1": pinboard
   #show: rookery
 
   #idea("outline", title: [Outline])[..]
