@@ -350,6 +350,12 @@ try {
       assert.equal(await isOpen(cardLocator(target, "idea:scene-one")), false, "scene-one's closed state did not persist");
     };
 
+    // The collapse toggles above persist from `toggle`, which fires as its own
+    // task, so wait for all three closed states to be stored before reloading.
+    await page.waitForFunction(() => {
+      const board = JSON.parse(localStorage.getItem("rookery-pinboard:default") ?? "{}");
+      return ["idea:outline", "idea:interview", "idea:scene-one"].every((id) => board[id]?.collapsed === true);
+    });
     await page.reload();
     await assertPersisted(page);
     assert.equal(page.errors.length, 0, `page recorded errors after reload: ${page.errors}`);
@@ -400,6 +406,12 @@ try {
     const counterargumentCard = cardLocator(reopenPage, "idea:counterargument");
     await counterargumentCard.locator(TITLE).click();
     assert.equal(await isOpen(counterargumentCard), true, "clicking the title did not open counterargument");
+    // `toggle` fires as its own task, so wait for `persist()` to have written
+    // the open state before reloading.
+    await reopenPage.waitForFunction(() => {
+      const board = JSON.parse(localStorage.getItem("rookery-pinboard:default") ?? "{}");
+      return board["idea:counterargument"]?.collapsed === false;
+    });
     await reopenPage.reload();
     assert.equal(
       await isOpen(cardLocator(reopenPage, "idea:counterargument")),
