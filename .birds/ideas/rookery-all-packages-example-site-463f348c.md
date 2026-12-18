@@ -7,7 +7,8 @@ priority: 3
 labels:
 - feat-example-site
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-18T10:36:06+01:00
 ---
 ## Goal
 

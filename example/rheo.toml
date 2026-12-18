@@ -1,0 +1,13 @@
+version = "0.6.3"
+content_dir = "content"
+formats = ["html"]
+
+[spine]
+exclude = ["_lib/**"]
+prelude = "_lib/prelude.typ"
+
+# Reads `@rookery/*` out of this checkout. A copy taken out of this repo
+# replaces the table with `releases = "fcl.ohrg.org/rookery"`, which needs
+# rheo 0.7.0.
+[packages.rookery]
+path = ".."
