@@ -41,11 +41,23 @@ await reopenPage.reload();
    });
    ```
 
-2. Change nothing else.
+2. **Case 6 has the same race.** The first worker measured it failing 3 of 5 runs on Chromium with `scene-one's closed state did not persist`, which stops the suite before Case 8. Find the reload with `rg -n -B1 'await assertPersisted\(page\);' pinboard/0.2.1/test/browser/board.mjs`: one hit, about line 354, directly after `await page.reload();`. Just before that `await page.reload();`, insert:
+
+   ```js
+   // The collapse toggles above persist from `toggle`, which fires as its own
+   // task, so wait for all three closed states to be stored before reloading.
+   await page.waitForFunction(() => {
+     const board = JSON.parse(localStorage.getItem("rookery-pinboard:default") ?? "{}");
+     return ["idea:outline", "idea:interview", "idea:scene-one"].every((id) => board[id]?.collapsed === true);
+   });
+   ```
+
+3. Leave the other reloads alone. The one in Case 1 follows `clearStorage`, and the one in Case 7 follows a direct `localStorage.setItem`. Neither waits on a `toggle`.
+4. Change nothing else.
 
 ## Non-goals
 
-- Do not change `src/` or any other case.
+- Do not change `src/` or any case other than 6 and 8.
 - Do not touch `pinboard/0.2.0/`.
 
 ## VERIFY
