@@ -9,7 +9,8 @@ labels:
 - austringer
 deps:
 - blocked-by:rookery-link-cache-recipe-for-the-typst-dd230dc0
-closed: false
+closed: true
+closed-at: 2026-12-18T11:22:06+01:00
 ---
 ## Problem
 
