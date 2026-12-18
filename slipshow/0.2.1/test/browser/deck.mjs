@@ -11,7 +11,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { serve, requireBuild, run } from "../../../../test/browser/harness.mjs";
 
 const ROOT = new URL("../../demo/rheo/build/html/", import.meta.url).pathname;
-requireBuild(`${ROOT}deck.html`, "cd slipshow/0.2.0 && just check");
+requireBuild(`${ROOT}deck.html`, "cd slipshow/0.2.1 && just check");
 
 const deckHtml = await readFile(`${ROOT}deck.html`, "utf8");
 
@@ -170,7 +170,7 @@ try {
       "no page under demo/rheo/build/html/ or examples/dag/build/html/ carries " +
         "data-slip-edges, so src/edges.js's redraw() and deckBox() have no " +
         "built fixture this suite can assert against — run " +
-        "`cd slipshow/0.2.0 && just examples` to build the example that wires it",
+        "`cd slipshow/0.2.1 && just examples` to build the example that wires it",
     );
     let drawn = null;
     for (const candidate of edgeCandidates) {
