@@ -7,7 +7,8 @@ priority: 4
 labels:
 - fix-search-rehydrate-wiring
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-18T10:43:38+01:00
 ---
 ## Problem
 
