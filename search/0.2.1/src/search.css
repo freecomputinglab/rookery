@@ -708,7 +708,7 @@
      where the bar sits inside a rookery element; else `--rookery-search-hover` at
      half strength — and a hover fill is translucent, so mixing it 50% with
      `transparent` halves its alpha and lands on exactly the value a site would have
-     written by hand (waterline's 0.14 water gives its 0.07). A site that named one
+     written by hand (a hover fill at 0.14 alpha gives 0.07). A site that named one
      fill therefore gets a matching pair of the right hue for free, rather than the
      purple literal, and only a site that wants the two further apart than 2:1 has
      to say so.
