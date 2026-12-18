@@ -35,10 +35,10 @@ Run everything from the flight root, inside the repo's devShell (`direnv exec /h
 1. **Precondition.** Confirm that all four fixes are present in the 0.2.0 sources before copying anything:
 
    ```bash
-   rg -l 'const passes = new WeakMap' search/0.2.0/src slipshow/0.2.0/src todos/0.2.0/src pinboard/0.2.0/src
+   rg -l 'const (passes|wirings) = new WeakMap' search/0.2.0/src slipshow/0.2.0/src todos/0.2.0/src pinboard/0.2.0/src
    ```
 
-   This must list 5 files: `search.js`, `panel.js`, `slipshow.js`, `todo-search.js` and `pinboard.js`. If any is missing, STOP and report. Do not write the fix yourself.
+   This must list 5 files: `search.js`, `panel.js`, `slipshow.js`, `todo-search.js` and `pinboard.js`. In `todo-search.js` the registry is named `wirings`, because that file already exports a function called `passes`. If any is missing, STOP and report. Do not write the fix yourself.
 
 2. **Cut search and pinboard with the script:**
 
@@ -95,7 +95,7 @@ Run everything from the flight root, inside the repo's devShell (`direnv exec /h
 just check-versions                                    # passes
 ls -d */0.2.1 | sort                                   # exactly cfps pinboard search slipshow todos
 for p in search slipshow todos pinboard; do t=$(mktemp -d); curl -sfL "https://releases.ohrg.org/tangled/fcl.ohrg.org/rookery/$p-0.2.0/$p-0.2.0.tar.gz" | tar xz -C $t; diff -r $t/src $p/0.2.0/src && echo "$p 0.2.0 src == release"; done
-rg -l 'const passes = new WeakMap' */0.2.1/src | wc -l  # 5
+rg -l 'const (passes|wirings) = new WeakMap' */0.2.1/src | wc -l  # 5
 (cd example && just build) && rm -rf example/build      # exits 0
 (cd site && just build)                                  # exits 0; remove any output dir it creates if it is not gitignored
 ```
