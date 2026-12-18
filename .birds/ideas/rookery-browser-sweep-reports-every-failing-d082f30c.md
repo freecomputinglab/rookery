@@ -9,7 +9,8 @@ labels:
 - austringer
 deps:
 - blocked-by:rookery-refuse-link-cache-from-a-flight-c8ed6cd7
-closed: false
+closed: true
+closed-at: 2026-12-18T11:23:17+01:00
 ---
 ## Problem
 

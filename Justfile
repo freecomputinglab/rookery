@@ -93,9 +93,11 @@ check-versions:
 # `just check` first — each suite says so by name if the build is missing.
 browser:
     #!/usr/bin/env bash
+    # Runs every suite before failing, then names each one that failed.
     set -euo pipefail
     shopt -s nullglob
     found=0
+    failed=()
     for pkg in */; do
         pkg="${pkg%/}"
         versions=("$pkg"/[0-9]*/)
@@ -103,10 +105,17 @@ browser:
         newest=$(printf '%s\n' "${versions[@]}" | sed 's#/$##' | sort -V | tail -n 1)
         for f in "$newest"/test/browser/*.mjs; do
             echo "==> $f"
-            node "$f"
+            if ! node "$f"; then
+                failed+=("$f")
+            fi
             found=1
         done
     done
+    if [ "${#failed[@]}" -gt 0 ]; then
+        echo "browser: ${#failed[@]} suite(s) failed:" >&2
+        printf '  %s\n' "${failed[@]}" >&2
+        exit 1
+    fi
     if [ "$found" -eq 0 ]; then
         echo "browser: no suites yet — nothing to run"
     fi
