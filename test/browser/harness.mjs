@@ -120,6 +120,22 @@ export const run = async (suiteName, fn) => {
     const browser = await launchers[engine].launch();
     try {
       const context = await browser.newContext();
+      // An engine can launch and then die before its first page: WPE's
+      // MiniBrowser aborting on EGL leaves `newPage` waiting forever. One
+      // throwaway page, time-boxed, turns that into a failure naming the engine.
+      const opened = await Promise.race([
+        context.newPage().then(async (p) => {
+          await p.close();
+          return true;
+        }),
+        new Promise((resolve) => setTimeout(() => resolve(false), 20_000)),
+      ]);
+      if (!opened) {
+        throw new Error(
+          `${engine} launched but could not open a page within 20s ` +
+            `(narrow the run with ROOKERY_BROWSER_ENGINES to skip it)`,
+        );
+      }
       const newPage = async () => {
         const page = await context.newPage();
         const errors = [];
@@ -133,7 +149,7 @@ export const run = async (suiteName, fn) => {
       await fn({ browser, engine, newPage });
     } catch (err) {
       console.error(`FAIL ${suiteName} [${engine}]: ${err.message}`);
-      await browser.close();
+      await browser.close().catch(() => {});
       process.exit(1);
     }
     console.log(`ok ${suiteName} [${engine}]`);
