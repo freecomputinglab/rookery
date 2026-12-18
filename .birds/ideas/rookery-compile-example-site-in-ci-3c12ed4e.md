@@ -8,7 +8,8 @@ labels:
 - feat-example-site
 deps:
 - blocked-by:rookery-all-packages-example-site-463f348c
-closed: false
+closed: true
+closed-at: 2026-12-18T10:37:15+01:00
 ---
 ## Goal
 

@@ -409,3 +409,11 @@ steps:
       . ./.ci-env
       export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$PINBOARD_DIR" && just build && just test-js && just check
+
+  # Every package together, in one project: the example a reader copies.
+  - name: all-packages example compiles
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd example && just build
