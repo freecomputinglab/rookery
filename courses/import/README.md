@@ -21,8 +21,15 @@ ignore it.
 
 ## Scraping politely
 
-`scrape --school <id> --term <code> --out <dir> [--depth listing|details]`
-lists every section of a term, saves a minimal file for each, marks sections
+`scrape --school <id> --term <code> --out <dir> [--depth listing|details]`, with these flags:
+
+- `--subject <S>` (repeatable): only these subjects; default is the whole term.
+- `--limit <N>`: at most N details requests.
+- `--delay-ms <MS>`: pause between details requests, default 250.
+- `--max-age-days <D>`: skip sections whose details are younger than D days, default 7.
+- `--refresh`: refetch details even when fresh.
+
+The run lists every section of a term, saves a minimal file for each, marks sections
 that vanished from the listing as withdrawn (and restores them if they
 return), then at `details` depth fetches each section's description and
 meetings, paced and retried. Saves merge with the file on disk, so an owner's

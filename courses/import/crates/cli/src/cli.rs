@@ -81,6 +81,21 @@ pub enum Command {
         /// How far to go: the listing only, or each section's details too.
         #[arg(long, value_enum, default_value = "details")]
         depth: DepthArg,
+        /// Only these subjects (repeatable); default is the whole term.
+        #[arg(long)]
+        subject: Vec<String>,
+        /// At most this many details requests.
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Pause between details requests, in milliseconds.
+        #[arg(long, default_value_t = 250)]
+        delay_ms: u64,
+        /// Skip sections whose details are younger than this many days.
+        #[arg(long, default_value_t = 7)]
+        max_age_days: i64,
+        /// Refetch details even when fresh.
+        #[arg(long)]
+        refresh: bool,
     },
 }
 
@@ -251,15 +266,25 @@ pub async fn run_command(
             term,
             out: root,
             depth,
+            subject,
+            limit,
+            delay_ms,
+            max_age_days,
+            refresh,
         } => {
             let registrar = registrar_for(registry, &school)?;
             let store = Store::new(root);
             let opts = ScrapeOptions {
                 term,
+                subjects: subject,
                 depth: match depth {
                     DepthArg::Listing => Depth::Listing,
                     DepthArg::Details => Depth::Details,
                 },
+                delay: std::time::Duration::from_millis(delay_ms),
+                max_age: chrono::Duration::days(max_age_days),
+                refresh,
+                limit,
                 ..ScrapeOptions::default()
             };
             let (summary, err) =
@@ -397,6 +422,11 @@ mod tests {
             term: "2026F".into(),
             out: dir.path().to_path_buf(),
             depth: DepthArg::Details,
+            subject: Vec::new(),
+            limit: None,
+            delay_ms: 250,
+            max_age_days: 7,
+            refresh: false,
         };
         let first = run(cmd()).await;
         assert!(
@@ -405,6 +435,24 @@ mod tests {
         );
         let second = run(cmd()).await;
         assert!(second.contains("detailed 0, fresh 3"), "{second}");
+    }
+
+    #[tokio::test]
+    async fn scrape_limit_caps_the_details_requests() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let out = run(Command::Scrape {
+            school: "mock".into(),
+            term: "2026F".into(),
+            out: dir.path().to_path_buf(),
+            depth: DepthArg::Details,
+            subject: Vec::new(),
+            limit: Some(1),
+            delay_ms: 0,
+            max_age_days: 7,
+            refresh: false,
+        })
+        .await;
+        assert!(out.starts_with("listed 3, saved 3, detailed 1,"), "{out}");
     }
 
     #[tokio::test]
@@ -450,6 +498,11 @@ mod tests {
                 term: "2026F".into(),
                 out: dir.path().to_path_buf(),
                 depth: DepthArg::Listing,
+                subject: Vec::new(),
+                limit: None,
+                delay_ms: 250,
+                max_age_days: 7,
+                refresh: false,
             },
             &registry,
             &mut out,
