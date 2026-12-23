@@ -41,6 +41,7 @@ async fn built_files_validate_against_the_course_schema() {
             core_id,
             jsonschema::Resource::from_contents(core).expect("core resource"),
         )
+        .should_validate_formats(true)
         .build(&course)
         .expect("schema compiles");
     for d in sample_details().await {
@@ -149,4 +150,34 @@ async fn unchanged_refresh_leaves_updated_at() {
             .join("mock/2026F/mock-2026f-econ-101-001.json.tmp")
             .exists()
     );
+}
+
+#[tokio::test]
+async fn colliding_sections_get_separate_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let d = &sample_details().await[0];
+    let a = CourseFile::from_detail(d, None, now());
+    let mut b = a.clone();
+    b.data.registrar_key = Some("other-key".into());
+    let key_a = a.data.registrar_key.clone();
+
+    let pa = store.save(a.clone()).unwrap();
+    let pb = store.save(b).unwrap();
+    assert_ne!(pa, pb);
+    assert!(
+        pb.file_name()
+            .unwrap()
+            .to_string_lossy()
+            .ends_with("-2.json")
+    );
+    assert_eq!(store.load(&pa).unwrap().data.registrar_key, key_a);
+    assert_eq!(
+        store.load(&pb).unwrap().data.registrar_key.as_deref(),
+        Some("other-key")
+    );
+
+    assert_eq!(store.save(a).unwrap(), pa);
+    let n = std::fs::read_dir(pa.parent().unwrap()).unwrap().count();
+    assert_eq!(n, 2);
 }

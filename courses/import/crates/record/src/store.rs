@@ -51,11 +51,38 @@ impl Store {
         })
     }
 
+    /// The path `file` is saved to: `path_for`, or that stem suffixed `-2`, `-3`, ... when the
+    /// file there belongs to a different registrar key. A record with no key, or an occupant
+    /// with none, takes the plain path.
+    fn resolve(&self, file: &CourseFile) -> Result<PathBuf, StoreError> {
+        let base = self.path_for(file);
+        let key = match file.data.registrar_key.as_deref().filter(|k| !k.is_empty()) {
+            Some(k) => k,
+            None => return Ok(base),
+        };
+        let stem = base.file_stem().map(|s| s.to_string_lossy().into_owned());
+        let mut path = base.clone();
+        let mut n = 1;
+        while path.exists() {
+            let owner = self.load(&path)?.data.registrar_key;
+            if owner
+                .as_deref()
+                .filter(|k| !k.is_empty())
+                .is_none_or(|k| k == key)
+            {
+                break;
+            }
+            n += 1;
+            path = base.with_file_name(format!("{}-{n}.json", stem.as_deref().unwrap_or("_")));
+        }
+        Ok(path)
+    }
+
     /// Writes `new`, merging with the file already at its path: registrar-owned fields are
     /// replaced, `weeks`, `assignments` and `created` are kept from disk, `updatedAt` moves
     /// only when registrar content changed, and `withdrawnAt` is cleared.
     pub fn save(&self, new: CourseFile) -> Result<PathBuf, StoreError> {
-        let path = self.path_for(&new);
+        let path = self.resolve(&new)?;
         let mut file = if path.exists() {
             let mut existing = self.load(&path)?;
             existing.merge_from_registrar(new);
