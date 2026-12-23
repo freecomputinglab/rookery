@@ -1,7 +1,8 @@
 default:
     @echo "@rookery/courses: pure Typst package, entrypoint is src/lib.typ directly — nothing to build"
 
-# `test/units.typ` asserts every value the package derives; `test/view.typ` plus
+# `test/units.typ` asserts every value the package derives, `test/sections.typ`
+# the school and term sections; `test/view.typ` plus
 # `test/check.sh` assert the markup of a rendered course; `test/panics.sh`
 # proves the compiles that must fail.
 #
@@ -12,6 +13,8 @@ test:
     mkdir -p test/build
     typst compile --features html --root . --format html test/units.typ test/build/units.html
     @echo "units OK"
+    typst compile --features html --root . --format html test/sections.typ test/build/sections.html
+    @echo "sections OK"
     typst compile --features html --root . --format html test/view.typ test/build/view.html
     ./test/check.sh
     ./test/panics.sh

@@ -40,7 +40,7 @@
   let notes = w.at("notes", default: none)
   if notes != none { html.elem("p", attrs: (class: "rookery-course-week-notes"), notes) }
   let rs = w.at("readings", default: ())
-  if _has(rs) { html.elem("ul", rs.map(_reading).join()) }
+  if _has(rs) { html.elem("ul", rs.map(_reading).join(default: [])) }
 })
 
 #let _assignment(a) = html.elem("li", attrs: (class: "rookery-course-assignment"), {
@@ -56,13 +56,13 @@
   _div("block", {
     let head = (get("courseCode"), get("section"), get("termLabel")).filter(_has)
     if head.len() > 0 {
-      html.elem("p", attrs: (class: "rookery-course-header"), head.join(" · "))
+      html.elem("p", attrs: (class: "rookery-course-header"), head.join(" · ", default: ""))
     }
     if get("withdrawnAt") != none {
       html.elem("p", attrs: (class: "rookery-course-withdrawn"), "withdrawn")
     }
     if _has(get("instructors")) {
-      html.elem("p", attrs: (class: "rookery-course-instructors"), get("instructors").join(", "))
+      html.elem("p", attrs: (class: "rookery-course-instructors"), get("instructors").join(", ", default: ""))
     }
     if _has(get("meetings")) { _meetings(get("meetings")) }
     if _has(get("description")) {
@@ -80,10 +80,10 @@
       })
     }
     if _has(get("weeks")) {
-      html.elem("ol", attrs: (class: "rookery-course-weeks"), get("weeks").map(_week).join())
+      html.elem("ol", attrs: (class: "rookery-course-weeks"), get("weeks").map(_week).join(default: []))
     }
     if _has(get("assignments")) {
-      html.elem("ul", attrs: (class: "rookery-course-assignments"), get("assignments").map(_assignment).join())
+      html.elem("ul", attrs: (class: "rookery-course-assignments"), get("assignments").map(_assignment).join(default: []))
     }
   })
 }

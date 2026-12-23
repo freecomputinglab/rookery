@@ -16,7 +16,7 @@
     let day = _DAYS.at(m.weekday, default: m.weekday)
     if slot in slots { slots.at(slot).push(day) } else { slots.insert(slot, (day,)) }
   }
-  slots.pairs().map(((slot, days)) => days.join("/") + " " + slot).join("; ")
+  slots.pairs().map(((slot, days)) => days.join("/", default: "") + " " + slot).join("; ", default: "")
 }
 
 #let _row(row) = {
