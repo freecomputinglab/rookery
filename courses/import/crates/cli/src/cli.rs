@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use anyhow::{Context, anyhow};
 use clap::{Parser, Subcommand};
-use rookery_courses_catalog::{load_lastmods, should_fetch, store_lastmod};
+use rookery_courses_catalog::{load_lastmods, should_fetch, store_lastmod, use_sitemap};
 use rookery_courses_record::{CourseFile, Store};
 use rookery_courses_registrar::{BulkAccess, Query, Registrar, Registry, SchoolId};
 use rookery_courses_scrape::{
@@ -215,20 +215,10 @@ pub async fn run_command(
             }
             let lastmod_path = root.join(&school).join("lastmod.json");
             let stored = load_lastmods(&lastmod_path);
-            let current = match source.sitemap_access().await {
-                BulkAccess::Allowed => source.lastmod(&subject).await?,
-                BulkAccess::Disallowed { rule } => {
-                    writeln!(
-                        out,
-                        "catalog {subject}: robots.txt disallows the sitemap ({rule}); fetching the page"
-                    )?;
-                    None
-                }
-                BulkAccess::Unknown { reason } => {
-                    writeln!(
-                        out,
-                        "catalog {subject}: cannot confirm sitemap access ({reason}); fetching the page"
-                    )?;
+            let current = match use_sitemap(&source.sitemap_access().await) {
+                Ok(()) => source.lastmod(&subject).await?,
+                Err(skip) => {
+                    writeln!(out, "catalog {subject}: {skip}; fetching the page")?;
                     None
                 }
             };

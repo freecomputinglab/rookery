@@ -156,6 +156,18 @@ pub fn should_fetch(stored: Option<&str>, current: Option<&str>, refresh: bool) 
     refresh || current.is_none() || stored != current
 }
 
+/// Whether the sitemap may be read for lastmod dates. `Err` carries the reason to print before
+/// falling back to fetching the subject page without the shortcut.
+pub fn use_sitemap(access: &BulkAccess) -> std::result::Result<(), String> {
+    match access {
+        BulkAccess::Allowed => Ok(()),
+        BulkAccess::Disallowed { rule } => {
+            Err(format!("robots.txt disallows the sitemap ({rule})"))
+        }
+        BulkAccess::Unknown { reason } => Err(format!("cannot confirm sitemap access ({reason})")),
+    }
+}
+
 /// Reads the subject -> lastmod map at `path`; a missing or unreadable file is empty.
 pub fn load_lastmods(path: &Path) -> BTreeMap<String, String> {
     std::fs::read_to_string(path)
@@ -173,4 +185,36 @@ pub fn store_lastmod(path: &Path, subject: &str, lastmod: &str) -> std::io::Resu
     }
     let json = serde_json::to_string_pretty(&map).expect("string map serializes");
     std::fs::write(path, json + "\n")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sitemap_allowed_is_used() {
+        assert_eq!(use_sitemap(&BulkAccess::Allowed), Ok(()));
+    }
+
+    #[test]
+    fn sitemap_disallowed_names_the_rule() {
+        let access = BulkAccess::Disallowed {
+            rule: "Disallow: /sitemap.xml".to_owned(),
+        };
+        assert_eq!(
+            use_sitemap(&access),
+            Err("robots.txt disallows the sitemap (Disallow: /sitemap.xml)".to_owned())
+        );
+    }
+
+    #[test]
+    fn sitemap_unknown_names_the_reason() {
+        let access = BulkAccess::Unknown {
+            reason: "bot challenge".to_owned(),
+        };
+        assert_eq!(
+            use_sitemap(&access),
+            Err("cannot confirm sitemap access (bot challenge)".to_owned())
+        );
+    }
 }
