@@ -200,7 +200,23 @@ pub async fn run_command(
             }
             let lastmod_path = root.join(&school).join("lastmod.json");
             let stored = load_lastmods(&lastmod_path);
-            let current = source.lastmod(&subject).await?;
+            let current = match source.sitemap_access().await {
+                BulkAccess::Allowed => source.lastmod(&subject).await?,
+                BulkAccess::Disallowed { rule } => {
+                    writeln!(
+                        out,
+                        "catalog {subject}: robots.txt disallows the sitemap ({rule}); fetching the page"
+                    )?;
+                    None
+                }
+                BulkAccess::Unknown { reason } => {
+                    writeln!(
+                        out,
+                        "catalog {subject}: cannot confirm sitemap access ({reason}); fetching the page"
+                    )?;
+                    None
+                }
+            };
             let stored = stored.get(&subject).map(String::as_str);
             if !should_fetch(stored, current.as_deref(), refresh) {
                 writeln!(

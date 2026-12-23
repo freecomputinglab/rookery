@@ -28,6 +28,43 @@ fn sitemap_has_the_subject_lastmod() {
     assert_eq!(parse::sitemap_lastmod(SITEMAP, "https://x/nope/"), None);
 }
 
+fn sitemap(entries: &str) -> String {
+    format!("<urlset>{entries}</urlset>")
+}
+
+#[test]
+fn sitemap_skips_an_entry_without_loc() {
+    let xml = sitemap(&format!(
+        "<url><lastmod>2020-01-01</lastmod></url><url><loc>{URL}</loc><lastmod>2026-05-08</lastmod></url>"
+    ));
+    assert_eq!(
+        parse::sitemap_lastmod(&xml, URL).as_deref(),
+        Some("2026-05-08")
+    );
+}
+
+#[test]
+fn sitemap_ignores_a_trailing_slash_difference() {
+    let xml = sitemap(
+        "<url><loc>https://bulletins.nyu.edu/courses/mcc_ue</loc><lastmod>2026-05-08</lastmod></url>",
+    );
+    assert_eq!(
+        parse::sitemap_lastmod(&xml, URL).as_deref(),
+        Some("2026-05-08")
+    );
+}
+
+#[test]
+fn sitemap_ignores_a_scheme_difference() {
+    let xml = sitemap(
+        "<url><loc>http://Bulletins.NYU.edu/courses/mcc_ue/</loc><lastmod>2026-05-08</lastmod></url>",
+    );
+    assert_eq!(
+        parse::sitemap_lastmod(&xml, URL).as_deref(),
+        Some("2026-05-08")
+    );
+}
+
 #[test]
 fn robots_allows_catalog_but_not_class_search_api() {
     assert_eq!(

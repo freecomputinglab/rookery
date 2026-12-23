@@ -127,14 +127,18 @@ impl CatalogSource {
         http::robots_access(&self.client, &self.subject_url(subject)).await
     }
 
+    /// Whether robots.txt lets the importer fetch the sitemap.
+    pub async fn sitemap_access(&self) -> BulkAccess {
+        http::robots_access(&self.client, &self.sitemap_url()).await
+    }
+
+    fn sitemap_url(&self) -> String {
+        format!("{}{}", self.config.base_url, self.config.sitemap_path)
+    }
+
     /// The sitemap's `lastmod` for `subject`'s page, if it lists one.
     pub async fn lastmod(&self, subject: &str) -> Result<Option<String>> {
-        let xml = self
-            .get(&format!(
-                "{}{}",
-                self.config.base_url, self.config.sitemap_path
-            ))
-            .await?;
+        let xml = self.get(&self.sitemap_url()).await?;
         Ok(parse::sitemap_lastmod(&xml, &self.subject_url(subject)))
     }
 

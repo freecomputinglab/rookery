@@ -63,11 +63,27 @@ pub fn parse_subject_page(html: &str, page_url: &str) -> Result<Vec<CatalogCours
 pub fn sitemap_lastmod(xml: &str, page_url: &str) -> Option<String> {
     for entry in xml.split("<url>").skip(1) {
         let entry = entry.split("</url>").next().unwrap_or(entry);
-        if tag(entry, "loc")? == page_url {
+        let Some(loc) = tag(entry, "loc") else {
+            continue;
+        };
+        if same_url(loc, page_url) {
             return tag(entry, "lastmod").map(str::to_owned);
         }
     }
     None
+}
+
+/// Compares urls ignoring scheme (`http` and `https` are equal), host case and one trailing `/`.
+fn same_url(a: &str, b: &str) -> bool {
+    normalize_url(a) == normalize_url(b)
+}
+
+fn normalize_url(url: &str) -> String {
+    let url = url.trim();
+    let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
+    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    let path = path.strip_suffix('/').unwrap_or(path);
+    format!("{}/{path}", host.to_ascii_lowercase())
 }
 
 fn tag<'a>(s: &'a str, name: &str) -> Option<&'a str> {
