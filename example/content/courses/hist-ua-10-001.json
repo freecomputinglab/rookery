@@ -1,0 +1,70 @@
+{
+  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema/course.schema.json",
+  "name": "nyu-1268-hist-ua-10-001",
+  "title": "HIST-UA 10 Soil and Society",
+  "tags": {
+    "course": null,
+    "school-nyu": null,
+    "term-1268": null
+  },
+  "created": "2026-12-23",
+  "data": {
+    "schemaVersion": 1,
+    "school": "nyu",
+    "termCode": "1268",
+    "termLabel": "Fall 2026",
+    "registrarKey": "reg-51007",
+    "courseCode": "HIST-UA 10",
+    "name": "Soil and Society",
+    "section": "001",
+    "instructors": [
+      "Grace Hopper"
+    ],
+    "description": "Allotments, commons and the history of shared land.",
+    "url": "https://example.edu/hist-ua-10",
+    "fetchedAt": "2026-12-20T08:00:00Z",
+    "detailsFetchedAt": "2026-12-20T08:05:00Z",
+    "withdrawnAt": null,
+    "updatedAt": "2026-12-22",
+    "meetings": [
+      {
+        "weekday": "tue",
+        "start": "14:00",
+        "end": "15:15",
+        "location": "Silver 300"
+      },
+      {
+        "weekday": "thu",
+        "start": "14:00",
+        "end": "15:15",
+        "location": "Silver 300"
+      }
+    ],
+    "registrarExtra": {
+      "credits": "4"
+    },
+    "weeks": [
+      {
+        "number": 1,
+        "date": "2026-09-01",
+        "topic": "Enclosure",
+        "notes": null,
+        "readings": [
+          {
+            "text": "Thompson, Customs in Common, ch. 3",
+            "required": true
+          }
+        ]
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Essay",
+        "due": "2026-11-15",
+        "week": 10,
+        "weight": 0.4,
+        "description": "Argue for a commons."
+      }
+    ]
+  }
+}

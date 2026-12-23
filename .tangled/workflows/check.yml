@@ -249,6 +249,13 @@ steps:
       . ./.ci-env
       cd "$CFPS_DIR" && just test
 
+  - name: courses unit fixture
+    command: |
+      set -euo pipefail
+      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      . ./.ci-env
+      cd "$COURSES_DIR" && just test
+
   # `just test` and `just parity` answer different questions: `just test`
   # is this package's own node suite (the panels, the island, the URL
   # state, the selection model, the row builder, the note extractor), and

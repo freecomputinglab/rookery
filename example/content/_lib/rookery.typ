@@ -10,3 +10,4 @@
 #import "@rookery/meetings:0.2.1": meetings
 #import "@rookery/pinboard:0.2.2": pinboard
 #import "@rookery/cfps:0.2.2": cfps
+#import "@rookery/courses:0.1.0": course, courses-table, course-sections, course-filter, course-updated
