@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema/idea.schema.json",
+  "title": "Rookery idea",
+  "type": "object",
+  "required": ["name", "tags"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "description": "The note name, prefix stripped." },
+    "title": { "type": ["string", "null"], "description": "Plain text of the title." },
+    "tags": {
+      "type": "object",
+      "description": "Tag name to value; null for a plain tag.",
+      "additionalProperties": true
+    },
+    "created": {
+      "type": ["string", "null"],
+      "description": "YYYY-MM-DD, or RFC 3339 YYYY-MM-DDTHH:MM:SSZ when a time is present.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+    },
+    "from": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "descends": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "href": { "type": ["string", "null"], "description": "The note's page link." },
+    "body": { "type": ["string", "null"], "description": "Typst markup source of the body, when known." },
+    "data": {
+      "type": ["object", "null"],
+      "description": "Kind-owned payload; core places no constraint on it.",
+      "additionalProperties": true
+    }
+  }
+}

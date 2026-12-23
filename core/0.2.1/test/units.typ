@@ -20,7 +20,7 @@
   _bib, _bib-keys, _blocks, _body-plain, _body-plain-with, _body-text, _cite-scan, _dedup-tag,
   _is-inline, _join, _merge-base-tags, _nest-outline, _norm, _norm-tags, _note-file, _outbound,
   _derived-title, _derived-title-with, _own-cited-keys, _plain, _plain-with, _rec-label, _ref-text, _resolve-excluded, _resolve-tags-color, _sort-ids,
-  _syndicate-on, _syndicate-updated,
+  _syndicate-on, _syndicate-updated, _date-to-json, idea-to-json,
   _project, _split-tag-list, _tag-pred, _truncate, _truncate-split, _blank, _heading-only, _level-of, _sel-level, _inert, _no-content, _slug, _id-slug, _name-slug, _h3, _b36, _ideate-tag-value, _ideate-name-value,
   _resolve-display, _assert-no-descends-cycle, _DISPLAY-KEYS, _rechild, _rebody, _strip-labelled, _footnotes, _number-footnotes, _spread,
   footnote, idea, idea-href, idea-path, ideas, slug,
@@ -1052,3 +1052,12 @@ third]
 #assert.eq(_syndicate-updated(true, (created: d1)), d1)
 #assert.eq(_syndicate-updated((updated: r => d2), (created: d1)), d2)
 #assert.eq(_syndicate-updated((updated: r => r.created), (created: d1, tags: (:))), d1)
+#assert.eq(_syndicate-updated((updated: r => r.data.k), (created: d1, data: (k: d2))), d2)
+
+// ---- _date-to-json / idea-to-json — the serial form ------------------------
+#assert.eq(_date-to-json(datetime(year: 2026, month: 3, day: 4)), "2026-03-04")
+#assert.eq(_date-to-json(datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7)), "2026-03-04T05:06:07Z")
+#assert.eq(
+  idea-to-json((id: "idea:x", name: "x", title: "X", tags-dict: (a: none, b: 2), created: none, from: (), descends: (), href: "ideas/x.html", data: (k: 1))),
+  (name: "x", title: "X", tags: (a: none, b: 2), created: none, from: (), descends: (), href: "ideas/x.html", body: none, data: (k: 1)),
+)

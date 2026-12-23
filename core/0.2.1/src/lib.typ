@@ -50,6 +50,7 @@
 #import "transclusion.typ": *
 #import "links.typ": *
 #import "idea.typ": *
+#import "serial.typ": *
 // AFTER `idea.typ`, necessarily: `#ideate` calls `idea`, and a `#let` closure
 // captures the scope visible at definition time.
 #import "ideate.typ": *

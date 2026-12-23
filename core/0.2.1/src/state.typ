@@ -198,6 +198,7 @@
     (cfg.updated)((
       created: rec.at("created", default: none),
       tags-dict: rec.at("tags", default: (:)),
+      data: rec.at("data", default: none),
     ))
   } else {
     rec.at("created", default: none)

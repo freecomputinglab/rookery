@@ -69,7 +69,7 @@
   (if r.len() > 4096 { r.slice(0, 4096) } else { r }) + "#" + str(r.len())
 }
 
-#let idea(level: 1, title: none, tags: (), tag: none, base-tags: none, exclude-tags: (), created: none, handle: auto, from: (), descends: (), display: (:), display-date: auto, display-tags: auto, display-frame: auto, display-name: auto, display-label: auto, display-background: auto, display-context: auto, display-backlinks: auto, display-parents: auto, display-children: auto, display-ancestors: auto, display-descendants: auto, display-title: auto, display-right-gutter: auto, display-bibliography: auto, references-title: [References], ..args) = {
+#let idea(level: 1, title: none, tags: (), tag: none, base-tags: none, exclude-tags: (), created: none, handle: auto, from: (), descends: (), data: none, display: (:), display-date: auto, display-tags: auto, display-frame: auto, display-name: auto, display-label: auto, display-background: auto, display-context: auto, display-backlinks: auto, display-parents: auto, display-children: auto, display-ancestors: auto, display-descendants: auto, display-title: auto, display-right-gutter: auto, display-bibliography: auto, references-title: [References], ..args) = {
   // Same leniency as `#window`/`#ideas-outline`/`#ideas`: a single tag needs
   // no array ceremony. Without this, a bare string reached `v.tags.map(...)`
   // below and further down at render time — str has no `.map`, so the error
@@ -109,6 +109,12 @@
     message: "@rookery/core: #idea's `handle` must be a string or `auto` — got "
       + repr(handle) + " — bind it once on a project's own constructor, e.g. "
       + "`idea.with(handle: rheo-context().handle)`, not per call.",
+  )
+  // `data` is a kind-owned payload: core stores it and places no constraint
+  // on its shape beyond being a dictionary.
+  assert(
+    data == none or type(data) == dictionary,
+    message: "@rookery/core: #idea's `data` must be none or a dictionary — got " + repr(data),
   )
   // `from` declares this note as produced out of an antagonism between the
   // ideas it names — every entry takes the same name shape `#idea`'s own
@@ -502,6 +508,7 @@
         tag-links: tag-links,
         from: resolved-from,
         descends: resolved-descends,
+        data: data,
         tags: tags,
         // `display` carries `context`/`backlinks`/`title` as `auto` (the
         // default) when unset, meaning "use the document-wide

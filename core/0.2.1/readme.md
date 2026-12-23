@@ -34,6 +34,24 @@ leave the note out). `@rookery/timeline` derives it from the lifecycle log:
 
 `updated` is the only key the dictionary accepts.
 
+## Serialization
+
+`schema/idea.schema.json` (JSON Schema 2020-12) describes an idea's JSON form.
+`idea-to-json(row)` turns one row of `ideas(values: true)` into a dictionary
+matching it; call it inside `#context`. `body` is `null`, since a row does not
+keep the markup source.
+
+`#idea(.., data: (..))` stores a kind-owned dictionary, surfaced as `row.data`
+and passed to a syndicate `updated` function. Core places no constraint on it.
+A kind extends the schema by composing it:
+
+```json
+{ "allOf": [
+  { "$ref": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema/idea.schema.json" },
+  { "properties": { "data": { "...": "the kind's payload" } } }
+] }
+```
+
 ## Atom feeds
 
 With `syndicate:` on, `@rheo/feeds` turns the beacons into Atom files, one per
