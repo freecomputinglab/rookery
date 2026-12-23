@@ -144,13 +144,17 @@ export const run = async (suiteName, fn) => {
       // An engine can launch and then die before its first page: WPE's
       // MiniBrowser aborting on EGL leaves `newPage` waiting forever. One
       // throwaway page, time-boxed, turns that into a failure naming the engine.
+      let probeTimer;
       const opened = await Promise.race([
         context.newPage().then(async (p) => {
           await p.close();
           return true;
         }),
-        new Promise((resolve) => setTimeout(() => resolve(false), 20_000)),
+        new Promise((resolve) => {
+          probeTimer = setTimeout(() => resolve(false), 20_000);
+        }),
       ]);
+      clearTimeout(probeTimer);
       if (!opened) {
         throw new Error(
           `${engine} launched but could not open a page within 20s ` +
