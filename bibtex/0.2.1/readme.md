@@ -99,7 +99,7 @@ its date or todo arguments — because a citation minted through core's
 undecorated one would not carry them:
 
 ```typst
-#import "@rookery/timeline:0.2.0": idea
+#import "@rookery/timeline:0.2.1": idea
 #let refs = bibtex(read("refs.bib"), mint: idea)
 ```
 

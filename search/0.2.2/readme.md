@@ -1601,7 +1601,7 @@ The left column is an ADAPTER, not a field name. Its default is rookery's own
 derived hands in both the rows and the reader:
 
 ```typst
-#import "@rookery/timeline:0.2.0": upcoming-rows
+#import "@rookery/timeline:0.2.1": upcoming-rows
 #import "@rookery/search:0.2.2": filter-panel
 
 #filter-panel(

@@ -767,7 +767,7 @@ project may want the queue inside somebody else's widget:
 
 ```typst
 #import "@rookery/timeline:0.2.1": timeline-upcoming-rows
-#import "@rookery/search:0.2.0": filter-panel
+#import "@rookery/search:0.2.2": filter-panel
 
 #filter-panel(
   rows: timeline-upcoming-rows(tags: "submission", within: 90, today: NOW),
