@@ -470,12 +470,11 @@
       // that argument — nobody writes `#idea` for this page, `.marrow.typ` mints
       // it from the registry — and a note's OWN page is the one place the date is
       // not clutter: it is the page's metadata, not a decoration on someone
-      // else's prose. `created`, the one date core resolves as of 0.6.0 — it
+      // else's prose. `created` is the one date core resolves — it
       // falls back to the document's own date, so a note that names none still
-      // shows something rather than nothing. There was an `updated` beside it
-      // until 0.6.0; a note's lifecycle is @rookery/timeline' dated log now,
-      // and a project wanting last-touched on this page reads it from there
-      // through its own `idea-page-template`.
+      // shows something rather than nothing. A note's lifecycle is
+      // @rookery/timeline's dated log, and a project wanting last-touched on
+      // this page reads it from there through its own `idea-page-template`.
       #_head(
         _permalink-tab(
           id,
@@ -520,8 +519,7 @@
             attrs: (id: id, class: _c(""), data-rookery: "idea"),
             // Title in a span, exactly as `#idea` does it — a hook, not a
             // requirement.
-            // THE AUTHORED TITLE, so a titleless note's <h1> stays empty exactly as it
-            // did before 0.6.0. The derived label goes in this page's `<title>`
+            // THE AUTHORED TITLE, so a titleless note's <h1> stays empty. The derived label goes in this page's `<title>`
             // instead (see `rheo-document(title:)` below) — putting it here printed
             // the body twice.
             // A minted note page never calls `rookery()` again (`src/template.typ:267-269`),
@@ -891,7 +889,7 @@
       //     requires a `str`, not content).
       //   - `categories`: `rec.at("tags", ..).keys()` with a default, not
       //     `rec.tags`, so a stale record cannot hard-fail this. `.keys()`
-      //     because the store is a DICTIONARY as of 0.5.0 and a feed category
+      //     because the store is a DICTIONARY and a feed category
       //     is a tag NAME — every key, valued tags included.
       #let upd = _syndicate-updated(syndicate, rec)
       #if _syndicate-on(syndicate) and rec.created != none and upd != none {
@@ -1051,7 +1049,7 @@
             html.elem(
               "li",
               // `e.tags` is an `ideas()` row's field, which is ALREADY a flat
-              // array of names as of 0.5.0 — no `.keys()` here, and do not add
+              // array of names — no `.keys()` here, and do not add
               // one. The dictionary lives on the registry record, not the row.
               // Invisible tags drop out here too. `e.tags` is an `ideas()` ROW field
               // and is ALREADY a flat array of names — no `.keys()`, do not add one.
