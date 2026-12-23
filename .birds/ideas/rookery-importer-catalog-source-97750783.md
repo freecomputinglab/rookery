@@ -8,7 +8,8 @@ labels:
 - feat-courses-import
 deps:
 - blocked-by:rookery-importer-fose-and-nyu-eaf92c4e
-closed: false
+closed: true
+closed-at: 2026-12-23T17:57:01+01:00
 ---
 ## Goal
 

@@ -8,7 +8,8 @@ labels:
 - feat-courses
 deps:
 - blocked-by:rookery-courses-package-9a19289a
-closed: false
+closed: true
+closed-at: 2026-12-23T17:50:42+01:00
 ---
 ## Goal
 

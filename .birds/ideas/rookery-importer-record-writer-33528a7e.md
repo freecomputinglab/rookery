@@ -9,7 +9,9 @@ labels:
 deps:
 - blocked-by:rookery-courses-importer-scaffold-071e6573
 - blocked-by:rookery-courses-package-9a19289a
-closed: false
+- blocked-by:rookery-idea-schema-admits-schema-key-128ed61d
+closed: true
+closed-at: 2026-12-23T17:52:30+01:00
 ---
 ## Goal
 
@@ -40,9 +42,9 @@ From the repo root:
 
 ```
 nix develop "path:$PWD" -c bash -c 'cd courses/import && just check'
-nix develop "path:$PWD" -c bash -c 'cd courses/import && just run -- --mock save --school <mock-id> --term <code> --key <key> --out /tmp/rc-out'
+nix develop "path:$PWD" -c bash -c 'cd courses/import && just run --mock save --school <mock-id> --term <code> --key <key> --out /tmp/rc-out'
 ```
 
-The first exits 0 (including the schema validation test). The second prints a path under `/tmp/rc-out/<mock-id>/<code>/` whose JSON has `data.school` set (pick ids with `just run -- --mock schools/terms/search`). Running it twice leaves `created` unchanged.
+The first exits 0 (including the schema validation test). The second prints a path under `/tmp/rc-out/<mock-id>/<code>/` whose JSON has `data.school` set (pick ids with `just run --mock schools/terms/search`). Running it twice leaves `created` unchanged.
 
 Touches: courses/import/Cargo.toml, courses/import/crates/record/, courses/import/crates/cli/

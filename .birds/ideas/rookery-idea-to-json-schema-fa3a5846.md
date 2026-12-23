@@ -9,7 +9,8 @@ labels:
 deps:
 - blocked-by:rookery-syndicate-updated-via-project-fn-2af049cc
 - blocked-by:rookery-example-per-tag-atom-feeds-484418e9
-closed: false
+closed: true
+closed-at: 2026-12-23T17:44:48+01:00
 ---
 ## Goal
 

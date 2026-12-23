@@ -8,7 +8,8 @@ labels:
 - feat-courses-import
 deps:
 - blocked-by:rookery-importer-catalog-source-97750783
-closed: false
+closed: true
+closed-at: 2026-12-23T18:00:49+01:00
 ---
 ## Goal
 
@@ -38,7 +39,7 @@ From the repo root:
 
 ```
 nix develop "path:$PWD" -c bash -c 'cd courses/import && just check'
-nix develop "path:$PWD" -c bash -c 'cd courses/import && just run -- --mock scrape --school <mock-id> --term <code> --out /tmp/rc-scrape'
+nix develop "path:$PWD" -c bash -c 'cd courses/import && just run --mock scrape --school <mock-id> --term <code> --out /tmp/rc-scrape'
 ```
 
 The first exits 0 with the ported scrape tests run. The second writes at least one JSON under `/tmp/rc-scrape/<mock-id>/<code>/` and prints the summary line (if the mock's `bulk_access` is `Unknown`, it instead refuses with the override hint; then write a `robots-overrides.json` for the mock school under `/tmp/rc-scrape` and re-run to see it succeed).

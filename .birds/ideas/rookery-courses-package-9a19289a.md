@@ -8,7 +8,8 @@ labels:
 - feat-courses
 deps:
 - blocked-by:rookery-json-to-idea-bd19e6af
-closed: false
+closed: true
+closed-at: 2026-12-23T17:48:52+01:00
 ---
 ## Goal
 

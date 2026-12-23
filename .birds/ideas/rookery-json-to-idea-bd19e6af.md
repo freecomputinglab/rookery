@@ -8,7 +8,8 @@ labels:
 - feat-idea-serial
 deps:
 - blocked-by:rookery-idea-to-json-schema-fa3a5846
-closed: false
+closed: true
+closed-at: 2026-12-23T17:45:46+01:00
 ---
 ## Goal
 
