@@ -7,7 +7,8 @@ priority: 3
 labels:
 - feat-idea-feeds
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-23T17:41:02+01:00
 ---
 ## Goal
 
