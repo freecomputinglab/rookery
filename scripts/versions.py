@@ -12,8 +12,10 @@ A package's manifest declares, per rookery package its src/ imports:
 Typst imports are exact, so the source pins one version; the range says which
 versions that pin may move to without a review.
 """
+import json
 import re
 import shutil
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -91,6 +93,34 @@ def newest(pkgs, pkg):
     return pkgs[pkg][-1]
 
 
+def pnpm_pin_failures(pkgs):
+    """Newest dirs whose `packageManager` pnpm pin differs from the shell's pnpm.
+
+    The devShells stop pnpm from switching to the pinned version, so the pin and
+    the shell's pnpm are two numbers that must be kept equal by hand.
+    """
+    pins = []
+    for pkg in pkgs:
+        f = ROOT / pkg / newest(pkgs, pkg) / "package.json"
+        if not f.is_file():
+            continue
+        m = re.fullmatch(r"pnpm@(\S+)", json.loads(f.read_text()).get("packageManager", ""))
+        if m:
+            pins.append((f, m.group(1)))
+    if not pins:
+        return []
+    try:
+        shell = subprocess.run(["pnpm", "--version"], capture_output=True, text=True, check=True).stdout.strip()
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        print("note: pnpm not on PATH; skipping the packageManager pin check")
+        return []
+    return [
+        f"{f.relative_to(ROOT)}: packageManager pins pnpm@{pin} but the shell's pnpm is {shell}; "
+        f"set packageManager to pnpm@{shell} and run pnpm install"
+        for f, pin in pins if pin != shell
+    ]
+
+
 def check():
     pkgs = packages()
     fail = []
@@ -139,6 +169,7 @@ def check():
         for dep, vs in seen.items():
             if len(vs) > 1:
                 fail.append(f"{pkg}/{ver}: its closure holds {dep} at {', '.join(sorted(vs, key=vkey))}; want exactly one")
+    fail.extend(pnpm_pin_failures(pkgs))
     for line in dict.fromkeys(warn):
         print(f"warning: {line}")
     for line in fail:
