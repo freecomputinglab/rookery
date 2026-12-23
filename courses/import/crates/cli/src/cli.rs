@@ -8,6 +8,9 @@ use clap::{Parser, Subcommand};
 use rookery_courses_catalog::{load_lastmods, should_fetch, store_lastmod};
 use rookery_courses_record::{CourseFile, Store};
 use rookery_courses_registrar::{BulkAccess, Query, Registrar, Registry, SchoolId};
+use rookery_courses_scrape::{
+    Depth, OVERRIDES_FILE, ScrapeError, ScrapeOptions, ScrapeSummary, scrape,
+};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -67,6 +70,41 @@ pub enum Command {
         #[arg(long)]
         refresh: bool,
     },
+    /// Walk a school's term into course files, gated by robots.txt.
+    Scrape {
+        #[arg(long)]
+        school: String,
+        #[arg(long)]
+        term: String,
+        #[arg(long)]
+        out: PathBuf,
+        /// How far to go: the listing only, or each section's details too.
+        #[arg(long, value_enum, default_value = "details")]
+        depth: DepthArg,
+    },
+}
+
+#[derive(Debug, Clone, Copy, clap::ValueEnum)]
+pub enum DepthArg {
+    Listing,
+    Details,
+}
+
+fn summary_line(s: &ScrapeSummary) -> String {
+    let mut line = format!(
+        "listed {}, saved {}, detailed {}, fresh {}, withdrawn {}, restored {}, failed {}",
+        s.listed,
+        s.saved_listing,
+        s.detailed,
+        s.skipped_fresh,
+        s.withdrawn,
+        s.restored,
+        s.failed.len()
+    );
+    if let Some(o) = &s.robots_override {
+        line.push_str(&format!(" ({o})"));
+    }
+    line
 }
 
 fn registrar_for(registry: &Registry, school: &str) -> anyhow::Result<Arc<dyn Registrar>> {
@@ -192,6 +230,54 @@ pub async fn run_command(
                 current.as_deref().unwrap_or("unknown")
             )?;
         }
+        Command::Scrape {
+            school,
+            term,
+            out: root,
+            depth,
+        } => {
+            let registrar = registrar_for(registry, &school)?;
+            let store = Store::new(root);
+            let opts = ScrapeOptions {
+                term,
+                depth: match depth {
+                    DepthArg::Listing => Depth::Listing,
+                    DepthArg::Details => Depth::Details,
+                },
+                ..ScrapeOptions::default()
+            };
+            let (summary, err) =
+                scrape(registrar.as_ref(), &store, &opts, &mut |l| eprintln!("{l}")).await;
+            // A run refused before it started has nothing to summarise.
+            let refused = matches!(
+                err,
+                Some(
+                    ScrapeError::RobotsDisallowed { .. }
+                        | ScrapeError::EmptyListing
+                        | ScrapeError::Overrides { .. }
+                )
+            );
+            if !refused {
+                writeln!(out, "{}", summary_line(&summary))?;
+            }
+            if let Some(e) = err {
+                if let ScrapeError::RobotsDisallowed { school, .. } = &e {
+                    return Err(anyhow!(
+                        "{e}\nto proceed with the registrar's permission, add \
+                         {{\"school\": \"{school}\", \"reason\": \"<why>\", \
+                         \"decidedAt\": \"<RFC3339>\"}} to the JSON array in {}",
+                        store.root().join(OVERRIDES_FILE).display()
+                    ));
+                }
+                return Err(e.into());
+            }
+            if !summary.failed.is_empty() {
+                for (section, e) in &summary.failed {
+                    writeln!(out, "failed: {section}: {e}")?;
+                }
+                return Err(anyhow!("{} section(s) failed", summary.failed.len()));
+            }
+        }
     }
     Ok(())
 }
@@ -285,5 +371,76 @@ mod tests {
         let json: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(&path).expect("file")).expect("json");
         assert_eq!(json["data"]["school"], "mock");
+    }
+
+    #[tokio::test]
+    async fn scrape_writes_the_mock_term_and_a_second_run_finds_it_fresh() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let cmd = || Command::Scrape {
+            school: "mock".into(),
+            term: "2026F".into(),
+            out: dir.path().to_path_buf(),
+            depth: DepthArg::Details,
+        };
+        let first = run(cmd()).await;
+        assert!(
+            first.starts_with("listed 3, saved 3, detailed 3, fresh 0"),
+            "{first}"
+        );
+        let second = run(cmd()).await;
+        assert!(second.contains("detailed 0, fresh 3"), "{second}");
+    }
+
+    #[tokio::test]
+    async fn scrape_refuses_without_override_and_names_the_overrides_file() {
+        struct Unchecked(rookery_courses_registrar::MockRegistrar);
+
+        #[async_trait::async_trait]
+        impl Registrar for Unchecked {
+            fn school(&self) -> rookery_courses_registrar::School {
+                self.0.school()
+            }
+            async fn terms(
+                &self,
+            ) -> rookery_courses_registrar::Result<Vec<rookery_courses_registrar::Term>>
+            {
+                self.0.terms().await
+            }
+            async fn search(
+                &self,
+                q: &Query,
+            ) -> rookery_courses_registrar::Result<Vec<rookery_courses_registrar::CourseSummary>>
+            {
+                self.0.search(q).await
+            }
+            async fn details(
+                &self,
+                c: &rookery_courses_registrar::CourseSummary,
+            ) -> rookery_courses_registrar::Result<rookery_courses_registrar::CourseDetail>
+            {
+                self.0.details(c).await
+            }
+        }
+
+        let mut registry = Registry::new();
+        registry.register(Arc::new(Unchecked(
+            rookery_courses_registrar::MockRegistrar::sample(),
+        )));
+        let dir = tempfile::tempdir().expect("tempdir");
+        let mut out = Vec::new();
+        let err = run_command(
+            Command::Scrape {
+                school: "mock".into(),
+                term: "2026F".into(),
+                out: dir.path().to_path_buf(),
+                depth: DepthArg::Listing,
+            },
+            &registry,
+            &mut out,
+        )
+        .await
+        .expect_err("refused");
+        assert!(err.to_string().contains("robots-overrides.json"), "{err}");
+        assert!(out.is_empty());
     }
 }

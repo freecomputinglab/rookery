@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use chrono::{DateTime, NaiveDate, Utc};
-use rookery_courses_registrar::CourseDetail;
+use rookery_courses_registrar::{CourseDetail, CourseSummary};
 use serde::{Deserialize, Serialize};
 
 use crate::store::slugify;
@@ -154,13 +154,8 @@ pub struct Assignment {
 }
 
 impl CourseFile {
-    /// Builds a file from freshly fetched registrar data.
-    pub fn from_detail(
-        detail: &CourseDetail,
-        term_label: Option<&str>,
-        now: DateTime<Utc>,
-    ) -> Self {
-        let s = &detail.summary;
+    /// Builds a minimal file from a listing row: no description, meetings or details stamp.
+    pub fn from_summary(s: &CourseSummary, term_label: Option<&str>, now: DateTime<Utc>) -> Self {
         let name = slugify(&match &s.section {
             Some(sec) => format!("{}-{}-{}-{}", s.school, s.term, s.code, sec),
             None => format!("{}-{}-{}", s.school, s.term, s.code),
@@ -189,27 +184,43 @@ impl CourseFile {
                 name: s.title.clone(),
                 section: s.section.clone(),
                 instructors: s.instructors.clone(),
-                description: detail.description.clone(),
-                url: detail.url.clone(),
+                description: None,
+                url: None,
                 fetched_at: Some(now),
-                details_fetched_at: Some(now),
+                details_fetched_at: None,
                 withdrawn_at: None,
                 updated_at: None,
-                meetings: detail
-                    .meetings
-                    .iter()
-                    .map(|m| Meeting {
-                        weekday: m.weekday.into(),
-                        start: m.start.format("%H:%M").to_string(),
-                        end: m.end.format("%H:%M").to_string(),
-                        location: m.location.clone(),
-                    })
-                    .collect(),
-                registrar_extra: detail.extra.clone(),
+                meetings: Vec::new(),
+                registrar_extra: BTreeMap::new(),
                 weeks: Vec::new(),
                 assignments: Vec::new(),
             },
         }
+    }
+
+    /// Builds a file from freshly fetched registrar data.
+    pub fn from_detail(
+        detail: &CourseDetail,
+        term_label: Option<&str>,
+        now: DateTime<Utc>,
+    ) -> Self {
+        let mut file = Self::from_summary(&detail.summary, term_label, now);
+        let d = &mut file.data;
+        d.description = detail.description.clone();
+        d.url = detail.url.clone();
+        d.details_fetched_at = Some(now);
+        d.meetings = detail
+            .meetings
+            .iter()
+            .map(|m| Meeting {
+                weekday: m.weekday.into(),
+                start: m.start.format("%H:%M").to_string(),
+                end: m.end.format("%H:%M").to_string(),
+                location: m.location.clone(),
+            })
+            .collect();
+        d.registrar_extra = detail.extra.clone();
+        file
     }
 
     /// Refreshes the registrar-owned fields from `fresh`, keeping this file's `created`,

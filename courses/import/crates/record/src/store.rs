@@ -51,6 +51,42 @@ impl Store {
         })
     }
 
+    /// Every course file of `school`, sorted: the `.json` files one directory below
+    /// `<root>/<school>`. Files directly under the school directory (such as `lastmod.json`)
+    /// and everything under the root itself (such as `robots-overrides.json`) are not records
+    /// and are skipped.
+    pub fn school_files(&self, school: &str) -> Result<Vec<PathBuf>, StoreError> {
+        let dir = self.root.join(path_component(school));
+        let mut out = Vec::new();
+        let terms = match std::fs::read_dir(&dir) {
+            Ok(t) => t,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(out),
+            Err(e) => return Err(e.into()),
+        };
+        for term in terms {
+            let term = term?.path();
+            if !term.is_dir() {
+                continue;
+            }
+            for entry in std::fs::read_dir(&term)? {
+                let path = entry?.path();
+                if path.extension().is_some_and(|e| e == "json") {
+                    out.push(path);
+                }
+            }
+        }
+        out.sort();
+        Ok(out)
+    }
+
+    /// Writes `file` at `path` as it is, with no merge. For rewriting a file already read from
+    /// that path.
+    pub fn write_to(&self, path: &Path, file: &CourseFile) -> Result<(), StoreError> {
+        let body =
+            serde_json::to_string_pretty(file).map_err(|e| StoreError::Serialize(e.to_string()))?;
+        write_atomic(path, &body)
+    }
+
     /// The path `file` is saved to: `path_for`, or that stem suffixed `-2`, `-3`, ... when the
     /// file there belongs to a different registrar key. A record with no key, or an occupant
     /// with none, takes the plain path.

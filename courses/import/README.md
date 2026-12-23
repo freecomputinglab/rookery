@@ -7,8 +7,10 @@ ignore it.
 
 - `crates/registrar` is the school-agnostic model, the `Registrar` trait and an
   in-memory `MockRegistrar`.
-- `crates/cli` is the `rookery-courses-import` binary: `schools`, `terms` and
-  `search`, with `--mock` to register the offline mock school.
+- `crates/scrape` walks a school's term into course files, gated by robots.txt.
+- `crates/cli` is the `rookery-courses-import` binary: `schools`, `terms`,
+  `search`, `save`, `catalog` and `scrape`, with `--mock` to register the
+  offline mock school.
 
 ## Recipes
 
@@ -16,6 +18,22 @@ ignore it.
 - `just fmt` formats it.
 - `just run -- --mock schools` runs the CLI.
 - `just live` runs the `#[ignore]`d network tests against real registrars.
+
+## Scraping politely
+
+`scrape --school <id> --term <code> --out <dir> [--depth listing|details]`
+lists every section of a term, saves a minimal file for each, marks sections
+that vanished from the listing as withdrawn (and restores them if they
+return), then at `details` depth fetches each section's description and
+meetings, paced and retried. Saves merge with the file on disk, so an owner's
+weeks and assignments survive.
+
+Robots first: before any request the registrar's `robots.txt` is consulted,
+and the run refuses unless it allows bulk access. An unclear or disallowing
+robots file is a human decision. Record it by hand in
+`<out>/robots-overrides.json`, a JSON array of objects with `school`, `reason`
+and `decidedAt` (an RFC 3339 time). The tool never writes that file. Nothing
+pulls in bulk without robots permission or an override.
 
 ## Tests are offline
 

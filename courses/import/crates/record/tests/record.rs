@@ -181,3 +181,20 @@ async fn colliding_sections_get_separate_files() {
     let n = std::fs::read_dir(pa.parent().unwrap()).unwrap().count();
     assert_eq!(n, 2);
 }
+
+#[tokio::test]
+async fn school_files_lists_course_files_and_skips_the_files_around_them() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let store = Store::new(dir.path());
+    let path = store
+        .save(CourseFile::from_detail(
+            &sample_details().await[0],
+            None,
+            now(),
+        ))
+        .expect("save");
+    std::fs::write(dir.path().join("robots-overrides.json"), "[]").expect("overrides");
+    std::fs::write(dir.path().join("mock").join("lastmod.json"), "{}").expect("lastmod");
+    assert_eq!(store.school_files("mock").expect("list"), [path]);
+    assert!(store.school_files("other").expect("list").is_empty());
+}

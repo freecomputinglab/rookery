@@ -1439,12 +1439,14 @@ name = "rookery-courses-import"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "chrono",
  "clap",
  "rookery-courses-catalog",
  "rookery-courses-nyu",
  "rookery-courses-record",
  "rookery-courses-registrar",
+ "rookery-courses-scrape",
  "serde_json",
  "tempfile",
  "tokio",
@@ -1481,6 +1483,21 @@ dependencies = [
  "async-trait",
  "chrono",
  "serde",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
+name = "rookery-courses-scrape"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "rookery-courses-record",
+ "rookery-courses-registrar",
+ "serde",
+ "serde_json",
+ "tempfile",
  "thiserror",
  "tokio",
 ]
