@@ -41,6 +41,13 @@ sparse = card("sparse")
 for cls in ("meetings", "weeks", "assignments", "extra", "instructors"):
     if "rookery-course-" + cls in sparse:
         note("sparse course drew an empty %s block" % cls)
+for needle in ("<h2>nyu</h2>", "<h3>Fall 2026</h3>", "<h3>Uncategorized</h3>"):
+    if needle not in h:
+        note("courses-table missing %s" % needle)
+if "Mon/Wed 09:30–10:45" not in h:
+    note("meeting summary missing")
+if 'rookery-courses-row rookery-courses-withdrawn' not in h:
+    note("withdrawn row not marked")
 sys.exit(fail)
 PY
 echo "view OK"

@@ -10,3 +10,5 @@
 #course(sample)[Owner's notes.]
 #course((..sample, name: "withdrawn-one", data: (..sample.data, withdrawnAt: "2026-11-01T00:00:00Z")))
 #course((name: "sparse", data: (schemaVersion: 1, school: "nyu", name: "Sparse")))
+
+#context courses-table()

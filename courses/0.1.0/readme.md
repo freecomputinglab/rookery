@@ -36,6 +36,33 @@ The record's `updatedAt`, else the note's `created`:
 #show: rookery.with(syndicate: (updated: course-updated))
 ```
 
+## `courses-table(school: none, term: none)`
+
+Inside `context`, a heading per school, a sub-heading per term and a row per
+course: linked title, section, instructors and a meeting summary such as
+`Mon/Wed 09:30–10:45`. Withdrawn courses are greyed and marked. `school` and
+`term` (a term code) narrow the listing.
+
+## Advertising sections as Atom feeds
+
+`course-sections()` (inside `context`) names every school/term section of the
+catalog, sorted by school then term code descending, as
+`(school, term, term-label, tag, school-tag, path, title, count)`. A section
+without a `termCode` has `term: none` and the path
+`courses/<school>/uncategorized.xml`; `course-filter(section)` matches it by
+school tag plus the absence of any `term-` tag. The package imports no feeds
+package; a project spreads the data into `@rheo/feeds`:
+
+```typ
+#import "@rheo/feeds:0.1.1": feed, configure, items
+#context configure(feeds: course-sections().map(s => feed(
+  path: s.path, title: s.title, base-url: "https://example.org",
+  sources: (items(filter: course-filter(s)),),
+)))
+```
+
+plus `#show: rookery.with(syndicate: (updated: course-updated))`.
+
 ## Tests
 
 `just test` runs the unit fixture, the rendered-markup checks and the panic

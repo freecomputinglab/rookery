@@ -39,3 +39,40 @@
 )
 #assert.eq(course-updated((created: CREATED, tags-dict: (:), data: (school: "nyu", name: "x"))), CREATED)
 #assert.eq(course-updated((created: CREATED, tags-dict: (:), data: none)), CREATED)
+
+// Sections: two terms at nyu, one at another school, plus a term-less course.
+#let mk(name, school, term, label) = {
+  let d = (..sample.data, school: school, termCode: term, termLabel: label)
+  course((..sample, name: name, tags: (:), data: d))
+}
+#mk("sec-a", "nyu", "1264", "Spring 2026")
+#mk("sec-b", "nyu", "1268", "Fall 2026")
+#mk("sec-b2", "nyu", "1268", "Fall 2026")
+#mk("sec-c", "columbia", "20261", "Spring 2026")
+
+#context {
+  let ss = course-sections().filter(s => s.school != "nyu" or s.term != none)
+  let paths = ss.map(s => s.path)
+  // The earlier `bare` and `no-term` fixtures also sit in nyu/1268 and nyu/uncategorized.
+  assert.eq(
+    paths,
+    ("courses/columbia/20261.xml", "courses/nyu/1268.xml", "courses/nyu/1264.xml"),
+    message: "section order or paths wrong",
+  )
+  let fall = ss.find(s => s.term == "1268")
+  assert.eq(fall.count, 3, message: "section count")
+  assert.eq(fall.title, "nyu — Fall 2026")
+  assert.eq((fall.tag, fall.school-tag, fall.term-label), ("term-1268", "school-nyu", "Fall 2026"))
+  let all = course-sections()
+  assert.eq(all.len(), 4, message: "section count wrong")
+  let un = all.find(s => s.term == none)
+  assert.eq(un.path, "courses/nyu/uncategorized.xml")
+  assert.eq(all.last().path, "courses/nyu/uncategorized.xml", message: "term-less section not last in its school")
+  assert(course-filter(fall)((categories: ("course", "school-nyu", "term-1268"))))
+  assert(not course-filter(fall)((categories: ("course", "school-nyu", "term-1264"))))
+  assert(not course-filter(fall)((categories: ("school-columbia", "term-1268"))))
+  assert(not course-filter(fall)((:)))
+  assert(course-filter(un)((categories: ("course", "school-nyu"))))
+  assert(not course-filter(un)((categories: ("course", "school-nyu", "term-1268"))))
+  assert(not course-filter(un)((categories: ("school-columbia",))))
+}

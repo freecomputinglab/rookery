@@ -22,4 +22,8 @@
   .rookery-course-extra dd { margin: 0; }
   .rookery-course-weeks,
   .rookery-course-assignments { margin: 0; }
+  .rookery-courses-table { border-collapse: collapse; }
+  .rookery-courses-table th,
+  .rookery-courses-table td { text-align: left; padding: 0.15rem 0.75rem 0.15rem 0; }
+  .rookery-courses-withdrawn { opacity: 0.55; }
 }
