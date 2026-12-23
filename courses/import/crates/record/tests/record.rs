@@ -198,3 +198,15 @@ async fn school_files_lists_course_files_and_skips_the_files_around_them() {
     assert_eq!(store.school_files("mock").expect("list"), [path]);
     assert!(store.school_files("other").expect("list").is_empty());
 }
+
+#[tokio::test]
+async fn save_refuses_a_corrupt_existing_file_and_leaves_it_unchanged() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let file = CourseFile::from_detail(&sample_details().await[0], None, now());
+    let path = store.path_for(&file);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, "{not json").unwrap();
+    assert!(store.save(file).is_err());
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "{not json");
+}

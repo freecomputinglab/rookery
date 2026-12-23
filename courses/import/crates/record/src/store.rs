@@ -87,49 +87,48 @@ impl Store {
         write_atomic(path, &body)
     }
 
-    /// The path `file` is saved to: `path_for`, or that stem suffixed `-2`, `-3`, ... when the
-    /// file there belongs to a different registrar key. A record with no key, or an occupant
-    /// with none, takes the plain path.
-    fn resolve(&self, file: &CourseFile) -> Result<PathBuf, StoreError> {
+    /// The path `file` is saved to, with the file already there parsed (`None` when the path is
+    /// free): `path_for`, or that stem suffixed `-2`, `-3`, ... when the file there belongs to a
+    /// different registrar key. A record with no key, or an occupant with none, takes the plain
+    /// path. A corrupt occupant is an error, so `save` never overwrites what it cannot read.
+    fn resolve(&self, file: &CourseFile) -> Result<(PathBuf, Option<CourseFile>), StoreError> {
         let base = self.path_for(file);
-        let key = match file.data.registrar_key.as_deref().filter(|k| !k.is_empty()) {
-            Some(k) => k,
-            None => return Ok(base),
-        };
+        let key = file.data.registrar_key.as_deref().filter(|k| !k.is_empty());
         let stem = base.file_stem().map(|s| s.to_string_lossy().into_owned());
         let mut path = base.clone();
         let mut n = 1;
-        while path.exists() {
-            let owner = self.load(&path)?.data.registrar_key;
-            if owner
+        loop {
+            if !path.exists() {
+                return Ok((path, None));
+            }
+            let occupant = self.load(&path)?;
+            let owner = occupant
+                .data
+                .registrar_key
                 .as_deref()
-                .filter(|k| !k.is_empty())
-                .is_none_or(|k| k == key)
-            {
-                break;
+                .filter(|k| !k.is_empty());
+            if key.is_none() || owner.is_none_or(|o| Some(o) == key) {
+                return Ok((path, Some(occupant)));
             }
             n += 1;
             path = base.with_file_name(format!("{}-{n}.json", stem.as_deref().unwrap_or("_")));
         }
-        Ok(path)
     }
 
     /// Writes `new`, merging with the file already at its path: registrar-owned fields are
     /// replaced, `weeks`, `assignments` and `created` are kept from disk, `updatedAt` moves
     /// only when registrar content changed, and `withdrawnAt` is cleared.
     pub fn save(&self, new: CourseFile) -> Result<PathBuf, StoreError> {
-        let path = self.resolve(&new)?;
-        let mut file = if path.exists() {
-            let mut existing = self.load(&path)?;
-            existing.merge_from_registrar(new);
-            existing
-        } else {
-            new
+        let (path, on_disk) = self.resolve(&new)?;
+        let old = on_disk.clone();
+        let mut file = match on_disk {
+            Some(mut existing) => {
+                existing.merge_from_registrar(new);
+                existing
+            }
+            None => new,
         };
-        let on_disk = std::fs::read_to_string(&path)
-            .ok()
-            .and_then(|t| serde_json::from_str::<CourseFile>(&t).ok());
-        file.data.updated_at = match on_disk {
+        file.data.updated_at = match old {
             Some(old) if old.content() == file.content() => old.data.updated_at,
             _ => Some(Utc::now()),
         };
