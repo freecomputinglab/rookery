@@ -20,7 +20,7 @@
   _bib, _bib-keys, _blocks, _body-plain, _body-plain-with, _body-text, _cite-scan, _dedup-tag,
   _is-inline, _join, _merge-base-tags, _nest-outline, _norm, _norm-tags, _note-file, _outbound,
   _derived-title, _derived-title-with, _own-cited-keys, _plain, _plain-with, _rec-label, _ref-text, _resolve-excluded, _resolve-tags-color, _sort-ids,
-  _syndicate-on, _syndicate-updated, _date-to-json, idea-to-json,
+  _syndicate-on, _syndicate-updated, _date-to-json, _date-from-json, idea-to-json, idea-from-json,
   _project, _split-tag-list, _tag-pred, _truncate, _truncate-split, _blank, _heading-only, _level-of, _sel-level, _inert, _no-content, _slug, _id-slug, _name-slug, _h3, _b36, _ideate-tag-value, _ideate-name-value,
   _resolve-display, _assert-no-descends-cycle, _DISPLAY-KEYS, _rechild, _rebody, _strip-labelled, _footnotes, _number-footnotes, _spread,
   footnote, idea, idea-href, idea-path, ideas, slug,
@@ -1061,3 +1061,19 @@ third]
   idea-to-json((id: "idea:x", name: "x", title: "X", tags-dict: (a: none, b: 2), created: none, from: (), descends: (), href: "ideas/x.html", data: (k: 1))),
   (name: "x", title: "X", tags: (a: none, b: 2), created: none, from: (), descends: (), href: "ideas/x.html", body: none, data: (k: 1)),
 )
+
+// ---- _date-from-json / idea-from-json — the inverse ------------------------
+#assert.eq(_date-from-json(none), none)
+#assert.eq(_date-from-json("2026-03-04"), datetime(year: 2026, month: 3, day: 4))
+#assert.eq(_date-from-json("2026-03-04T05:06:07Z"), datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7))
+#assert.eq(_date-from-json("2026-03-04T05:06:07.123+00:00"), datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7))
+#idea-from-json((name: "serial-rt", title: "RT", tags: (a: none, b: 2), created: "2026-03-04", data: (k: 1)))
+#context {
+  let r = ideas(values: true).filter(r => r.name == "serial-rt").at(0)
+  let j = idea-to-json(r)
+  assert.eq(j.name, "serial-rt")
+  assert.eq(j.title, "RT")
+  assert.eq(j.tags, (a: none, b: 2))
+  assert.eq(j.created, "2026-03-04")
+  assert.eq(j.data, (k: 1))
+}

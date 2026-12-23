@@ -5,6 +5,7 @@
 // its own payload under `data:` and extends the schema through `allOf`.
 
 #import "pure.typ": _norm, _plain
+#import "idea.typ": idea
 
 // `none` stays `none`; a date-only datetime is `YYYY-MM-DD`, one with a time
 // is RFC 3339 in UTC.
@@ -49,5 +50,55 @@
     href: row.at("href", default: none),
     body: none,
     data: row.at("data", default: none),
+  )
+}
+
+// Inverse of `_date-to-json`. Only UTC is accepted: shifting a zone silently
+// would change the day a note is filed under.
+#let _date-from-json(s) = {
+  if s == none { return none }
+  let bad = () => panic("@rookery/core: cannot parse date " + repr(s) + "; expected YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS with Z or +00:00")
+  if type(s) != str { bad() }
+  let m = s.match(regex("^(\d{4})-(\d{2})-(\d{2})$"))
+  if m != none {
+    let c = m.captures
+    return datetime(year: int(c.at(0)), month: int(c.at(1)), day: int(c.at(2)))
+  }
+  let m = s.match(regex("^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})$"))
+  if m == none { bad() }
+  let c = m.captures
+  if c.at(6) not in ("Z", "+00:00") { bad() }
+  datetime(
+    year: int(c.at(0)), month: int(c.at(1)), day: int(c.at(2)),
+    hour: int(c.at(3)), minute: int(c.at(4)), second: int(c.at(5)),
+  )
+}
+
+#let _idea-json-keys = ("$schema", "name", "title", "tags", "created", "from", "descends", "href", "body", "data")
+
+// Mints a note from a dictionary shaped like `schema/idea.schema.json`. `mint`
+// lets a kind package supply its own minting function in place of `idea`.
+// `body: auto` evaluates the JSON `body` string as markup, else the note is empty.
+#let idea-from-json(d, mint: idea, body: auto, ..args) = {
+  assert(
+    type(d) == dictionary and type(d.at("name", default: none)) == str,
+    message: "@rookery/core: idea-from-json needs a dictionary with a string `name`",
+  )
+  for k in d.keys() {
+    assert(k in _idea-json-keys, message: "@rookery/core: idea-from-json: unknown key `" + k + "` in note " + repr(d.name))
+  }
+  let b = if type(body) == content { body } else if type(d.at("body", default: none)) == str {
+    eval(d.body, mode: "markup")
+  } else { [] }
+  mint(
+    d.name,
+    title: d.at("title", default: none),
+    tags: d.at("tags", default: (:)),
+    created: _date-from-json(d.at("created", default: none)),
+    from: d.at("from", default: ()),
+    descends: d.at("descends", default: ()),
+    data: d.at("data", default: none),
+    ..args,
+    b,
   )
 }

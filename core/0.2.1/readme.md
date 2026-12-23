@@ -52,6 +52,19 @@ A kind extends the schema by composing it:
 ] }
 ```
 
+`idea-from-json(d)` is the inverse: it mints a note from a dictionary matching
+the schema, parsing `created` (`YYYY-MM-DD`, or an RFC 3339 UTC time) and
+evaluating a string `body` as markup. `href` is accepted and ignored; any other
+unknown key panics. The `json()` call belongs in the project's own file, since
+a package cannot read project files:
+
+```typ
+#idea-from-json(json("notes/x.json"))
+```
+
+`mint:` swaps in another minting function, such as one a kind package wraps
+with `dated`: `#idea-from-json(json("notes/x.json"), mint: my-kind-idea)`.
+
 ## Atom feeds
 
 With `syndicate:` on, `@rheo/feeds` turns the beacons into Atom files, one per
