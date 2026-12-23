@@ -4,7 +4,7 @@
 // named in the comment above the assertion. This is a regression suite: a case
 // is here because the behaviour was once wrong, not to describe the API.
 //
-// Run it with `just test` from `rookery/0.6.0`. There is no runner and no JS:
+// Run it with `just test` from `core/0.2.1`. There is no runner and no JS:
 // `assert.eq` fails the compile with a line number, which is the whole harness.
 // `--features html` is mandatory even though nothing here compiles to HTML —
 // `std.target` is gated by the feature rather than the output format, and
@@ -14,7 +14,7 @@
 // read one document-wide state (`_note-file` via `_pfx`, `_bib-keys` via
 // `_bib`). Anything needing `query`/`context` convergence — `#idea`, `#window`,
 // `_page-links`, `_ideas-outline-data` — is out of scope here and belongs to the
-// demo-based beads.
+// demo-based checks.
 
 #import "/src/lib.typ": (
   _bib, _bib-keys, _blocks, _body-plain, _body-plain-with, _body-text, _cite-scan, _dedup-tag,
