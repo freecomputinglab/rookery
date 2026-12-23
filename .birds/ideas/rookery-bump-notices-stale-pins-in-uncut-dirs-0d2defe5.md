@@ -8,7 +8,8 @@ labels:
 - fix-stale-doc-pins
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-23T18:42:23+01:00
 ---
 ## Goal
 

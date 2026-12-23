@@ -8,7 +8,8 @@ labels:
 - fix-browser-harness-hang
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-23T18:42:45+01:00
 ---
 ## Problem
 

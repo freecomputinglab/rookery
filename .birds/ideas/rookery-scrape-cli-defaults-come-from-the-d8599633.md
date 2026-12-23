@@ -8,7 +8,8 @@ labels:
 - feat-courses-import
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-23T18:46:02+01:00
 ---
 ## Goal
 
