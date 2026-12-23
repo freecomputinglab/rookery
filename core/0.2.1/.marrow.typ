@@ -890,6 +890,10 @@
       //     `rec.tags`, so a stale record cannot hard-fail this. `.keys()`
       //     because the store is a DICTIONARY and a feed category
       //     is a tag NAME — every key, valued tags included.
+      //   - `published`: the note's `created`.
+      //   - `updated`: `_syndicate-updated`, which is the project's
+      //     `syndicate: (updated: ..)` function if given, else `created`.
+      //     Atom requires it.
       #let upd = _syndicate-updated(syndicate, rec)
       #if _syndicate-on(syndicate) and rec.created != none and upd != none {
         [#metadata((
@@ -904,8 +908,6 @@
           },
           page: page-at.file,
           published: rec.created,
-          // From the project's `syndicate: (updated: ..)` function, else
-          // `created`; Atom requires `<updated>`.
           updated: upd,
           categories: rec.at("tags", default: (:)).keys(),
         ))#label("feeds:item")]
