@@ -1,8 +1,11 @@
 use std::io::Write;
 use std::sync::Arc;
 
-use anyhow::anyhow;
+use std::path::PathBuf;
+
+use anyhow::{Context, anyhow};
 use clap::{Parser, Subcommand};
+use rookery_courses_record::{CourseFile, Store};
 use rookery_courses_registrar::{Query, Registrar, Registry, SchoolId};
 
 #[derive(Debug, Parser)]
@@ -37,6 +40,18 @@ pub enum Command {
         keyword: Option<String>,
         #[arg(long)]
         subject: Option<String>,
+    },
+    /// Fetch one course and write it as a course file, keeping the owner's own fields.
+    Save {
+        #[arg(long)]
+        school: String,
+        #[arg(long)]
+        term: String,
+        /// The registrar key of the course, as the registrar gives it.
+        #[arg(long)]
+        key: String,
+        #[arg(long)]
+        out: PathBuf,
     },
 }
 
@@ -83,6 +98,35 @@ pub async fn run_command(
                     c.section.as_deref().unwrap_or("-")
                 )?;
             }
+        }
+        Command::Save {
+            school,
+            term,
+            key,
+            out: root,
+        } => {
+            let registrar = registrar_for(registry, &school)?;
+            let query = Query {
+                term: term.clone(),
+                keyword: None,
+                subject: None,
+            };
+            let summary = registrar
+                .search(&query)
+                .await?
+                .into_iter()
+                .find(|c| c.key == key)
+                .with_context(|| format!("no course with key `{key}` in term `{term}`"))?;
+            let detail = registrar.details(&summary).await?;
+            let label = registrar
+                .terms()
+                .await?
+                .into_iter()
+                .find(|t| t.code == term)
+                .map(|t| t.label);
+            let file = CourseFile::from_detail(&detail, label.as_deref(), chrono::Utc::now());
+            let path = Store::new(root).save(file)?;
+            writeln!(out, "{}", path.display())?;
         }
     }
     Ok(())
@@ -135,5 +179,25 @@ mod tests {
         )
         .await;
         assert!(r.is_err());
+    }
+
+    #[tokio::test]
+    async fn save_writes_a_course_file() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let out = run(Command::Save {
+            school: "mock".into(),
+            term: "2026F".into(),
+            key: "econ-101-001".into(),
+            out: dir.path().to_path_buf(),
+        })
+        .await;
+        let path = std::path::PathBuf::from(out.trim());
+        assert!(
+            path.starts_with(dir.path().join("mock/2026F")),
+            "got: {out}"
+        );
+        let json: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&path).expect("file")).expect("json");
+        assert_eq!(json["data"]["school"], "mock");
     }
 }

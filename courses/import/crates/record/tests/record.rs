@@ -1,0 +1,152 @@
+use std::path::PathBuf;
+
+use chrono::{Duration, TimeZone, Utc};
+use rookery_courses_record::{Assignment, CourseFile, Store, Week};
+use rookery_courses_registrar::{CourseDetail, MockRegistrar, Query, Registrar};
+
+async fn sample_details() -> Vec<CourseDetail> {
+    let mock = MockRegistrar::sample();
+    let query = Query {
+        term: "2026F".into(),
+        keyword: None,
+        subject: None,
+    };
+    let mut out = Vec::new();
+    for s in mock.search(&query).await.expect("search") {
+        out.push(mock.details(&s).await.expect("details"));
+    }
+    out
+}
+
+fn now() -> chrono::DateTime<Utc> {
+    Utc.with_ymd_and_hms(2026, 9, 1, 12, 0, 0).unwrap()
+}
+
+fn schema_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..")
+}
+
+fn read_json(rel: &str) -> serde_json::Value {
+    let text = std::fs::read_to_string(schema_root().join(rel)).expect("schema file");
+    serde_json::from_str(&text).expect("schema json")
+}
+
+#[tokio::test]
+async fn built_files_validate_against_the_course_schema() {
+    let core = read_json("core/0.2.1/schema/idea.schema.json");
+    let core_id = core["$id"].as_str().expect("core $id").to_owned();
+    let course = read_json("courses/0.1.0/schema/course.schema.json");
+    let validator = jsonschema::options()
+        .with_resource(
+            core_id,
+            jsonschema::Resource::from_contents(core).expect("core resource"),
+        )
+        .build(&course)
+        .expect("schema compiles");
+    for d in sample_details().await {
+        let file = CourseFile::from_detail(&d, Some("Fall 2026"), now());
+        let mut file = file;
+        file.data.weeks.push(Week {
+            number: 1,
+            date: None,
+            topic: Some("Intro".into()),
+            notes: None,
+            readings: vec![],
+        });
+        let value = serde_json::to_value(&file).expect("to json");
+        let errors: Vec<String> = validator
+            .iter_errors(&value)
+            .map(|e| e.to_string())
+            .collect();
+        assert!(errors.is_empty(), "{}: {errors:?}", file.name);
+    }
+}
+
+#[tokio::test]
+async fn from_detail_maps_the_registrar_fields() {
+    let d = &sample_details().await[0];
+    let f = CourseFile::from_detail(d, Some("Fall 2026"), now());
+    assert_eq!(f.name, "mock-2026f-econ-101-001");
+    assert_eq!(f.title, "ECON 101 Principles of Economics");
+    assert_eq!(
+        f.tags.keys().cloned().collect::<Vec<_>>(),
+        ["course", "school-mock", "term-2026f"]
+    );
+    assert_eq!(f.created.as_deref(), Some("2026-09-01T12:00:00Z"));
+    assert_eq!(f.data.meetings[0].start, "09:00");
+}
+
+#[tokio::test]
+async fn save_writes_under_school_and_term() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let d = &sample_details().await[0];
+    let path = store.save(CourseFile::from_detail(d, None, now())).unwrap();
+    assert_eq!(
+        path,
+        dir.path().join("mock/2026F/mock-2026f-econ-101-001.json")
+    );
+    assert!(store.load(&path).is_ok());
+}
+
+#[tokio::test]
+async fn resave_keeps_owner_fields_and_created() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let d = &sample_details().await[0];
+    let path = store.save(CourseFile::from_detail(d, None, now())).unwrap();
+
+    let mut edited = store.load(&path).unwrap();
+    edited.data.weeks.push(Week {
+        number: 2,
+        date: None,
+        topic: Some("Supply".into()),
+        notes: None,
+        readings: vec![],
+    });
+    edited.data.assignments.push(Assignment {
+        title: "Essay".into(),
+        due: None,
+        week: Some(2),
+        weight: Some(0.2),
+        description: None,
+    });
+    edited.data.withdrawn_at = Some(now());
+    std::fs::write(&path, serde_json::to_string(&edited).unwrap()).unwrap();
+
+    let mut changed = d.clone();
+    changed.summary.title = "Economics, Revised".into();
+    let later = now() + Duration::days(7);
+    store
+        .save(CourseFile::from_detail(&changed, None, later))
+        .unwrap();
+
+    let got = store.load(&path).unwrap();
+    assert_eq!(got.created.as_deref(), Some("2026-09-01T12:00:00Z"));
+    assert_eq!(got.data.name, "Economics, Revised");
+    assert_eq!(got.title, "ECON 101 Economics, Revised");
+    assert_eq!(got.data.weeks, edited.data.weeks);
+    assert_eq!(got.data.assignments, edited.data.assignments);
+    assert_eq!(got.data.withdrawn_at, None);
+    assert!(got.data.updated_at.is_some_and(|t| t > now()));
+}
+
+#[tokio::test]
+async fn unchanged_refresh_leaves_updated_at() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let d = &sample_details().await[0];
+    let path = store.save(CourseFile::from_detail(d, None, now())).unwrap();
+    let first = store.load(&path).unwrap();
+    let later = now() + Duration::days(1);
+    store.save(CourseFile::from_detail(d, None, later)).unwrap();
+    let second = store.load(&path).unwrap();
+    assert_eq!(first.data.updated_at, second.data.updated_at);
+    assert_eq!(first.created, second.created);
+    assert_eq!(second.data.fetched_at, Some(later));
+    assert!(
+        !dir.path()
+            .join("mock/2026F/mock-2026f-econ-101-001.json.tmp")
+            .exists()
+    );
+}

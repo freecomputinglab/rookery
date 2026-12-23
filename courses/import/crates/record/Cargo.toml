@@ -1,0 +1,21 @@
+[package]
+name = "rookery-courses-record"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[lib]
+name = "rookery_courses_record"
+path = "src/lib.rs"
+
+[dependencies]
+rookery-courses-registrar = { path = "../registrar" }
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+jsonschema.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
