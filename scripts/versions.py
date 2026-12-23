@@ -224,6 +224,30 @@ def cut(pkg, old, new, repins, pkgs):
     mf.write_text(re.sub(r'^version = "[^"]*"', f'version = "{new}"', mf.read_text(), count=1, flags=re.M))
 
 
+def doc_files(d):
+    """Text files outside src/ and .marrow.typ: readmes, examples, demos."""
+    for f in text_files(d):
+        rel = f.relative_to(d)
+        if rel.parts[0] != "src" and str(rel) != ".marrow.typ":
+            yield f
+
+
+def doc_repins(d, final, write):
+    """Moves every `@rookery/x:v` in d's doc files to final[x]. Returns the
+    files that changed (or would)."""
+    def swap(m):
+        return f"@rookery/{m.group(1)}:{final.get(m.group(1), m.group(2))}"
+    hit = []
+    for f in doc_files(d):
+        s = f.read_text()
+        t = SPEC.sub(swap, s)
+        if t != s:
+            hit.append(f)
+            if write:
+                f.write_text(t)
+    return hit
+
+
 def bump(args):
     dry = "--dry-run" in args
     args = [a for a in args if a != "--dry-run"]
@@ -238,10 +262,19 @@ def bump(args):
         print(f"  {p}: {o} -> {n}   repin {pins}")
     for n in notes:
         print(f"  notice: {n}")
+    # Newest version of each package once the whole cascade exists.
+    final = {p: newest(pkgs, p) for p in pkgs}
+    final.update({p: n for p, _, n, _ in steps})
     if dry:
+        for p, o, n, _ in steps:
+            for f in doc_repins(ROOT / p / o, final, False):
+                print(f"  docs: {p}/{n}/{f.relative_to(ROOT / p / o)}: repin to newest")
         return 0
     for p, o, n, rp in steps:
         cut(p, o, n, rp, pkgs)
+    for p, _, n, _ in steps:
+        for f in doc_repins(ROOT / p / n, final, True):
+            print(f"  docs: {f.relative_to(ROOT)}: repinned to newest")
     print("cut done; run `just check-versions`")
     return 0
 
