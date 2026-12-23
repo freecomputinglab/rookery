@@ -87,12 +87,12 @@ pub enum Command {
         /// At most this many details requests.
         #[arg(long)]
         limit: Option<usize>,
-        /// Pause between details requests, in milliseconds.
-        #[arg(long, default_value_t = 250)]
-        delay_ms: u64,
-        /// Skip sections whose details are younger than this many days.
-        #[arg(long, default_value_t = 7)]
-        max_age_days: i64,
+        /// Pause between details requests, in milliseconds. Defaults to the library's delay.
+        #[arg(long)]
+        delay_ms: Option<u64>,
+        /// Skip sections whose details are younger than this many days. Defaults to the library's max age.
+        #[arg(long)]
+        max_age_days: Option<i64>,
         /// Refetch details even when fresh.
         #[arg(long)]
         refresh: bool,
@@ -274,6 +274,7 @@ pub async fn run_command(
         } => {
             let registrar = registrar_for(registry, &school)?;
             let store = Store::new(root);
+            let defaults = ScrapeOptions::default();
             let opts = ScrapeOptions {
                 term,
                 subjects: subject,
@@ -281,11 +282,11 @@ pub async fn run_command(
                     DepthArg::Listing => Depth::Listing,
                     DepthArg::Details => Depth::Details,
                 },
-                delay: std::time::Duration::from_millis(delay_ms),
-                max_age: chrono::Duration::days(max_age_days),
+                delay: delay_ms.map_or(defaults.delay, std::time::Duration::from_millis),
+                max_age: max_age_days.map_or(defaults.max_age, chrono::Duration::days),
                 refresh,
                 limit,
-                ..ScrapeOptions::default()
+                ..defaults
             };
             let (summary, err) =
                 scrape(registrar.as_ref(), &store, &opts, &mut |l| eprintln!("{l}")).await;
@@ -424,8 +425,8 @@ mod tests {
             depth: DepthArg::Details,
             subject: Vec::new(),
             limit: None,
-            delay_ms: 250,
-            max_age_days: 7,
+            delay_ms: None,
+            max_age_days: None,
             refresh: false,
         };
         let first = run(cmd()).await;
@@ -447,8 +448,8 @@ mod tests {
             depth: DepthArg::Details,
             subject: Vec::new(),
             limit: Some(1),
-            delay_ms: 0,
-            max_age_days: 7,
+            delay_ms: Some(0),
+            max_age_days: None,
             refresh: false,
         })
         .await;
@@ -500,8 +501,8 @@ mod tests {
                 depth: DepthArg::Listing,
                 subject: Vec::new(),
                 limit: None,
-                delay_ms: 250,
-                max_age_days: 7,
+                delay_ms: None,
+                max_age_days: None,
                 refresh: false,
             },
             &registry,
@@ -511,5 +512,28 @@ mod tests {
         .expect_err("refused");
         assert!(err.to_string().contains("robots-overrides.json"), "{err}");
         assert!(out.is_empty());
+    }
+
+    #[tokio::test]
+    async fn scrape_subject_lists_only_that_subjects_sections() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let expected = rookery_courses_registrar::MockRegistrar::sample()
+            .courses
+            .iter()
+            .filter(|c| c.summary.code.starts_with("HIST"))
+            .count();
+        let out = run(Command::Scrape {
+            school: "mock".into(),
+            term: "2026F".into(),
+            out: dir.path().to_path_buf(),
+            depth: DepthArg::Listing,
+            subject: vec!["HIST".into()],
+            limit: None,
+            delay_ms: None,
+            max_age_days: None,
+            refresh: false,
+        })
+        .await;
+        assert!(out.starts_with(&format!("listed {expected},")), "{out}");
     }
 }
