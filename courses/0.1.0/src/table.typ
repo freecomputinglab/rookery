@@ -2,6 +2,7 @@
 
 #import "@rookery/core:0.2.1": ideas
 #import "sections.typ": course-sections
+#import "el.typ": _el
 
 #let _DAYS = (
   mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun",
@@ -22,14 +23,14 @@
 #let _row(row) = {
   let d = row.data
   let withdrawn = d.at("withdrawnAt", default: none) != none
-  html.elem("tr", attrs: (class: "rookery-courses-row" + if withdrawn { " rookery-courses-withdrawn" } else { "" }), {
-    html.elem("td", {
+  _el("tr", attrs: (class: "rookery-courses-row" + if withdrawn { " rookery-courses-withdrawn" } else { "" }), {
+    _el("td", {
       if row.href == none { row.title } else { link(row.href, row.title) }
       if withdrawn { [ (withdrawn)] }
     })
-    html.elem("td", d.at("section", default: ""))
-    html.elem("td", d.at("instructors", default: ()).join(", ", default: ""))
-    html.elem("td", _meeting-summary(d.at("meetings", default: ())))
+    _el("td", d.at("section", default: ""))
+    _el("td", d.at("instructors", default: ()).join(", ", default: ""))
+    _el("td", _meeting-summary(d.at("meetings", default: ())))
   })
 }
 
@@ -42,16 +43,16 @@
   let last-school = none
   for s in sections {
     if s.school != last-school {
-      html.elem("h2", s.school)
+      _el("h2", s.school)
       last-school = s.school
     }
-    html.elem("h3", if s.term == none { "Uncategorized" } else { s.term-label })
+    _el("h3", if s.term == none { "Uncategorized" } else { s.term-label })
     let mine = rows.filter(r => {
       let d = r.data
       d.at("school", default: none) == s.school and d.at("termCode", default: none) == s.term
     })
-    html.elem("table", attrs: (class: "rookery-courses-table"), {
-      html.elem("tr", for h in ("Course", "Section", "Instructors", "Meets") { html.elem("th", h) })
+    _el("table", attrs: (class: "rookery-courses-table"), {
+      _el("tr", for h in ("Course", "Section", "Instructors", "Meets") { _el("th", h) })
       for r in mine { _row(r) }
     })
   }

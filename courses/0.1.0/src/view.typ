@@ -1,28 +1,30 @@
 // How a course record is drawn. `course-block` takes the `data` dictionary of a
 // course record and omits every block whose data is empty.
 
+#import "el.typ": _el
+
 #let _WEEKDAYS = (
   mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun",
 )
 
 #let _has(v) = v != none and v != "" and v != () and v != (:)
 
-#let _div(cls, body) = html.elem("div", attrs: (class: "rookery-course-" + cls), body)
+#let _div(cls, body) = _el("div", attrs: (class: "rookery-course-" + cls), body)
 
-#let _meetings(ms) = html.elem("table", attrs: (class: "rookery-course-meetings"), {
-  html.elem("tr", {
-    for h in ("Day", "Time", "Location") { html.elem("th", h) }
+#let _meetings(ms) = _el("table", attrs: (class: "rookery-course-meetings"), {
+  _el("tr", {
+    for h in ("Day", "Time", "Location") { _el("th", h) }
   })
   for m in ms {
-    html.elem("tr", {
-      html.elem("td", _WEEKDAYS.at(m.weekday, default: m.weekday))
-      html.elem("td", m.start + "–" + m.end)
-      html.elem("td", { let l = m.at("location", default: none); if l == none { "" } else { l } })
+    _el("tr", {
+      _el("td", _WEEKDAYS.at(m.weekday, default: m.weekday))
+      _el("td", m.start + "–" + m.end)
+      _el("td", { let l = m.at("location", default: none); if l == none { "" } else { l } })
     })
   }
 })
 
-#let _reading(r) = html.elem("li", attrs: (class: "rookery-course-reading"), {
+#let _reading(r) = _el("li", attrs: (class: "rookery-course-reading"), {
   let label = r.at("text", default: none)
   if label == none { label = r.at("id", default: none) }
   label
@@ -31,19 +33,19 @@
   if r.at("required", default: none) == true { [ (required)] }
 })
 
-#let _week(w) = html.elem("li", attrs: (class: "rookery-course-week"), {
-  html.elem("strong", "Week " + str(w.number))
+#let _week(w) = _el("li", attrs: (class: "rookery-course-week"), {
+  _el("strong", "Week " + str(w.number))
   let date = w.at("date", default: none)
   if date != none { [ #date] }
   let topic = w.at("topic", default: none)
   if topic != none { [ — #topic] }
   let notes = w.at("notes", default: none)
-  if notes != none { html.elem("p", attrs: (class: "rookery-course-week-notes"), notes) }
+  if notes != none { _el("p", attrs: (class: "rookery-course-week-notes"), notes) }
   let rs = w.at("readings", default: ())
-  if _has(rs) { html.elem("ul", rs.map(_reading).join(default: [])) }
+  if _has(rs) { _el("ul", rs.map(_reading).join(default: [])) }
 })
 
-#let _assignment(a) = html.elem("li", attrs: (class: "rookery-course-assignment"), {
+#let _assignment(a) = _el("li", attrs: (class: "rookery-course-assignment"), {
   a.title
   let due = a.at("due", default: none)
   if due != none { [, due #due] }
@@ -56,34 +58,34 @@
   _div("block", {
     let head = (get("courseCode"), get("section"), get("termLabel")).filter(_has)
     if head.len() > 0 {
-      html.elem("p", attrs: (class: "rookery-course-header"), head.join(" · ", default: ""))
+      _el("p", attrs: (class: "rookery-course-header"), head.join(" · ", default: ""))
     }
     if get("withdrawnAt") != none {
-      html.elem("p", attrs: (class: "rookery-course-withdrawn"), "withdrawn")
+      _el("p", attrs: (class: "rookery-course-withdrawn"), "withdrawn")
     }
     if _has(get("instructors")) {
-      html.elem("p", attrs: (class: "rookery-course-instructors"), get("instructors").join(", ", default: ""))
+      _el("p", attrs: (class: "rookery-course-instructors"), get("instructors").join(", ", default: ""))
     }
     if _has(get("meetings")) { _meetings(get("meetings")) }
     if _has(get("description")) {
-      html.elem("p", attrs: (class: "rookery-course-description"), get("description"))
+      _el("p", attrs: (class: "rookery-course-description"), get("description"))
     }
     if _has(get("url")) {
-      html.elem("p", attrs: (class: "rookery-course-url"), link(get("url")))
+      _el("p", attrs: (class: "rookery-course-url"), link(get("url")))
     }
     if _has(get("registrarExtra")) {
-      html.elem("dl", attrs: (class: "rookery-course-extra"), {
+      _el("dl", attrs: (class: "rookery-course-extra"), {
         for (k, v) in get("registrarExtra") {
-          html.elem("dt", k)
-          html.elem("dd", v)
+          _el("dt", k)
+          _el("dd", v)
         }
       })
     }
     if _has(get("weeks")) {
-      html.elem("ol", attrs: (class: "rookery-course-weeks"), get("weeks").map(_week).join(default: []))
+      _el("ol", attrs: (class: "rookery-course-weeks"), get("weeks").map(_week).join(default: []))
     }
     if _has(get("assignments")) {
-      html.elem("ul", attrs: (class: "rookery-course-assignments"), get("assignments").map(_assignment).join(default: []))
+      _el("ul", attrs: (class: "rookery-course-assignments"), get("assignments").map(_assignment).join(default: []))
     }
   })
 }

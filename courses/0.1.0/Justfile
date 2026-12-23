@@ -4,7 +4,8 @@ default:
 # `test/units.typ` asserts every value the package derives, `test/sections.typ`
 # the school and term sections; `test/view.typ` plus
 # `test/check.sh` assert the markup of a rendered course; `test/panics.sh`
-# proves the compiles that must fail.
+# proves the compiles that must fail. The paged compile of `test/view.typ` (no
+# `--features html`) proves the views fall back to plain content.
 #
 # `--root .` so a fixture's `#import "/src/lib.typ"` resolves against THIS
 # package, and `json("/test/fixtures/...")` against its test directory.
@@ -16,6 +17,8 @@ test:
     typst compile --features html --root . --format html test/sections.typ test/build/sections.html
     @echo "sections OK"
     typst compile --features html --root . --format html test/view.typ test/build/view.html
+    typst compile --root . test/view.typ test/build/view.pdf
+    @echo "view paged OK"
     ./test/check.sh
     ./test/panics.sh
 
