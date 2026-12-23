@@ -227,6 +227,26 @@ if grep -q '<li>idea:root-note' "$H/index.html"; then
   note "an undated note emitted a beacon; the created gate is not holding"
 fi
 
+# The default beacon's `updated` is the note's `created`.
+grep -q '<li>updated:idea:plain-note=2026-05-02</li>' "$H/index.html" ||
+  note "plain-note's beacon does not carry updated = created under syndicate: true"
+
+#    `syndicate: (updated: fn)`: the same demo compiled again with the function
+#    returning 2030-01-02 (see `syndicate-cfg` in content/lib.typ). No note uses
+#    that date as `created`, so seeing it in `updated` while `created`-derived
+#    fields stay put proves the function's value reaches the compiled beacon.
+V=build/updated
+rheo compile . --quiet --build-dir "$V" --input syndicate-updated=2030-01-02 ||
+  note "the syndicate: (updated: fn) variant did not compile"
+VH="$V/html"
+grep -q '<li>updated:idea:plain-note=2030-01-02</li>' "$VH/index.html" ||
+  note "syndicate: (updated: fn) did not put 2030-01-02 into plain-note's beacon"
+grep -q '<li>idea:plain-note | Plain note | ideas/plain-note.html | note</li>' "$VH/index.html" ||
+  note "syndicate: (updated: fn) changed plain-note's id, title, page or categories"
+vbeacons=$({ grep -o '<li>idea:[^<]*</li>' "$VH/index.html" || true; } | wc -l)
+[ "$vbeacons" -eq 7 ] ||
+  note "the updated-fn variant renders $vbeacons beacons, expected exactly 7"
+
 
 # 8. The per-tag theme reaches MINTED pages. `theme: (tags-color: ..)` is
 #    delivered as generated `.idea-tag-<tag>` rules, and `rookery()` emits them

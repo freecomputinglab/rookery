@@ -55,11 +55,23 @@
   link(label(handle), body)
 } else { body }
 
+// `syndicate: true` by default. `--input syndicate-updated=<YYYY-MM-DD>` swaps
+// in the dictionary form, whose `updated` function returns that fixed date for
+// every note, so `check.sh` can compile the demo a second time and read the
+// function's date back out of the beacons.
+#let syndicate-cfg = {
+  let fixed = sys.inputs.at("syndicate-updated", default: none)
+  if fixed == none { true } else {
+    let (y, m, d) = fixed.split("-").map(int)
+    (updated: _ => datetime(year: y, month: m, day: d))
+  }
+}
+
 #let demo(doc) = {
   show: rookery.with(
     idea-page-template: idea-page,
     index-page: true,
-    syndicate: true,
+    syndicate: syndicate-cfg,
     // Themes the `note` tag a demo note already carries, so check.sh can assert
     // that the generated `.idea-tag-<tag>` rules reach the pages `.marrow.typ`
     // mints — `rookery()`'s own emission runs per vertebra and never reaches

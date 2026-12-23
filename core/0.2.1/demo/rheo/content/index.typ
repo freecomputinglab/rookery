@@ -94,6 +94,14 @@ the only thing that produces a page backlink:
       .map(v => html.elem("li", [#v.id | #v.title | #v.page | #v.categories.join(",")]))
       .join(),
   )
+  // `updated` as its own list, so the `idea:` rows above keep one shape.
+  html.elem(
+    "ul",
+    attrs: (class: "demo-beacon-updated"),
+    items
+      .map(v => html.elem("li", [updated:#v.id=#if v.updated == none { "none" } else { v.updated.display("[year]-[month]-[day]") }]))
+      .join(),
+  )
 }
 
 // ---- EXCLUDED AND INVISIBLE TAGS, which only a rheo build can check -------
