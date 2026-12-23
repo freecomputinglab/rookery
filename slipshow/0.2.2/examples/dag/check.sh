@@ -3,7 +3,7 @@
 # sequence each page emits, the one row holding the four todos `kickoff`
 # releases, in priority-then-name order, and a `max-width` on every slip
 # sharing a row with another — rather than merely that the build succeeded.
-# Modelled on `search/0.2.0/demo/rheo/check.sh` and `../ordering/check.sh`:
+# Modelled on `search/0.2.2/demo/rheo/check.sh` and `../ordering/check.sh`:
 # greps for what a grep can express, a python3 heredoc for the rest.
 #
 # Run through `just examples`, which builds this package and compiles every
@@ -174,7 +174,7 @@ if len(wide) != 1:
 else:
     check("wide.html row 0 section count", len(wide[0][1]), 8)
 
-# 7. The status rail: `todo-slip-keys`'s `class:` function (`todos/0.2.0/
+# 7. The status rail: `todo-slip-keys`'s `class:` function (`todos/0.2.2/
 #    src/deck.typ`) mints `todo-slip-ready`/`-blocked`/`-closed` straight
 #    onto each slide's own `<section>` — the classes `todos.css`'s
 #    `.todo-slip-ready`/`-blocked`/`-closed` rules key on.
@@ -197,7 +197,7 @@ for name in ("kickoff", "renew-lease", "sync-calendar"):
 for name in ("audit-logs", "collect-data", "review-budget", "draft-notes"):
     has_class("index", idx_classes, "slip-idea:" + name, "todo-slip-blocked")
 
-# 8. A DANGLING DEP DOES NOT BLOCK (`is-blocked`, `todos/0.2.0/src/
+# 8. A DANGLING DEP DOES NOT BLOCK (`is-blocked`, `todos/0.2.2/src/
 #    graph.typ`): `note-onboarding`'s one dep names `legacy-import`, which is
 #    not itself a todo, so it resolves to nothing rather than a blocker —
 #    the one assertion here that pins that rule from the deck side. It is the
@@ -222,7 +222,7 @@ for name in ("audit-logs", "collect-data", "review-budget", "draft-notes"):
 # 10. THE CONNECTOR EDGES. `todo-slip-keys`'s `edges:` function (`todos/
 #     0.1.0/src/deck.typ`) hands `#slipshow` the todos BLOCKING each one, and
 #     `#slipshow` resolves them to the element ids of the slides showing them
-#     (`data-slip-edges`, `slipshow/0.2.0/src/slipshow.typ`'s header).
+#     (`data-slip-edges`, `slipshow/0.2.2/src/slipshow.typ`'s header).
 #
 #     NOTHING HERE ASSERTS ON THE `<svg>` OR ITS PATHS, deliberately: the
 #     connector layer is built by `src/edges.js` at runtime and this file
