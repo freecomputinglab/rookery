@@ -216,7 +216,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn registry_gets_by_id_and_keeps_order() {
+    async fn registry_gets_by_id_and_lists_schools_sorted() {
         let mock = MockRegistrar::sample();
         let mut other = MockRegistrar::sample();
         other.school = School {
@@ -233,7 +233,7 @@ mod tests {
         assert!(reg.get(&SchoolId::from("missing")).is_none());
 
         let ids: Vec<_> = reg.schools().into_iter().map(|s| s.id.0).collect();
-        assert_eq!(ids, ["other", "mock"]);
+        assert_eq!(ids, ["mock", "other"]);
         assert_eq!(reg.all().len(), 2);
     }
 

@@ -45,11 +45,7 @@ impl std::fmt::Debug for Registry {
         f.debug_struct("Registry")
             .field(
                 "schools",
-                &self
-                    .registrars
-                    .iter()
-                    .map(|r| r.school().id)
-                    .collect::<Vec<_>>(),
+                &self.schools().into_iter().map(|s| s.id).collect::<Vec<_>>(),
             )
             .finish()
     }
@@ -71,9 +67,11 @@ impl Registry {
             .cloned()
     }
 
-    /// Schools in registration order.
+    /// Schools sorted by id, so listings do not depend on registration order.
     pub fn schools(&self) -> Vec<School> {
-        self.registrars.iter().map(|r| r.school()).collect()
+        let mut schools: Vec<School> = self.registrars.iter().map(|r| r.school()).collect();
+        schools.sort_by(|a, b| a.id.cmp(&b.id));
+        schools
     }
 
     pub fn all(&self) -> Vec<Arc<dyn Registrar>> {
@@ -92,5 +90,18 @@ mod tests {
         registry.register(Arc::new(MockRegistrar::sample()));
         let shown = format!("{:?}", registry);
         assert!(shown.contains("mock"), "got: {shown}");
+    }
+
+    #[test]
+    fn schools_are_sorted_by_id_whatever_the_registration_order() {
+        let mut registry = Registry::new();
+        let mut zeta = MockRegistrar::sample();
+        zeta.school.id = SchoolId::from("zeta");
+        let mut alpha = MockRegistrar::sample();
+        alpha.school.id = SchoolId::from("alpha");
+        registry.register(Arc::new(zeta));
+        registry.register(Arc::new(alpha));
+        let ids: Vec<String> = registry.schools().into_iter().map(|s| s.id.0).collect();
+        assert_eq!(ids, ["alpha", "zeta"]);
     }
 }

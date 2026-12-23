@@ -16,3 +16,14 @@ pub const USER_AGENT: &str = concat!(
     env!("CARGO_PKG_VERSION"),
     " (course importer)"
 );
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn user_agent_names_the_importer_without_contact_details() {
+        assert!(USER_AGENT.starts_with("rookery-courses-import/"));
+        assert!(!USER_AGENT.contains('@'), "got: {USER_AGENT}");
+    }
+}
