@@ -7,7 +7,7 @@
 // as the hidden anchor — but ANY added per-note element there, even a
 // content-free dummy `#metadata(..)`, MEASURED broke Typst's 5-pass
 // introspection convergence: first on `demo/notes` (note-style citations),
-// then confirmed on the real waterline build (1767 pages). So emission
+// then confirmed on a large real site (1767 pages). So emission
 // moved to `.marrow.typ`, bundle root, off the FINAL registry — which is
 // itself only spliced in by an actual rheo compile, so a plain `typst
 // compile` fixture can no longer observe it by writing `#idea[..]` and
