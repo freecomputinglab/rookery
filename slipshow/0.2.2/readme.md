@@ -642,7 +642,7 @@ boolean grammar over tags, with no dependency on `@rookery/search` at all —
 the grammar lives there, this package only needs the function shape:
 
 ```typst
-#import "@rookery/search:0.2.1": parse-tag-query, eval-tag-query
+#import "@rookery/search:0.2.2": parse-tag-query, eval-tag-query
 #slipshow(tags: t => eval-tag-query(parse-tag-query("a&b").rpn, t.keys()))
 ```
 

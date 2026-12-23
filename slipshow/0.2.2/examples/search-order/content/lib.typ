@@ -10,7 +10,7 @@
 // Typst import spec has to be a literal, and the root `just check-versions`
 // checks each one against its manifest.
 #import "@rookery/core:0.2.1": rookery
-#import "@rookery/search:0.2.1": search-ideas, parse-tag-query, eval-tag-query
+#import "@rookery/search:0.2.2": search-ideas, parse-tag-query, eval-tag-query
 #import "@rookery/slipshow:0.2.2": slip, slipshow
 
 #let template(doc) = {

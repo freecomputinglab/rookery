@@ -1,6 +1,6 @@
 // Todos with a dependency chain and a priority, and the `todo-slipshow` deck
 // that walks them.
-#import "@rookery/slipshow:0.2.1": slipshow
+#import "@rookery/slipshow:0.2.2": slipshow
 #set document(title: "Work")
 
 = Work

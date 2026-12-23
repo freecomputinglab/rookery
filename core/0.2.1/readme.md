@@ -33,3 +33,32 @@ leave the note out). `@rookery/timeline` derives it from the lifecycle log:
 ```
 
 `updated` is the only key the dictionary accepts.
+
+## Atom feeds
+
+With `syndicate:` on, `@rheo/feeds` turns the beacons into Atom files, one per
+`feed(..)`:
+
+```typ
+#import "@rheo/feeds:0.1.1": feed, configure, items
+
+#configure(feeds: (
+  feed(
+    path: "feed.xml",
+    title: "All ideas",
+    base-url: "https://example.com",
+    sources: (items(),),
+  ),
+  feed(
+    path: "tags/meeting.xml",
+    title: "Meetings",
+    base-url: "https://example.com",
+    sources: (items(filter: it => "meeting" in it.at("categories", default: ())),),
+  ),
+))
+```
+
+Each beacon's `categories` are the note's tag names, so `items(filter: ..)` on
+`categories` makes a feed per tag. A kind package (a future `@rookery/courses`,
+say) advertises its sections the same way. A note with no `updated` is left out
+of every feed.

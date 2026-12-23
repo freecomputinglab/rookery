@@ -34,6 +34,7 @@
 #let template(doc) = {
   show: rookery.with(
     bibliography: arguments(bytes(read("../references.bib")), style: "chicago-author-date"),
+    syndicate: (updated: updated-of),
   )
   context if target() == "html" { site-header() }
   doc
