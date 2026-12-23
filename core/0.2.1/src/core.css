@@ -1338,7 +1338,7 @@ h6[data-rookery="idea"] {
    can only clip what it is given room to clip, and the tab hands it
    unlimited room.
 
-   MEASURED on waterline's ohrg.org index at a 485px viewport, where an id is
+   MEASURED on a large index at a 485px viewport, where an id is
    a whole post slug: `summary[data-rookery="window-summary"]` came out 630px
    against a 459px content box, the page scrolled 159px sideways, and the
    centred search dialog was dragged off with it. A STANDALONE page was

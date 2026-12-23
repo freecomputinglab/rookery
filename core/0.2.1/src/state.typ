@@ -725,7 +725,7 @@
   // block, so Typst JOINED those removed bodies right back into whatever
   // this function's caller shows — silently re-emitting a note's own prose
   // a second time whichever page calls this. That is what actually broke
-  // convergence on the real waterline build, not placement or convergence
+  // convergence on a large real site, not placement or convergence
   // fragility as such: `let _ = ..` discards the return instead.
   let _ = lig-rec.remove("raw")
   let _ = lig-rec.remove("body")
@@ -894,7 +894,7 @@
 // `titleless-bodies` aggregate, not each note's `idea-body:<id>`. Every key
 // `get` reads is a constraint comemo replays on each memo hit of every call
 // that reached this one (`_reg-final()`, `_ref-text-live`, an `ideas()`
-// row), so one token per titleless note (327 on waterline) would be
+// row), so one token per titleless note (327 on a large site) would be
 // re-read thousands of times per narrowed compile — about a third of it.
 // Invalidation is the same either way: any titleless body changing re-runs
 // this whole function.

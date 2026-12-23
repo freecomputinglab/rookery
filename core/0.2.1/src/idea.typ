@@ -528,7 +528,7 @@
       // (state.typ) reads every `<rookery-rec>` back in one pass. A
       // ligament, or any further per-note element added here, breaks
       // Typst's 5-pass introspection convergence: on `demo/notes`
-      // (note-style citations) and on the real waterline build (1767
+      // (note-style citations) and on a large real site (1767
       // pages) — "document did not converge within five attempts" /
       // "failed to resolve cross-link" on `template.typ`'s `show FNK: ...`.
       // Every note's card sits inside a `figure(kind: IK, ..)` that
