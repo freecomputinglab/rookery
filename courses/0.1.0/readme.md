@@ -30,7 +30,7 @@ and per-term feeds can filter on them.
 
 ## `course-updated(row)`
 
-The record's `updatedAt`, else the note's `created`:
+The record's `updatedAt`, else the note's `created`. Dates are kept to the day:
 
 ```typ
 #show: rookery.with(syndicate: (updated: course-updated))

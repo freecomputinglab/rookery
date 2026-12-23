@@ -35,7 +35,7 @@
 #let CREATED = datetime(year: 2026, month: 1, day: 2)
 #assert.eq(
   course-updated((created: CREATED, tags-dict: (:), data: sample.data)),
-  datetime(year: 2026, month: 12, day: 21, hour: 9, minute: 30, second: 0),
+  datetime(year: 2026, month: 12, day: 21),
   message: "updatedAt not used",
 )
 #assert.eq(course-updated((created: CREATED, tags-dict: (:), data: (school: "nyu", name: "x"))), CREATED)

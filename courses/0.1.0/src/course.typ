@@ -3,7 +3,7 @@
 // record; the registrar-owned record is loaded from JSON and the owner's prose
 // is the body, so a refresh of the JSON never touches the writing.
 
-#import "@rookery/core:0.2.1": idea-from-json, _date-from-json
+#import "@rookery/core:0.2.1": idea-from-json, _date-from-json, _day
 #import "view.typ": course-block
 
 // Mints a course note from `json(..)`-loaded `record`. The owner's prose, given
@@ -37,9 +37,9 @@
 }
 
 // The `updated` function for `syndicate: (updated: course-updated)`: the
-// record's own `updatedAt`, else the note's `created`.
+// record's own `updatedAt`, else the note's `created`, kept to the day.
 #let course-updated(row) = {
   let data = row.at("data", default: none)
   let at = if type(data) == dictionary { data.at("updatedAt", default: none) } else { none }
-  if at != none { _date-from-json(at) } else { row.created }
+  if at != none { _day(_date-from-json(at)) } else { row.created }
 }

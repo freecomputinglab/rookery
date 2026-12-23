@@ -74,6 +74,10 @@
   )
 }
 
+// A date truncated to its day, the precision `created` has everywhere else.
+// Mixed precisions do not compare, so a feed sorting notes by date needs one.
+#let _day(d) = if d == none { none } else { datetime(year: d.year(), month: d.month(), day: d.day()) }
+
 #let _idea-json-keys = ("$schema", "name", "title", "tags", "created", "from", "descends", "href", "body", "data")
 
 // Mints a note from a dictionary shaped like `schema/idea.schema.json`. `mint`
@@ -98,7 +102,7 @@
     d.name,
     title: d.at("title", default: none),
     tags: d.at("tags", default: (:)),
-    created: _date-from-json(d.at("created", default: none)),
+    created: _day(_date-from-json(d.at("created", default: none))),
     from: d.at("from", default: ()),
     descends: d.at("descends", default: ()),
     data: d.at("data", default: none),
