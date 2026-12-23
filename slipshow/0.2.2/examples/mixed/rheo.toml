@@ -1,7 +1,7 @@
 # A mixed `#idea`/`#slip` deck — see `examples/_template/rheo.toml` for the
 # comments on `version`, `[spine]`, and the `[packages.rookery]` override
 # below; this file only sets the values, not the reasons.
-version = "0.6.2"
+version = "0.7.0"
 content_dir = "content"
 formats = ["html"]
 

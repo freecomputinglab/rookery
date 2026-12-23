@@ -7,7 +7,7 @@
 # before this content grew large enough to prove it too. `demo/pure/` keeps
 # only what neither build here can cover: `excluded.typ`'s `--input` pair and
 # `root-prefix.typ`/`theme.typ`'s non-default document config.
-version = "0.6.2"
+version = "0.7.0"
 content_dir = "content"
 formats = ["html"]
 

@@ -7,7 +7,7 @@
 # "no background of any kind, image included, is emitted for that target at
 # all") and only a PDF build proves that none of the three forms below
 # reaches paged output.
-version = "0.6.2"
+version = "0.7.0"
 content_dir = "content"
 formats = ["html", "pdf"]
 

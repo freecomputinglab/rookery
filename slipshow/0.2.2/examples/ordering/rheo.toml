@@ -1,7 +1,7 @@
 # Every `order:` form `#slipshow` accepts, compared side by side. See
 # `examples/_template/rheo.toml` for what each line below means and why the
 # `[packages.rookery]` override exists — copied verbatim, not reinterpreted.
-version = "0.6.2"
+version = "0.7.0"
 content_dir = "content"
 formats = ["html"]
 

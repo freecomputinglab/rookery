@@ -13,7 +13,7 @@
 # `formats` carries `pdf` deliberately: `#slipshow` renders transparently —
 # no camera, no deck wrapper, the ideas in their resolved order — on a paged
 # target, and only a PDF build proves that branch runs at all.
-version = "0.6.2"
+version = "0.7.0"
 content_dir = "content"
 formats = ["html", "pdf"]
 

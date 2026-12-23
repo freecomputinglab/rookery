@@ -2,7 +2,7 @@
 # `references.bib` rather than hand-authored prose — `content/index.typ`
 # sweeps the whole bibliography with `all()`, `content/entry.typ` claims one
 # entry by hand with `#citation` to show the override `all()` respects.
-version = "0.6.2"
+version = "0.7.0"
 content_dir = "content"
 formats = ["html"]
 

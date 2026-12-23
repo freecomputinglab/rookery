@@ -1,4 +1,4 @@
-version = "0.6.0"
+version = "0.7.0"
 title = "@rookery/todos demo"
 
 # `lib.typ` is shared setup applied by the vertebra, not a page of its own.

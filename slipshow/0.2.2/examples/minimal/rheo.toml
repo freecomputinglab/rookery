@@ -1,7 +1,7 @@
 # The smallest possible slipshow deck — copy `examples/_template/` for the
 # comments explaining `version`, `[spine]`, and the `[packages.rookery]`
 # override below.
-version = "0.6.2"
+version = "0.7.0"
 content_dir = "content"
 formats = ["html"]
 

@@ -8,7 +8,7 @@
 # about paged output (a `#slipshow` compiled outside HTML renders
 # transparently — see `src/slipshow.typ`) — a PDF build doubles the compile
 # for no gain in the rest.
-version = "0.6.2"
+version = "0.7.0"
 content_dir = "content"
 formats = ["html"]
 
