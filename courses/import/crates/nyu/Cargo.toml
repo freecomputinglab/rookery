@@ -1,0 +1,17 @@
+[package]
+name = "rookery-courses-nyu"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "NYU course catalog via its CourseLeaf class search"
+
+[lib]
+name = "rookery_courses_nyu"
+path = "src/lib.rs"
+
+[dependencies]
+rookery-courses-registrar = { path = "../registrar" }
+rookery-courses-fose = { path = "../fose" }
+
+[dev-dependencies]
+tokio.workspace = true

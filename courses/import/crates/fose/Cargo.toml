@@ -1,0 +1,22 @@
+[package]
+name = "rookery-courses-fose"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Client for Leepfrog CourseLeaf FOSE class-search APIs"
+
+[lib]
+name = "rookery_courses_fose"
+path = "src/lib.rs"
+
+[dependencies]
+rookery-courses-registrar = { path = "../registrar" }
+async-trait.workspace = true
+chrono.workspace = true
+reqwest.workspace = true
+scraper.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

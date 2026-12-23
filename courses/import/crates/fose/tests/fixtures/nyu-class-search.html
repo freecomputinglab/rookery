@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+	<head>
+		<meta charset="utf-8">
+		<meta name="description" content="Search Classes">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<title>Search Classes</title>
+		<link rel="stylesheet" href="/js/lfjs.css">
+		<link rel="stylesheet" href="/fonts/font-awesome/font-awesome.min.css">
+		<link rel="stylesheet" href="fose.css?%foseversion%">
+		<link rel="shortcut icon" href="/favicon.ico" />
+		<script>
+			function isIOS() {
+				return ['iPad Simulator', 'iPhone Simulator', 'iPod Simulator',	'iPad',	'iPhone', 'iPod'].includes(navigator.platform) || (navigator.userAgent.includes("Mac") && "ontouchend" in document)
+			}
+
+			if(isIOS()){
+				const viewportmeta = document.querySelector('meta[name=viewport]');
+				viewportmeta.setAttribute('content', "initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0");
+			}
+		</script>
+		<script>
+		var foseConfig = {
+			use_section_full_icons: false,
+			countWaitlistAsUnavailable: false,
+			apiURL: "api/?page=fose",
+			context: "fose",
+			canCreateCart: true,
+			become_disable_registration: false,
+			text_become_registration_not_allowed: "Registration on behalf of the student is not allowed",
+			textAPIError: "Sorry, we were unable to process your request",
+			textLoading: "Loading...",
+			textSearching: "Searching...",
+			textNotOffered: "This course is not currently being offered",
+			textTooBroad: "Search too broad, please use the search fields to narrow your results",
+			textCriteriaInvalid: "Search criteria has errors, please fix all errors to continue",
+			textValueVaries: "Varies by section",
+			textAmbiguousCartTerm: "To view your primary cart, please select a specific term first",
+			textInvalidCartName: "Cart name is invalid.  It must not be empty and cannot contain pipe characters.",
+			textCartIsReadOnly: "The specified cart is read-only and cannot be modified",
+			textSectionInCart: "This section is in your cart",
+			textConfirmClearCart: "Are you sure you want to clear the contents of this cart?",
+			textUpdateCartFailed: "Your cart could not be updated, please try again.  Error:",
+			textRegisteredSection: "You are registered for this section",
+			textCourseTaken: "You have taken this course",
+			textCourseTakenEquiv: "You have taken a course that is equivalent to this",
+			textSectionCanceled: "Canceled section",
+			textSectionFull: "This section is full",
+			textSectionFullWaitlistOpen: "This section is full, waitlist is open",
+			textNoResultsFound: "No Results Found",
+			textCartContents: "Cart Contents",
+			textSearchResults: "Search Results",
+			textError: "Error",
+			textCart: "Cart",
+			textPlan: "Plan",
+			textPlanSnapshot: "Snapshot",
+			textPlanNoTermAssigned: null,
+			textPlanCourseNotOffered: "Course Not Offered",
+			textPlanOptionCleanedup: "Squash Old Terms",
+			textCouldNotProcessRequest: "Sorry, something went wrong and we were unable to process your request.  Please try again.",
+			textResetSearch: "Reset Search",
+			textClearCart: "Clear Cart",
+			textDeleteCart: "Delete Cart",
+			textSearchCriteria: "Search Criteria",
+			textShortTerm: "Term",
+			textSectionNumber: "Section Number",
+			textMeets: "Meets",
+			textInstructor: "Instructor",
+			textAddToCart: "ADD TO CART",
+			textRemoveFromCart: "REMOVE FROM CART",
+			textTermCalendar: "Term Calendar",
+			textSelectedSection: "Selected Section",
+			textShowAll: "SHOW ALL",
+			textCourse: "Course",
+			textCalendar: "Calendar",
+			textInstructorStaff: "Staff",
+			textInstructorTeam: "Team",
+			textSectionOnWaitlist: "You are on the waitlist for this section",
+			textSectionOnWaitlistPosition: "You are on the waitlist for this section in position:",
+			textTerm: "Term",
+			textManageCourse: "MANAGE COURSE",
+			textProgramsCatalogLink: "the Catalog",
+			textAdvisingPIN: "Advising PIN",
+			textCartAddSuccess: "Added {{ section.code }}",
+			textCartRemoveSuccess: "Removed {{ section.code }}",
+			textCartAddError: "Error - Could not add {{ section.code }}",
+			textCartRemoveError: "Error - Could not remove {{ section.code }}",
+			textArrangerNoSectionCombinations: "No possible section combinations were found",
+			textArrangerNoAddedSections: "No added sections",
+			textArrangerType: "type:",
+			textArrangerSectionNumber: "Section Number",
+			textArrangerMeets: "Meets",
+			textArrangerInstructor: "Instructor",
+			textArrangerRespectExcludeTimes: "Respect Excluded Times",
+			textArrangerExcludeNoOpenSeats: "Exclude Courses With No Open Seats",
+			textArrangerEditExcludeTimes: "edit...",
+			textArrangerOtherCartOptions: "Other Cart Options",
+			textArrangerAddingSections: "Adding these sections",
+			textArrangerArrange: "Arrange",
+			textArrangerPossibleSchedules: "Possible Schedules",
+			textArrangerScheduleMyPlan: "Schedule My Plan",
+			textArrangerNoTerm: "No Term",
+			textArrangerHideSchedules: "Hide schedules",
+			textArrangerShowSchedules: "Show schedules",
+			textArrangerMultitermError: "Unable to arrange multiterm",
+			textArrangerCalendarView: "Calendar View",
+			textArrangerPrimaryCartCourses: "Primary Cart Courses",
+			textArrangerPickPlanCourses: "Pick Plan Courses To Add To The Cart",
+			textArrangerGenerateSchedules: "Generate Schedules",
+			textArrangerSelectCourseToMerge: "Select to pick this course to merge into the cart",
+			textArrangerSectionWillBeAdded: "This section will be added to your cart",
+			textArrangerSectionWillBeRemoved: "This section will be removed from your cart",
+			textArrangerCartApplyCancel: "Cancel",
+			textArrangerCartApplyOk: "OK",
+			textArrangerAcceptNewCart: "Accept New Cart",
+			textArrangerChangesStagedForCart: "These are the changes you have staged for your cart.",
+			textPlanArrangerChangesStagedForCart: "These are the changes you have staged for your cart. Please be aware that any classes already in your primary cart will automatically be included in this new cart. If you wish to change a class already in your primary cart, please remove it first and then select \"Generate Schedules\" again.",
+			textArrangerCourseTaken: "You have taken this course",
+			textArrangerCart: "Cart",
+			textArrangerSectionInCart: "This section is in your cart",
+			textArrangerRegisteredSection: "You are registered for this section",
+			textArrangerWaitlistSection: "You are on the waitlist for this section",
+			textArrangerPlanCourseNotOffered: "Course Not Offered",
+			textArrangerDetails: "Details",
+			textArrangerTotalCourses: "Total Courses",
+			textArrangerCourses: "Courses",
+			textArrangerSchedulesProcessed: "Schedules Processed",
+			textArrangerSchedulesReturned: "Schedules Returned",
+			textArrangerTotalCombinations: "Total Combinations",
+			notifyOnCartOperations: false,
+			calendarGroups: "LEC,SEM,LAB",
+			calendarColors: ["#c6dbef,#08519c","#c7e9c0,#006d2c","#fee6ce,#d94801","#d9d9d9,#252525"],
+			calendarAssocSections: false,
+			calendarAssocSectionsIcon: true,
+			calendarAssocSectionsCrn: true,
+			calendarAssocSectionsMp: true,
+			calendarAssocSectionsInstr: true,
+			calendarAssocUpdateOnClick: false,
+			calendarTbaSections: true,
+			calendarTbaSectionsIcon: true,
+			calendarTbaSectionsTerm: false,
+			calendarTbaSectionsSectionNo: true,
+			calendarTbaSectionsSchd: true,
+			calendarTbaSectionsInstr: true,
+			calendarTbaUpdateOnClick: false,
+			planningHideSquashOldTerms: true,
+			planningToolHideAuditView: true,
+			planningToolHideCreateSnapshot: false,
+			planningToolHideSchedulePlan: false,
+			planningToolHideValidate: true,
+			itemName: "course",
+			itemsName: "courses",
+			courseRegex: "[A-Z\\-]{2,4}\\s[\\dA-Z]{2,4}",
+			searchRegexes: [{"regex":"[A-Z\\-]{2,4}\\s[\\dA-Z]{2,4}","appearsIn":"keyword","mapsTo":"alias","regexFlags":""},{"regex":"^\\d{5}$","appearsIn":"keyword","mapsTo":"crn","regexFlags":""}],
+			haveCART: null,
+			promotedScreens: {},
+			collapse: {"groupByPrimary":"code,title","groupBySecondary":"srcdb","keyField":"crn","countFields":"schd","rollupFields":"notes","rollupSomeFields":"hasCartNote,hasRegisteredNote,hasWaitlistNote","rollupEveryFields":"hasWarnNote,isCancelled"},
+			sis: "peoplesoft",
+			fuseURL: "api/?page=sisproxy",
+			userRecordURL: null,
+			codeMapping: {"schd:LEC":{"singular":"lecture","plural":"lecture"},"schd:SEM":{"singular":"seminar","plural":"seminar"},"schd:CLI":{"singular":"clinic","plural":"clinic"},"schd:IND":{"singular":"independent study","plural":"independent study"},"schd:RCT":{"singular":"recitation","plural":"recitation"},"schd:STI":{"singular":"ind instr in the perform arts","plural":"ind instr in the perform arts"},"schd:LAB":{"singular":"laboratory","plural":"laboratory"},"schd:STU":{"singular":"studio","plural":"studio"},"schd:NCR":{"singular":"non-credit","plural":"non-credit"},"schd:STG":{"singular":"grp instr in the perform arts","plural":"grp instr in the perform arts"},"schd:FLD":{"singular":"field instruction/field superv","plural":"field instruction/field superv"},"schd:RSC":{"singular":"research","plural":"research"},"schd:SIM":{"singular":"simulation","plural":"simulation"},"schd:PRO":{"singular":"project","plural":"project"},"schd:WKS":{"singular":"workshop","plural":"workshop"},"schd:GUI":{"singular":"guided studies","plural":"guided studies"},"schd:QUZ":{"singular":"quiz","plural":"quiz"},"schd:NCL":{"singular":"non-credit lab","plural":"non-credit lab"},"schd:CLQ":{"singular":"colloquium","plural":"colloquium"},"schd:MAM":{"singular":"maintaining matriculation","plural":"maintaining matriculation"},"schd:INT":{"singular":"internship","plural":"internship"},"schd:PRP":{"singular":"preparatory","plural":"preparatory"},"schd:TAS":{"singular":"teaching assistant","plural":"teaching assistant"},"schd:PCT":{"singular":"practicum","plural":"practicum"},"schd:WRC":{"singular":"writing credit","plural":"writing credit"},"schd:CLS":{"singular":"clinic seminar","plural":"clinic seminar"},"schd:JOU":{"singular":"journal","plural":"journal"},"schd:DLX":{"singular":"distance learning hybrid","plural":"distance learning hybrid"},"schd:SPC":{"singular":"stern preferential course","plural":"stern preferential course"},"schd:EXT":{"singular":"externship","plural":"externship"},"schd:EXS":{"singular":"externship seminar","plural":"externship seminar"},"schd:STA":{"singular":"imp study abroad","plural":"imp study abroad"},"schd:FEL":{"singular":"fellowship","plural":"fellowship"},"schd:LLB":{"singular":"lecture for lab","plural":"lecture for lab"}},
+			srcDBs: [{"code":"1274","name":"Spring 2027","short":"","contains":"","status":"clss-publish","flags":"hiderooms"},{"code":"1272","name":"January 2027","short":"","contains":"","status":"clss-publish","flags":"hiderooms"},{"code":"9999","name":"Fall 2026","short":"","contains":"1268,1268GLOB,1268NC,1268SH","status":"combined","flags":""},{"code":"1268SH","name":"Fall 2026 - Shanghai","short":"","contains":"","status":"clss-publish","flags":"hidden"},{"code":"1268GLOB","name":"Fall 2026 Global","short":"","contains":"","status":"clss-publish","flags":"hidden"},{"code":"1268","name":"Fall 2026 (not combined)","short":"","contains":"","status":"clss-publish","flags":"hiderooms,hidden"},{"code":"1268NC","name":"Fall 2026 - Non-Credit","short":"","contains":"","status":"clss-publish","flags":"hidden"},{"code":"1266","name":"Summer 2026","short":"","contains":"","status":"clss-publish","flags":"hiderooms"},{"code":"1264","name":"Spring 2026","short":"","contains":"","status":"clss-publish","flags":"hiderooms"},{"code":"1262","name":"January 2026","short":"","contains":"","status":"clss-publish","flags":"hiderooms"},{"code":"1258","name":"Fall 2025 ","short":"","contains":"","status":"clss-publish","flags":"hiderooms"},{"code":"1256","name":"Summer 2025","short":"","contains":"","status":"historical","flags":"hiderooms"},{"code":"1254","name":"Spring 2025","short":"","contains":"","status":"historical","flags":"hiderooms"},{"code":"1252","name":"January 2025","short":"","contains":"","status":"historical","flags":"hiderooms"},{"code":"1248","name":"Fall 2024","short":"Fall 2024","contains":"","status":"historical","flags":"hiderooms"},{"code":"1244","name":"Spring 2024","short":"","contains":"","status":"historical","flags":"hiderooms"},{"code":"1246","name":"Summer 2024","short":"","contains":"","status":"historical","flags":"hiderooms"}],
+			haveSAM: null,
+			authWindowFeatures: "height=600,width=800,left=100,top=100",
+			authURL: null,
+			logoutURL: null,
+			textTermCalendarDisclaimer: "*Class breaks (including holidays) are not displayed. Consult the academic calendar for class breaks and individual class syllabi for exceptions to the published class meeting dates/times.",
+			displayTermCal: false
+		};
+		</script>
+	</head>
+	<body class="user-anon screens--samenabled--off screens--isprod--on">
+		<div id="modal" class="modal"><div id="modal__content" class="modal__content"></div></div>
+		<header class="banner" role="banner">
+			<h1 class="banner__title">NYU Public Class Search - Beta</h1>
+			<div class="banner__icons">
+			</div>
+		</header>
+
+		<main class="panels">
+			<div class="panel panel--visible">
+				<div class="panel__content" tabindex="0">
+					<div class="panel__head">
+						<h2>Search for Classes</h2>
+					</div>
+					<div class="panel__body" data-search-data-provider="search-panel">
+						<form id="search-form">
+	<div id="crit-section-1464624409188" class="section"><div id="crit-content-1464624409188" class="section__content">
+		<div class="form-group">
+<label for="crit-keyword" class="sr-only">Subject, Title</label><input type="text" id="crit-keyword" class="form-control" placeholder="Subject, Title">
+		</div>
+		<div class="form-group">
+<label for="crit-srcdb" class="sr-only">Source DB</label>
+<select id="crit-srcdb" class="form-control" data-type="single-column" required>
+	<option value="1274">Spring 2027</option>	<option value="1272">January 2027</option>	<option value="9999">Fall 2026</option>	<option value="1266">Summer 2026</option>	<option value="1264">Spring 2026</option>	<option value="1262">January 2026</option>	<option value="1258">Fall 2025 </option>	<option value="1256">Summer 2025</option>	<option value="1254">Spring 2025</option>	<option value="1252">January 2025</option>	<option value="1248">Fall 2024</option>	<option value="1244">Spring 2024</option>	<option value="1246">Summer 2024</option></select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-career" class="sr-only">Level (Career)</label>
+<select id="crit-career" class="form-control" data-type="single-column">
+<option value="">Any Level (Career)</option>
+	<option value="UGRD">Undergraduate</option>
+	<option value="BUSN">Business</option>
+	<option value="CENC,DECE">Continuing Ed./Non-Credit</option>
+	<option value="DENT">Dental</option>
+	<option value="GRAD">Graduate</option>
+	<option value="LAW">Law</option>
+	<option value="MEDS">Medicine</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-coll" class="sr-only">School</label>
+<select id="crit-coll" class="form-control" data-type="single-column">
+<option value="">Any School</option>
+	<option value="UA,NA">College of Arts and Science (UA,NA)</option>
+	<option value="CD,UD,ND,DN">College of Dentistry (CD,UD,ND,DN)</option>
+	<option value="UG,GG">Gallatin School of Individualized Study (UG,GG)</option>
+	<option value="GA">Graduate School of Arts and Sciences (GA)</option>
+	<option value="UF">Liberal Studies (UF)</option>
+	<option value="ML">Long Island School of Medicine (ML)</option>
+	<option value="UZ">Non-School Based Programs - UG (UZ)</option>
+	<option value="UH,GH,NH">NYU Abu Dhabi (UH,GH,NH)</option>
+	<option value="UI,GI">NYU Shanghai (UI,GI)</option>
+	<option value="GP,UW,NP">Robert F. Wagner Graduate School of Public Service (GP,UW,NP)</option>
+	<option value="GN,UN">Rory Meyers College of Nursing (GN,UN)</option>
+	<option value="GU,UU,NU">School of Global Public Health (GU,UU,NU)</option>
+	<option value="LW,NL">School of Law (LW,NL)</option>
+	<option value="GC,UC,CE">School of Professional Studies (GC,UC,CE)</option>
+	<option value="NS,GS,US">Silver School of Social Work (NS,GS,US)</option>
+	<option value="NE,UE,GE">Steinhardt School of Culture, Education, and Human Development (NE,UE,GE)</option>
+	<option value="GB">Stern School of Business - Grad (GB)</option>
+	<option value="UB">Stern School of Business - Undergrad (UB)</option>
+	<option value="GY,UY,GX">Tandon School of Engineering (GY,UY,GX)</option>
+	<option value="NT,GT,UT">Tisch School of the Arts (NT,GT,UT)</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-subject" class="sr-only">Subject Code</label>
+<select id="crit-subject" class="form-control seligo-desktop" data-type="single-column" data-seligo-label="Subject Code">
+<option value="">Any Subject Code</option>
+	<option value=""> - </option>
+	<option value="ACA-UF">ACA-UF - Art and Cultures across Antiquity-Liberal Studies</option>
+	<option value="ACCT-GB">ACCT-GB - Accounting-Grad Stern</option>
+	<option value="ACCT-UB">ACCT-UB - Accounting-Undergrad Stern</option>
+	<option value="ACE-UE">ACE-UE - Advanced College Essay-Undergrad Steinhardt</option>
+	<option value="ACM-UF">ACM-UF - Art and Cultures of Modernity-Liberal Studies</option>
+	<option value="ACS-UH">ACS-UH - Arab Crossroads Studies-NYU Abu Dhabi</option>
+	<option value="ACTG-GT">ACTG-GT - Graduate Acting-Grad Tisch</option>
+	<option value="ADAV1-UC">ADAV1-UC - Applied Data Analytics and Visualization-Undergrad SPS</option>
+	<option value="AE-UY">AE-UY - Aerospace Engineering-Undergrad Tandon</option>
+	<option value="AELS-UF">AELS-UF - Academic English-Liberal Studies</option>
+	<option value="AFGC-UF">AFGC-UF - African &amp; Global Cultures-Liberal Studies</option>
+	<option value="AFRS-GA">AFRS-GA - Africana Studies-Grad Arts and Science</option>
+	<option value="AGT-UF">AGT-UF - Advanced Global Topics-Liberal Studies</option>
+	<option value="AMLT-GE">AMLT-GE - Administration, Leadership &amp; Technology-Grad Steinhardt</option>
+	<option value="AMST-GA">AMST-GA - American Studies-Grad Arts and Science</option>
+	<option value="ANES-ML">ANES-ML - Anesthesiology-LISOM Medicine</option>
+	<option value="ANST-GA">ANST-GA - Animal Studies-Grad Arts and Science</option>
+	<option value="ANST-UA">ANST-UA - Animal Studies-Undergrad Arts and Science</option>
+	<option value="ANTH-GA">ANTH-GA - Anthropology-Grad Arts and Science</option>
+	<option value="ANTH-UA">ANTH-UA - Anthropology-Undergrad Arts and Science</option>
+	<option value="ANTH-UH">ANTH-UH - Anthropology-NYU Abu Dhabi</option>
+	<option value="ANTH1-UC">ANTH1-UC - Anthropology-Undergrad SPS</option>
+	<option value="APRGS-UF">APRGS-UF - Approaches to Global Studies-Liberal Studies</option>
+	<option value="APSTA-GE">APSTA-GE - Applied Statistics-Grad Steinhardt</option>
+	<option value="APSTA-UE">APSTA-UE - Applied Statistics-Undergrad Steinhardt</option>
+	<option value="APSY-GE">APSY-GE - Applied Psychology-Grad Steinhardt</option>
+	<option value="APSY-UE">APSY-UE - Applied Psychology-Undergrad Steinhardt</option>
+	<option value="ARABL-UH">ARABL-UH - Arabic Language-NYU Abu Dhabi</option>
+	<option value="ARBC-SHU">ARBC-SHU - Arabic Language-NYU Shanghai</option>
+	<option value="ARCS-GE">ARCS-GE - Costume Studies-Grad Steinhardt</option>
+	<option value="ARCS-UE">ARCS-UE - Art and Costume Studies-Undergrad Steinhardt</option>
+	<option value="ART-GE">ART-GE - Studio Art-Grad Steinhardt</option>
+	<option value="ART-SHU">ART-SHU - Art-NYU Shanghai</option>
+	<option value="ART-UE">ART-UE - Studio Art-Undergrad Steinhardt</option>
+	<option value="ARTCR-GE">ARTCR-GE - Art Theory &amp; Critical Studies-Grad Steinhardt</option>
+	<option value="ARTCR-UE">ARTCR-UE - Art Theory &amp; Critical Studies-Undergrad Steinhardt</option>
+	<option value="ARTED-GE">ARTED-GE - Art Education-Grad Steinhardt</option>
+	<option value="ARTH-GA">ARTH-GA - Art and Architecture-Grad Arts and Science</option>
+	<option value="ARTH-UA">ARTH-UA - Art History-Undergrad Arts and Science</option>
+	<option value="ARTH-UH">ARTH-UH - Art &amp; Art History-NYU Abu Dhabi</option>
+	<option value="ARTH1-UC">ARTH1-UC - Art History-Undergrad SPS</option>
+	<option value="ARTMD-GH">ARTMD-GH - Art &amp; Media-NYU Abu Dhabi</option>
+	<option value="ARTS-UG">ARTS-UG - Arts Workshops-Undergrad Gallatin</option>
+	<option value="ARTS1-UC">ARTS1-UC - Arts-Undergrad SPS</option>
+	<option value="ARTT-GE">ARTT-GE - Art Therapy-Grad Steinhardt</option>
+	<option value="ARVA-GE">ARVA-GE - Visual Arts Administration-Grad Steinhardt</option>
+	<option value="ASDE-NE">ASDE-NE - ASD Nest Training: Elementary School-Noncredit Steinhardt</option>
+	<option value="ASDG-NE">ASDG-NE - ASD Nest Training-Noncredit Steinhardt</option>
+	<option value="ASH-GE">ASH-GE - Applied Statistics, Social Science, and Humanities-Grad Steinhardt</option>
+	<option value="ASL-UE">ASL-UE - American Sign Language-Undergrad Steinhardt</option>
+	<option value="ASPP-GT">ASPP-GT - Center for Art, Society &amp; Public Policy-Grad Tisch</option>
+	<option value="ASPP-UT">ASPP-UT - Center for Art, Society &amp; Public Policy-Undergrad Tisch</option>
+	<option value="AW-UH">AW-UH - The Ancient World-NYU Abu Dhabi</option>
+	<option value="AWS-UF">AWS-UF - Advanced Writing Studio-Liberal Studies</option>
+	<option value="BAS01-DN">BAS01-DN - Basic Sciences-Dental</option>
+	<option value="BASCI-DN">BASCI-DN - Basic Sciences-Dental</option>
+	<option value="BE-GY">BE-GY - BioEngineering-Grad Tandon</option>
+	<option value="BEHSC-DN">BEHSC-DN - Behavioral Sciences-Dental</option>
+	<option value="BI-GY">BI-GY - Bioinformatics-Grad Tandon</option>
+	<option value="BILED-GE">BILED-GE - Bilingual Education-Grad Steinhardt</option>
+	<option value="BIOE-GA">BIOE-GA - Bioethics-Grad Arts and Science</option>
+	<option value="BIOL-GA">BIOL-GA - Biology-Grad Arts and Science</option>
+	<option value="BIOL-SHU">BIOL-SHU - Biology-NYU Shanghai</option>
+	<option value="BIOL-UA">BIOL-UA - Biology-Undergrad Arts and Science</option>
+	<option value="BIOL-UH">BIOL-UH - Biology-NYU Abu Dhabi</option>
+	<option value="BMIN-GA">BMIN-GA - Biomedical Informatics-Grad Arts and Science</option>
+	<option value="BMS-UY">BMS-UY - Biomolecular Science-Undergrad Tandon</option>
+	<option value="BMSC-GA">BMSC-GA - Basic Medical Science-Grad Arts and Science</option>
+	<option value="BPEP-UB">BPEP-UB - Business and Political Economy-Undergrad Stern</option>
+	<option value="BSPA-GB">BSPA-GB - Business &amp; Society-Grad Stern</option>
+	<option value="BSPA-UB">BSPA-UB - Business &amp; Society-Undergrad Stern</option>
+	<option value="BT-GY">BT-GY - Biotechnology-Grad Tandon</option>
+	<option value="BTE-GY">BTE-GY - Biotechnology &amp; Entrepreneurship-Grad Tandon</option>
+	<option value="BTEP-UB">BTEP-UB - Business, Technology &amp; Entrepreneurship-Undergrad Stern</option>
+	<option value="BUSF-SHU">BUSF-SHU - Business &amp; Finance-NYU Shanghai</option>
+	<option value="BUSN1-UC">BUSN1-UC - Business-Undergrad SPS</option>
+	<option value="BUSOR-UH">BUSOR-UH - Business &amp; Organization Soc-NYU Abu Dhabi</option>
+	<option value="CADT-UH">CADT-UH - Core: Arts, Design &amp; Technolgy-NYU Abu Dhabi</option>
+	<option value="CAM-UY">CAM-UY - Culture, Arts, and Media-Undergrad Tandon</option>
+	<option value="CAMS-UA">CAMS-UA - Child/Adolescent Mental Health Studies-Undergrad Arts and Science</option>
+	<option value="CAP-GP">CAP-GP - Capstone-Grad Wagner</option>
+	<option value="CAT-UF">CAT-UF - City as Text-Liberal Studies</option>
+	<option value="CBE-GY">CBE-GY - Chemical &amp; Biomolecular Engineering-Grad Tandon</option>
+	<option value="CBE-UY">CBE-UY - Chemical &amp; Biomolecular Engineering-Undergrad Tandon</option>
+	<option value="CCEA-UH">CCEA-UH - Core: Cultural Exploration &amp; Analysis-NYU Abu Dhabi</option>
+	<option value="CCEX-SHU">CCEX-SHU - Experimental Discovery in the Natural World-NYU Shanghai</option>
+	<option value="CCOL-UH">CCOL-UH - Core: Colloquium-NYU Abu Dhabi</option>
+	<option value="CCSF-SHU">CCSF-SHU - Social Foundations-NYU Shanghai</option>
+	<option value="CDAD-UH">CDAD-UH - Core: Data and Discovery-NYU Abu Dhabi</option>
+	<option value="CE-GY">CE-GY - Civil &amp; Urban Engineering-Grad Tandon</option>
+	<option value="CE-UY">CE-UY - Civil &amp; Urban Engineering-Undergrad Tandon</option>
+	<option value="CEH-GA">CEH-GA - Experiment Humanities-Grad Arts and Science</option>
+	<option value="CENG-SHU">CENG-SHU - Computer Engineering-NYU Shanghai</option>
+	<option value="CHDED-GE">CHDED-GE - Childhood Education-Grad Steinhardt</option>
+	<option value="CHDED-UE">CHDED-UE - Childhood Education-Undergrad Steinhardt</option>
+	<option value="CHEM-GA">CHEM-GA - Chemistry-Grad Arts and Science</option>
+	<option value="CHEM-SHU">CHEM-SHU - Chemistry-NYU Shanghai</option>
+	<option value="CHEM-UA">CHEM-UA - Chemistry-Undergrad Arts and Science</option>
+	<option value="CHEM-UH">CHEM-UH - Chemistry-NYU Abu Dhabi</option>
+	<option value="CHIN-SHU">CHIN-SHU - Chinese Language-NYU Shanghai</option>
+	<option value="CHINL-UH">CHINL-UH - Chinese Language-NYU Abu Dhabi</option>
+	<option value="CIII-SHU">CIII-SHU - Cultural Foundations-NYU Shanghai</option>
+	<option value="CINE-GT">CINE-GT - Cinema Studies-Grad Tisch</option>
+	<option value="CINE-UT">CINE-UT - Cinema Studies-Undergrad Tisch</option>
+	<option value="CLASS-GA">CLASS-GA - Classics-Grad Arts and Science</option>
+	<option value="CLASS-UA">CLASS-UA - Classics-Undergrad Arts and Science</option>
+	<option value="CM-GY">CM-GY - Chemistry-Grad Tandon</option>
+	<option value="CM-UY">CM-UY - Chemistry-Undergrad Tandon</option>
+	<option value="COART-UT">COART-UT - Collaborative Arts-Undergrad Tisch</option>
+	<option value="COHRT-UA">COHRT-UA - First-Year Cohort Meeting-Undergrad Arts and Science</option>
+	<option value="COLIT-GA">COLIT-GA - Comparative Literature-Grad Arts and Science</option>
+	<option value="COLIT-UA">COLIT-UA - Comparative Literature-Undergrad Arts and Science</option>
+	<option value="COLLQ-UG">COLLQ-UG - Communications-Undergrad Gallatin</option>
+	<option value="CONM1-GC">CONM1-GC - Construction Management-Grad SPS</option>
+	<option value="COR1-GB">COR1-GB - Core Course-Grad Stern</option>
+	<option value="COR2-GB">COR2-GB - Core Course, Capstone-Grad Stern</option>
+	<option value="CORE-GG">CORE-GG - Core-Grad Gallatin</option>
+	<option value="CORE-GP">CORE-GP - School-Wide Core-Grad Wagner</option>
+	<option value="CORE-UA">CORE-UA - College Core Curriculum-Undergrad Arts and Science</option>
+	<option value="CP-GY">CP-GY - Co-op Education Program-Grad Tandon</option>
+	<option value="CP-UY">CP-UY - Co-op Education Program-Undergrad Tandon</option>
+	<option value="CRWR-SHU">CRWR-SHU - Creative Writing-NYU Shanghai</option>
+	<option value="CRWRI-GA">CRWRI-GA - Creative Writing-Grad Arts and Science</option>
+	<option value="CRWRI-UA">CRWRI-UA - Creative Writing-Undergrad Arts and Science</option>
+	<option value="CS-GY">CS-GY - Computer Science-Grad Tandon</option>
+	<option value="CS-UH">CS-UH - Computer Science-NYU Abu Dhabi</option>
+	<option value="CS-UY">CS-UY - Computer Science-Undergrad Tandon</option>
+	<option value="CSCD-GE">CSCD-GE - Communicative Sciences &amp; Disorders-Grad Steinhardt</option>
+	<option value="CSCD-UE">CSCD-UE - Communicative Sciences &amp; Disorders-Undergrad Steinhardt</option>
+	<option value="CSCI-GA">CSCI-GA - Computer Science-Grad Arts and Science</option>
+	<option value="CSCI-SHU">CSCI-SHU - Computer Science-NYU Shanghai</option>
+	<option value="CSCI-UA">CSCI-UA - Computer Science-Undergrad Arts and Science</option>
+	<option value="CSTS-UH">CSTS-UH - Core: Structures of Thought &amp; Society-NYU Abu Dhabi</option>
+	<option value="CUSP-GX">CUSP-GX - Center for Urban Sci &amp; Progress-Grad Tandon</option>
+	<option value="CWE-UF">CWE-UF - Creative Writing Experiments-Liberal Studies</option>
+	<option value="CWRG1-UC">CWRG1-UC - Creative Writing-Undergrad SPS</option>
+	<option value="CWS-UF">CWS-UF - Creative Writing Studio-Liberal Studies</option>
+	<option value="DACP1-ND">DACP1-ND - Dental Assisting Certificate- Noncredit Dental Program</option>
+	<option value="DANC-GT">DANC-GT - Dance-Grad Tisch</option>
+	<option value="DANC-UT">DANC-UT - Dance-Undergrad Tisch</option>
+	<option value="DATS-SHU">DATS-SHU - Data Science-NYU Shanghai</option>
+	<option value="DBIN-GB">DBIN-GB - Global Trip-Grad Stern</option>
+	<option value="DC-UF">DC-UF - Dean's Circle-Liberal Studies</option>
+	<option value="DESG-GT">DESG-GT - Design-Grad Tisch</option>
+	<option value="DEU-NA">DEU-NA - Deuches Haus-Noncredit Arts and Science</option>
+	<option value="DEVE1-GC">DEVE1-GC - Real Estate Development-Grad SPS</option>
+	<option value="DGCM1-UC">DGCM1-UC - Digital Communications &amp; Media-Undergrad SPS</option>
+	<option value="DGSCI-DN">DGSCI-DN - Diagnostic Sciences-Dental</option>
+	<option value="DHYG1-UD">DHYG1-UD - Dental Hygiene Level 1-Undergrad Dental</option>
+	<option value="DHYG2-UD">DHYG2-UD - Dental Hygiene Level 2-Undergrad Dental</option>
+	<option value="DHYG3-UD">DHYG3-UD - Dental Hygiene Level 3-Undergrad Dental</option>
+	<option value="DM-GY">DM-GY - Integrated Design Media-Grad Tandon</option>
+	<option value="DM-UY">DM-UY - Integrated Design Media-Undergrad Tandon</option>
+	<option value="DRLIT-UA">DRLIT-UA - Dramatic Literature-Undergrad Arts and Science</option>
+	<option value="DS-GA">DS-GA - Data Science-Grad Arts and Science</option>
+	<option value="DS-UA">DS-UA - Data Science-Undergrad Arts and Science</option>
+	<option value="DSWSW-GS">DSWSW-GS - Doctor of Social Welfare-Graduate Social Work</option>
+	<option value="DWPG-GT">DWPG-GT - Dramatic Writing-Grad Tisch</option>
+	<option value="DWPG-UT">DWPG-UT - Dramatic Writing-Undergrad Tisch</option>
+	<option value="EAGC-UF">EAGC-UF - East Asian Cultures- Global Cultures-Liberal Studies</option>
+	<option value="EAP-SHU">EAP-SHU - English for Academic Purpose-NYU Shanghai</option>
+	<option value="EAST-GA">EAST-GA - East Asian Studies-Grad Arts and Science</option>
+	<option value="EAST-UA">EAST-UA - East Asian Studies-Undergrad Arts and Science</option>
+	<option value="ECE-GY">ECE-GY - Electric Engineering-Grad Tandon</option>
+	<option value="ECE-UY">ECE-UY - Electric Engineering-Undergrad Tandon</option>
+	<option value="ECED-GE">ECED-GE - Early Childhood-Grad Steinhardt</option>
+	<option value="ECED-UE">ECED-UE - Early Childhood-Undergrad Steinhardt</option>
+	<option value="ECI-UF">ECI-UF - Economics I-Liberal Studies</option>
+	<option value="ECII-UF">ECII-UF - Economics II-Liberal Studies</option>
+	<option value="ECOC1-GC">ECOC1-GC - Executive Coaching &amp; Organizational Consulting-Grad SPS</option>
+	<option value="ECON-GA">ECON-GA - Economics-Grad Arts and Science</option>
+	<option value="ECON-GB">ECON-GB - Economics-Grad Stern</option>
+	<option value="ECON-GH">ECON-GH - Economics-Grad NYU Abu Dhabi</option>
+	<option value="ECON-SHU">ECON-SHU - Economics-NYU Shanghai</option>
+	<option value="ECON-UA">ECON-UA - Economics-Undergrad Arts and Science</option>
+	<option value="ECON-UB">ECON-UB - Economics-Undergrad Stern</option>
+	<option value="ECON-UH">ECON-UH - Economics-NYU Abu Dhabi</option>
+	<option value="ECON1-UC">ECON1-UC - Economics-Undergrad SPS</option>
+	<option value="EDCT-GE">EDCT-GE - Educational Communications &amp; Technology-Grad Steinhardt</option>
+	<option value="EDCT-UE">EDCT-UE - Educational Communication &amp; Technology-Undergrad Steinhardt</option>
+	<option value="EDLED-GE">EDLED-GE - Educational Administration-Grad Steinhardt</option>
+	<option value="EDLED-UE">EDLED-UE - Educational Leadership-Grad Steinhardt</option>
+	<option value="EDPLY-GE">EDPLY-GE - Educational Policy-Grad Steinhardt</option>
+	<option value="EDST-UE">EDST-UE - Education Studies-Undergrad Steinhardt</option>
+	<option value="EG-UY">EG-UY - General Engineering-Undergrad Tandon</option>
+	<option value="EHSC-GA">EHSC-GA - Environmental Health Science-Grad Arts and Science</option>
+	<option value="ELEC-GG">ELEC-GG - Electives-Grad Gallatin</option>
+	<option value="ELEC-UF">ELEC-UF - Topics in Humanities-Liberal Studies</option>
+	<option value="EMAT-GE">EMAT-GE - Social Studies Education-Grad Steinhardt</option>
+	<option value="EMSC1-GC">EMSC1-GC - Marketing &amp; Strategic Communications-Grad SPS</option>
+	<option value="EN-UY">EN-UY - English-Undergrad Tandon</option>
+	<option value="ENGD-SHU">ENGD-SHU - World Languages-NYU Shanghai</option>
+	<option value="ENGED-GE">ENGED-GE - English Education-Grad Steinhardt</option>
+	<option value="ENGED-UE">ENGED-UE - English Education-Undergrad Steinhardt</option>
+	<option value="ENGL-GA">ENGL-GA - English-Grad Arts and Science</option>
+	<option value="ENGL-UA">ENGL-UA - English-Undergrad Arts and Science</option>
+	<option value="ENGR-GH">ENGR-GH - Engineering-NYU Abu Dhabi</option>
+	<option value="ENGR-UH">ENGR-UH - Engineering-NYU Abu Dhabi</option>
+	<option value="ENSTU-UF">ENSTU-UF - Environmental Studies-Liberal Studies</option>
+	<option value="ENTR1-GC">ENTR1-GC - Entrepreneurship &amp; Management</option>
+	<option value="ENVR-UH">ENVR-UH - The Environment-NYU Abu Dhabi</option>
+	<option value="ENVST-UA">ENVST-UA - Environmental Studies-Undergrad Arts and Science</option>
+	<option value="ENYC-GE">ENYC-GE - Environmental Conservation Education-Grad Steinhardt</option>
+	<option value="EURO-GA">EURO-GA - European &amp; Mediterranean Studies-Grad Arts and Science</option>
+	<option value="EURO-UA">EURO-UA - European &amp; Mediterranean Studies-Undergrad Arts and Science</option>
+	<option value="EX-UY">EX-UY - Exam Hour-Undergrad Tandon</option>
+	<option value="EXEC-GP">EXEC-GP - Executive MPA-Grad Wagner</option>
+	<option value="EXLI-SHU">EXLI-SHU - Experiential Learning-NYU Shanghai</option>
+	<option value="EXPOS-UA">EXPOS-UA - Expository Writing-Undergrad Arts and Science</option>
+	<option value="EXWR1-UC">EXWR1-UC - Expository Writing-Undergrad SPS</option>
+	<option value="FDNMD-ML">FDNMD-ML - Foundations of Medicine-LISOM Medicine</option>
+	<option value="FILMM-UH">FILMM-UH - Film &amp; New Media-NYU Abu Dhabi</option>
+	<option value="FILV1-UC">FILV1-UC - Digital Communications &amp; Media-Undergrad SPS</option>
+	<option value="FIN-UY">FIN-UY - Finance-Undergrad Tandon</option>
+	<option value="FINC-GB">FINC-GB - Finance-Grad Stern</option>
+	<option value="FINC-UB">FINC-UB - Finance-Undergrad Stern</option>
+	<option value="FINH-GA">FINH-GA - Fine Arts-Grad Arts and Science</option>
+	<option value="FIRST-UG">FIRST-UG - First Year Program-Undergrad Gallatin</option>
+	<option value="FMMED-ML">FMMED-ML - Family Medicine-LISOM Medicine</option>
+	<option value="FMTV-UT">FMTV-UT - Film &amp; TV-Undergrad Tisch</option>
+	<option value="FOOD-GE">FOOD-GE - Food Studies-Grad Steinhardt</option>
+	<option value="FOOD-UE">FOOD-UE - Food Studies-Undergrad Steinhardt</option>
+	<option value="FRE-GY">FRE-GY - Finance &amp; Risk Engineering-Grad Tandon</option>
+	<option value="FREN-GA">FREN-GA - French-Grad Arts and Science</option>
+	<option value="FREN-SHU">FREN-SHU - French Language-NYU Shanghai</option>
+	<option value="FREN-UA">FREN-UA - French-Undergrad Arts and Science</option>
+	<option value="FWS-UF">FWS-UF - Fieldwork Seminar-Liberal Studies</option>
+	<option value="FYSEM-UA">FYSEM-UA - First-Year Seminars-Undergrad Arts and Science</option>
+	<option value="GA-GY">GA-GY - Graduate Academics-Grad Tandon</option>
+	<option value="GAMES-GT">GAMES-GT - Game Design-Grad Tisch</option>
+	<option value="GAMES-UT">GAMES-UT - Game Design-Undergrad Tisch</option>
+	<option value="GCHN-SHU">GCHN-SHU - Global China Studies-NYU Shanghai</option>
+	<option value="GERM-GA">GERM-GA - German-Grad Arts and Science</option>
+	<option value="GERM-UA">GERM-UA - German-Undergrad Arts and Science</option>
+	<option value="GFMTV-GT">GFMTV-GT - Film &amp; TV-Grad Tisch</option>
+	<option value="GLOB1-GC">GLOB1-GC - Global Studies-Grad SPS</option>
+	<option value="GLSP1-GC">GLSP1-GC - Global Sport-Grad SPS</option>
+	<option value="GMTW-GT">GMTW-GT - Musical Theatre-Grad Tisch</option>
+	<option value="GMTW-UT">GMTW-UT - Musical Theatre-Undergrad Tisch</option>
+	<option value="GPH-GU">GPH-GU - Global Public Health</option>
+	<option value="GSAS-GA">GSAS-GA - Grad School of Arts &amp; Science-Grad Arts and Science</option>
+	<option value="GSCC1-GC">GSCC1-GC - Global Security, Conflict, &amp; Cybercrime-Grad SPS</option>
+	<option value="GSTM-NA">GSTM-NA - NYU GSTEM Program-Noncredit Arts and Science</option>
+	<option value="GT-UF">GT-UF - Global Topics-Liberal Studies</option>
+	<option value="GWA-UF">GWA-UF - Global Works &amp; Society: Antiquity-Liberal Studies</option>
+	<option value="GWM-UF">GWM-UF - Global Works &amp; Society: Modernity-Liberal Studies</option>
+	<option value="GWS-UF">GWS-UF - Global Writing Seminar-Liberal Studies</option>
+	<option value="HBRJD-GA">HBRJD-GA - Hebrew &amp; Judaic Studies-Grad Arts and Science</option>
+	<option value="HBRJD-UA">HBRJD-UA - Hebrew &amp; Judaic Studies-Undergrad Arts and Science</option>
+	<option value="HCAT1-GC">HCAT1-GC - Human Capital Analytics &amp; Technology-Grad SPS</option>
+	<option value="HEAL1-UC">HEAL1-UC - Healthcare Management-Undergrad SPS</option>
+	<option value="HEL-GA">HEL-GA - Hellenic Studies-Grad Arts and Science</option>
+	<option value="HEL-UA">HEL-UA - Hellenic Studies-Undergrad Arts and Science</option>
+	<option value="HERST-UH">HERST-UH - Heritage Studies-NYU Abu Dhabi</option>
+	<option value="HI-UY">HI-UY - History-Undergrad Tandon</option>
+	<option value="HIST-GA">HIST-GA - History-Grad Arts and Science</option>
+	<option value="HIST-SHU">HIST-SHU - History-NYU Shanghai</option>
+	<option value="HIST-UA">HIST-UA - History-Undergrad Arts and Science</option>
+	<option value="HIST-UH">HIST-UH - History-NYU Abu Dhabi</option>
+	<option value="HIST1-UC">HIST1-UC - History-Undergrad SPS</option>
+	<option value="HOU-UF">HOU-UF - History of the Universe-Liberal Studies</option>
+	<option value="HPAM-GP">HPAM-GP - Health Policy &amp; Management-Grad Wagner</option>
+	<option value="HPSE-GE">HPSE-GE - Higher &amp; Post-Secondary Education-Grad Steinhardt</option>
+	<option value="HPSE-UE">HPSE-UE - Higher &amp; Post-Secondary Education-Undergrad Steinhardt</option>
+	<option value="HRCM1-GC">HRCM1-GC - Human Resources-Grad SPS</option>
+	<option value="HSED-GE">HSED-GE - History of Education-Grad Steinhardt</option>
+	<option value="HSED-UE">HSED-UE - History of Education-Undergrad Steinhardt</option>
+	<option value="HSLI-NL">HSLI-NL - High School Law Academy-Noncredit Law</option>
+	<option value="HUMN-SHU">HUMN-SHU - Humanities-NYU Shanghai</option>
+	<option value="HUMN1-UC">HUMN1-UC - Humanities-Undergrad SPS</option>
+	<option value="ICINE-UT">ICINE-UT - International Programs, Cinema Studies-Undergrad Tisch</option>
+	<option value="IDSEM-UG">IDSEM-UG - Interdisciplinary Seminars-Undergrad Gallatin</option>
+	<option value="IDWPG-UT">IDWPG-UT - International Programs, Dramatic Writing-Undergrad Tisch</option>
+	<option value="IE-GY">IE-GY - Industrial Engineering-Grad Tandon</option>
+	<option value="IF-UF">IF-UF - Independent Fieldwork-Liberal Studies</option>
+	<option value="IFMTV-UT">IFMTV-UT - International Programs, Film &amp; Television-Undergrad Tisch</option>
+	<option value="IFST-GA">IFST-GA - Institute of French Studies-Grad Arts and Science</option>
+	<option value="IM-UH">IM-UH - Interactive Media-NYU Abu Dhabi</option>
+	<option value="IMBX-SHU">IMBX-SHU - Interactive Media &amp; Business-NYU Shanghai</option>
+	<option value="IMNY-UT">IMNY-UT - Interactive Media Arts-Undergrad Tisch</option>
+	<option value="IND-UF">IND-UF - Independent Study-Liberal Studies</option>
+	<option value="INDEP-GP">INDEP-GP - Independent Reading Course-Grad Wagner</option>
+	<option value="INDIV-GG">INDIV-GG - Individualized Projects-Grad Gallatin</option>
+	<option value="INDIV-UG">INDIV-UG - Individualized Projects-Undergrad Gallatin</option>
+	<option value="INST1-UC">INST1-UC - International Studies-Undergrad SPS</option>
+	<option value="INTA-GB">INTA-GB - Inter-area-Grad Stern</option>
+	<option value="INTE-GE">INTE-GE - International Education-Grad Steinhardt</option>
+	<option value="INTE-UE">INTE-UE - International Education-Undergrad Steinhardt</option>
+	<option value="INTER-ML">INTER-ML - Interdepartmental-LISOM Medicine</option>
+	<option value="INTG1-GC">INTG1-GC - Integrated Marketing-Grad SPS</option>
+	<option value="INTM-SHU">INTM-SHU - Interactive Media Arts-NYU Shanghai</option>
+	<option value="INTRL-GA">INTRL-GA - International Relations-Grad Arts and Science</option>
+	<option value="INTRL-UA">INTRL-UA - International Relations-Undergrad Arts and Science</option>
+	<option value="IPHTI-UT">IPHTI-UT - International Programs, Photography-Undergrad Tisch</option>
+	<option value="IRISH-GA">IRISH-GA - Irish Studies-Grad Arts and Science</option>
+	<option value="IRISH-UA">IRISH-UA - Irish Studies-Undergrad Arts and Science</option>
+	<option value="IS-UY">IS-UY - Interdisciplinary Studies-Undergrad Tandon</option>
+	<option value="ISAW-GA">ISAW-GA - Ancient World-Grad Arts and Science</option>
+	<option value="ISMM1-UC">ISMM1-UC - Information Systems Management-Undergrad SPS</option>
+	<option value="ISPEC-UT">ISPEC-UT - International Program TSOA Special Programs-Undergrad Tisch</option>
+	<option value="ITAL-GA">ITAL-GA - Italian-Grad Arts and Science</option>
+	<option value="ITAL-UA">ITAL-UA - Italian-Undergrad Arts and Science</option>
+	<option value="ITHEA-UT">ITHEA-UT - International Programs, Drama-Undergrad Tisch</option>
+	<option value="ITPG-GT">ITPG-GT - Interactive Telecommunications-Grad Tisch</option>
+	<option value="IUCD-GE">IUCD-GE - Inter-University Doctoral Consortium-Grad Steinhardt</option>
+	<option value="JAPN-SHU">JAPN-SHU - Japanese Language-NYU Shanghai</option>
+	<option value="JAPNL-UH">JAPNL-UH - Japanese Language-NYU Abu Dhabi</option>
+	<option value="JOUR-GA">JOUR-GA - Journalism-Grad Arts and Science</option>
+	<option value="JOUR-SHU">JOUR-SHU - Journalism-NYU Shanghai</option>
+	<option value="JOUR-UA">JOUR-UA - Journalism-Undergrad Arts and Science</option>
+	<option value="KORE-SHU">KORE-SHU - Korean Language-NYU Shanghai</option>
+	<option value="LAGC-UF">LAGC-UF - Latin American Cultures- Global-Liberal Studies</option>
+	<option value="LAIN1-UC">LAIN1-UC - Liberal Arts Internship-Undergrad SPS</option>
+	<option value="LANED-GE">LANED-GE - Language Education-Grad Steinhardt</option>
+	<option value="LATC-GA">LATC-GA - Latin American-Caribbean Studies-Grad Arts and Science</option>
+	<option value="LATC-UA">LATC-UA - Latin American-Caribbean Studies-Undergrad Arts and Science</option>
+	<option value="LAW-UH">LAW-UH - Legal Studies-NYU Abu Dhabi</option>
+	<option value="LING-GA">LING-GA - Linguistics-Grad Arts and Science</option>
+	<option value="LING-UA">LING-UA - Linguistics-Undergrad Arts and Science</option>
+	<option value="LISCI-UF">LISCI-UF - Life Science-Liberal Studies</option>
+	<option value="LIT-SHU">LIT-SHU - Literature-NYU Shanghai</option>
+	<option value="LITC-GE">LITC-GE - Literacy Education-Grad Steinhardt</option>
+	<option value="LITC-UE">LITC-UE - Literacy Education-Undergrad Steinhardt</option>
+	<option value="LITCW-UH">LITCW-UH - Literature &amp; Creative Writing-NYU Abu Dhabi</option>
+	<option value="LITR1-UC">LITR1-UC - Literature-Undergrad SPS</option>
+	<option value="LIVN-UF">LIVN-UF - Living in the Anthropocene-Liberal Studies</option>
+	<option value="LRMS1-UC">LRMS1-UC - Leadership &amp; Management Studios-Undergrad SPS</option>
+	<option value="LWSOC-UA">LWSOC-UA - Law &amp; Society-Undergrad Arts and Science</option>
+	<option value="MA-GY">MA-GY - Mathematics-Grad Tandon</option>
+	<option value="MA-UY">MA-UY - Mathematics-Undergrad Tandon</option>
+	<option value="MASY1-GC">MASY1-GC - Management &amp; Systems-Grad SPS</option>
+	<option value="MATH-GA">MATH-GA - Mathematics-Grad Arts and Science</option>
+	<option value="MATH-SHU">MATH-SHU - Mathematics-NYU Shanghai</option>
+	<option value="MATH-UA">MATH-UA - Math-Undergrad Arts and Science</option>
+	<option value="MATH-UH">MATH-UH - Mathematics-NYU Abu Dhabi</option>
+	<option value="MATH1-UC">MATH1-UC - Math-Undergrad SPS</option>
+	<option value="MCC-GE">MCC-GE - Media, Culture &amp; Communication-Grad Steinhardt</option>
+	<option value="MCC-SHU">MCC-SHU - Media, Culture, &amp; Communication-NYU Shanghai</option>
+	<option value="MCC-UE">MCC-UE - Media, Culture &amp; Communication-Undergrad Steinhardt</option>
+	<option value="MCC-UH">MCC-UH - Media, Culture &amp; Communication-NYU Abu Dhabi</option>
+	<option value="MCOM-GB">MCOM-GB - Management Communication-Grad Stern</option>
+	<option value="MD-UY">MD-UY - Media Studies-Undergrad Tandon</option>
+	<option value="ME-GY">ME-GY - Mechanical Engineering-Grad Tandon</option>
+	<option value="ME-UY">ME-UY - Mechanical Engineering-Undergrad Tandon</option>
+	<option value="MED-ML">MED-ML - Medicine-LISOM School of Med</option>
+	<option value="MEDI-GA">MEDI-GA - Medieval &amp; Renaissance Studies-Grad Arts and Science</option>
+	<option value="MEDI-UA">MEDI-UA - Medieval &amp; Renaissance Studies-Undergrad Arts and Science</option>
+	<option value="MEGC-UF">MEGC-UF - Middle Eastern Cultures- Global Cultures-Liberal Studies</option>
+	<option value="MEIS-GA">MEIS-GA - Middle Eastern Studies-Grad Arts and Science</option>
+	<option value="MEIS-UA">MEIS-UA - Middle Eastern &amp; Islam Studies-Undergrad Arts and Science</option>
+	<option value="MEST1-UC">MEST1-UC - Media Studies-Undergrad SPS</option>
+	<option value="MG-GY">MG-GY - Management-Grad Tandon</option>
+	<option value="MG-UY">MG-UY - Management-Undergrad Tandon</option>
+	<option value="MGMT-GB">MGMT-GB - Management-Grad Stern</option>
+	<option value="MGMT-SHU">MGMT-SHU - Management-NYU Shanghai</option>
+	<option value="MGMT-UB">MGMT-UB - Management-Undergrad Stern</option>
+	<option value="MHA-GP">MHA-GP - Health Administration-Grad Wagner</option>
+	<option value="MKAN1-UC">MKAN1-UC - Marketing Analytics-Undergrad SPS</option>
+	<option value="MKTG-GB">MKTG-GB - Marketing-Grad Stern</option>
+	<option value="MKTG-SHU">MKTG-SHU - Marketing-NYU Shanghai</option>
+	<option value="MKTG-UB">MKTG-UB - Marketing-Undergrad Stern</option>
+	<option value="MN-GY">MN-GY - Manufacturing Engineering-Grad Tandon</option>
+	<option value="MPABR-GE">MPABR-GE - Music Instrumental: Brass-Grad Steinhardt</option>
+	<option value="MPABR-UE">MPABR-UE - Music Instrumental: Brass-Undergrad Steinhardt</option>
+	<option value="MPADE-GE">MPADE-GE - Dance Education-Grad Steinhardt</option>
+	<option value="MPADE-UE">MPADE-UE - Dance Education-Undergrad Steinhardt</option>
+	<option value="MPADT-GE">MPADT-GE - Drama Therapy-Grad Steinhardt</option>
+	<option value="MPAET-GE">MPAET-GE - Educational Theatre-Grad Steinhardt</option>
+	<option value="MPAET-UE">MPAET-UE - Educational Theatre-Undergrad Steinhardt</option>
+	<option value="MPAGC-GE">MPAGC-GE - Departmental Courses-Grad Steinhardt</option>
+	<option value="MPAGC-UE">MPAGC-UE - Departmental Courses-Undergrad Steinhardt</option>
+	<option value="MPAIA-GE">MPAIA-GE - Interactive Music Courses-Grad Steinhardt</option>
+	<option value="MPAIA-UE">MPAIA-UE - Interactive Music Courses-Undergrad Steinhardt</option>
+	<option value="MPAJZ-GE">MPAJZ-GE - Music Instrumental: Jazz-Grad Steinhardt</option>
+	<option value="MPAJZ-UE">MPAJZ-UE - Music Instrumental: Jazz-Undergrad Steinhardt</option>
+	<option value="MPAMB-GE">MPAMB-GE - Music Business-Grad Steinhardt</option>
+	<option value="MPAMB-UE">MPAMB-UE - Music Business-Undergrad Steinhardt</option>
+	<option value="MPAME-GE">MPAME-GE - Music Education-Grad Steinhardt</option>
+	<option value="MPAME-UE">MPAME-UE - Music Education-Undergrad Steinhardt</option>
+	<option value="MPAMT-GE">MPAMT-GE - Music Therapy-Grad Steinhardt</option>
+	<option value="MPAMT-UE">MPAMT-UE - Music Therapy-Undergrad Steinhardt</option>
+	<option value="MPAP-NE">MPAP-NE - MPAP Summer Programs-Noncredit Steinhardt</option>
+	<option value="MPAPA-GE">MPAPA-GE - Performing Arts Administration-Grad Steinhardt</option>
+	<option value="MPAPE-GE">MPAPE-GE - Music Instrumental: Piano-Grad Steinhardt</option>
+	<option value="MPAPE-UE">MPAPE-UE - Music Instrumental: Piano-Undergrad Steinhardt</option>
+	<option value="MPAPS-GE">MPAPS-GE - Music Instrumental: Percussion-Grad Steinhardt</option>
+	<option value="MPAPS-UE">MPAPS-UE - Music Instrumental: Percussion-Undergrad Steinhardt</option>
+	<option value="MPASS-GE">MPASS-GE - Music Instrumental: Strings-Grad Steinhardt</option>
+	<option value="MPASS-UE">MPASS-UE - Music Instrumental: Strings-Undergrad Steinhardt</option>
+	<option value="MPATC-GE">MPATC-GE - Music Theory &amp; Composition-Grad Steinhardt</option>
+	<option value="MPATC-UE">MPATC-UE - Music Theory &amp; Composition-Undergrad Steinhardt</option>
+	<option value="MPATE-GE">MPATE-GE - Music Technology-Grad Steinhardt</option>
+	<option value="MPATE-UE">MPATE-UE - Music Technology-Undergrad Steinhardt</option>
+	<option value="MPAVP-GE">MPAVP-GE - Music Instrumental: Voice-Grad Steinhardt</option>
+	<option value="MPAVP-UE">MPAVP-UE - Music Instrumental: Voice-Undergrad Steinhardt</option>
+	<option value="MPAWW-GE">MPAWW-GE - Music Instrumental: Woodwinds-Grad Steinhardt</option>
+	<option value="MPAWW-UE">MPAWW-UE - Music Instrumental: Woodwinds-Undergrad Steinhardt</option>
+	<option value="MSEM1-GC">MSEM1-GC - Event Management-Grad SPS</option>
+	<option value="MSFP1-GC">MSFP1-GC - Financial Planning-Grad SPS</option>
+	<option value="MSMS-GA">MSMS-GA - Museum Studies-Grad Arts and Science</option>
+	<option value="MSPM1-GC">MSPM1-GC - Project Management-Grad SPS</option>
+	<option value="MSPP-GP">MSPP-GP - Public Policy Courses-Grad Wagner</option>
+	<option value="MSWAC-GS">MSWAC-GS - Advanced Concentration Courses-Grad Social Work</option>
+	<option value="MSWEL-GS">MSWEL-GS - Electives-Grad Social Work</option>
+	<option value="MSWFD-GS">MSWFD-GS - Field Learning-Grad Social Work</option>
+	<option value="MSWPF-GS">MSWPF-GS - Professional Foundation Course-Grad Social Work</option>
+	<option value="MTHED-GE">MTHED-GE - Mathematics Education-Grad Steinhardt</option>
+	<option value="MTHED-UE">MTHED-UE - Mathematics Education-Undergrad Steinhardt</option>
+	<option value="MTRO-NE">MTRO-NE - Excel - NYU Connect-Noncredit Steinhardt</option>
+	<option value="MULT-UB">MULT-UB - Multidisciplinary-Undergrad Stern</option>
+	<option value="MUS-SHU">MUS-SHU - Music-NYU Shanghai</option>
+	<option value="MUSIC-GA">MUSIC-GA - Music-Grad Arts and Science</option>
+	<option value="MUSIC-UA">MUSIC-UA - Music-Undergrad Arts and Science</option>
+	<option value="MUSIC-UH">MUSIC-UH - Music-NYU Abu Dhabi</option>
+	<option value="NEST-GA">NEST-GA - Near Eastern Studies-Grad Arts and Science</option>
+	<option value="NEUR-SHU">NEUR-SHU - Neural Science-NYU Shanghai</option>
+	<option value="NEURL-GA">NEURL-GA - Neural Science-Grad Arts and Science</option>
+	<option value="NEURL-UA">NEURL-UA - Neural Science-Undergrad Arts and Science</option>
+	<option value="NEURO-ML">NEURO-ML - Neurology-LISOM Medicine</option>
+	<option value="NOCR-GB">NOCR-GB - Non-Credit-Grad Stern</option>
+	<option value="NODEP-UA">NODEP-UA - Non-Departmental-Undergrad Arts and Science</option>
+	<option value="NONCR-GP">NONCR-GP - Non-Credit-Grad Wagner</option>
+	<option value="NURSE-GN">NURSE-GN - Nursing - Grad Nursing</option>
+	<option value="NURSE-UN">NURSE-UN - Nursing - Undergrad Nursing</option>
+	<option value="NUTR-GE">NUTR-GE - Nutrition &amp; Dietetics-Grad Steinhardt</option>
+	<option value="NUTR-UE">NUTR-UE - Nutrition &amp; Dietetics-Undergrad Steinhardt</option>
+	<option value="NYU-SHU">NYU-SHU - Research-NYU Shanghai</option>
+	<option value="OART-GT">OART-GT - Open Arts Curriculum-Grad Tisch</option>
+	<option value="OART-UT">OART-UT - Open Arts Curriculum-Undergrad Tisch</option>
+	<option value="OBGYN-ML">OBGYN-ML - Obstetrics &amp; Gynecology-LISOM Medicine</option>
+	<option value="OPMG-GB">OPMG-GB - Operations Management-Grad Stern</option>
+	<option value="OPMG-UB">OPMG-UB - Operations Management-Undergrad Stern</option>
+	<option value="OPSC-UZ">OPSC-UZ - Opportunity Programs Support-Non-Credit</option>
+	<option value="ORBC1-UC">ORBC1-UC - Organizational Behavior &amp; Change-Undergrad SPS</option>
+	<option value="ORTHO-ML">ORTHO-ML - Orthopedic Surgery-LISOM Medicine</option>
+	<option value="OT-GE">OT-GE - Occupational Therapy-Grad Steinhardt</option>
+	<option value="OT-UE">OT-UE - Occupational Therapy-Undergrad Steinhardt</option>
+	<option value="PADM-GP">PADM-GP - Public &amp; Nonprofit Management-Grad Wagner</option>
+	<option value="PARAL-DC">PARAL-DC - Paralegal</option>
+	<option value="PDPSA-GA">PDPSA-GA - Psychotherapy &amp; Psychoanalysis-Grad Arts and Science</option>
+	<option value="PEACE-UH">PEACE-UH - Peace Studies-NYU Abu Dhabi</option>
+	<option value="PEDS-ML">PEDS-ML - Pediatrics-LISOM Medicine</option>
+	<option value="PERF-GT">PERF-GT - Performance Studies-Grad Tisch</option>
+	<option value="PERF-UT">PERF-UT - Performance Studies-Undergrad Tisch</option>
+	<option value="PH-GY">PH-GY - Physics-Grad Tandon</option>
+	<option value="PH-UY">PH-UY - Physics-Undergrad Tandon</option>
+	<option value="PHD-GP">PHD-GP - Doctoral-Grad Wagner</option>
+	<option value="PHDSW-GS">PHDSW-GS - Doctoral-Grad Social Work</option>
+	<option value="PHED-UE">PHED-UE - Philosophy of Education-Undergrad Steinhardt</option>
+	<option value="PHIL-GA">PHIL-GA - Philosophy-Grad Arts and Science</option>
+	<option value="PHIL-SHU">PHIL-SHU - Philosophy-NYU Shanghai</option>
+	<option value="PHIL-UA">PHIL-UA - Philosophy-Undergrad Arts and Science</option>
+	<option value="PHIL-UH">PHIL-UH - Philosophy-NYU Abu Dhabi</option>
+	<option value="PHP-UY">PHP-UY - Pre-Health Prep-Undergrad Tandon</option>
+	<option value="PHTI-GT">PHTI-GT - Photography &amp; Imaging-Grad Tisch</option>
+	<option value="PHTI-UT">PHTI-UT - Photography &amp; Imaging-Undergrad Tisch</option>
+	<option value="PHYED-UH">PHYED-UH - Physical Education-NYU Abu Dhabi</option>
+	<option value="PHYS-GA">PHYS-GA - Physics-Grad Arts and Science</option>
+	<option value="PHYS-SHU">PHYS-SHU - Physics-NYU Shanghai</option>
+	<option value="PHYS-UA">PHYS-UA - Physics-Undergrad Arts and Science</option>
+	<option value="PHYS-UH">PHYS-UH - Physics-NYU Abu Dhabi</option>
+	<option value="PMC-NS">PMC-NS - Post Master's Certificate-Noncredit Social Work</option>
+	<option value="POL-GA">POL-GA - Politics-Grad Arts and Science</option>
+	<option value="POL-UA">POL-UA - Politics-Undergrad Arts and Science</option>
+	<option value="POLS1-UC">POLS1-UC - Politics-Undergrad SPS</option>
+	<option value="POLSC-UH">POLSC-UH - Political Science-NYU Abu Dhabi</option>
+	<option value="PORT-GA">PORT-GA - Portuguese-Grad Arts and Science</option>
+	<option value="PORT-UA">PORT-UA - Portuguese-Undergrad Arts and Science</option>
+	<option value="PRACT-UG">PRACT-UG - Practicum-Undergrad Gallatin</option>
+	<option value="PRCC1-GC">PRCC1-GC - Public Relations-Grad SPS</option>
+	<option value="PRECL-DN">PRECL-DN - Intro to Clinics-Dental</option>
+	<option value="PS-UY">PS-UY - Psychology-Undergrad Tandon</option>
+	<option value="PSIN1-UC">PSIN1-UC - Professional Studies Internship-Undergrad SPS</option>
+	<option value="PSYC-SHU">PSYC-SHU - Psychology-NYU Shanghai</option>
+	<option value="PSYC1-UC">PSYC1-UC - Psychology-Undergrad SPS</option>
+	<option value="PSYCH-GA">PSYCH-GA - Psychology-Grad Arts and Science</option>
+	<option value="PSYCH-ML">PSYCH-ML - Psychiatry-LISOM Medicine</option>
+	<option value="PSYCH-UA">PSYCH-UA - Psychology-Undergrad Arts and Science</option>
+	<option value="PSYCN-UH">PSYCN-UH - Psychology – Non-Majors-NYU Abu Dhabi</option>
+	<option value="PT-GE">PT-GE - Physical Therapy-Grad Steinhardt</option>
+	<option value="PUBB1-GC">PUBB1-GC - Publishing-Grad SPS</option>
+	<option value="PUBHM-GA">PUBHM-GA - Public Humanities-Grad Arts and Science</option>
+	<option value="PUBPL-UA">PUBPL-UA - Public Policy-Undergrad Arts and Science</option>
+	<option value="PWRT1-GC">PWRT1-GC - Professional Writing-Grad SPS</option>
+	<option value="RADS-ML">RADS-ML - Radiology-LISOM Medicine</option>
+	<option value="RE-GY">RE-GY - Registrar-Grad Tandon</option>
+	<option value="REAL1-GC">REAL1-GC - Real Estate-Grad SPS</option>
+	<option value="REAL1-UC">REAL1-UC - Real Estate-Undergrad SPS</option>
+	<option value="REBS1-UC">REBS1-UC - Schack Undergraduate Real Estate-Undergrad SPS</option>
+	<option value="REHAB-GE">REHAB-GE - Rehabilitation Sciences-Grad Steinhardt</option>
+	<option value="RELS-SHU">RELS-SHU - Religious Studies-NYU Shanghai</option>
+	<option value="RELST-GA">RELST-GA - Religious Studies-Grad Arts and Science</option>
+	<option value="RELST-UA">RELST-UA - Religious Studies-Undergrad Arts and Science</option>
+	<option value="REMU-UT">REMU-UT - Recorded Music-Grad Tisch</option>
+	<option value="RESCH-GE">RESCH-GE - Interdepartmental Research-Grad Steinhardt</option>
+	<option value="ROB-GY">ROB-GY - Robotics-Grad Tandon</option>
+	<option value="ROB-UY">ROB-UY - Robotics-Undergrad Tandon</option>
+	<option value="RSCH-NA">RSCH-NA - FAS HS Research Program-Noncredit Arts and Science</option>
+	<option value="RSCH-NE">RSCH-NE - Steinhardt HS Research-Noncredit Steinhardt</option>
+	<option value="RUSSN-GA">RUSSN-GA - Russian &amp; Slavic Studies-Grad Arts and Science</option>
+	<option value="RUSSN-UA">RUSSN-UA - Russian &amp; Slavic Studies-Undergrad Arts and Science</option>
+	<option value="RWLD1-GC">RWLD1-GC - Real World Graduate-Grad SPS</option>
+	<option value="RWLD1-UC">RWLD1-UC - Real World Undergraduate-Undergrad SPS</option>
+	<option value="SAHS-GE">SAHS-GE - Student Affairs Honors &amp; Seminar-Grad Steinhardt</option>
+	<option value="SAHS-UE">SAHS-UE - Student Affairs Honors &amp; Seminar-Undergrad Steinhardt</option>
+	<option value="SASEM-UG">SASEM-UG - Study Away Seminar-Undergrad Gallatin</option>
+	<option value="SCA-UA">SCA-UA - Social &amp; Cultural Analysis-Undergrad Arts and Science</option>
+	<option value="SCAI-UF">SCAI-UF - Senior Capstone I-Liberal Studies</option>
+	<option value="SCHOL-UA">SCHOL-UA - CAS Scholars Program-Undergrad Arts and Science</option>
+	<option value="SCIED-GE">SCIED-GE - Science Education-Grad Steinhardt</option>
+	<option value="SCIED-UE">SCIED-UE - Science Education-Undergrad Steinhardt</option>
+	<option value="SCIEN-UH">SCIEN-UH - Science-NYU Abu Dhabi</option>
+	<option value="SCNC1-UC">SCNC1-UC - Science-Undergrad SPS</option>
+	<option value="SCOI-UF">SCOI-UF - Senior Colloquium I-Liberal Studies</option>
+	<option value="SHBI-GB">SHBI-GB - Graduate Stern/NYU Shanghai Degree</option>
+	<option value="SIII-SHU">SIII-SHU - LS Social Foundations-NYU Shanghai</option>
+	<option value="SL-UY">SL-UY - Student Life-Undergrad Tandon</option>
+	<option value="SOC-GA">SOC-GA - Sociology-Grad Arts and Science</option>
+	<option value="SOC-UA">SOC-UA - Sociology-Undergrad Arts and Science</option>
+	<option value="SOCED-GE">SOCED-GE - Social Studies Education-Grad Steinhardt</option>
+	<option value="SOCED-UE">SOCED-UE - Social Studies Education-Undergrad Steinhardt</option>
+	<option value="SOCS-SHU">SOCS-SHU - Social Science-NYU Shanghai</option>
+	<option value="SOCS1-UC">SOCS1-UC - Social Sciences-Undergrad SPS</option>
+	<option value="SOCSC-UH">SOCSC-UH - Social Sciences-NYU Abu Dhabi</option>
+	<option value="SOCY1-UC">SOCY1-UC - Sociology-Undergrad SPS</option>
+	<option value="SOED-GE">SOED-GE - Sociology of Education-Grad Steinhardt</option>
+	<option value="SOED-UE">SOED-UE - Sociology of Education-Undergrad Steinhardt</option>
+	<option value="SOIM-SHU">SOIM-SHU - Social Impact-NYU Shanghai</option>
+	<option value="SOIM-UB">SOIM-UB - Social Impact-Undergrad Stern</option>
+	<option value="SPAN-GA">SPAN-GA - Spanish-Grad Arts and Science</option>
+	<option value="SPAN-SHU">SPAN-SHU - Spanish Language-NYU Shanghai</option>
+	<option value="SPAN-UA">SPAN-UA - Spanish-Undergrad Arts and Science</option>
+	<option value="SPANL-UH">SPANL-UH - Spanish Language-NYU Abu Dhabi</option>
+	<option value="SPCED-GE">SPCED-GE - Special Education-Grad Steinhardt</option>
+	<option value="SPCED-UE">SPCED-UE - Special Education-Undergrad Steinhardt</option>
+	<option value="SPEC-UT">SPEC-UT - TSOA Special Programs-Undergrad Tisch</option>
+	<option value="SRPP-UH">SRPP-UH - Social Research &amp; Public Policy-NYU Abu Dhabi</option>
+	<option value="STAT-GB">STAT-GB - Statistics &amp; Operations Research-Grad Stern</option>
+	<option value="STAT-UB">STAT-UB - Statistics &amp; Operations Research-Undergrad Stern</option>
+	<option value="STEP-NZ">STEP-NZ - STEP Program-Non-Credit</option>
+	<option value="STS-UY">STS-UY - Science and Technology-Undergrad Tandon</option>
+	<option value="SURG-ML">SURG-ML - Surgery-LISOM Medicine</option>
+	<option value="TCHL-GE">TCHL-GE - Teaching &amp; Learning-Grad Steinhardt</option>
+	<option value="TCHL-UE">TCHL-UE - Teaching &amp; Learning-Undergrad Steinhardt</option>
+	<option value="TCHS1-GC">TCHS1-GC - Hospitality Management-Grad SPS</option>
+	<option value="TCHT1-UC">TCHT1-UC - Hotel &amp; Tourism Management-Undergrad SPS</option>
+	<option value="TCSB1-GC">TCSB1-GC - Sports Business Management-Grad SPS</option>
+	<option value="TCSM1-UC">TCSM1-UC - Sports Management-Undergrad SPS</option>
+	<option value="TCTM1-GC">TCTM1-GC - Tourism Management-Grad SPS</option>
+	<option value="TECH-GB">TECH-GB - Technology-Grad Stern</option>
+	<option value="TECH-UB">TECH-UB - Computing &amp; Data Science-Undergrad Stern</option>
+	<option value="TESOL-GE">TESOL-GE - Teaching English as a Second-Grad Steinhardt</option>
+	<option value="THEA-UT">THEA-UT - Drama-Undergrad Tisch</option>
+	<option value="THEAT-UH">THEAT-UH - Theater-NYU Abu Dhabi</option>
+	<option value="TR-GY">TR-GY - Transportation-Grad Tandon</option>
+	<option value="TRAN1-GC">TRAN1-GC - Translation-Grad SPS</option>
+	<option value="UGA-UY">UGA-UY - Undergraduate Academics-Undergrad Tandon</option>
+	<option value="UGPH-GU">UGPH-GU - Undergrad Global Public Health</option>
+	<option value="UNDSW-US">UNDSW-US - Undergrad Social Work</option>
+	<option value="UPADM-GP">UPADM-GP - UG Public, Nonprofit Management &amp; Policy-Grad Wagner</option>
+	<option value="URB-UY">URB-UY - Urban Studies-Undergrad Tandon</option>
+	<option value="URO-ML">URO-ML - Urology-LISOM Medicine</option>
+	<option value="URPL-GP">URPL-GP - Urban Planning-Grad Wagner</option>
+	<option value="VIP-GY">VIP-GY - Vertically Integrated Projects-Grad Tandon</option>
+	<option value="VIP-UY">VIP-UY - Vertically Integrated Projects-Undergrad Tandon</option>
+	<option value="VISAR-UH">VISAR-UH - Visual Arts-NYU Abu Dhabi</option>
+	<option value="WLGED-GE">WLGED-GE - Teaching World Languages-Grad Steinhardt</option>
+	<option value="WLGED-UE">WLGED-UE - Teaching World Languages-Undergrad Steinhardt</option>
+	<option value="WRCI-UF">WRCI-UF - Writing as Critical Inquiry-Liberal Studies</option>
+	<option value="WREX-UF">WREX-UF - Writing as Exploration-Liberal Studies</option>
+	<option value="WRIT-SHU">WRIT-SHU - Writing-NYU Shanghai</option>
+	<option value="WRIT-UH">WRIT-UH - Writing-NYU Abu Dhabi</option>
+	<option value="WRTNG-UG">WRTNG-UG - Advanced Writing Courses-Undergrad Gallatin</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-subject_grouping" class="sr-only">Subject Grouping</label>
+<select id="crit-subject_grouping" class="form-control" data-type="single-column">
+<option value="">Any Subject Grouping</option>
+	<option value=""></option>
+	<option value="A1">Accounting</option>
+	<option value="A132">Acting</option>
+	<option value="A10">Administration &amp; Leadership</option>
+	<option value="A130">Aerospace Engineering</option>
+	<option value="A7">Africana Studies</option>
+	<option value="A131">Ancient World</option>
+	<option value="A11">Animal Studies</option>
+	<option value="A12">Anthropology</option>
+	<option value="A13">Applied Psychology</option>
+	<option value="A14">Arabic Language</option>
+	<option value="A16">Art</option>
+	<option value="A133">Art &amp; Cultures Across Antiquity</option>
+	<option value="A134">Art &amp; Cultures of Modernity</option>
+	<option value="A15">Art History</option>
+	<option value="A96">Arts Administration</option>
+	<option value="A136">Basic Medical Science</option>
+	<option value="A19">Behavioral Sciences</option>
+	<option value="A137">BioEngineering</option>
+	<option value="A138">Bioethics</option>
+	<option value="A139">Bioinformatics</option>
+	<option value="A20">Biology</option>
+	<option value="A141">Biomedical Informatics</option>
+	<option value="A142">Biomolecular Science</option>
+	<option value="A22">Biotechnology</option>
+	<option value="A143">Business</option>
+	<option value="A21">Business &amp; Political Economy</option>
+	<option value="A189">Chemical &amp; Biomolecular Engineering</option>
+	<option value="A29">Chemistry</option>
+	<option value="A144">Child/Adolescent Mental Health Studies</option>
+	<option value="A30">Chinese Studies</option>
+	<option value="A31">Cinema Studies</option>
+	<option value="A145">Civil &amp; Urban Engineering</option>
+	<option value="A32">Classics</option>
+	<option value="A37">Co-op Education Program</option>
+	<option value="A146">Colloquium</option>
+	<option value="A39">Communicative Sciences</option>
+	<option value="A35">Comparative Literature</option>
+	<option value="A148">Computer Engineering</option>
+	<option value="A40">Computer Science</option>
+	<option value="A150">Construction Management</option>
+	<option value="A28">Cultural Foundations</option>
+	<option value="A41">Dance</option>
+	<option value="A4">Data Science</option>
+	<option value="A46">Dental Hygiene</option>
+	<option value="A18">Dental: Basic Sciences</option>
+	<option value="A45">Dental: Diagnostic Sciences</option>
+	<option value="A151">Design</option>
+	<option value="A44">Digital Communications &amp; Media</option>
+	<option value="A127">Drama</option>
+	<option value="A152">Drama Therapy</option>
+	<option value="A153">Dramatic Literature</option>
+	<option value="A48">East Asian Studies</option>
+	<option value="A51">Economics</option>
+	<option value="A50">Education</option>
+	<option value="A49">Electrical Engineering</option>
+	<option value="A5">Engineering</option>
+	<option value="A6">English</option>
+	<option value="A154">Environmental Health Science</option>
+	<option value="A53">Environmental Studies</option>
+	<option value="A54">European &amp; Mediterranean Studies</option>
+	<option value="A55">Experiential Learning</option>
+	<option value="A56">Film Studies</option>
+	<option value="A38">Finance</option>
+	<option value="A156">Finance and Risk Engineering</option>
+	<option value="A34">First Year Programs</option>
+	<option value="A57">Food Studies</option>
+	<option value="A58">French</option>
+	<option value="A59">Game Design</option>
+	<option value="A61">German</option>
+	<option value="A65">Global Public Health</option>
+	<option value="A62">Global Topics</option>
+	<option value="A66">Global Works &amp; Society</option>
+	<option value="A91">Health Policy</option>
+	<option value="A159">Healthcare Management</option>
+	<option value="A67">Hebrew &amp; Judaic Studies</option>
+	<option value="A68">Hellenic Studies</option>
+	<option value="A160">Heritage Studies</option>
+	<option value="A112">High School/Pre-college Programs</option>
+	<option value="A69">History</option>
+	<option value="A9">Honors/Scholars Programs</option>
+	<option value="A125">Hospitality</option>
+	<option value="A161">Human Resources</option>
+	<option value="A27">Humanities</option>
+	<option value="A163">Industrial Engineering</option>
+	<option value="A72">Information Systems</option>
+	<option value="A47">Integrated Design Media</option>
+	<option value="A164">Integrated Marketing</option>
+	<option value="A70">Interactive Media</option>
+	<option value="A165">Interactive Telecommunications</option>
+	<option value="A52">Interdisciplinary</option>
+	<option value="A73">International Relations</option>
+	<option value="A75">Irish Studies</option>
+	<option value="A76">Italian</option>
+	<option value="A77">Japanese Language</option>
+	<option value="A78">Journalism</option>
+	<option value="A79">Latin American &amp; Caribbean Studies</option>
+	<option value="A84">Law &amp; Society</option>
+	<option value="A80">Leadership</option>
+	<option value="A166">Legal Studies</option>
+	<option value="A8">Liberal Studies</option>
+	<option value="A81">Linguistics</option>
+	<option value="A82">Literature</option>
+	<option value="A90">Management</option>
+	<option value="A167">Manufacturing Engineering</option>
+	<option value="A92">Marketing</option>
+	<option value="A85">Mathematics</option>
+	<option value="A87">Mechanical Engineering</option>
+	<option value="A89">Media Studies</option>
+	<option value="A86">Media, Culture &amp; Communication</option>
+	<option value="A88">Medieval &amp; Renaissance Studies</option>
+	<option value="A169">Middle Eastern Studies</option>
+	<option value="A170">Museum Studies</option>
+	<option value="A95">Music</option>
+	<option value="A93">Music Business</option>
+	<option value="A98">Music Technology</option>
+	<option value="A97">Music Theory &amp; Composition</option>
+	<option value="A94">Music Therapy</option>
+	<option value="A171">Near Eastern Studies</option>
+	<option value="A100">Neural Science</option>
+	<option value="A105">Nonprofit Management</option>
+	<option value="A101">Nursing</option>
+	<option value="A102">Nutrition &amp; Dietetics</option>
+	<option value="A104">Occupational Therapy</option>
+	<option value="A103">Operations Management</option>
+	<option value="A173">Organizational Behavior &amp; Change</option>
+	<option value="A107">Performance Studies</option>
+	<option value="A108">Philosophy</option>
+	<option value="A74">Photography &amp; Imaging</option>
+	<option value="A174">Physical Therapy</option>
+	<option value="A109">Physics</option>
+	<option value="A110">Politics</option>
+	<option value="A111">Portuguese</option>
+	<option value="A176">Practicum</option>
+	<option value="A177">Pre-Health Prep</option>
+	<option value="A71">Projects</option>
+	<option value="A113">Psychology</option>
+	<option value="A178">Psychotherapy &amp; Psychoanalysis</option>
+	<option value="A24">Public Policy</option>
+	<option value="A179">Public Relations</option>
+	<option value="A180">Publishing</option>
+	<option value="A43">Real Estate</option>
+	<option value="A182">Recorded Music</option>
+	<option value="A114">Religious Studies</option>
+	<option value="A115">Robotics</option>
+	<option value="A116">Russian &amp; Slavic Studies</option>
+	<option value="A118">Science</option>
+	<option value="A117">Social &amp; Cultural Analysis</option>
+	<option value="A26">Social Foundations</option>
+	<option value="A121">Social Impact</option>
+	<option value="A183">Social Research &amp; Public Policy</option>
+	<option value="A120">Social Sciences</option>
+	<option value="A99">Social Work</option>
+	<option value="A119">Sociology</option>
+	<option value="A122">Spanish</option>
+	<option value="A123">Special Programs</option>
+	<option value="A126">Sports Business/Management</option>
+	<option value="A17">Statistics</option>
+	<option value="A63">Study Away</option>
+	<option value="A124">Teaching &amp; Learning</option>
+	<option value="A129">Teaching World Languages</option>
+	<option value="A64">Theater</option>
+	<option value="A184">Translation</option>
+	<option value="A185">Transportation</option>
+	<option value="A128">Urban Studies</option>
+	<option value="A188">Vertically Integrated Project</option>
+	<option value="A2">Writing</option>
+	<option value="A83">Writing: Creative</option>
+	<option value="A186">Writing: Dramatic</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-camp" class="sr-only">Location</label>
+<select id="crit-camp" class="form-control" data-type="single-column">
+<option value="">Any Location</option>
+	<option value="AD@GLOBAL-WS,AD@WS,SH@GLOBAL-WS,WS*,WS@2BRD,WS@JD,WS@MT,WS@OC,WS@PU,WS@WS,WS@WW,AD@GLOBAL-WS">Washington Square</option>
+	<option value="AD@AD,AD@ADO,WS@AD,WS@GLOBAL-0U">Abu Dhabi</option>
+	<option value="AD@DK">Abu Dhabi (Denmark)</option>
+	<option value="AD@EN">Abu Dhabi (England)</option>
+	<option value="AD@LO">Abu Dhabi (London)</option>
+	<option value="AD@GLOBAL-0G">Abu Dhabi (NYU Accra (Global))</option>
+	<option value="AD@AF">Abu Dhabi (South Africa)</option>
+	<option value="AD@GLOBAL-0G,WS@AC,WS@GLOBAL-0G,WS@GH">Accra, Ghana</option>
+	<option value="WS@BL,WS@GLOBAL-0D,AD@GLOBAL-0D,WS@GM">Berlin, Germany</option>
+	<option value="WS@BRKLN,WS@INDUS">Brooklyn</option>
+	<option value="WS@BA,WS@GLOBAL-0B">Buenos Aires, Argentina</option>
+	<option value="WS@DJ">Daejeon, South Korea</option>
+	<option value="WS@AS,WS@BB,WS@DE,WS@DL,WS@DR">Distance Education</option>
+	<option value="SH@GLOBAL-0F,WS@FL,WS@GLOBAL-0F">Florence, Italy</option>
+	<option value="WS@FA">Inst. of Fine Arts</option>
+	<option value="AD@GLOBAL-0L,WS@LO,WS@2L,WS@GLOBAL-0L,WS@LO">London, England</option>
+	<option value="AD@GLOBAL-LA,SH@GLOBAL-LA,WS@GLOBAL-LA">Los Angeles, California</option>
+	<option value="AD@GLOBAL-0M,WS@GLOBAL-0M,WS@SP">Madrid, Spain</option>
+	<option value="WS@MC,WS@MCLI">Medical Center</option>
+	<option value="WS@MT">Midtown Center</option>
+	<option value="WS@EPOLY,WS@OL">Online</option>
+	<option value="WS@GLOBAL-0C, AD@GLOBAL-OC, WS@PS">Paris, France</option>
+	<option value="AD@GLOBAL-0P,WS@2P,WS@GLOBAL-0P,WS@PG">Prague, Czech Republic</option>
+	<option value="WS@PR">Puerto Rico</option>
+	<option value="WS@SL">Sarah Lawrence</option>
+	<option value="SH@SH,SH@WS,WS@GLOBAL-0S,WS@SH">Shanghai</option>
+	<option value="WS@SQ">St. Thomas Aquinas College</option>
+	<option value="WS@GLOBAL-SY,AD@GLOBAL-SY,SH@GLOBAL-SY">Sydney, Australia</option>
+	<option value="AD@GLOBAL-0T,WS@GLOBAL-0T,WS@TA">Tel Aviv, Israel</option>
+	<option value="WS@GLOBAL-TU">Tulsa, Oklahoma</option>
+	<option value="AD@GLOBAL-DC,WS@WDC,SH@GLOBAL-DC,WS@GLOBAL-DC">Washington, D.C.</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-academic_threads" class="sr-only">Any Course Threads</label>
+<select id="crit-academic_threads" class="form-control" data-type="single-column">
+<option value="">Any Course Threads</option>
+	<option value="INEQJU">Inequality, Equity, &amp; Justice</option>
+	<option value="NAIS">Native American / Indigenous Studies</option>
+	<option value="SUSTNABLTY">Sustainability/Climate</option>
+	<option value="URBAN">Urban</option>
+	<option value="BIGIDEAS">University Courses</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-session" class="sr-only">Session</label>
+<select id="crit-session" class="form-control" data-type="single-column">
+<option value="">Any Session</option>
+	<option value="1">Regular Academic Session</option>
+	<option value="6W1,S61">6 Week 1</option>
+	<option value="6W2,S62">6 Week 2</option>
+	<option value="7W1,A71,S71">7 Week 1</option>
+	<option value="7W2,A72,S72">7 Week 2</option>
+	<option value="AD">Abu Dhabi</option>
+	<option value="14C">Counseling</option>
+	<option value="ID1,ID2,DH,DMS">Dental</option>
+	<option value="G0B,G0C,G0D,G0F,G0G,G0L,G0M,G0P,G0T,G1,G2,G3,GSY">Global Sessions</option>
+	<option value="IE1,IE2,SE1,SE2">Grad Steinhardt Teaching &amp; Learning</option>
+	<option value="SB1,SB2,DM1,DM2,DFT,DU1,DU2,EM1,EM2,EFT,XTL,EXD,INS,EU1,EU2,INW">Grad Stern</option>
+	<option value="F03,D09,D03,C01,B10,D10,B11,B13,B14,B15,B01,B02,D02,B03,B04,D04,B05,D05,B06,B07,D07,B08,D08,B09,ML3,B12,D01">Long Island School of Medicine</option>
+	<option value="NC">Non-Credit</option>
+	<option value="NR">Nursing</option>
+	<option value="GLA">NYU Los Angeles</option>
+	<option value="GTU">NYU Tulsa</option>
+	<option value="GDC">NYU Washington, DC</option>
+	<option value="213,214,215,216,217,218,219,220,221,222,223,224,225,410,411,415,416">School of Medicine</option>
+	<option value="SH">Shanghai</option>
+	<option value="S">Special</option>
+	<option value="10W">10 Week</option>
+	<option value="11W">11 Week</option>
+	<option value="12W">12 Week</option>
+	<option value="14S">14 Week Summer</option>
+	<option value="3W1">3 Week 1</option>
+	<option value="3W2">3 Week 2</option>
+	<option value="3W3">3 Week 3</option>
+	<option value="3W4">3 Week 4</option>
+	<option value="5W1">5 Week 1</option>
+	<option value="5W2">5 Week 2</option>
+	<option value="5W3">5 Week 3</option>
+	<option value="6W1">6-Week 1</option>
+	<option value="6W2">6-Week 2</option>
+	<option value="8W1">8 Week 1</option>
+	<option value="A71">Abu Dhabi Session 1</option>
+	<option value="A72">Abu Dhabi Session 2</option>
+	<option value="CS1">CSCD Half-Term 1</option>
+	<option value="CS2">CSCD Half-Term 2</option>
+	<option value="ID1">Dent International Pr Session1</option>
+	<option value="ID2">Dent International Pr Session2</option>
+	<option value="DMS">Dental MS</option>
+	<option value="15W">Fifteen Week</option>
+	<option value="ABG">GB Abu Dhabi</option>
+	<option value="DM1">GB Day 1st Half</option>
+	<option value="DM2">GB Day 2nd Half</option>
+	<option value="DFT">GB Day Full Term</option>
+	<option value="EM1">GB Evening 1st Half</option>
+	<option value="EM2">GB Evening 2nd Half</option>
+	<option value="EFT">GB Evening Full Term</option>
+	<option value="XTL">GB Exclude Term Load</option>
+	<option value="INS">GB Intensives</option>
+	<option value="INW">GB Weekend Minis/Intensives</option>
+	<option value="IE1">GE T&amp;L Inclusive Cohort1</option>
+	<option value="SE1">GE T&amp;L Secondary Cohort1</option>
+	<option value="H03">LISOM  3rd 8 Week Rotation</option>
+	<option value="D11">LISOM 11th 4 Week Rotation</option>
+	<option value="D12">LISOM 12th 4 Week Rotation</option>
+	<option value="D13">LISOM 13th 4 Week Rotation</option>
+	<option value="D14">LISOM 14th 4 Week Rotation</option>
+	<option value="B16">LISOM 16th 2 Week Rotation</option>
+	<option value="B17">LISOM 17th 2 Week Rotation</option>
+	<option value="B18">LISOM 18th 2 Week Rotation</option>
+	<option value="B19">LISOM 19th 2 Week Rotation</option>
+	<option value="B01">LISOM 1st 2 Week Rotation</option>
+	<option value="C01">LISOM 1st 3 Week Rotation</option>
+	<option value="D01">LISOM 1st 4 Week Rotation</option>
+	<option value="F01">LISOM 1st 6 Week Rotation</option>
+	<option value="B20">LISOM 20th 2 Week Rotation</option>
+	<option value="B21">LISOM 21st 2 Week Rotation</option>
+	<option value="B23">LISOM 23rd 2 Week Rotation</option>
+	<option value="B24">LISOM 24th 2 Week Rotation</option>
+	<option value="B02">LISOM 2nd 2 Week Rotation</option>
+	<option value="C02">LISOM 2nd 3 Week Rotation</option>
+	<option value="D02">LISOM 2nd 4 Week Rotation</option>
+	<option value="B03">LISOM 3rd 2 Week Rotation</option>
+	<option value="D03">LISOM 3rd 4 Week Rotation</option>
+	<option value="F03">LISOM 3rd 6 Week Rotation</option>
+	<option value="B04">LISOM 4th 2 Week Rotation</option>
+	<option value="D04">LISOM 4th 4 Week Rotation</option>
+	<option value="F04">LISOM 4th 6 Week Rotation</option>
+	<option value="B05">LISOM 5th 2 Week Rotation</option>
+	<option value="D05">LISOM 5th 4 Week Rotation</option>
+	<option value="F05">LISOM 5th 6 Week Rotation</option>
+	<option value="B06">LISOM 6th 2 Week Rotation</option>
+	<option value="D06">LISOM 6th 4 Week Rotation</option>
+	<option value="F06">LISOM 6th 6 Week Rotation</option>
+	<option value="B07">LISOM 7th 2 Week Rotation</option>
+	<option value="F07">LISOM 7th 6 Week Rotation</option>
+	<option value="B08">LISOM 8th 2 Week Rotation</option>
+	<option value="F08">LISOM 8th 6 Week Rotation</option>
+	<option value="B09">LISOM 9th 2 Week Rotation</option>
+	<option value="ML1">LISOM First Year</option>
+	<option value="ML2">LISOM Second Year</option>
+	<option value="ML3">LISOM Third Year</option>
+	<option value="NC">Non-Credit</option>
+	<option value="NR">Nursing</option>
+	<option value="G0G">NYU Accra</option>
+	<option value="G0D">NYU Berlin</option>
+	<option value="G0B">NYU Buenos Aires</option>
+	<option value="G0F">NYU Florence</option>
+	<option value="G0L">NYU London</option>
+	<option value="G0M">NYU Madrid</option>
+	<option value="G0C">NYU Paris</option>
+	<option value="G0P">NYU Prague</option>
+	<option value="GSY">NYU Sydney</option>
+	<option value="G0T">NYU Tel Aviv</option>
+	<option value="PRE">Pre-Term</option>
+	<option value="7W1">Seven Week - First</option>
+	<option value="7W2">Seven Week - Second</option>
+	<option value="S71">Shanghai Seven Week - First</option>
+	<option value="S72">Shanghai Seven Week - Second</option>
+	<option value="210">SoM 10th 2 Week Rotation</option>
+	<option value="211">SoM 11th 2 Week Rotation</option>
+	<option value="212">SoM 12th 2 Week Rotation</option>
+	<option value="412">SoM 12th 4 Week Rotation</option>
+	<option value="414">SoM 14th 4 Week Rotation</option>
+	<option value="419">SoM 19th 4 Week Rotation</option>
+	<option value="201">SoM 1st 2 Week Rotation</option>
+	<option value="401">SoM 1st 4 Week Rotation</option>
+	<option value="421">SoM 21st 4 Week Rotation</option>
+	<option value="202">SoM 2nd 2 Week Rotation</option>
+	<option value="402">SoM 2nd 4 Week Rotation</option>
+	<option value="203">SoM 3rd 2 Week Rotation</option>
+	<option value="403">SoM 3rd 4 Week Rotation</option>
+	<option value="204">SoM 4th 2 Week Rotation</option>
+	<option value="404">SoM 4th 4 Week Rotation</option>
+	<option value="205">SoM 5th 2 Week Rotation</option>
+	<option value="405">SoM 5th 4 Week Rotation</option>
+	<option value="206">SoM 6th 2 Week Rotation</option>
+	<option value="406">SoM 6th 4 Week Rotation</option>
+	<option value="207">SoM 7th 2 Week Rotation</option>
+	<option value="407">SoM 7th 4 Week Rotation</option>
+	<option value="208">SoM 8th 2 Week Rotation</option>
+	<option value="408">SoM 8th 4 Week Rotation</option>
+	<option value="209">SoM 9th 2 Week Rotation</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-hours" class="sr-only"># Credits</label>
+<select id="crit-hours" class="form-control" data-type="single-column">
+<option value="">Any # Credits</option>
+	<option value="0">0 Credit Hours</option>
+	<option value="0.5">0.5 Credit Hours</option>
+	<option value="1">1 Credit Hour</option>
+	<option value="1.5">1.5 Credit Hours</option>
+	<option value="2">2 Credit Hours</option>
+	<option value="2.5">2.5 Credit Hours</option>
+	<option value="3">3 Credit Hours</option>
+	<option value="3.5">3.5 Credit Hours</option>
+	<option value="4">4 Credit Hours</option>
+	<option value="4.5">4.5 Credit Hours</option>
+	<option value="5">5 Credit Hours</option>
+	<option value="6">6 Credit Hours</option>
+	<option value="7">7 Credit Hours</option>
+	<option value="8">8 Credit Hours</option>
+	<option value="8.5">8.5 Credit Hours</option>
+	<option value="9">9 Credit Hours</option>
+	<option value="12">12 Credit Hours</option>
+	<option value="16">16 Credit Hours</option>
+	<option value="18">18 Credit Hours</option>
+	<option value="21">21 Credit Hours</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-schd" class="sr-only">Class Type (Component)</label>
+<select id="crit-schd" class="form-control" data-type="single-column">
+<option value="">Any Class Type (Component)</option>
+	<option value="LEC">Lecture</option>
+	<option value="SEM">Seminar</option>
+	<option value="LAB">Laboratory</option>
+	<option value="RCT">Recitation</option>
+	<option value="CLI">Clinic</option>
+	<option value="CLQ">Colloquium</option>
+	<option value="EXT, EXS">Externship</option>
+	<option value="FEL">Fellowship</option>
+	<option value="FLD">Field Instruction/Field Superv</option>
+	<option value="STG">Grp Instr in the Perform Arts</option>
+	<option value="GUI">Guided Studies</option>
+	<option value="STI">Ind Instr in the Perform Arts</option>
+	<option value="IND">Independent Study</option>
+	<option value="INT">Internship</option>
+	<option value="NCR">Non-Credit</option>
+	<option value="PRP">Preparatory</option>
+	<option value="PRO">Project</option>
+	<option value="RSC">Research</option>
+	<option value="SIM">Simulation</option>
+	<option value="STU">Studio</option>
+	<option value="WKS">Workshop</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-instmode" class="sr-only">Instruction Mode</label>
+<select id="crit-instmode" class="form-control" data-type="single-column">
+<option value="">Any Instruction Mode</option>
+	<option value="OB">Blended (Online &amp; In-Person)</option>
+	<option value="P">In-Person</option>
+	<option value="IS">Independent Studies</option>
+	<option value="OL">Online</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<label for="crit-overlap" class="sr-only">Meeting Time</label>
+<select id="crit-overlap" class="form-control" data-type="single-column">
+<option value="">Any Meeting Time</option>
+	<option value="9567">Morning</option>
+	<option value="9570">Afternoon</option>
+	<option value="9569">Evening</option>
+</select>
+
+		</div>
+		<div class="form-group">
+<div><input type="checkbox" id="crit-class_attribute" value="Y" > <label for="crit-class_attribute">Academic Thread</label></div>
+<div><input type="checkbox" id="crit-precollege_classes" value="Y" > <label for="crit-precollege_classes">Precollege Classes</label></div>
+		</div>
+		<div class="form-group">
+		</div>
+		<div class="form-group">
+<button class="btn btn--full" id="search-button" data-action="search" type="submit">SEARCH</button>
+
+		</div>
+		<div class="form-group">
+<button class="btn btn--full" id="reset-button" data-action="panel-home" type="button">Reset</button>
+
+		</div>
+	</div></div>
+						</form>
+						<a href="#" id="deep-link-tag" data-group="" data-key="" data-srcdb="" data-action="result-detail" style="display: none;"></a>
+					</div>
+				</div>
+			</div>
+			<div class="empty-space">
+				<div class="empty-space__content">
+					<div class="glass">
+						<div class="glass__content">
+							<h2><strong>NYU Public Class Search</strong></h2>
+							<p class="toggle"><span class="acronym"><span id="docs-internal-guid-413c774c-7fff-09e4-0a8f-9ab774c2ddd1">This version of the NYU public class search tool is in beta test mode, and should only be used to help search&#160;</span></span>for and narrow down classes of interest before registration begins. Students will still need to register for classes via Albert.</p>
+							<p><a href="http://albert.nyu.edu/" target="_blank"><strong>Login to Albert</strong></a>&#160;|<strong>&#160;<a href="https://www.nyu.edu/students/student-information-and-resources/registration-records-and-graduation/registration.html" target="_blank">How to Register</a></strong>&#160;|&#160;<strong><a href="https://www.nyu.edu/students/student-information-and-resources/registration-records-and-graduation/academic-calendar.html" target="_blank">Academic Calendar</a></strong> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSc5eqMzTY7CGvxjhJID1EYyFpLdU8MAu4zde2A2weOMqU0xxg/viewform"><strong>Send Feedback</strong></a></p>
+						</div>
+					</div>
+				</div>
+				<div class="empty-space__version">
+130.116.69
+				</div>
+			</div>
+		</main>
+		<div id="notifications"></div>
+
+		<div id="sam-login" class="sam-login screen noscript" role="dialog">
+			<div class="sam-login-header">
+				SAM Login
+			</div>
+
+			<div class="sam-login-body">
+				<div class="login-section message">
+					<p>Area for a message of some kind</p>
+				</div>
+
+				<div class="login-section debug" id="debug-area"><p>Some Text</p></div>
+			</div>
+			<div class="buttons clearfix">
+				<div class="cancel">
+					<button class="btn-cancel inline-btn btn">Cancel</button>
+					<button class="inline-btn btn-login btn">Login</button>
+				</div>
+			</div>
+		</div>
+
+		<script src="fose.js?1797990980828"></script>
+		<script src="/js/lfjs.js"></script>
+	</body>
+</html>

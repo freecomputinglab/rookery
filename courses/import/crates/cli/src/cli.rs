@@ -147,7 +147,11 @@ mod tests {
 
     #[tokio::test]
     async fn lists_mock_school_and_terms() {
-        assert!(run(Command::Schools).await.starts_with("mock "));
+        let schools = run(Command::Schools).await;
+        assert!(
+            schools.lines().any(|l| l.starts_with("mock ")),
+            "got: {schools}"
+        );
         let terms = run(Command::Terms {
             school: "mock".into(),
         })
