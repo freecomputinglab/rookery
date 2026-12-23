@@ -3,7 +3,7 @@ name = "rookery-courses-nyu"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
-description = "NYU course catalog via its CourseLeaf class search"
+description = "NYU course catalog via its CourseLeaf class search and bulletin pages"
 
 [lib]
 name = "rookery_courses_nyu"
@@ -12,6 +12,7 @@ path = "src/lib.rs"
 [dependencies]
 rookery-courses-registrar = { path = "../registrar" }
 rookery-courses-fose = { path = "../fose" }
+rookery-courses-catalog = { path = "../catalog" }
 
 [dev-dependencies]
 tokio.workspace = true

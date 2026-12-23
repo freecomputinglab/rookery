@@ -5,8 +5,9 @@ use std::path::PathBuf;
 
 use anyhow::{Context, anyhow};
 use clap::{Parser, Subcommand};
+use rookery_courses_catalog::{load_lastmods, should_fetch, store_lastmod};
 use rookery_courses_record::{CourseFile, Store};
-use rookery_courses_registrar::{Query, Registrar, Registry, SchoolId};
+use rookery_courses_registrar::{BulkAccess, Query, Registrar, Registry, SchoolId};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -52,6 +53,19 @@ pub enum Command {
         key: String,
         #[arg(long)]
         out: PathBuf,
+    },
+    /// Read one subject page of a school's catalog and write each course as a course file.
+    Catalog {
+        #[arg(long)]
+        school: String,
+        /// The subject's path segment in the catalog, e.g. `mcc_ue`.
+        #[arg(long)]
+        subject: String,
+        #[arg(long)]
+        out: PathBuf,
+        /// Fetch even when the sitemap's lastmod is unchanged since the last save.
+        #[arg(long)]
+        refresh: bool,
     },
 }
 
@@ -128,6 +142,56 @@ pub async fn run_command(
             let path = Store::new(root).save(file)?;
             writeln!(out, "{}", path.display())?;
         }
+        Command::Catalog {
+            school,
+            subject,
+            out: root,
+            refresh,
+        } => {
+            let id = SchoolId::from(school.as_str());
+            let source = crate::registry::catalog(&id)
+                .ok_or_else(|| anyhow!("school `{school}` has no catalog source"))?;
+            match source.access(&subject).await {
+                BulkAccess::Allowed => {}
+                BulkAccess::Disallowed { rule } => {
+                    return Err(anyhow!("robots.txt disallows the catalog page: {rule}"));
+                }
+                BulkAccess::Unknown { reason } => {
+                    return Err(anyhow!("cannot confirm robots.txt access: {reason}"));
+                }
+            }
+            let lastmod_path = root.join(&school).join("lastmod.json");
+            let stored = load_lastmods(&lastmod_path);
+            let current = source.lastmod(&subject).await?;
+            let stored = stored.get(&subject).map(String::as_str);
+            if !should_fetch(stored, current.as_deref(), refresh) {
+                writeln!(
+                    out,
+                    "catalog {subject}: unchanged since {}",
+                    current.as_deref().unwrap_or("")
+                )?;
+                return Ok(());
+            }
+            let courses = source.fetch_subject(&subject).await?;
+            let store = Store::new(&root);
+            let now = chrono::Utc::now();
+            for c in &courses {
+                let path = store
+                    .save(c.to_file(&id, now))
+                    .with_context(|| format!("saving {}", c.code))?;
+                writeln!(out, "{}", path.display())?;
+            }
+            if let Some(m) = &current {
+                store_lastmod(&lastmod_path, &subject, m)
+                    .with_context(|| format!("writing {}", lastmod_path.display()))?;
+            }
+            writeln!(
+                out,
+                "catalog {subject}: saved {} (lastmod {})",
+                courses.len(),
+                current.as_deref().unwrap_or("unknown")
+            )?;
+        }
     }
     Ok(())
 }
@@ -183,6 +247,24 @@ mod tests {
         )
         .await;
         assert!(r.is_err());
+    }
+
+    #[tokio::test]
+    async fn catalog_refuses_a_school_without_one() {
+        let mut out = Vec::new();
+        let err = run_command(
+            Command::Catalog {
+                school: "mock".into(),
+                subject: "x".into(),
+                out: "unused".into(),
+                refresh: false,
+            },
+            &registry::build(true),
+            &mut out,
+        )
+        .await
+        .expect_err("mock has no catalog");
+        assert!(err.to_string().contains("no catalog source"), "{err}");
     }
 
     #[tokio::test]

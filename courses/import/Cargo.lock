@@ -1406,6 +1406,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "rookery-courses-catalog"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "reqwest",
+ "rookery-courses-fose",
+ "rookery-courses-record",
+ "rookery-courses-registrar",
+ "scraper",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "rookery-courses-fose"
 version = "0.1.0"
 dependencies = [
@@ -1426,6 +1441,7 @@ dependencies = [
  "anyhow",
  "chrono",
  "clap",
+ "rookery-courses-catalog",
  "rookery-courses-nyu",
  "rookery-courses-record",
  "rookery-courses-registrar",
@@ -1438,6 +1454,7 @@ dependencies = [
 name = "rookery-courses-nyu"
 version = "0.1.0"
 dependencies = [
+ "rookery-courses-catalog",
  "rookery-courses-fose",
  "rookery-courses-registrar",
  "tokio",

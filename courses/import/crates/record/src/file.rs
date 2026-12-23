@@ -13,7 +13,7 @@ pub const SCHEMA_URI: &str =
     "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema/course.schema.json";
 
 /// The format version `data.schemaVersion` carries.
-const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 1;
 
 /// A course section as an idea: core's top-level keys, the course under `data`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

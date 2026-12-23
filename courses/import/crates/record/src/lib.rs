@@ -5,5 +5,8 @@
 mod file;
 mod store;
 
-pub use file::{Assignment, CourseFile, CourseRecord, Meeting, Reading, SCHEMA_URI, Week, Weekday};
+pub use file::{
+    Assignment, CourseFile, CourseRecord, Meeting, Reading, SCHEMA_URI, SCHEMA_VERSION, Week,
+    Weekday,
+};
 pub use store::{Store, StoreError, path_component, slugify, term_dir_name};

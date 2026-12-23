@@ -1,5 +1,6 @@
 //! NYU, via its CourseLeaf class search (`bulletins.nyu.edu/class-search`).
 
+use rookery_courses_catalog::CatalogConfig;
 use rookery_courses_fose::{FoseConfig, FoseRegistrar};
 use rookery_courses_registrar::{School, SchoolId};
 
@@ -20,12 +21,31 @@ pub fn config() -> FoseConfig {
     }
 }
 
+/// NYU's course catalog (bulletins), read one subject page at a time.
+pub fn catalog_config() -> CatalogConfig {
+    CatalogConfig {
+        school: config().school,
+        base_url: "https://bulletins.nyu.edu/".to_owned(),
+        subject_path: "courses/{subject}/".to_owned(),
+        sitemap_path: "sitemap.xml".to_owned(),
+    }
+}
+
 pub fn registrar() -> FoseRegistrar {
     FoseRegistrar::new(config())
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn catalog_subject_url() {
+        let source = rookery_courses_catalog::CatalogSource::new(super::catalog_config());
+        assert_eq!(
+            source.subject_url("mcc_ue"),
+            "https://bulletins.nyu.edu/courses/mcc_ue/"
+        );
+    }
+
     use rookery_courses_registrar::{BulkAccess, Query, Registrar};
 
     use super::*;

@@ -1,0 +1,23 @@
+[package]
+name = "rookery-courses-catalog"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Reads course descriptions from a CourseLeaf catalog, one subject at a time"
+
+[lib]
+name = "rookery_courses_catalog"
+path = "src/lib.rs"
+
+[dependencies]
+rookery-courses-registrar = { path = "../registrar" }
+rookery-courses-fose = { path = "../fose" }
+rookery-courses-record = { path = "../record" }
+chrono.workspace = true
+reqwest.workspace = true
+scraper.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+tempfile.workspace = true
