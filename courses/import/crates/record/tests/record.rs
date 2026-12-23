@@ -210,3 +210,27 @@ async fn save_refuses_a_corrupt_existing_file_and_leaves_it_unchanged() {
     assert!(store.save(file).is_err());
     assert_eq!(std::fs::read_to_string(&path).unwrap(), "{not json");
 }
+
+#[tokio::test]
+async fn concurrent_writes_to_one_path_leave_one_whole_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let d = &sample_details().await[0];
+    let a = CourseFile::from_detail(d, None, now());
+    let mut changed = d.clone();
+    changed.summary.title = "Economics, Revised".into();
+    let b = CourseFile::from_detail(&changed, None, now());
+    let path = store.path_for(&a);
+    for _ in 0..50 {
+        std::thread::scope(|s| {
+            s.spawn(|| store.write_to(&path, &a).expect("write a"));
+            s.spawn(|| store.write_to(&path, &b).expect("write b"));
+        });
+        let got = store.load(&path).expect("file parses after both writes");
+        assert!(
+            got.data.name == a.data.name || got.data.name == b.data.name,
+            "neither body: {}",
+            got.data.name
+        );
+    }
+}

@@ -2,6 +2,7 @@
 //! `<root>/<school>/<termCode>/<slug>.json`, or `<root>/<school>/_uncategorized/<slug>.json`
 //! for a record with no term. Only `.json` files are written.
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use chrono::Utc;
@@ -98,10 +99,14 @@ impl Store {
         let mut path = base.clone();
         let mut n = 1;
         loop {
-            if !path.exists() {
-                return Ok((path, None));
-            }
-            let occupant = self.load(&path)?;
+            // One read decides both questions: a file that vanished since a listing counts as free.
+            let occupant = match self.load(&path) {
+                Ok(occupant) => occupant,
+                Err(StoreError::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => {
+                    return Ok((path, None));
+                }
+                Err(e) => return Err(e),
+            };
             let owner = occupant
                 .data
                 .registrar_key
@@ -190,13 +195,10 @@ pub fn slugify(s: &str) -> String {
 }
 
 fn write_atomic(path: &Path, contents: &str) -> Result<(), StoreError> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    let mut tmp = path.as_os_str().to_owned();
-    tmp.push(".tmp");
-    let tmp = PathBuf::from(tmp);
-    std::fs::write(&tmp, format!("{contents}\n"))?;
-    std::fs::rename(&tmp, path)?;
+    let parent = path.parent().unwrap_or(Path::new("."));
+    std::fs::create_dir_all(parent)?;
+    let mut tmp = tempfile::NamedTempFile::new_in(parent)?;
+    tmp.write_all(format!("{contents}\n").as_bytes())?;
+    tmp.persist(path).map_err(|e| e.error)?;
     Ok(())
 }
