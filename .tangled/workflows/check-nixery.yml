@@ -22,8 +22,8 @@
 #   (bash coreutils curl diffutils file findutils gawk git gnugrep gnused
 #   gnutar gzip jq nix unzip which xz zstd), and it must stay under 255
 #   characters. So only packages outside that base set are listed here.
-# - `nix` is in that base set, so the rheo patchelf step uses it exactly as
-#   check.yml does.
+# - `nix` is in that base set, so the rheo patchelf step and the pnpm build use
+#   it exactly as check.yml does.
 # - A pnpm store cache (below), because four packages run `pnpm install`.
 # - Typst stays the pinned 0.15.1 download with its version guard, and nixpkgs'
 #   typst is still deliberately not a dependency.
@@ -36,13 +36,13 @@ when:
 engine: nixery
 
 # curl, xz and unzip are for the pinned Typst and rheo downloads below;
-# poppler-utils is for pdftotext. The rest mirror flake.nix's devShell.
+# poppler-utils is for pdftotext. The rest mirror flake.nix's devShell, except
+# pnpm, which a step below builds from the flake.lock nixpkgs.
 dependencies:
   nixpkgs:
     - cacert
     - just
     - nodejs
-    - pnpm
     - python3
     - poppler-utils
 
@@ -60,14 +60,14 @@ environment:
 
 # `when: always`: the hosted spindle stops a workflow at 15 minutes, and a cold
 # run may take longer; a cache saved only on success would then never be saved
-# and every run would start cold. The key hashes the four lockfiles.
+# and every run would start cold. The key hashes the four newest lockfiles.
 cache:
   - key: pnpm-store
     hash:
-      - pinboard/0.2.0/pnpm-lock.yaml
-      - search/0.2.0/pnpm-lock.yaml
-      - slipshow/0.2.0/pnpm-lock.yaml
-      - todos/0.2.0/pnpm-lock.yaml
+      - pinboard/0.2.2/pnpm-lock.yaml
+      - search/0.2.2/pnpm-lock.yaml
+      - slipshow/0.2.2/pnpm-lock.yaml
+      - todos/0.2.2/pnpm-lock.yaml
     fallback: true
     paths: [.ci/pnpm-store]
     when: always
@@ -95,6 +95,20 @@ steps:
         echo "${key//-/_}_DIR=${dirs[$pkg]}" | tee -a .ci-env
       done
       sed -i 's/^/export /' .ci-env
+
+  # pnpm comes from the nixpkgs revision in flake.lock, the one the devShell
+  # has, not from the image's nixpkgs: `check-versions` compares the packages'
+  # `packageManager` pins with `pnpm --version`, and the lockfiles are read by
+  # that same pnpm. Linked as `pnpm-bin`, which every later step puts first on
+  # PATH.
+  - name: Install pnpm from the flake.lock nixpkgs
+    command: |
+      set -euo pipefail
+      [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
+      rev=$(jq -r '.nodes.nixpkgs.locked | "\(.owner)/\(.repo)/\(.rev)"' flake.lock)
+      out=$(nix build --no-link --print-out-paths "github:$rev#pnpm")
+      ln -s "$out/bin" pnpm-bin
+      pnpm-bin/pnpm --version
 
   # Pinned to the version this repo is developed against, and the one all
   # manifests declare as their `compiler` floor. Installed from the release
@@ -134,7 +148,7 @@ steps:
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       # Digest of the v0.6.3 rheo-x86_64-unknown-linux-gnu.zip asset, published
       # 2026-09-15. Read it back with (note the exact asset name: matching on
       # "linux-gnu.zip" also catches the aarch64 build, and `digest` comes back
@@ -168,14 +182,14 @@ steps:
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       just check-versions
 
   - name: core unit fixture
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$CORE_DIR" && just test
 
@@ -200,7 +214,7 @@ steps:
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cache="${XDG_CACHE_HOME:-$HOME/.cache}/typst/packages"
       mkdir -p "$cache"
@@ -227,7 +241,7 @@ steps:
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       sha256="87ef8e8a673aee4f24d49cddb59275083293d2f2305c746e60de8b557a18aa38"
       curl -fsSL -o rehydrate.tar.gz \
         https://github.com/freecomputinglab/rheo-packages/releases/download/rehydrate-0.1.0/rehydrate-0.1.0.tar.gz
@@ -248,7 +262,7 @@ steps:
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$TIMELINE_DIR" && just test
 
@@ -266,7 +280,7 @@ steps:
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$MEETINGS_DIR" && just test
 
@@ -279,7 +293,7 @@ steps:
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$BIBTEX_DIR" && just test
 
@@ -291,7 +305,7 @@ steps:
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$CFPS_DIR" && just test
 
@@ -299,7 +313,7 @@ steps:
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
       cd "$COURSES_DIR" && just test
 
@@ -316,7 +330,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$SEARCH_DIR" && just build && just test && just parity
 
   # This repo's definition of "lint" is that a package's demo compiles
@@ -334,7 +348,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$CORE_DIR/demo/pure" && just build
 
   # The rheo half of core's coverage, and the only thing that proves
@@ -349,7 +363,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$CORE_DIR/demo/rheo" && just check
 
   # `footnotes: "horizontal"`'s own fixture: margin notes beside the text
@@ -361,7 +375,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       # check.sh only: geom.sh measures layout in headless Chromium, which depends
       # on the fonts installed, so it runs locally (`just geom`) with the browser suites.
       cd "$CORE_DIR/demo/sidenotes" && just clean build && ./check.sh
@@ -371,7 +385,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$CORE_DIR/demo/notes" && just check
 
   # The same content compiled a SECOND way, plain `typst compile`, no rheo:
@@ -384,7 +398,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$CORE_DIR/demo/rheo" && just check-typst
 
   # search's own rheo fixture. Its `check.sh` asserts what neither the
@@ -403,7 +417,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$SEARCH_DIR/demo/rheo" && just check
 
   # todos needs three things in this order, which is why it sits here rather
@@ -419,7 +433,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$TODOS_DIR" && just build && just test && just test-js
 
   # `just check` builds the demo and then asserts on its OUTPUT. The one
@@ -433,7 +447,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$TODOS_DIR" && just check
 
   # slipshow's demo reads the combined PDF with `pdftotext` (the
@@ -454,7 +468,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$SLIPSHOW_DIR" && just build && just test && just test-js && just check
 
   # AFTER the namespace-symlink step, like every rheo demo above: these example
@@ -466,7 +480,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$SLIPSHOW_DIR" && just examples
 
   # `just check` builds `dist/` and then the demo.
@@ -475,7 +489,7 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$PINBOARD_DIR" && just build && just test-js && just check
 
   # Every package together, in one project: the example a reader copies.
@@ -484,5 +498,5 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       . ./.ci-env
-      export PATH="$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd example && just build
