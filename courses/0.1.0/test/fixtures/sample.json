@@ -1,0 +1,39 @@
+{
+  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema/course.schema.json",
+  "name": "nyu-1268-econ-ub-2-001",
+  "title": "ECON-UB 2 Intro to Macroeconomics",
+  "tags": {"course": null, "school-nyu": null, "term-1268": null},
+  "created": "2026-12-23T10:00:00Z",
+  "data": {
+    "schemaVersion": 1,
+    "school": "nyu",
+    "termCode": "1268",
+    "termLabel": "Fall 2026",
+    "registrarKey": "reg-48213",
+    "courseCode": "ECON-UB 2",
+    "name": "Intro to Macroeconomics",
+    "section": "001",
+    "instructors": ["Ada Lovelace", "Alan Turing"],
+    "description": "Output, inflation and unemployment.",
+    "url": "https://example.edu/econ-ub-2",
+    "fetchedAt": "2026-12-20T08:00:00Z",
+    "detailsFetchedAt": "2026-12-20T08:05:00Z",
+    "withdrawnAt": null,
+    "updatedAt": "2026-12-21T09:30:00Z",
+    "meetings": [
+      {"weekday": "mon", "start": "09:30", "end": "10:45", "location": "Tisch 201"},
+      {"weekday": "wed", "start": "09:30", "end": "10:45", "location": "Tisch 201"}
+    ],
+    "registrarExtra": {"credits": "4"},
+    "weeks": [
+      {"number": 1, "date": "2026-09-02", "topic": "National accounts", "notes": "Bring a calculator.",
+       "readings": [
+         {"id": "smith2020", "text": null, "locator": "pp. 1-20", "label": null, "required": true, "note": null},
+         {"text": "Keynes, General Theory, ch. 3", "required": false}
+       ]}
+    ],
+    "assignments": [
+      {"title": "Problem set 1", "due": "2026-10-01", "week": 4, "weight": 0.2, "description": "Chapters 1-3."}
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+default:
+    @echo "@rookery/courses: pure Typst package, entrypoint is src/lib.typ directly — nothing to build"
+
+# `test/units.typ` asserts every value the package derives; `test/view.typ` plus
+# `test/check.sh` assert the markup of a rendered course; `test/panics.sh`
+# proves the compiles that must fail.
+#
+# `--root .` so a fixture's `#import "/src/lib.typ"` resolves against THIS
+# package, and `json("/test/fixtures/...")` against its test directory.
+# `mkdir` first: `test/build/` is gitignored and absent on a fresh checkout.
+test:
+    mkdir -p test/build
+    typst compile --features html --root . --format html test/units.typ test/build/units.html
+    @echo "units OK"
+    typst compile --features html --root . --format html test/view.typ test/build/view.html
+    ./test/check.sh
+    ./test/panics.sh

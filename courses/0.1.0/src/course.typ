@@ -1,0 +1,45 @@
+// The `course` note constructor and the `updated` hook that feeds its Atom
+// entries. A course is an idea JSON (core's schema) whose `data` is the course
+// record; the registrar-owned record is loaded from JSON and the owner's prose
+// is the body, so a refresh of the JSON never touches the writing.
+
+#import "@rookery/core:0.2.1": idea-from-json, _date-from-json
+#import "view.typ": course-block
+
+// Mints a course note from `json(..)`-loaded `record`. The owner's prose, given
+// as a trailing content block or `body:`, renders after the course block.
+#let course(record, body: auto, ..args) = {
+  let pos = args.pos()
+  assert(pos.len() <= 1, message: "@rookery/courses: course takes the record and at most one body")
+  if pos.len() == 1 { body = pos.first() }
+  let args = args.named()
+  assert(
+    type(record) == dictionary
+      and type(record.at("data", default: none)) == dictionary
+      and type(record.data.at("school", default: none)) == str
+      and type(record.data.at("name", default: none)) == str,
+    message: "@rookery/courses: a course record needs a `data` object with a string `school` and `name`",
+  )
+  let data = record.data
+  let tags = record.at("tags", default: (:))
+  let added = (course: none, "school-" + data.school: none)
+  if data.at("termCode", default: none) != none {
+    added.insert("term-" + data.termCode, none)
+  }
+  for (k, v) in added {
+    if k not in tags { tags.insert(k, v) }
+  }
+  let rendered = {
+    course-block(data)
+    if type(body) == content { body }
+  }
+  idea-from-json((..record, tags: tags), body: rendered, ..args)
+}
+
+// The `updated` function for `syndicate: (updated: course-updated)`: the
+// record's own `updatedAt`, else the note's `created`.
+#let course-updated(row) = {
+  let data = row.at("data", default: none)
+  let at = if type(data) == dictionary { data.at("updatedAt", default: none) } else { none }
+  if at != none { _date-from-json(at) } else { row.created }
+}

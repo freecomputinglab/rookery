@@ -1,0 +1,25 @@
+/* @rookery/courses — the block a course note opens with. Structural only;
+   colours are custom properties with generic fallbacks. Wrapped in a layer so
+   a project's own unlayered rules win regardless of specificity. */
+@layer courses {
+  .rookery-course-block { display: grid; gap: 0.5rem; }
+  .rookery-course-header { font-weight: 600; margin: 0; }
+  .rookery-course-withdrawn {
+    margin: 0;
+    color: var(--courses-withdrawn, #a33);
+    text-transform: uppercase;
+    font-size: 0.8em;
+  }
+  .rookery-course-meetings { border-collapse: collapse; }
+  .rookery-course-meetings th,
+  .rookery-course-meetings td {
+    text-align: left;
+    padding: 0.15rem 0.75rem 0.15rem 0;
+    border-bottom: 1px solid var(--courses-edge, #ddd);
+  }
+  .rookery-course-extra { display: grid; grid-template-columns: max-content 1fr; gap: 0 1rem; margin: 0; }
+  .rookery-course-extra dt { font-weight: 600; }
+  .rookery-course-extra dd { margin: 0; }
+  .rookery-course-weeks,
+  .rookery-course-assignments { margin: 0; }
+}
