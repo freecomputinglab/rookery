@@ -139,7 +139,7 @@ def check():
         for dep, vs in seen.items():
             if len(vs) > 1:
                 fail.append(f"{pkg}/{ver}: its closure holds {dep} at {', '.join(sorted(vs, key=vkey))}; want exactly one")
-    for line in warn:
+    for line in dict.fromkeys(warn):
         print(f"warning: {line}")
     for line in fail:
         print(line)
@@ -248,6 +248,24 @@ def doc_repins(d, final, write):
     return hit
 
 
+def uncut_notices(pkgs, final, cut_pkgs):
+    """One line per doc file in a newest dir the cascade leaves uncut that pins
+    a `@rookery/x:v` older than final[x]. Nothing is edited."""
+    out = []
+    for p in pkgs:
+        if p in cut_pkgs:
+            continue
+        d = ROOT / p / newest(pkgs, p)
+        for f in doc_files(d):
+            seen = {}
+            for name, v in SPEC.findall(f.read_text()):
+                if name in final and vkey(v) < vkey(final[name]):
+                    seen[(name, v)] = None
+            for name, v in seen:
+                out.append(f"{f.relative_to(ROOT)} pins @rookery/{name}:{v}; newest is {final[name]}")
+    return out
+
+
 def bump(args):
     dry = "--dry-run" in args
     args = [a for a in args if a != "--dry-run"]
@@ -265,16 +283,21 @@ def bump(args):
     # Newest version of each package once the whole cascade exists.
     final = {p: newest(pkgs, p) for p in pkgs}
     final.update({p: n for p, _, n, _ in steps})
+    stale = uncut_notices(pkgs, final, {p for p, *_ in steps})
     if dry:
         for p, o, n, _ in steps:
             for f in doc_repins(ROOT / p / o, final, False):
                 print(f"  docs: {p}/{n}/{f.relative_to(ROOT / p / o)}: repin to newest")
+        for n in stale:
+            print(f"  notice: {n}")
         return 0
     for p, o, n, rp in steps:
         cut(p, o, n, rp, pkgs)
     for p, _, n, _ in steps:
         for f in doc_repins(ROOT / p / n, final, True):
             print(f"  docs: {f.relative_to(ROOT)}: repinned to newest")
+    for n in stale:
+        print(f"  notice: {n}")
     print("cut done; run `just check-versions`")
     return 0
 
