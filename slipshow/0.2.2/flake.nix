@@ -17,6 +17,10 @@
             nodejs
             pnpm
           ];
+          # The manifests pin "packageManager": pnpm 10; by default pnpm
+          # downloads that exact release and re-executes it, and that generic
+          # binary cannot run on NixOS. The devShell's own pnpm does the work.
+          npm_config_manage_package_manager_versions = "false";
         };
       });
 }

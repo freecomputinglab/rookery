@@ -26,6 +26,10 @@
             python3
             typst
           ];
+          # The manifests pin "packageManager": pnpm 10; by default pnpm
+          # downloads that exact release and re-executes it, and that generic
+          # binary cannot run on NixOS. The devShell's own pnpm does the work.
+          npm_config_manage_package_manager_versions = "false";
           RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
           # Playwright downloads its own browser binaries by default and those
           # downloads are dynamically linked against libraries NixOS does not
