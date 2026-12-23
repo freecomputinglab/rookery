@@ -14,13 +14,19 @@
       {
         devShells.default = pkgs.mkShell {
           buildInputs = with pkgs; [
+            cargo
+            clippy
             just
+            rust-analyzer
+            rustc
+            rustfmt
             nodejs
             playwright-driver.browsers
             pnpm
             python3
             typst
           ];
+          RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
           # Playwright downloads its own browser binaries by default and those
           # downloads are dynamically linked against libraries NixOS does not
           # provide. Both halves come from nixpkgs instead, from one derivation

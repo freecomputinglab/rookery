@@ -1,0 +1,17 @@
+default:
+    @echo "rookery-courses-import: 'just check' to build and test"
+
+check:
+    cargo fmt --all -- --check
+    cargo clippy --workspace --all-targets -- -D warnings
+    cargo test --workspace
+
+fmt:
+    cargo fmt --all
+
+run *ARGS:
+    cargo run -p rookery-courses-import -- {{ARGS}}
+
+# network tests against real registrars; never part of `check`
+live:
+    cargo test --workspace -- --ignored

@@ -1,0 +1,15 @@
+[package]
+name = "rookery-courses-import"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rookery-courses-import"
+path = "src/main.rs"
+
+[dependencies]
+rookery-courses-registrar = { path = "../registrar" }
+tokio.workspace = true
+anyhow.workspace = true
+clap.workspace = true
