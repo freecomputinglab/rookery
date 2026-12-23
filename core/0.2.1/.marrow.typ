@@ -381,9 +381,9 @@
   // page never calls `rookery()`, so it cannot see the `footnotes:`/
   // `citations:` parameters template.typ's own emission reads directly, and
   // reads `_footnote-mode.final()`/`_citation-mode.final()` instead — the
-  // one remaining state read on the html mode marker's value (see
-  // template.typ's emission of the same element for why every other read of
-  // either mode is gone).
+  // one state read of the html mode marker's value; every other read of
+  // either mode happens in template.typ's emission of the same element,
+  // which is where to look for why.
   let footnote-mode = _footnote-mode.final()
   let citation-mode = _citation-mode.final()
 
@@ -573,7 +573,7 @@
       // the head and footer each carry their own copy (`_head`'s and the
       // footer's own `_themed(..)` calls, above and below), so the body
       // needs its own too, or it falls back to core.css's bare default
-      // instead of the project's own width and no longer agrees with them.
+      // instead of the project's own width, which then differs from theirs.
       // `data-rookery-bibliography` mirrors `data-rookery-gutter`'s own rule
       // one paragraph up: only a concrete `true`/`false` result adds the
       // attribute, leaving `auto` to core.css's mode-keyed default. Resolved
@@ -830,11 +830,10 @@
           // page it was on. `window` takes bare names and re-adds the prefix
           // itself, hence the trim.
           //
-          // `unfurl: 1`, NOT `0`, since the rebasing of the scale (see
-          // `_window-depth`): `1` renders each entry once and unfurls nothing
-          // inside it, which is exactly what the pinned `0` meant before. `0`
-          // now means "no transclusion at all", which would turn this whole
-          // list into bare links — the regression to watch for here.
+          // `unfurl: 1`, NOT `0` (see `_window-depth` for the scale): `1`
+          // renders each entry once and unfurls nothing inside it. `0` means
+          // "no transclusion at all", which would turn this whole list into
+          // bare links.
           let note-rows = if plain-back.len() == 0 { [] } else {
             window(plain-back.map(b => b.trim(_pfx(), at: start)), folded: true, unfurl: 1)
           }
@@ -1049,10 +1048,9 @@
             html.elem(
               "li",
               // `e.tags` is an `ideas()` row's field, which is ALREADY a flat
-              // array of names — no `.keys()` here, and do not add
-              // one. The dictionary lives on the registry record, not the row.
-              // Invisible tags drop out here too. `e.tags` is an `ideas()` ROW field
-              // and is ALREADY a flat array of names — no `.keys()`, do not add one.
+              // array of names — no `.keys()` here. The dictionary lives on
+              // the registry record, not the row. Invisible tags drop out
+              // here too.
               attrs: (data-rookery: "outline-row")
                 + _tags-attr(visible)
                 + (class: ((_c("outline-row"),) + visible.map(t => _c("tag-" + t))).join(" ")),

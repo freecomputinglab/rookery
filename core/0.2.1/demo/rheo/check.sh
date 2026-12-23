@@ -190,7 +190,7 @@ fi
 #    this page is not, so a passing check proves rheo's introspection carries
 #    them across the bundle, which is the whole premise of the protocol. The
 #    OTHER half is the payload shape, which `@rheo/feeds`'s `items()` reads by
-#    key: id, title, page, categories.
+#    key: id, title, page, updated, categories.
 #
 #    This demo imports no feeds and feeds imports no rookery — neither
 #    package sees the other, by design. The consuming side is covered in
