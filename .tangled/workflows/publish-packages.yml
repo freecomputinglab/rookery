@@ -12,16 +12,33 @@ when:
 engine: microvm
 image: nixos
 
-# microvm takes a flat list, looked up in the image's nixpkgs.
+# microvm takes a flat list, looked up in the image's nixpkgs. jq reads
+# flake.lock; pnpm is not listed because the first step builds it from the
+# flake.lock nixpkgs.
 dependencies:
   - awscli2
+  - jq
   - just
   - nodejs
-  - pnpm
 
 environment:
   npm_config_manage_package_manager_versions: "false"
 
 steps:
+  # pnpm comes from the nixpkgs revision in flake.lock, the one the devShell
+  # has, not from the image's nixpkgs: the packages pin `packageManager` and
+  # their lockfiles are written by that pnpm. Linked as `pnpm-bin`, which the
+  # release step puts first on PATH.
+  - name: Install pnpm from the flake.lock nixpkgs
+    command: |
+      set -euo pipefail
+      rev=$(jq -r '.nodes.nixpkgs.locked | "\(.owner)/\(.repo)/\(.rev)"' flake.lock)
+      out=$(nix build --no-link --print-out-paths "github:$rev#pnpm")
+      ln -s "$out/bin" pnpm-bin
+      pnpm-bin/pnpm --version
+
   - name: Build and release the tagged package version
-    command: bash .tangled/scripts/release-package.sh
+    command: |
+      set -euo pipefail
+      export PATH="$PWD/pnpm-bin:$PATH"
+      bash .tangled/scripts/release-package.sh

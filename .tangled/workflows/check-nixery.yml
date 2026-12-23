@@ -168,9 +168,11 @@ steps:
       # The release binary is built for generic Linux: it asks for
       # /lib64/ld-linux-x86-64.so.2, which NixOS does not have, and links
       # libssl, libcrypto and libgcc_s. Point it at nix store copies instead.
-      out() { nix build --no-link --print-out-paths "nixpkgs#$1"; }
-      glibc=$(out glibc.out); ssl=$(out openssl.out); gcc=$(out stdenv.cc.cc.lib)
-      nix run nixpkgs#patchelf -- \
+      # Built from the flake.lock nixpkgs, like pnpm above.
+      nixpkgs="github:$(jq -r '.nodes.nixpkgs.locked | "\(.owner)/\(.repo)/\(.rev)"' flake.lock)"
+      out() { nix build --no-link --print-out-paths "$nixpkgs#$1"; }
+      glibc=$(out glibc.out); ssl=$(out openssl.out); gcc=$(out stdenv.cc.cc.lib); patchelf=$(out patchelf)
+      "$patchelf/bin/patchelf" \
         --set-interpreter "$glibc/lib/ld-linux-x86-64.so.2" \
         --set-rpath "$glibc/lib:$ssl/lib:$gcc/lib" \
         rheo-bin/rheo
