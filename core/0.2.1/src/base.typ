@@ -4,7 +4,7 @@
 // DAG — a cycle would surface as an unresolvable name, not a warning.
 
 // `std.target()` reports EPUB as "html", unlike rheo's own context. Used
-// over a bare `target()` (rheo-injected, vertebra scope only); REQUIRES `--features html`.
+// over a bare `target()` (rheo-injected, vertebra scope only).
 #let _rheo-ctx() = sys.inputs.at("rheo-context", default: none)
 
 // The spine, as a list of vertebra dictionaries. Read from rheo's spine store
