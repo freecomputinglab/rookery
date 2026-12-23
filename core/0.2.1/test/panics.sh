@@ -14,3 +14,4 @@ expect_panic() {   # $1 = file, $2 = substring the message must contain
 expect_panic test/panic-descends-type.typ "descends"
 expect_panic test/panic-descends-cycle.typ "descends cycle"
 expect_panic test/panic-date-from-json.typ "cannot parse date"
+expect_panic test/panic-from-json-positional.typ "idea-from-json takes no positional"

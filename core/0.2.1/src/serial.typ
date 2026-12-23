@@ -84,6 +84,10 @@
     type(d) == dictionary and type(d.at("name", default: none)) == str,
     message: "@rookery/core: idea-from-json needs a dictionary with a string `name`",
   )
+  assert(
+    args.pos().len() == 0,
+    message: "@rookery/core: idea-from-json takes no positional arguments; pass the prose as `body:`",
+  )
   for k in d.keys() {
     assert(k in _idea-json-keys, message: "@rookery/core: idea-from-json: unknown key `" + k + "` in note " + repr(d.name))
   }
