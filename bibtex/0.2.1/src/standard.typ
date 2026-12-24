@@ -55,8 +55,13 @@
 #let citation-to-csl(row) = {
   let j = idea-to-json(row)
   let t = j.tags
+  // CSL-JSON requires `id`, and a custom `mint:` can build a row without a key.
+  assert(
+    "citation-key" in t,
+    message: "@rookery/bibtex: citation '" + str(j.name) + "' has no citation-key tag, so it has no CSL-JSON id.",
+  )
   let out = (
-    id: t.at("citation-key", default: none),
+    id: t.at("citation-key"),
     type: _TYPES.at(t.at("citation-type", default: "misc"), default: "document"),
   )
   if j.title != none { out.insert("title", j.title) }
