@@ -1143,3 +1143,9 @@ third]
 #assert.eq(_api-segment("plain-name_1.x"), "plain-name_1.x")
 #assert.eq(_api-segment("é"), "é")
 #assert.eq(idea-summary((name: "n", title: "T", tags: (b: 1, a: none), kinds: (), created: none, href: "ideas/n.html", data: (x: 1), body: none, from: (), descends: ())), (name: "n", title: "T", tags: ("a", "b"), kinds: (), created: none, href: "ideas/n.html"))
+
+#import "/src/serial.typ": _json-value
+#assert.eq(_json-value(version(0, 2, 1)), "0.2.1")
+#assert.eq(_json-value(<abc>), "abc")
+#assert.eq(_json-value(rgb("#ff8800")), "#ff8800")
+#assert.eq(_json-value(12pt), "12pt")

@@ -50,7 +50,10 @@
     out
   }
   else if t == duration { _duration-to-json(v) }
-  else if t == symbol or t == label or t == version or t == length or t == angle or t == ratio or t == fraction or t == color { repr(v) }
+  else if t == symbol or t == label or t == version { str(v) }
+  else if t == color { v.to-hex() }
+  // Unit values keep Typst unit syntax by design: "12pt", "45deg", "50%", "1fr".
+  else if t == length or t == angle or t == ratio or t == fraction { repr(v) }
   else { v }
 }
 
