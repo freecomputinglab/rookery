@@ -2,6 +2,7 @@
 // the format citeproc, Pandoc and Zotero read.
 
 #import "@rookery/core:0.2.1": idea-to-json
+#import "format.typ": _split-names, _whole-braced, _strip-braces
 
 #let _TYPES = (
   article: "article-journal",
@@ -18,29 +19,12 @@
   misc: "document",
 )
 
-// Splits on ` and ` outside braces.
-#let _split-names(s) = {
-  let out = ()
-  let cur = ""
-  for part in s.split(" and ") {
-    cur = if cur == "" { part } else { cur + " and " + part }
-    let open = cur.clusters().filter(c => c == "{").len()
-    let close = cur.clusters().filter(c => c == "}").len()
-    if open == close {
-      out.push(cur)
-      cur = ""
-    }
-  }
-  if cur != "" { out.push(cur) }
-  out
-}
-
-// `{Name}` is a literal, `Family, Given` and `Given Family` are split.
+// A name wholly in braces is a literal; `Family, Given` and `Given Family` are
+// split, with any partial braces (`{von} Neumann`) just dropped.
 #let _name(s) = {
   let s = s.trim()
-  if s.starts-with("{") and s.ends-with("}") {
-    return (literal: s.slice(1, -1).replace("{", "").replace("}", "").trim())
-  }
+  if _whole-braced(s) { return (literal: _strip-braces(s).trim()) }
+  let s = _strip-braces(s)
   if "," in s {
     let (family, ..rest) = s.split(",")
     return (family: family.trim(), given: rest.join(",").trim())

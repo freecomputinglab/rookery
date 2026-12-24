@@ -9,6 +9,13 @@
 #let _squash(s) = s.trim().split(regex("\\s+")).join(" ")
 
 #let _BRACES = regex("[{}]")
+// Fields whose interior braces are kept. A brace in a title only protects
+// capitalization from the style, so `{{An}} Essay` is the words `An Essay`. A
+// brace in a name says where one name ends — `{World Health Organization}` is a
+// single corporate name, not a family and a given — so `author` and `editor` keep
+// theirs and the consumers that read names (`citation-to-csl`, `bib-title`) decide.
+#let _NAME-FIELDS = ("author", "editor")
+
 #let _HEAD = regex("^@([A-Za-z]+)\\s*\\{\\s*([^,\\s]+)\\s*,")
 #let _FIELD = regex("^[\\s,]*([A-Za-z][A-Za-z0-9_\\-]*)\\s*=\\s*")
 
@@ -23,9 +30,8 @@
 // 16,000-character `abstract` parse at all: a per-character `while` loop is capped
 // at 10,000 iterations by Typst itself.
 //
-// BRACES ARE DROPPED, ALL OF THEM, not just the outer pair. In BibTeX an interior
-// brace protects capitalization from the style rather than saying anything about
-// the text, so `{{An}} Essay` is the words `An Essay`.
+// Only the OUTER pair is removed here; `parse-entry` drops the interior braces of
+// every field but the name fields (see `_NAME-FIELDS`).
 #let _value(s) = {
   if s.starts-with("{") {
     let depth = 0
@@ -36,8 +42,8 @@
         if depth == 0 { end = m.start; break }
       }
     }
-    if end == none { return (s.slice(1).replace("{", "").replace("}", ""), s.len()) }
-    (s.slice(1, end).replace("{", "").replace("}", ""), end + 1)
+    if end == none { return (s.slice(1), s.len()) }
+    (s.slice(1, end), end + 1)
   } else if s.starts-with("\"") {
     let q = s.slice(1).position("\"")
     if q == none { return (s.slice(1), s.len()) }
@@ -67,7 +73,9 @@
     if fm == none { break }
     let after = rest.slice(fm.end)
     let (value, next) = _value(after)
-    fields.insert(lower(fm.captures.at(0)), _squash(value))
+    let name = lower(fm.captures.at(0))
+    let value = _squash(value)
+    fields.insert(name, if name in _NAME-FIELDS { value } else { value.replace("{", "").replace("}", "") })
     rest = after.slice(next)
   }
   (m.captures.at(1).trim(), fields)

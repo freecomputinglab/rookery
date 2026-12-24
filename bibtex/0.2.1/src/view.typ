@@ -68,6 +68,8 @@
       link("https://doi.org/" + v, v)
     } else if k == "url" {
       link(v, v)
+    } else if k in ("author", "editor") {
+      v.replace("{", "").replace("}", "")
     } else {
       v
     }

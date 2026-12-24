@@ -13,6 +13,41 @@
   panic("citation: expected `@key`, a label or a string, got " + repr(r))
 }
 
+// Whether the whole of `s` is one brace group: `{World Health Organization}`,
+// but not `{von} Neumann` or `{A} and {B}`, whose first brace closes early.
+#let _whole-braced(s) = {
+  let s = s.trim()
+  if not (s.starts-with("{") and s.ends-with("}")) { return false }
+  let depth = 0
+  let cs = s.clusters()
+  for (i, c) in cs.enumerate() {
+    if c == "{" { depth += 1 } else if c == "}" {
+      depth -= 1
+      if depth == 0 and i < cs.len() - 1 { return false }
+    }
+  }
+  depth == 0
+}
+
+#let _strip-braces(s) = s.replace("{", "").replace("}", "")
+
+// Splits an author list on ` and ` outside braces.
+#let _split-names(s) = {
+  let out = ()
+  let cur = ""
+  for part in s.split(" and ") {
+    cur = if cur == "" { part } else { cur + " and " + part }
+    let open = cur.clusters().filter(c => c == "{").len()
+    let close = cur.clusters().filter(c => c == "}").len()
+    if open == close {
+      out.push(cur)
+      cur = ""
+    }
+  }
+  if cur != "" { out.push(cur) }
+  out
+}
+
 // Surnames, in the order the entry lists them. BibTeX writes an author list as
 // `Last, First and Last, First`, but a Zotero export can also emit `First Last`
 // where the record has no split name — hence the two branches. The unsplit one
@@ -20,10 +55,11 @@
 // knowable from the comma form, which is what a record with a split name gives.
 #let _surnames(names) = {
   if names == none { return () }
-  names
-    .split(" and ")
+  _split-names(names)
     .map(a => {
       let a = a.trim()
+      if _whole-braced(a) { return _strip-braces(a).trim() }
+      let a = _strip-braces(a)
       if a.contains(",") { a.split(",").first().trim() } else { a.split(" ").last() }
     })
     .filter(s => s != "")

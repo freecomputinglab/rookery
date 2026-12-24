@@ -19,6 +19,13 @@
 // saying anything about the text.
 #assert.eq(parse-bib("@misc{k, title = {{An} Essay},}").at("k").title, "An Essay")
 
+// Name fields keep their braces verbatim; every other field drops them.
+#assert.eq(
+  parse-bib("@misc{k, author = {{World Health Organization} and Lind, Anna},}").at("k").author,
+  "{World Health Organization} and Lind, Anna",
+)
+#assert.eq(parse-bib("@misc{k, editor = {{von} Neumann, J},}").at("k").editor, "{von} Neumann, J")
+
 // A value split across source lines squashes to single spaces — the
 // indentation belongs to the file, not to the title.
 #assert.eq(
@@ -196,5 +203,13 @@
   citation-year: "n.d.",
 )))
 #assert.eq(_lit.type, "document")
+#assert.eq(
+  citation-to-csl(_row((
+    citation-key: "x",
+    citation-author: "{von} Neumann, John and {A} and {B} Smith",
+  ))).author,
+  ((family: "von Neumann", given: "John"), (literal: "A"), (family: "Smith", given: "B")),
+)
+#assert.eq(bib-title((title: "T", author: "{World Health Organization} and Lind, Anna")), _expect("World Health Organization and Lind", "T", none))
 #assert.eq(_lit.author, ((literal: "World Health Organization"), (family: "Lind", given: "Anna")))
 #assert.eq(_lit.issued, (literal: "n.d."))
