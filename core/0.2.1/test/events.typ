@@ -4,7 +4,7 @@
 
 #show: rookery
 
-#idea(<events-first>, title: [First note], tags: ("a",))[Body of the first note.]
+#idea(<events-first>, title: [First note], tags: ("a",), created: datetime(year: 2026, month: 1, day: 2, hour: 3, minute: 4, second: 5))[Body of the first note.]
 #idea(<events-second>, title: [Second note])[Body of the second note.]
 
 #context [#metadata(events()) <rookery-events>]

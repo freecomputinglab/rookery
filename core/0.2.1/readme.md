@@ -111,7 +111,7 @@ every other UTF-8 byte becomes `%XX`, uppercase hex. Rust and Typst must agree.
 - `rookery/api/index.json`: `{"api": 1, "count": N, "ideas": [Summary, ..]}`, sorted by `name`.
 - `rookery/api/ideas/<name>.json`: one full idea, exactly `idea-event(row)`: core's schema (`schema.json`) plus a `kinds` array of the kinds it also conforms to. A client renders the kinds it knows and treats the rest as plain ideas; every kind constrains only its own namespaced tags, so kinds compose on one idea.
 - `rookery/api/tags/<tag>.json`: `{"api": 1, "tag": "<tag>", "count": n, "ideas": [Summary, ..]}`, one file per distinct tag name.
-- `Summary` = `{"name", "title", "tags": [tag names, sorted], "kinds", "created", "href"}`: the full idea minus tag values, `from`, `descends`, `body`, `data`.
+- `Summary` = `{"name", "title", "tags": [tag names, sorted], "kinds", "created", "href"}`: the full idea minus tag values, `$schema`, `from`, `descends`, `body`, `data`.
 - Server-only: `GET rookery/api/ideas?q=<query>&limit=<n>&offset=<n>&full=<bool>` returns `{"api": 1, "total": T, "offset": o, "limit": l, "ideas": [Summary or full idea, ..]}`. `limit` defaults to 100 (max 1000), `offset` to 0, `full` to false. `q` uses the `bd watch` search grammar: plain words are case-insensitive substrings of name, title, or the JSON text of `data`; `+word` keeps ideas with a tag name starting with `word`; `!` negates either; `"a phrase"` in quotes is one word.
 
 Every `href` inside this contract is relative to the site root too, never to the

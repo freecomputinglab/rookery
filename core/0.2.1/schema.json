@@ -16,8 +16,8 @@
     },
     "created": {
       "type": ["string", "null"],
-      "description": "YYYY-MM-DD, or RFC 3339 YYYY-MM-DDTHH:MM:SSZ when a time is present.",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+      "description": "YYYY-MM-DD, or floating local time YYYY-MM-DDTHH:MM:SS (no offset) when a time is present.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$"
     },
     "from": { "type": "array", "items": { "type": "string" }, "default": [] },
     "descends": { "type": "array", "items": { "type": "string" }, "default": [] },
