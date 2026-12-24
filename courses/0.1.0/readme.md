@@ -67,6 +67,7 @@ package; a project spreads the data into `@rheo/feeds`:
 ```typ
 #import "@rheo/feeds:0.1.1": feed, configure
 #import "@rookery/core:0.2.1": idea-source
+#import "@rookery/courses:0.1.0": COURSE-KIND, course-sections, course-filter, course-updated
 #context configure(feeds: course-sections().map(s => feed(
   path: s.path, title: s.title, base-url: "https://example.org",
   sources: (idea-source(kind: COURSE-KIND, where: course-filter(s), updated: course-updated),),

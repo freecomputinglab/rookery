@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use chrono::{Duration, TimeZone, Utc};
-use rookery_courses_record::{Assignment, CourseFile, Store, Week};
+use rookery_courses_record::{Assignment, CourseFile, KIND_URI, Store, Week};
 use rookery_courses_registrar::{CourseDetail, MockRegistrar, Query, Registrar};
 
 async fn sample_details() -> Vec<CourseDetail> {
@@ -60,6 +60,19 @@ async fn built_files_validate_against_the_course_schema() {
             .map(|e| e.to_string())
             .collect();
         assert!(errors.is_empty(), "{}: {errors:?}", file.name);
+    }
+}
+
+#[tokio::test]
+async fn built_files_name_the_course_kind() {
+    for d in sample_details().await {
+        let file = CourseFile::from_detail(&d, Some("Fall 2026"), now());
+        assert!(
+            file.kinds.iter().any(|k| k == KIND_URI),
+            "{}: kinds {:?} lack KIND_URI",
+            file.name,
+            file.kinds
+        );
     }
 }
 
