@@ -6,6 +6,10 @@ check:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace
 
+# Tests that reach the network; ROOKERY_LIVE_URL names the site to read.
+live:
+    cargo test --workspace -- --ignored
+
 fmt:
     cargo fmt --all
 

@@ -1,12 +1,21 @@
 //! The viewer's state: every summary from the index, the filtered and sorted
 //! rows over them, the panes, and a cache of the full ideas the details pane
-//! has read. Nothing here touches the terminal.
+//! has read. Against a search host the summaries are the pages the server
+//! has sent for the current query. Nothing here touches the terminal.
 
-use crate::source::{Load, Source, Stats};
+use crate::http::PAGE_SIZE;
+use crate::source::{Event, Load, Source, Stats};
 use ratatui::widgets::ListState;
-use rookery_api::{Idea, SearchQuery, Summary};
-use std::collections::HashMap;
-use std::time::SystemTime;
+use rookery_api::{Idea, Page, SearchQuery, Summary};
+use std::collections::{HashMap, HashSet};
+use std::time::{Duration, Instant, SystemTime};
+
+/// How long the search text must sit still before a search host is asked.
+pub const SEARCH_DEBOUNCE: Duration = Duration::from_millis(250);
+
+/// A search host's next page is asked for once the cursor is this close to
+/// the last row it has.
+const PAGE_AHEAD: usize = 20;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Order {
@@ -77,7 +86,24 @@ pub struct App {
     pub loaded_at: Option<SystemTime>,
     /// Why the last reload failed; the previous ideas stay on screen.
     pub load_error: Option<String>,
+    /// When a poll last found nothing new.
+    pub checked_at: Option<SystemTime>,
+    /// How many ideas a search host matches for the current query.
+    pub total: Option<usize>,
     cache: HashMap<String, Detail>,
+    /// Ideas asked of a background source and not yet answered.
+    pending: HashSet<String>,
+    /// The id of the newest search sent; replies to older ones are dropped.
+    search_req: u64,
+    /// The text that search was for.
+    sent_query: String,
+    /// When the edited search text is due to be sent.
+    search_due: Option<Instant>,
+    page_pending: bool,
+    /// Whether the reply to the newest search keeps the cursor near its old
+    /// index when its idea is gone, as a refresh does, rather than going to
+    /// the top as a new query does.
+    keep_place: bool,
 }
 
 impl App {
@@ -100,7 +126,15 @@ impl App {
             stats: Stats::default(),
             loaded_at: None,
             load_error: None,
+            checked_at: None,
+            total: None,
             cache: HashMap::new(),
+            pending: HashSet::new(),
+            search_req: 0,
+            sent_query: String::new(),
+            search_due: None,
+            page_pending: false,
+            keep_place: false,
         };
         app.reproject();
         app
@@ -129,6 +163,12 @@ impl App {
         if self.cache.contains_key(&name) {
             return false;
         }
+        if self.source.background() {
+            if self.pending.insert(name.clone()) {
+                self.source.request_idea(&name);
+            }
+            return false;
+        }
         let detail = self.source.idea(&name).map_err(|e| format!("{e:#}"));
         self.cache.insert(name, detail);
         true
@@ -137,6 +177,126 @@ impl App {
     /// The selected idea's source file, for loose-file sources.
     pub fn selected_file(&self) -> Option<std::path::PathBuf> {
         self.source.file_of(&self.selected()?.name)
+    }
+
+    /// Takes in whatever a background thread sent.
+    pub fn apply_event(&mut self, event: Event) {
+        match event {
+            Event::Load(Ok(load)) => self.apply_load(load),
+            Event::Load(Err(e)) => self.apply_error(e),
+            Event::Page { req, result } => self.apply_page(req, result),
+            Event::Idea { name, detail } => {
+                self.pending.remove(&name);
+                self.cache.insert(name, detail);
+            }
+            Event::Checked(at) => {
+                self.checked_at = Some(at);
+                self.load_error = None;
+            }
+            Event::Changed(at) => {
+                self.checked_at = Some(at);
+                self.cache.clear();
+                let limit = self.summaries.len().max(PAGE_SIZE);
+                self.send_search(limit, true);
+            }
+        }
+    }
+
+    /// Whether the server, not the viewer, filters by the search text.
+    fn server_search(&self) -> bool {
+        self.source.searches()
+    }
+
+    /// Call after every edit of the search text: a local list re-filters at
+    /// once, a search host is asked once the text has been still for
+    /// [`SEARCH_DEBOUNCE`].
+    pub fn search_edited(&mut self) {
+        if self.server_search() {
+            self.search_due = Some(Instant::now() + SEARCH_DEBOUNCE);
+        } else {
+            self.reproject();
+        }
+    }
+
+    /// Sends a search that has come due by `now`.
+    pub fn tick(&mut self, now: Instant) {
+        if self.search_due.is_some_and(|due| due <= now) {
+            self.search_due = None;
+            if self.search != self.sent_query {
+                self.send_search(PAGE_SIZE, false);
+            }
+        }
+    }
+
+    /// Asks for a poll now.
+    pub fn reload(&mut self) {
+        self.source.reload();
+        self.flash = Some("reloading…".into());
+    }
+
+    fn send_search(&mut self, limit: usize, keep_place: bool) {
+        self.search_req += 1;
+        self.sent_query = self.search.clone();
+        self.page_pending = true;
+        self.keep_place = keep_place;
+        self.source
+            .search(self.search_req, &self.sent_query, 0, limit);
+    }
+
+    /// Takes in a page of the newest search, dropping one for any older.
+    /// The first page replaces the list and later pages extend it.
+    pub fn apply_page(&mut self, req: u64, result: Result<Page, String>) {
+        if req != self.search_req {
+            return;
+        }
+        self.page_pending = false;
+        let page = match result {
+            Ok(page) => page,
+            Err(e) => return self.apply_error(e),
+        };
+        self.total = Some(page.total);
+        self.loaded_at = Some(SystemTime::now());
+        self.load_error = None;
+        if page.offset == 0 {
+            let keep = self.selected().map(|s| s.name.clone());
+            let was = self.list.selected();
+            self.summaries = page.ideas;
+            self.reproject_onto(keep.clone());
+            let survived = keep.is_some_and(|k| self.selected().is_some_and(|s| s.name == k));
+            if self.keep_place
+                && !survived
+                && let Some(was) = was
+            {
+                self.select(self.rows.len().checked_sub(1).map(|last| was.min(last)));
+            } else if !survived {
+                self.select_first();
+            }
+        } else if page.offset == self.summaries.len() {
+            self.summaries.extend(page.ideas);
+            self.reproject();
+        }
+        self.fetch_more();
+    }
+
+    /// Asks a search host for the next page once the cursor nears the end of
+    /// what it has sent.
+    fn fetch_more(&mut self) {
+        if !self.server_search() || self.page_pending {
+            return;
+        }
+        let have = self.summaries.len();
+        if self.total.is_none_or(|total| have >= total) {
+            return;
+        }
+        let near_end = self
+            .list
+            .selected()
+            .is_some_and(|at| at + PAGE_AHEAD >= self.rows.len());
+        if near_end {
+            self.page_pending = true;
+            self.source
+                .search(self.search_req, &self.sent_query, have, PAGE_SIZE);
+        }
     }
 
     /// Swaps in a reload. The cursor stays on the idea of the same name, or
@@ -153,7 +313,7 @@ impl App {
         self.stats = load.stats;
         self.loaded_at = Some(load.loaded_at);
         self.load_error = None;
-        self.reproject();
+        self.reproject_onto(keep.clone());
         let survived = keep.is_some_and(|k| self.selected().is_some_and(|s| s.name == k));
         if !survived && let Some(was) = was {
             self.select(self.rows.len().checked_sub(1).map(|last| was.min(last)));
@@ -169,9 +329,16 @@ impl App {
     /// same idea when it survives the filter.
     pub fn reproject(&mut self) {
         let keep = self.selected().map(|s| s.name.clone());
+        self.reproject_onto(keep);
+    }
+
+    /// [`App::reproject`], putting the cursor on `keep` when it survives:
+    /// after `summaries` is swapped the old cursor indexes the new list.
+    fn reproject_onto(&mut self, keep: Option<String>) {
         let query = SearchQuery::parse(&self.search);
+        let server = self.server_search();
         let mut rows: Vec<usize> = (0..self.summaries.len())
-            .filter(|&i| query.matches_summary(&self.summaries[i]))
+            .filter(|&i| server || query.matches_summary(&self.summaries[i]))
             .collect();
         let s = &self.summaries;
         match self.order {
@@ -204,6 +371,7 @@ impl App {
             self.detail_scroll = 0;
         }
         self.list.select(at);
+        self.fetch_more();
     }
 
     pub fn select_next(&mut self) {
@@ -346,6 +514,18 @@ pub mod tests {
     }
 
     #[test]
+    fn a_reload_that_removes_an_earlier_idea_keeps_the_cursor_on_its_name() {
+        let (mut app, _) = fixture_app();
+        app.select_next();
+        app.select_next();
+        let name = app.selected().unwrap().name.clone();
+        let mut summaries = app.summaries.clone();
+        summaries.retain(|s| s.name != "attention-economy");
+        app.apply_load(load_of(summaries, &[]));
+        assert_eq!(app.selected().unwrap().name, name);
+    }
+
+    #[test]
     fn a_reload_that_removes_the_selection_lands_on_the_nearest_index() {
         let (mut app, _) = fixture_app();
         app.select_next();
@@ -417,5 +597,157 @@ pub mod tests {
         let name = app.selected().unwrap().name.clone();
         app.cycle_order();
         assert_eq!(app.selected().unwrap().name, name);
+    }
+
+    type Sent = Rc<std::cell::RefCell<Vec<(u64, String, usize, usize)>>>;
+
+    /// A search host: records every search and idea request it is sent.
+    struct Searching {
+        sent: Sent,
+        ideas: Rc<std::cell::RefCell<Vec<String>>>,
+    }
+
+    impl Source for Searching {
+        fn index(&self) -> anyhow::Result<Vec<Summary>> {
+            unreachable!()
+        }
+        fn idea(&self, _: &str) -> anyhow::Result<Idea> {
+            unreachable!()
+        }
+        fn background(&self) -> bool {
+            true
+        }
+        fn request_idea(&self, name: &str) {
+            self.ideas.borrow_mut().push(name.to_string());
+        }
+        fn searches(&self) -> bool {
+            true
+        }
+        fn search(&self, req: u64, q: &str, offset: usize, limit: usize) {
+            self.sent
+                .borrow_mut()
+                .push((req, q.to_string(), offset, limit));
+        }
+    }
+
+    fn summaries(from: usize, n: usize) -> Vec<Summary> {
+        (from..from + n)
+            .map(|i| {
+                serde_json::from_value(serde_json::json!({"name": format!("n{i:04}")})).unwrap()
+            })
+            .collect()
+    }
+
+    fn page(total: usize, offset: usize, n: usize) -> Result<Page, String> {
+        Ok(Page {
+            api: 1,
+            total,
+            offset,
+            limit: PAGE_SIZE,
+            ideas: summaries(offset, n),
+        })
+    }
+
+    fn searching_app() -> (App, Sent, Rc<std::cell::RefCell<Vec<String>>>) {
+        let sent = Sent::default();
+        let ideas = Rc::default();
+        let source = Searching {
+            sent: sent.clone(),
+            ideas: Rc::clone(&ideas),
+        };
+        let mut app = App::new(Box::new(source), Vec::new());
+        app.apply_event(Event::Page {
+            req: 0,
+            result: page(450, 0, 200),
+        });
+        (app, sent, ideas)
+    }
+
+    #[test]
+    fn a_search_host_is_asked_once_the_text_sits_still() {
+        let (mut app, sent, _) = searching_app();
+        assert_eq!(app.rows.len(), 200);
+        for c in "zz".chars() {
+            app.search.push(c);
+            app.search_edited();
+        }
+        app.tick(Instant::now());
+        assert!(sent.borrow().is_empty(), "not before the debounce");
+        assert_eq!(app.rows.len(), 200, "the server filters, not the viewer");
+        app.tick(Instant::now() + SEARCH_DEBOUNCE);
+        assert_eq!(*sent.borrow(), [(1, "zz".to_string(), 0, PAGE_SIZE)]);
+        app.tick(Instant::now() + SEARCH_DEBOUNCE * 2);
+        assert_eq!(sent.borrow().len(), 1, "sent once");
+    }
+
+    #[test]
+    fn a_reply_to_a_superseded_query_is_dropped() {
+        let (mut app, _, _) = searching_app();
+        app.search = "a".into();
+        app.tick(Instant::now());
+        app.search_edited();
+        app.tick(Instant::now() + SEARCH_DEBOUNCE);
+        app.search = "ab".into();
+        app.search_edited();
+        app.tick(Instant::now() + SEARCH_DEBOUNCE);
+        app.apply_page(1, page(1, 0, 1));
+        assert_eq!(app.total, Some(450), "request 1 is stale");
+        app.apply_page(2, page(3, 0, 3));
+        assert_eq!(app.total, Some(3));
+        assert_eq!(app.rows.len(), 3);
+    }
+
+    #[test]
+    fn the_next_page_is_asked_for_near_the_end_and_appended() {
+        let (mut app, sent, _) = searching_app();
+        for _ in 0..170 {
+            app.select_next();
+        }
+        assert!(sent.borrow().is_empty());
+        for _ in 0..10 {
+            app.select_next();
+        }
+        assert_eq!(*sent.borrow(), [(0, String::new(), 200, PAGE_SIZE)]);
+        app.select_next();
+        assert_eq!(sent.borrow().len(), 1, "one page at a time");
+        app.apply_page(0, page(450, 200, 200));
+        assert_eq!(app.summaries.len(), 400);
+        assert_eq!(app.selected().unwrap().name, "n0181");
+    }
+
+    #[test]
+    fn a_changed_host_is_asked_again_and_the_cursor_keeps_its_name() {
+        let (mut app, sent, _) = searching_app();
+        app.select_next();
+        app.select_next();
+        app.apply_event(Event::Changed(SystemTime::now()));
+        assert_eq!(*sent.borrow(), [(1, String::new(), 0, PAGE_SIZE)]);
+        let mut fresh = summaries(0, 200);
+        fresh.remove(0);
+        app.apply_page(
+            1,
+            Ok(Page {
+                api: 1,
+                total: 449,
+                offset: 0,
+                limit: PAGE_SIZE,
+                ideas: fresh,
+            }),
+        );
+        assert_eq!(app.selected().unwrap().name, "n0002");
+    }
+
+    #[test]
+    fn a_background_detail_is_asked_once_and_shown_when_it_arrives() {
+        let (mut app, _, ideas) = searching_app();
+        assert!(!app.ensure_detail());
+        assert!(!app.ensure_detail());
+        assert_eq!(*ideas.borrow(), ["n0000"]);
+        assert!(app.detail().is_none());
+        app.apply_event(Event::Idea {
+            name: "n0000".into(),
+            detail: Err("gone".into()),
+        });
+        assert_eq!(app.detail().unwrap().as_ref().unwrap_err(), "gone");
     }
 }

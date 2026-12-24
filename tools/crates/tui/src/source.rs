@@ -1,19 +1,40 @@
 //! Where ideas come from. The viewer asks a [`Source`] for the index and for
-//! one full idea at a time, so a source can be a directory on disk or, later,
-//! a server. Local sources also hand a [`Loader`] to a background thread that
-//! polls them for changes.
+//! one full idea at a time, so a source can be a directory on disk or a site
+//! over HTTP (`http.rs`). Local sources also hand a [`Loader`] to a background
+//! thread that polls them for changes; either kind of thread answers the
+//! viewer with [`Event`]s.
 
+use crate::app::Detail;
 use anyhow::{Context, Result};
-use rookery_api::{API_DIR, Corpus, Idea, Index, Summary, idea_path, index_path};
+use rookery_api::{API_DIR, Corpus, Idea, Index, Page, Summary, idea_path, index_path};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, SystemTime};
 
-/// How often the refresh thread looks at a local source. One tick of a loose
-/// directory re-reads every file, which is cheap at the size of a course
-/// tree and keeps edits visible within a second.
-const REFRESH_INTERVAL: Duration = Duration::from_secs(1);
+/// How often the refresh thread looks at a local source by default. One tick
+/// of a loose directory re-reads every file, which is cheap at the size of a
+/// course tree and keeps edits visible within a second.
+pub const REFRESH_INTERVAL: Duration = Duration::from_secs(1);
+
+/// What a background thread tells the viewer.
+pub enum Event {
+    /// A fresh full list, or why one could not be read.
+    Load(Result<Load, String>),
+    /// One page of a search host's answer to request `req`.
+    Page {
+        req: u64,
+        result: Result<Page, String>,
+    },
+    Idea {
+        name: String,
+        detail: Detail,
+    },
+    /// A poll found nothing new.
+    Checked(SystemTime),
+    /// A search host's ideas changed; its current query needs asking again.
+    Changed(SystemTime),
+}
 
 pub trait Source {
     fn index(&self) -> Result<Vec<Summary>>;
@@ -26,6 +47,27 @@ pub trait Source {
 
     /// Takes in a reload, so later reads see the new set of files.
     fn apply(&mut self, _load: &Load) {}
+
+    /// Whether ideas are read in the background through
+    /// [`Source::request_idea`], answered by an [`Event::Idea`], rather than
+    /// by [`Source::idea`] on the spot.
+    fn background(&self) -> bool {
+        false
+    }
+
+    fn request_idea(&self, _name: &str) {}
+
+    /// Whether the source answers searches itself, through
+    /// [`Source::search`], instead of the viewer filtering the full list.
+    fn searches(&self) -> bool {
+        false
+    }
+
+    /// Asks for one page of `q`, answered by an [`Event::Page`] carrying `req`.
+    fn search(&self, _req: u64, _q: &str, _offset: usize, _limit: usize) {}
+
+    /// Asks for a poll now.
+    fn reload(&self) {}
 }
 
 /// Counts of what a loose directory held besides ideas.
@@ -234,10 +276,10 @@ impl Source for Local {
     }
 }
 
-/// Starts the thread that polls `loader` once a second and sends each fresh
-/// load, or the error that stopped one, over the returned channel. An error
-/// identical to the last one sent is not repeated.
-pub fn spawn(mut loader: Loader) -> std::io::Result<Receiver<Result<Load, String>>> {
+/// Starts the thread that polls `loader` every `interval` and sends each
+/// fresh load, or the error that stopped one, over the returned channel. An
+/// error identical to the last one sent is not repeated.
+pub fn spawn(mut loader: Loader, interval: Duration) -> std::io::Result<Receiver<Event>> {
     let (tx, rx) = channel();
     std::thread::Builder::new()
         .name("rookery-tui-refresh".into())
@@ -251,11 +293,11 @@ pub fn spawn(mut loader: Loader) -> std::io::Result<Receiver<Result<Load, String
                         (Err(now), Some(before)) if now == before
                     );
                     last_error = result.as_ref().err().cloned();
-                    if !repeated && tx.send(result).is_err() {
+                    if !repeated && tx.send(Event::Load(result)).is_err() {
                         break;
                     }
                 }
-                std::thread::sleep(REFRESH_INTERVAL);
+                std::thread::sleep(interval);
             }
         })?;
     Ok(rx)

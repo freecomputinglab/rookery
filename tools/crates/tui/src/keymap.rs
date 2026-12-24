@@ -30,4 +30,5 @@ pub const BINDINGS: &[(&str, &str)] = &[
         "search names and titles; \"a phrase\" in quotes; +word keeps a tag starting with word; ! negates either; Enter keeps, Esc clears",
     ),
     ("?", "show or hide this panel"),
+    ("R", "reload now"),
 ];

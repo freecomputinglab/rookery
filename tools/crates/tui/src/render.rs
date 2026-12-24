@@ -103,12 +103,11 @@ impl App {
         if !self.origin.is_empty() {
             text.push_str(&format!("{} · ", self.origin));
         }
-        text.push_str(&format!(
-            "{}/{} ideas · {}",
-            self.rows.len(),
-            self.summaries.len(),
-            self.order.label()
-        ));
+        let (shown, of) = match self.total {
+            Some(total) => (self.summaries.len(), total),
+            None => (self.rows.len(), self.summaries.len()),
+        };
+        text.push_str(&format!("{shown}/{of} ideas · {}", self.order.label()));
         if self.stats.skipped > 0 {
             text.push_str(&format!(" · {} skipped", self.stats.skipped));
         }
@@ -117,6 +116,9 @@ impl App {
         }
         if let Some(at) = self.loaded_at {
             text.push_str(&format!(" · loaded {}", clock(at)));
+        }
+        if let Some(at) = self.checked_at {
+            text.push_str(&format!(" · checked {}", clock(at)));
         }
         if let Some(error) = &self.load_error {
             text.push_str(&format!(" · reload failed: {error}"));
@@ -323,5 +325,15 @@ mod tests {
         let text = screen(&mut app);
         assert!(text.contains("show or hide this panel"), "{text}");
         assert!(text.contains("cycle order"), "{text}");
+    }
+
+    #[test]
+    fn a_search_host_shows_shown_over_total() {
+        let (mut app, _) = fixture_app();
+        app.total = Some(450);
+        app.checked_at = Some(std::time::SystemTime::UNIX_EPOCH);
+        let text = screen(&mut app);
+        assert!(text.contains("6/450 ideas"), "{text}");
+        assert!(text.contains("checked 00:00:00Z"), "{text}");
     }
 }

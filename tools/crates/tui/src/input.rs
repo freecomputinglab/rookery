@@ -34,7 +34,7 @@ impl App {
             KeyCode::Esc if self.overlay == Overlay::Help => self.toggle_help(),
             KeyCode::Esc if !self.search.is_empty() => {
                 self.search.clear();
-                self.reproject();
+                self.search_edited();
             }
             KeyCode::Esc => return Flow::Quit,
             KeyCode::Up | KeyCode::Char('k') => match self.focus {
@@ -60,6 +60,7 @@ impl App {
             }
             KeyCode::Char('/') => self.input_mode = InputMode::Search,
             KeyCode::Char('?') => self.toggle_help(),
+            KeyCode::Char('R') => self.reload(),
             _ => {}
         }
         Flow::Continue
@@ -74,17 +75,17 @@ impl App {
             KeyCode::Char('c') if ctrl => return Flow::Quit,
             KeyCode::Char(c) if !ctrl => {
                 self.search.push(c);
-                self.reproject();
+                self.search_edited();
             }
             KeyCode::Backspace => {
                 self.search.pop();
-                self.reproject();
+                self.search_edited();
             }
             KeyCode::Enter => self.input_mode = InputMode::Normal,
             KeyCode::Esc => {
                 self.search.clear();
                 self.input_mode = InputMode::Normal;
-                self.reproject();
+                self.search_edited();
             }
             _ => {}
         }
