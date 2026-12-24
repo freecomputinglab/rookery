@@ -146,7 +146,7 @@
   let by-tags = if tags == none { none } else {
     // `.keys()`, and it is load-bearing rather than cosmetic. `_assert-tags`
     // now also accepts a dictionary, so `#window(tagged: (draft: none))` reaches
-    // here with `want` a dict — and MEASURED, a typst dictionary has no `.any`
+    // here with `want` a dict, and a typst dictionary has no `.any`
     // and no `.all`, so the two branches below would hard-error with
     // "type dictionary has no method any". `_norm-tags` folds str, array and
     // dict onto one shape and `.keys()` takes the names off it.
@@ -213,7 +213,7 @@
 // calls this BEFORE `tags` ever reaches `#idea`, so a bare `tags: "draft"`
 // would otherwise hit `tag in tags` as a SUBSTRING test rather than a key test.
 //
-// THE ORDER OF THE TWO BRANCHES IS LOAD-BEARING. MEASURED: dictionary `+`
+// THE ORDER OF THE TWO BRANCHES IS LOAD-BEARING. Dictionary `+`
 // merges with the RIGHT side winning on a key collision, so an unconditional
 // `((tag): value) + tags` would clobber a caller's own value for this tag with
 // the default. The "already a key" guard therefore comes FIRST, and that guard
@@ -560,7 +560,7 @@
 // collected by the HTML exporter through introspection, independently of
 // show rules, so neither `show footnote: it => ...` nor `show footnote:
 // none` removes the entry from the page's `<section role="doc-endnotes">` —
-// MEASURED both ways on typst 0.15.1. An idea's body never reaches layout
+// in either form on typst 0.15.1. An idea's body never reaches layout
 // in that raw form, though: `_footnotes`/`_number-footnotes` above rebuild
 // it first, replacing every native footnote node they find (as raw
 // content, before layout) the same way they replace rookery's own marker —
@@ -573,7 +573,7 @@
 //
 // The marker is `metadata` + a label, NOT a `figure`. A figure is block-level
 // and forced `</p><p>` breaks around the reference, taking it out of its
-// sentence — MEASURED. `metadata` renders nothing and sits inline.
+// sentence. `metadata` renders nothing and sits inline.
 //
 // Defined HERE — after IK/WK, before `_flatten` — for the reason `_blocks`
 // below is: a `#let` closure captures the scope visible AT DEFINITION time,
@@ -664,13 +664,13 @@
 //
 // Reattaches `node`'s own label to `built`, when it had one. `.fields()`
 // carries a `label` entry for ANY labelled content, of ANY element type —
-// MEASURED: `strong[Hi]<x>` reports `(.., label: <x>)` — and no element's
+// `strong[Hi]<x>` reports `(.., label: <x>)` — and no element's
 // constructor accepts `label` as an argument, so every reconstruction below
 // removes it before calling one and this is what restores it afterward.
-// `[#built#lbl]`, not `built + lbl` (REFUTED: "cannot add content and
+// `[#built#lbl]`, not `built + lbl` (fails with "cannot add content and
 // label") — writing the two adjacent in markup is what attaches a
 // dynamically-held label the same way `<x>` attaches a literal one, and
-// MEASURED it keeps `built`'s own `.func()` rather than wrapping it in a
+// it keeps `built`'s own `.func()` rather than wrapping it in a
 // further sequence.
 #let _relabel(built, node) = {
   if node.has("label") { [#built#(node.label)] } else { built }
@@ -751,7 +751,7 @@
 // to a node this package did not build itself. A FEW element constructors
 // take more than their main content slot POSITIONALLY rather than by name —
 // `styled`'s `styles`, `link`'s `dest`, `enum.item`'s `number` — and each is
-// special-cased below, MEASURED against the alternative (`..fields` raises
+// special-cased below, because the alternative (`..fields` raises
 // "the argument `<x>` is positional" for each).
 #let _number-footnotes(node, next, mint) = {
   if type(node) != content { return (node: node, next: next) }
@@ -846,7 +846,7 @@
 // `state.update`/`counter.update` renders NOTHING, so a body whose first
 // child is one has its first block spent on something invisible, and
 // `limit: 1` then shows an empty block and hides the real first paragraph
-// behind the ellipsis. MEASURED on `rookery.ohrg.org`'s packages shelf, where
+// behind the ellipsis. On a real site, where
 // every window came out as a bare `…` with no text, from exactly this: a
 // state update sitting as a transcluded body's own first child. It cannot
 // simply be dropped either — whatever it updates still needs the write to
@@ -860,14 +860,14 @@
 // is one of these. Left to the block default it cut a paragraph in three at
 // each `'`, and the quote — alone in a block with no word in front of it —
 // then resolved as an OPENING `‘` rather than the apostrophe it was written
-// as. MEASURED on `rookery.ohrg.org`'s packages shelf: "the reader's own
+// as. On a real site: "the reader's own
 // browser" came out as three paragraphs reading `the reader`, `‘`,
 // `s own browser`.
 //
 // `ref` is the same defect on this family's own syntax: `@idea:etal` is a
 // `ref`, so any transcluded sentence that pointed at another note was cut in
 // three the moment a `limit:` sent it through here. `cite`, `smallcaps` and
-// `symbol` complete the sweep — each was MEASURED at 3 blocks for
+// `symbol` complete the sweep — each splits into 3 blocks for
 // `[a #smallcaps[b] c]` and its two siblings.
 //
 // `context` IS DELIBERATELY NOT HERE, though it splits the same way. A context
@@ -976,7 +976,7 @@
 //
 // Joined with `parbreak()`, not with nothing. `_blocks` drops the `parbreak`
 // children that separated the blocks — right, because a block is not its
-// separator — and putting them back is this join's job. MEASURED before it did:
+// separator — and putting them back is this join's job. Without it the output reads:
 // a two-block truncation rendered as
 // `Only three layers, <code>because</code> derived.Second paragraph here. …`,
 // one run of inline content with no space, no break, and no `<p>` wrappers at
@@ -985,7 +985,7 @@
 // restores the `<p>`s with them.
 //
 // No separator before the ellipsis, so it trails the last kept block rather
-// than standing apart from it. MEASURED, and the two cases differ for a reason:
+// than standing apart from it. The two cases differ for a reason:
 // after a paragraph it lands INSIDE that `<p>`, which reads as "this paragraph
 // continues"; after a grouped list it comes out as its own `<p>` after the
 // `</ul>`, because an ellipsis cannot sit inside a list. Both are right.

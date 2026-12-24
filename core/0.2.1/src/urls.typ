@@ -23,9 +23,9 @@
 // callers then fall back to `#link(label(id))`. Mirrors rheo's cross-vertebra
 // rule: the handle comes from `state("rheo-handle")`, each `:` level costs
 // one `../`. `handle: auto` reads that state itself; a caller that already
-// resolved its own handle passes it through instead — MEASURED:
-// `state("rheo-handle")` was reported unstable on a second same-context read
-// once two auto-numbered notes shared a vertebra.
+// resolved its own handle passes it through instead, since
+// `state("rheo-handle")` is unstable on a second same-context read
+// once two auto-numbered notes share a vertebra.
 #let _note-href(id, handle: auto) = {
   // `standalone-pages: false` (template.typ): no page is minted, so none to
   // point at.

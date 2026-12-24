@@ -1108,8 +1108,8 @@ figure:has(> [data-rookery="window"]) + figure:has(> [data-rookery="window"]),
    nesting a second `:has([data-rookery="sidenote"])` inside it: the CSS
    spec forbids a `:has()` argument from containing another `:has()`, and a
    nested one is not a specificity mismatch or a slow selector, it makes the
-   WHOLE rule invalid and silently unmatched — MEASURED, the head and footer
-   stayed full width until this was rewritten around it. Split by kind, same
+   WHOLE rule invalid and silently unmatched, which leaves the head and footer
+   full width. Split by kind, same
    `:not([data-rookery-cite])`/`[data-rookery-cite]` pair the split rule
    above uses, so the same `:has()`-nesting rule applies here too. Below
    769px this reverts to vertical along with the split above, the
@@ -1338,7 +1338,7 @@ h6[data-rookery="idea"] {
    can only clip what it is given room to clip, and the tab hands it
    unlimited room.
 
-   MEASURED on a large index at a 485px viewport, where an id is
+   On a large index at a 485px viewport, where an id is
    a whole post slug: `summary[data-rookery="window-summary"]` came out 630px
    against a 459px content box, the page scrolled 159px sideways, and the
    centred search dialog was dragged off with it. A STANDALONE page was
@@ -1404,7 +1404,7 @@ h6[data-rookery="idea"] {
 
    THE WASH, NOT A FOLD-COLOURED LINE, and this is measured rather than taste.
    `--idea-fold-color`'s default is `rgba(0, 100, 255, 0.05)` — 5% alpha, tuned for
-   a large background — and MEASURED as a 1px border it composites to
+   a large background — and as a 1px border it composites to
    `rgb(242, 247, 255)` on white, a delta of 13/8/0 and about 1.04:1 contrast:
    invisible, which is the opposite of the point. The same 5% across the whole row
    reads fine, because area is what a 5% wash needs. Alpha that is too low for a

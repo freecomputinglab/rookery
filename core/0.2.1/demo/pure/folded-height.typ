@@ -10,8 +10,8 @@
 // below.
 //
 // `.idea-window-summary:not(:has(> .idea-window-title))::after` in
-// `src/core.css` now reserves `1lh` in exactly that case. MEASURED after:
-// both 26.02px.
+// `src/core.css` reserves `1lh` in exactly that case, and both sides measure
+// 26.02px.
 //
 // Open windows are here too, and deliberately: the reservation is scoped to the
 // absent title rather than to the closed state, so it applies in both — and an

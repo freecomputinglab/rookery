@@ -800,7 +800,7 @@
   // WHY: citation numbering is document-wide and cannot be reset. `counter(
   // bibliography).update(0)` does nothing — CSL assigns the numbers, not a
   // Typst counter — so under a numeric style the third idea on a page reads
-  // `[3]` and a standalone page can show its only reference as `[7]`. MEASURED.
+  // `[3]` and a standalone page can show its only reference as `[7]`.
   // An author-date style has no numbers and the problem does not arise. A
   // numeric style is still honoured without complaint: this is a default, not
   // a restriction.
@@ -982,7 +982,7 @@
   // The fallback for a rookery `#footnote` written OUTSIDE any idea: page-wide
   // numbering and a body in the page's own endnote section, exactly as Typst's
   // own footnote behaves. `#idea` installs a nested rule that wins over this
-  // one inside a note — MEASURED.
+  // one inside a note.
   //
   // Installed unconditionally: `refs: false` is about the `show ref:` rule
   // only, and a document that opted out of reference rendering has not thereby
@@ -994,7 +994,7 @@
   // renders, never installing its own: a `#window` renders a note's raw
   // stored body a second time, structurally nested inside whatever host
   // card contains the `#window` call, and a SECOND `show cite:` nested
-  // inside this one would double-wrap every citation in it — MEASURED, see
+  // inside this one would double-wrap every citation in it; see
   // `_footnoted`'s banner. Inert (renders nothing) wherever `html.elem`
   // itself is, i.e. every non-html target, so this needs no target guard.
   // Restarts the footnote/sidenote block counter at the start of this page

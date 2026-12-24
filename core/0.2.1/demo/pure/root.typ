@@ -8,8 +8,8 @@
 // that, so they stay small and isolated rather than diluting the rookery's
 // narrative content with shapes that exist only for a stylesheet's sake.
 //
-// MEASURED 2026-08-13: typst 0.15.1's `typst` CLI (nixpkgs) has NO way to
-// invoke the multi-document "bundle" target the epic's design notes describe
+// typst 0.15.1's `typst` CLI (nixpkgs) has no way to
+// invoke the multi-document "bundle" target the design notes describe
 // (`#document(...)` as a constructor errors "constructing a document is only
 // supported in the bundle target", and neither `--features bundle` nor
 // `--format bundle` exist on this build's `compile` subcommand — verified via

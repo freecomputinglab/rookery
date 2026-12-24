@@ -26,9 +26,9 @@
 // those pages would look like it linked directly to whatever the note links
 // to. Inside the brackets they are at depth 1 and belong to the note.
 //
-// REFUTED ALTERNATIVE, do not retry: `show metadata: none` inside `_flatten`,
-// to strip a stored body's markers instead of nesting them. MEASURED — a
-// metadata element hidden by a show rule is STILL returned by `query`, so it
+// Rejected: `show metadata: none` inside `_flatten`,
+// to strip a stored body's markers instead of nesting them. A
+// metadata element hidden by a show rule is still returned by `query`, so it
 // strips nothing that matters and the duplicates survive.
 //
 // Defined BEFORE `_flatten`: its IK rule brackets a reconstructed nested
@@ -228,7 +228,7 @@
     // `_footnoted(shown)`, not `shown`: a transcluded body carries the origin
     // note's footnote markers, and without a rule of its own here they would be
     // claimed by whatever idea box encloses THIS window and numbered against a
-    // block that does not list them — dangling anchors, MEASURED on a
+    // block that does not list them — dangling anchors, as happens with a
     // `#window` written inside another note's body. Installing the same wrapper
     // `#idea` uses gives the window its own block and its own numbering, and
     // being nested it wins over the enclosing rule.
@@ -277,7 +277,7 @@
       // 1 within whatever it is given and closes its own footnote list at
       // the end of it, so two separate calls over one body's two halves
       // restart the count at the split and print two footnote lists instead
-      // of one — MEASURED with a two-footnote fixture, half in each half.
+      // of one: seen with a two-footnote fixture, one footnote in each half.
       // A footnote inside `shown` therefore renders twice, once as a bare
       // reference in the summary (nothing claims its `<rkfn>` there, so
       // Typst's own document-wide footnote mechanism picks it up) and once
@@ -289,7 +289,7 @@
       // `_truncate-split` joins the blocks WITHIN each half with one: the
       // split dropped the separator that stood between the last shown block
       // and the first hidden one, and Typst's HTML export decides paragraphs
-      // by the `parbreak`s it finds. MEASURED on `rookery.ohrg.org`, with a
+      // by the `parbreak`s it finds. On a real site, with a
       // two-paragraph note behind `limit: 1`: the opened body came out as
       // `…like any other in the rookery.A second paragraph…`, one run with
       // no break and no `<p>` wrappers at all.
@@ -527,7 +527,7 @@
       // THE NOTE'S FRAGMENT, ON A REPLAY TOO. `#idea` emits `<div
       // id="idea:x">` where the note is hatched (idea.typ's hidden anchor),
       // but a card rebuilt here had none, so `#idea:x` resolved nowhere on a
-      // page that only REPLAYS the note. MEASURED on weeknotes.ohrg.org: a
+      // page that only REPLAYS the note. On a real site: a
       // minted week page (`/ideas/26w49`) replays every section of the week
       // through this rule, and `@rheo/contents-panel`, whose rows link to
       // `#idea:<section>`, found none of its four targets, so the panel never
@@ -540,7 +540,7 @@
       //
       // ONCE PER PAGE, as idea.typ's anchor is "the note's ONE fragment". The
       // same note can reach one output page several ways, and each would
-      // otherwise write the id again — MEASURED on this package's own
+      // otherwise write the id again, as seen in this package's own
       // `demo/rheo`, where four pages carried a duplicate: a tag window
       // replaying a note hatched on the same page, a minted page whose own
       // note a window replays back onto it, and two replays on one minted

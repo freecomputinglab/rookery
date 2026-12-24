@@ -174,7 +174,7 @@
   false
 }
 
-// A heading's level lives in one of TWO different fields, MEASURED on typst
+// A heading's level lives in one of TWO different fields on typst
 // 0.15.1, depending on how the heading was written:
 //
 //   written as                    | .fields()          | .at("level") | .at("depth")
@@ -222,7 +222,7 @@
 // one: `context` is a Typst KEYWORD, not a function, so it cannot be named the
 // way `text` or `metadata` can. Building one piece of content out of it and
 // asking for its `.func()` yields the element function, which then compares
-// equal to any context child. MEASURED: `[#context none].func()` reprs as
+// equal to any context child. `[#context none].func()` reprs as
 // `context`, and equals the `.func()` of a real context child.
 #let _ctx-fn = [#context none].func()
 
@@ -293,8 +293,8 @@
 //
 // BY PARSING `repr`, WHICH IS NOT LAZINESS. A selector has no accessors at all:
 // `type(heading.where(level: 2))` is `selector`, and `.at("level")` fails outright
-// with `type selector has no method 'at'`. `repr()` is the only way in, MEASURED
-// on typst 0.15.1 across every form worth trying:
+// with `type selector has no method 'at'`. `repr()` is the only way in. Across every form worth trying on typst
+// 0.15.1:
 //
 //   heading.where(level: 2)                  -> `heading.where(level: 2)`
 //   heading.where(depth: 2)                  -> `heading.where(depth: 2)`

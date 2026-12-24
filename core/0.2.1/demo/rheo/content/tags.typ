@@ -146,7 +146,7 @@
 // ("recommender",))` does prepend both — a plain `#recommender[..]` reads
 // `("person", "recommender")`, asserted below — but a `.with()`-bound `tags:` is
 // a DEFAULT, and a call naming its own `tags:` replaces it outright rather than
-// merging. MEASURED: `#recommender("x", tags: ("phd",))` reads
+// merging. `#recommender("x", tags: ("phd",))` reads
 // `("person", "phd")`, having silently dropped the very tag the wrapper exists
 // to add. Same failure as the `idea.with(tags: ..)` trap `#idea`'s own
 // comment warns about, one level out. A narrowing that must survive a call

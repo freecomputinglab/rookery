@@ -222,7 +222,7 @@
 // exceeded", and a nested `#idea` inside a transcluded body re-runs its
 // registration and counter step, inflating later ids.
 //
-// REFUTED: a `state` depth counter around the expansion — a self-window
+// A `state` depth counter around the expansion does not help: a self-window
 // still fails identically, because typst hits its nesting cap before the
 // state timeline converges.
 //

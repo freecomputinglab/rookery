@@ -12,9 +12,9 @@
 // `figure { margin: 1em }` while the card's id ate into that 16px by half a
 // label: `16 - 0.5 * label`, which reaches 0 at 2rem and goes negative past it.
 //
-// `figure + figure:has(> .idea-box)` in `src/core.css` now adds the overhang
-// back, so the clearance is a constant 1rem whatever the label is. MEASURED
-// after the fix at 0.57rem, 0.85rem, 1.4rem, 2rem and 3rem: 16px at every one.
+// `figure + figure:has(> .idea-box)` in `src/core.css` adds the overhang
+// back, so the clearance is a constant 1rem whatever the label is:
+// 16px at 0.57rem, 0.85rem, 1.4rem, 2rem and 3rem alike.
 //
 // The empty-bodied card is kept here anyway. It is the shape the bug was
 // reported against, and a fixture that dropped it would not have caught the

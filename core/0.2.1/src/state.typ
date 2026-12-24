@@ -109,7 +109,7 @@
 // BYTES, NOT A PATH, and it is not a stylistic choice. Typst resolves a path
 // relative to the FILE THE CALL APPEARS IN, and every call this package makes
 // appears inside the package: `bibliography("refs.bib")` spread in here looks
-// for the file next to `lib.typ`, and so does `read`. MEASURED —
+// for the file next to `lib.typ`, and so does `read`. It fails with
 // `file not found (searched at .../core/0.2.1/src/refs.bib)`. `bytes` carries
 // its data rather than a path, so the author's own `read()` resolves at the
 // author's own call site and everything downstream just works. `bytes` is one
@@ -522,7 +522,7 @@
 // placements re-runs this same mint block for the SAME note. A bare counter
 // cannot tell that replay apart from a genuinely new colliding note, so it
 // counted every replay as one more occupant and handed the replayed note a
-// fresh, ever-growing suffix — MEASURED on a real site: a single untitled
+// fresh, ever-growing suffix. On a real site, a single untitled
 // dated meeting, transcluded from more than one page, gained a `-2` it had
 // not earned, and the number kept climbing across compile attempts as
 // Typst's own convergence loop replayed it again. A list of occupants fixes
@@ -561,7 +561,7 @@
 
 // Pure function of ITS OWN ARGUMENTS ONLY (`s` and `occupant`), never of the
 // `n` `_slug-peek` already read from a separate, earlier `.get()` —
-// MEASURED: an updater that closes over a value read from the same state a
+// An updater that closes over a value read from the same state a
 // moment earlier costs one more Typst compile attempt per note sharing the
 // key before the state converges; rederiving the position from `s` itself
 // costs none, however many notes share one slug.
@@ -707,7 +707,7 @@
 // second, drifting copy of the logic. `page: rec.origin` throughout: the
 // OWNING VERTEBRA's handle, never a note id and never a minted page's own
 // handle (a minted page is never a member of rheo's `known_handles` — see
-// `.marrow.typ`'s own LIGAMENTS banner for how that was MEASURED — so a
+// `.marrow.typ`'s own LIGAMENTS banner for the reasoning — so a
 // minted page's bind is attributed to the vertebra that is rebuilt
 // alongside it instead).
 //
@@ -722,7 +722,7 @@
   let origin = rec.at("origin", default: none)
   if origin == none { return }
   let lig-rec = (..rec, id: id)
-  // `.remove()` RETURNS the removed value — MEASURED the hard way: two bare
+  // `.remove()` RETURNS the removed value: two bare
   // (unassigned) `.remove()` calls here, each returning CONTENT (the note's
   // `raw`/`body`), were themselves bare statements in a content-producing
   // block, so Typst JOINED those removed bodies right back into whatever

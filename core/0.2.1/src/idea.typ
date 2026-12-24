@@ -267,7 +267,7 @@
   // NOT NAMED `label`, and this is a hard trap rather than a style choice: a local
   // `let label = ..` SHADOWS Typst's built-in `label()` function for the rest of
   // this function, and `#label(id)` further down (the note's referenceable anchor)
-  // then fails with `expected function, found string`. MEASURED: it broke every
+  // then fails with `expected function, found string`. It breaks every
   // cross-page `@idea:x` and `#link(label("idea:x"))` in the demo at once, with an
   // error pointing at the anchor rather than at the shadowing binding. The RECORD
   // FIELD is still called `label` — that is the public name — but the local is not.
@@ -393,7 +393,7 @@
 
       // Resolution order, most specific first: the explicit created:
       // argument, then the containing document's own
-      // `#set document(date:)`, else no date. MEASURED: a document with no
+      // `#set document(date:)`, else no date. A document with no
       // date set yields `auto`, NOT `none` — must be tested for explicitly.
       // Resolved HERE, outside the state.update() closure below: anything
       // contextual fails inside that closure with "can only be used when
@@ -431,10 +431,10 @@
       // to change. `state("rheo-handle")` is the fallback, for a caller that
       // never bound one: it is published per page by rheo's own
       // `rheo-page-init`, but reading it HERE, inside this `#context`, is what
-      // used to cost a whole extra introspection-convergence pass on every
+      // costs a whole extra introspection-convergence pass on every
       // build — a citing note's Backlinks window, on another page,
-      // transcluding this note's body, had to wait a pass for this note's
-      // origin to settle. MEASURED. `handle:` above is the way out: it is
+      // transcluding this note's body, waits a pass for this note's
+      // origin to settle. `handle:` above is the way out: it is
       // resolved before layout even starts, so nothing here waits on it.
       //
       // `.get()`, not `.final()`, for the fallback: the point is the handle

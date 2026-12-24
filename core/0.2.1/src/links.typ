@@ -71,7 +71,7 @@
 
   // A `#footnote`'s body, same blind spot `_cite-scan` had: the body is a
   // metadata payload, and the generic `node.fields()` recursion below cannot
-  // reach it because a dictionary is not content. MEASURED: `#footnote[See
+  // reach it because a dictionary is not content. `#footnote[See
   // #window("etal").]` registered NO outbound link, so the windowed note showed
   // no backlink from the idea that windowed it. One traversal bug with two
   // symptoms — a missing reference and a missing backlink — so both walks

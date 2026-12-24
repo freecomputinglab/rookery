@@ -415,7 +415,7 @@
 #assert(not _is-inline(quote(block: true)[q]))
 #assert(_is-inline($x$))
 #assert(not _is-inline($ x $))
-// An unrecognised element is a block, so it keeps the pre-list behaviour.
+// An unrecognised element is a block, so it stays out of the inline path.
 #assert(not _is-inline(table(columns: 1, [a])))
 #assert(not _is-inline(figure([a])))
 
@@ -520,7 +520,7 @@
 }
 
 // ---- idea-href / idea-path — none with no rheo context --------------------
-// Neither was covered here before: this fixture compiles WITHOUT rheo (no
+// This fixture compiles WITHOUT rheo (no
 // `sys.inputs.rheo-context`), which is exactly the condition both must
 // return `none` under, rather than a path to a page nothing minted.
 #context {
@@ -656,8 +656,8 @@
 #assert.eq(_plain([Setting $lambda = log w$ works]), "Setting λ = log w works")
 #assert.eq(_body-plain([Setting $lambda = log w$ works.]), "Setting λ = log w works.")
 #assert.eq(_derived-title([Take $max x$ now.]), "Take max x now.")
-// EXACTLY at the limit is not over it — an off-by-one here appends `...` to a
-// title that was already complete.
+// EXACTLY at the limit is not over it: an off-by-one here appends `...` to a
+// title that fits.
 #assert.eq(_derived-title([#("a" * 60)]), "a" * 60)
 #assert.eq(_derived-title([#("a" * 61)]), "a" * 60 + "...")
 // Whitespace collapses first (via `_body-plain`), so a multi-block body arrives
@@ -969,13 +969,13 @@
 // same way, for the same reason.
 
 // ---- _rechild — a rebuilt table keeps its columns --------------------------
-// Rebuilding from `.children` alone dropped every other field, so a table
+// Rebuilding from `.children` alone drops every other field, so a table
 // walked by `_promote-cites` or `_number-footnotes` came back one column wide.
 #let _t = table(columns: (1fr, auto), [a], [b])
 #assert.eq(_rechild(_t, _t.children).columns, (1fr, auto))
 
 // ---- _spread — a `styled` scope is spread over the children it wraps -------
-// A mid-body `#set` wraps everything after it in ONE `styled` child, which hid
+// A mid-body `#set` wraps everything after it in ONE `styled` child, which hides
 // every heading and paragraph inside it from `#ideate` and `limit:`.
 #assert(_spread([a #set text(red); b]).len() > 1)
 #assert.eq(_spread([plain]), ([plain],))

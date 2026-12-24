@@ -335,7 +335,7 @@
 //
 // The inline reference number is NOT read from a `counter` at layout time. A
 // `counter` read via `context` names a value by POSITION IN THE FINAL
-// LAID-OUT DOCUMENT, and MEASURED (on a real, heavily-windowed site) a
+// LAID-OUT DOCUMENT, and on a real, heavily-windowed site a
 // counter minted fresh per rendering — even one no other `_footnoted` call
 // ever steps or reads — still did not converge: every trial pass read `0`
 // and only the final pass read the true value, because the surrounding page
@@ -353,7 +353,7 @@
 // time. Which one a reader sees is core.css's call, keyed on
 // `data-rookery="mode"` — see that file for why: an html rendering that
 // varied with the mode cost convergence passes on a large, deeply windowed
-// project, and this function is what used to cost them.
+// project, and this function is what costs them.
 //
 // Installs NO `show cite: _margin-cite` of its own — that rule is installed
 // exactly ONCE per page, at the top (template.typ's `rookery()`,
@@ -362,7 +362,7 @@
 // page-level rule has not seen yet — but the window's rendering still sits,
 // structurally, inside whatever host card contains the `#window` call.
 // Installing a SECOND `show cite:` here as well, nested inside the host's
-// own, wrapped every citation in the window body TWICE — MEASURED: two
+// own, wrapped every citation in the window body TWICE: two
 // identical margin-citation spans back to back — because Typst does not
 // deduplicate a matching element across two independently active `show`
 // statements for the same selector, only within a single one via its own

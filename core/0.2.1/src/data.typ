@@ -291,11 +291,11 @@
 // `tagged:`), plus `idea-body:<id>` per surviving row unless `body: false`,
 // on the calling page, alongside returning its rows, cannot be built: this
 // function returns an array (rows), and a Typst code block cannot join a
-// content value with an array — MEASURED, `cannot join content with
-// array`/`cannot join array with content` from a minimal reproduction, in
+// content value with an array — it fails with `cannot join content with
+// array`/`cannot join array with content`, in
 // either statement order. A `#metadata(..)<rheo-ligament:bind>` (or any
 // `state.update(..)`) only takes effect once its content return value is
-// itself part of the realized document tree — also MEASURED: assigning
+// itself part of the realized document tree. Assigning
 // either call's result to a dropped `let` compiles cleanly but leaves zero
 // hits on a later `query()`/`.final()` read. So nothing short of changing
 // `ideas()`'s return into something no longer a plain array (breaking every
@@ -332,10 +332,9 @@
   // there is exactly one value here regardless of how many rows follow.
   // Threaded into `_note-href` explicitly rather than left to its own
   // `state("rheo-handle").get()` fallback, which would otherwise read that
-  // same state once per row from a single shared source position: MEASURED,
-  // that repeated read is exactly where `state("rheo-handle")` was reported
-  // unstable once a titleless note anywhere in the spine needed `context` to
-  // name itself.
+  // same state once per row from a single shared source position. The repeated
+  // read is where `state("rheo-handle")` goes unstable once a titleless note
+  // anywhere in the spine needs `context` to name itself.
   let handle = state("rheo-handle").get()
   let reg = _reg-final(handle: handle)
   // ONE resolver for the whole walk, not one per row: `_ref-text-live` reads
@@ -387,7 +386,7 @@
         // bearing rather than tidiness: `@rookery/search` puts this field
         // straight into a JSON index (`corpus.typ`, `row.tags`) and calls
         // `.map` on it (`rank.typ`). A dictionary breaks both, and a value can
-        // be a datetime or content — MEASURED, `json.encode` of content does
+        // be a datetime or content. `json.encode` of content does
         // not error, it silently emits a structural blob and bloats every page.
         // Keeping values off the row makes that failure impossible rather than
         // merely unlikely. Reach for `tag-data()` below when you want them.

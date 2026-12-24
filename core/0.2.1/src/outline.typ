@@ -112,7 +112,7 @@
     if full not in targets { targets.push(full) }
   }
   // NOT a ligament-bind site: adding any per-vertebra in-flow element here
-  // MEASURED the same 5-pass convergence failure in-flow emission caused in
+  // breaks convergence in the same 5-pass way in-flow emission does in
   // `idea.typ` (see that file's LIGAMENTS banner). `.marrow.typ` reads this
   // very beacon (`<rookery-page-links>`, queried at bundle root, already
   // final) and binds `idea:<x>` off it there instead — see its own
@@ -578,12 +578,12 @@
 // `title`/`depth` mirror Typst's own `outline()`
 // (https://typst.app/docs/reference/model/outline/) so the two feel like
 // one family: `title: auto` (the default) prints "Contents" — the same
-// text Typst's own `#outline()` defaults to (MEASURED: `#outline()`'s
+// text Typst's own `#outline()` defaults to (`#outline()`'s
 // title heading has `body: "Contents"` — there is no localization anywhere
 // else in this package, so this doesn't attempt any either); `none` omits
 // it entirely; any other content replaces it outright. Rendered as a real
 // `heading`, `outlined: false` + `numbering: none` — the exact two
-// properties MEASURED on Typst's own outline title — so it neither
+// properties Typst's own outline title carries — so it neither
 // self-lists in a LATER `#outline()` targeting headings nor picks up the
 // document's own heading numbering.
 //

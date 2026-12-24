@@ -543,7 +543,7 @@
 // tell about it, the way `@rookery/search`'s preview pane does: a
 // `body` string can be matched and excerpted, and that is exactly what it is
 // for, but a code block inside it reads as bare, unstyled source text with
-// no separation from the prose around it — MEASURED as "Typst markup peeking
+// no separation from the prose around it — showing up as "Typst markup peeking
 // through" the moment a note quotes any code at all. Rendering the real
 // content fixes that at the root: the browser gets an actual `<pre><code>`,
 // not a paragraph that happens to contain one.

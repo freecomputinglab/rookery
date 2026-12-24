@@ -205,8 +205,7 @@ fi
 # `{ grep || true; }` INSIDE the braces, the same guard this file's own header
 # comment records for the version in `check-versions`: with `set -o pipefail`,
 # grep's exit 1 for NO MATCHES kills the script before `note` can say anything —
-# and no match is exactly the failure this line exists to report. MEASURED while
-# writing it: with `syndicate: false` the check exited 1 silently instead of
+# and no match is exactly the failure this line exists to report. With `syndicate: false`, the check exits 1 silently instead of
 # naming the count.
 # SEVEN dated notes: `plain-note`, `secret-note` and `sub-note`, each carrying
 # an explicit `created:`; `w-inner`/`w-outer`/`w-early` (added for `sort:
@@ -420,7 +419,7 @@ if not re.search(r'<li[^>]*data-rookery-window-link[^>]*>', h):
     bad = 1
 # w-inner's own body renders once as its own card, plus once per place a
 # window actually unfurls it rather than collapsing it to a bare permalink.
-# FIVE, MEASURED: its own card; the `#window("w-inner")` inside w-outer's own
+# FIVE: its own card; the `#window("w-inner")` inside w-outer's own
 # card; the window nested in `#window("w-outer", unfurl: 2)`, the one call on
 # this page with depth to spare for it; and the two sorted windows that list
 # w-inner directly. Removing the unfurl: 2 call alone drops it to 4, which is
@@ -472,10 +471,9 @@ DEPTHS
 #     not a compile error, so this is a count rather than a presence check.
 #     A card is counted by its fragment, `<div id="idea:<id>">`, which a page
 #     carries once per note (idea.typ's hidden anchor; a replay adds it only
-#     where the page has none). It used to be counted on the heading, until
-#     "Anchors each idea at its own label in HTML" moved the id off it; the
-#     grep then matched nothing and, under `pipefail`, ended this script
-#     silently — hence `|| true`, so a zero is reported rather than fatal.
+#     where the page has none). It is counted by that fragment, not the heading:
+#     a grep that matches nothing under `pipefail` would end this script
+#     silently, hence `|| true`, so a zero is reported rather than fatal.
 for id in self-loop cycle-a cycle-b; do
   n=$({ grep -o "id=\"idea:$id\"" "$H/sub/deeper/page.html" || true; } | wc -l)
   [ "$n" -eq 1 ] ||

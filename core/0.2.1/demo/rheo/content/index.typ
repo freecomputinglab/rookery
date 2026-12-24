@@ -79,7 +79,7 @@ the only thing that produces a page backlink:
 // so a beacon is invisible to `check.sh`'s greps unless something puts its
 // payload on a page — and rendering it here is also the assertion that the
 // beacons `.marrow.typ` emits inside each MINTED page are reachable by a query
-// from outside it. MEASURED: this count tracks the number of dated notes exactly
+// from outside it. This count tracks the number of dated notes exactly
 // (1 with one dated note, 2 with two), so cross-document introspection is what
 // carries them, not a per-page accident.
 //
@@ -113,8 +113,8 @@ the only thing that produces a page backlink:
 // row for it on the index.
 // ITS BODY NAMES NO TAG AND NO CLASS, deliberately: `check.sh` asserts that
 // certain strings appear NOWHERE in the built tree, and prose explaining which
-// strings those are would put them back — MEASURED, an earlier draft of this file
-// tripped its own assertions from inside a note body. The explanation lives in
+// strings those are would put them back, since a note body that names one trips
+// the assertions from inside it. The explanation lives in
 // these comments, which render nothing.
 #idea("private-note", title: [Private note], tags: ("private",))[
   PRIVATEBODY — this note is dropped by the build, so it mints no page and takes
