@@ -899,13 +899,11 @@
         [#metadata((
           id: id,
           // A LABEL again, for the same reason as `rheo-document(title:)` below: a
-          // feed entry names the note, it does not render it. Already a plain
-          // `str`, which is what feeds's `items()` requires — so no `_plain` call
-          // and no branch on whether the name was authored or derived.
-          title: {
-            let l = rec.at("label", default: none)
-            if l == none { slug } else { l }
-          },
+          // feed entry names the note, it does not render it. Resolved live, as
+          // `ideas()` does, so a reference in the title reads as its target's name
+          // rather than as nothing; the stored `label` was flattened with no
+          // registry to resolve against. A plain `str`, as feeds's `items()` requires.
+          title: _rec-label(rec, _ref-text-live, fallback: slug),
           page: page-at.file,
           published: rec.created,
           updated: upd,

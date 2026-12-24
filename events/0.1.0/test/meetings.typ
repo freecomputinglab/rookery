@@ -33,6 +33,9 @@
   // The derived title, as plain text: a ref resolves to its target's name.
   assert.eq(rows.dv.label, "Meeting with Finale Doshi-Velez on 10.9.26", message: "label is " + repr(rows.dv.label))
   assert.eq(rows.dated.label, "Meeting on 10.9.26")
+  // Every participant is named, so the label a feed item carries is never
+  // "Meeting with , on ..".
+  assert.eq(rows.timed.label, "Meeting with Finale Doshi-Velez, Hagen Blix on 10.9.26", message: "label is " + repr(rows.timed.label))
   assert.eq(rows.titled.label, "Own title")
 
   // A dated meeting is kind `event` and carries the `meeting` tag.
