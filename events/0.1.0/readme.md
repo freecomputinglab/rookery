@@ -96,3 +96,41 @@ On the wire a datetime is floating (`2027-03-04T16:00:00`) and a duration is ISO
 
 The package imports `@rookery/core` and nothing else, and never writes a
 timeline log.
+
+## JSCalendar
+
+The `event` kind's `standard` converter, `event-to-jscalendar`, maps a note to a
+JSCalendar `Event`. Core's `events` applies it to every note of the kind:
+
+```typst
+#import "@rookery/core:0.2.1": events
+#import "@rookery/events:0.1.0": EVENT-KIND
+
+#context events(kind: EVENT-KIND, format: "standard")
+```
+
+- One `Event` per note, with `uid` the note's name.
+- Times are floating `LocalDateTime`s. `timeZone` comes from `zone`, with `AoE`
+  written as `Etc/GMT+12`; absent `zone` leaves it out.
+- An all-day event sets `showWithoutTime`.
+- `updated` is the note's `created`, which JSCalendar requires. A note without
+  `created` panics.
+- `where` becomes `locations`. `who` becomes `participants`, each named by the
+  referenced note's title, or its name when it has none.
+- `except` becomes `recurrenceOverrides`, each marked `excluded`. A bare date in
+  `except` takes the start's time.
+
+The builders behind it are exported from the package and return conformant
+dictionaries. They take Typst values, not notes, and put nothing under
+`fcl.ohrg.org:<package>` unless a caller passes it through `extra:`.
+
+- `jscal-rule(repeat)` returns one `RecurrenceRule` from a shorthand string or a
+  dictionary of `every`, `interval`, `on`, `until` and `count`.
+- `jscal-event(uid, title, start, updated: none, duration: none, zone: none,
+  rules: (), excluded: (), locations: (), participants: (), status: none,
+  extra: (:))` returns an `Event`. Omitted arguments leave their property out.
+- `jscal-task(uid, title, start: none, due: none, updated: none, zone: none,
+  progress: none, extra: (:))` returns a `Task`, shown without a time only when
+  every date it has is a bare date.
+- `jscal-group(uid, title, entries, updated: none, description: none,
+  keywords: none, extra: (:))` returns a `Group` of event and task objects.
