@@ -10,7 +10,7 @@ exist first, so build `search`, `todos`, `slipshow` and `pinboard` before it.
 | `index.typ` | `core` notes, `search` (`filter-panel`, the header `search-modal`), `todos` (`todo-table`) |
 | `beds.typ`, `soil.typ` | dated notes (`timeline`), citations (`bibtex`), tags |
 | `work.typ` | `todos`: todos, dependencies, a `todo-slipshow` deck |
-| `meetings.typ` | `meetings` |
+| `meetings.typ` | `events` (`meetings`) |
 | `calls.typ` | `cfps` (a venue, two calls, the panel) |
 | `board.typ` | `pinboard` over a tag's notes |
 | `deck.typ` | `slipshow` built from a tag query |

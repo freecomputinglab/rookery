@@ -9,7 +9,7 @@
 #let BIBTEX = bibtex(read("../references.bib"))
 #let citation = BIBTEX.citation
 
-#let meeting = meetings("garden", today: TODAY)
+#let meeting = meetings("garden")
 
 #let (venue, cfp, cfp-state, panel) = cfps(kinds: (
   grant: (

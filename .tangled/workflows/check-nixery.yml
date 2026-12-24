@@ -269,24 +269,18 @@ steps:
       cd "$TIMELINE_DIR" && just test
 
   # AFTER the namespace-symlink step, like every step that resolves a package
-  # by coordinate: meetings imports BOTH `@rookery/core` and
-  # `@rookery/timeline`. Buildless like those two, so no vite step.
-  #
-  # `just test` here runs TWO fixtures: `test/units.typ` asserts the values
-  # `#meeting` derives (the `occurred` log entry, the `created` date `on:`
-  # sets, the synthesized title), and `test/view.typ` plus `test/check.sh`
-  # assert the markup, including that the record and the rail come ABOVE the
-  # note's prose, which is document order and so invisible to the value
-  # fixture.
-  - name: meetings unit and view fixtures
+  # by coordinate: events imports `@rookery/core`. Buildless, so no vite step.
+  # `just test` runs the value fixtures for `#event` and `#meeting`, the panic
+  # cases, and the two view fixtures whose markup `check.sh` scripts assert.
+  - name: events unit, panic and view fixtures
     command: |
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       . ./.ci-env
-      cd "$MEETINGS_DIR" && just test
+      cd "$EVENTS_DIR" && just test
 
-  # bibtex is buildless like meetings (pure Typst, no vite) and imports
+  # bibtex is buildless like events (pure Typst, no vite) and imports
   # `@rookery/core` for the notes its `#citation` constructor builds, so it
   # sits after the namespace-resolution step above. Its recipe compiles two PDF
   # fixtures and four HTML ones, echoing each one's stderr: the sweep fixtures

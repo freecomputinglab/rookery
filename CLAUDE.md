@@ -3,18 +3,20 @@
 The `@rookery` family of [Rheo](https://rheo.ohrg.org) Typst packages: atomic,
 interlinked, transcludable notes (`core`), fuzzy search over them (`search`),
 a dated lifecycle log (`timeline`), todos/epics/a dependency DAG (`todos`),
-dated meeting notes (`meetings`), a BibTeX reader and `#citation` note
+a BibTeX reader and `#citation` note
 constructor (`bibtex`), an endlessly scrolling presentation over notes
 (`slipshow`), a board of draggable cards for arranging notes by hand
 (`pinboard`), venues with their calls and deadlines (`cfps`), university
 course sections, imported from registrars (`courses`), and dated, placed
-events (`events`). Each package
+events and meetings (`events`). Meetings are `#meeting` in `events`;
+`meetings/` holds only the released history of the separate package that
+preceded it, and gets no further work. Each package
 lives in `<name>/<version>/` (e.g. `search/0.2.0/`)
 and mirrors the same layout: `typst.toml`, `src/`, and a `Justfile`, plus a
 `flake.nix` where the package pins a toolchain of its own (`search` for
 node/pnpm, `slipshow` likewise). Four of them (`search`, `todos`, `slipshow`,
 `pinboard`) also ship JS via `package.json`/vite — see "Pure-Typst packages"
-below for the seven that don't.
+below for the six that don't.
 
 This repo was split out of `rheo-packages` (`freecomputinglab/rheo-packages`)
 on 2026-08-30, once `@rookery` needed a repository URL of its own to resolve
@@ -38,7 +40,7 @@ nothing in `search` — see that package's `search.typ` for which half of the
 old rule still holds.
 
 Those two edges are not the whole graph. Every package imports `core`, and
-three also import `timeline`:
+two also import `timeline`:
 
 ```
 core      -> nothing
@@ -46,7 +48,6 @@ search    -> core
 bibtex    -> core
 slipshow  -> core
 timeline  -> core
-meetings  -> core, timeline
 todos     -> core, timeline, search, slipshow
 pinboard  -> core
 cfps      -> core, timeline, todos
@@ -58,8 +59,7 @@ events    -> core
 `src/skin.typ:19-20`, `src/views.typ:21`,
 `src/graph.typ:8`, `src/table.typ:32,37`, `src/todo.typ:4`, `src/tags.typ:37`.
 Its `slipshow` edge is one file, `src/deck.typ:27`, and its `search` edge is
-the one file described above, `src/table.typ:30`. `meetings`'s `timeline` edge
-is `src/lib.typ:22`.
+the one file described above, `src/table.typ:30`.
 
 `cfps` is the only package importing `todos`, and it does so because a cfp IS a
 todo: `#cfp` mints through `todo(..)` rather than hand-rolling a closing flag,
@@ -187,8 +187,8 @@ TARGET DIR` where `DIR` already exists as a directory writes the link
 entry first rather than trying to overwrite it, then confirm with `jj status`
 that nothing landed in the tree.
 
-Then `just build` the package (skip this for `core`/`timeline`/`meetings`/
-`bibtex`/`cfps`/`courses`/`events`, the seven dist-less pure-Typst packages — see "Pure-Typst
+Then `just build` the package (skip this for `core`/`timeline`/
+`bibtex`/`cfps`/`courses`/`events`, the six dist-less pure-Typst packages — see "Pure-Typst
 packages" below) and `rheo
 compile` a test project that imports it. No per-package devShell needed
 either for most work: this repo's own root `flake.nix`/`.envrc` provide
@@ -290,7 +290,7 @@ rheo" (A) or "works standalone, rheo optionally enhances it" (B).
 
 ## Pure-Typst packages
 
-`core`, `timeline`, `meetings`, `bibtex`, `cfps`, `courses` and `events` are pure Typst
+`core`, `timeline`, `bibtex`, `cfps`, `courses` and `events` are pure Typst
 (+ CSS) — no `package.json`, no `pnpm-lock.yaml`, no build step at all:
 `typst.toml`'s `entrypoint` and `css_stylesheet` point straight at `src/` — editing `src/`
 takes effect immediately, nothing to rebuild or forget to re-run.
@@ -317,7 +317,7 @@ own; only the optimized bundle is genuinely missing outside a release.
 handles two cases per package: a `package.json` present means
 `pnpm install && pnpm run build`; its absence means no build step at all. The
 release archive step tars `src/` always, and ADDS `dist/` on top of it when the
-build produced one — so `core`/`timeline`/`meetings`/`bibtex`/`cfps`/`courses`/`events` ship their
+build produced one — so `core`/`timeline`/`bibtex`/`cfps`/`courses`/`events` ship their
 `src/` directly, and `search`/`todos`/`slipshow`/`pinboard` ship both `src/`
 (entrypoint, stylesheet, source-mode scripts) and `dist/` (the optimized JS
 bundle).

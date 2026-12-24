@@ -18,3 +18,5 @@ expect_panic test/panic-no-start.typ 'needs a `start`'
 expect_panic test/panic-bad-status.typ "status"
 expect_panic test/panic-bad-zone.typ "zone"
 expect_panic test/panic-no-created.typ 'no `created`'
+expect_panic test/panic-meeting-with-no-on.typ 'needs `on:`'
+expect_panic test/panic-meeting-timeline.typ 'dated(meeting)'

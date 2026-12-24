@@ -5,8 +5,10 @@ default:
     @echo "@rookery/events: pure Typst package, entrypoint is src/lib.typ directly — nothing to build"
 
 # `test/units.typ` asserts every value the tag builder, the readers and the
-# constructor derive. `test/view.typ` plus `test/check.sh` assert the markup an
-# `#event` draws, which only HTML export produces.
+# constructor derive, and `test/meetings.typ` every value `#meeting` derives.
+# `test/view.typ` plus `test/check.sh`, and `test/meeting-view.typ` plus
+# `test/meeting-check.sh`, assert the markup each draws, which only HTML export
+# produces.
 #
 # `--root .` so a fixture's `#import "/src/lib.typ"` resolves against THIS
 # package. `--features html` for parity with this repo's other Justfiles. Both
@@ -18,7 +20,10 @@ default:
 test:
     mkdir -p test/build
     typst compile --features html --format html --root . test/units.typ test/build/units.html
+    typst compile --features html --format html --root . test/meetings.typ test/build/meetings.html
     @echo "units OK"
     ./test/panics.sh
     typst compile --features html --format html --root . test/view.typ test/build/view.html
     ./test/check.sh
+    typst compile --features html --format html --root . test/meeting-view.typ test/build/meeting-view.html
+    ./test/meeting-check.sh

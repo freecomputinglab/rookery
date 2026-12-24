@@ -7,7 +7,7 @@
 #import "@rookery/todos:0.2.2": *
 #import "@rookery/bibtex:0.2.1": bibtex
 #import "@rookery/slipshow:0.2.2": slip, slipshow
-#import "@rookery/meetings:0.2.1": meetings
+#import "@rookery/events:0.1.0": meetings
 #import "@rookery/pinboard:0.2.2": pinboard
 #import "@rookery/cfps:0.2.2": cfps
 #import "@rookery/courses:0.1.0": course, courses-table, course-sections, course-filter, course-updated, COURSE-KIND

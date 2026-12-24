@@ -124,10 +124,10 @@
   #todo("docs", descends: ("ship",))[Write the user guide.]
   ```
 
-  A todo that descends from others opens with a one-row `Blocked by` record linking to each blocker, in the same two-column shape `@rookery/meetings` gives its `with:` record.
+  A todo that descends from others opens with a one-row `Blocked by` record linking to each blocker, in the same two-column shape `@rookery/events` gives an event's record.
   It lists only blockers that are open and resolvable, so a closed dependency and a dangling one (a name nothing mints) leave the record absent and not empty.
   It appears on the note's own page and inside a `#window` of it, and only on HTML and EPUB.
-  Restyle it with `--todo-fields-gutter`, `--todo-fields-line` and `--todo-fields-gap`; the gutter falls back to `--timeline-gutter`, so setting that one property lines it up with a meeting's record.
+  Restyle it with `--todo-fields-gutter`, `--todo-fields-line` and `--todo-fields-gap`; the gutter falls back to `--timeline-gutter`, so setting that one property lines it up with an event's record.
 
   Four functions read the graph, each taking a row from `todos()` and the graph from `todo-graph()`.
 

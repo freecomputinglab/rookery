@@ -82,9 +82,9 @@
 }
 
 // HTML only, as every record block in this family: `html.elem` contributes
-// nothing on a paged target.
-#let _fields(e) = {
-  html.elem("div", attrs: (class: "event-fields-head"), "Event")
+// nothing on a paged target. `head` and `who` relabel the block for a meeting.
+#let _fields(e, head: "Event", who: "Who") = {
+  html.elem("div", attrs: (class: "event-fields-head"), head)
   html.elem("dl", attrs: (class: "event-fields"), {
     _field("When", _when(e))
     if "repeat" in e { _field("Repeats", _repeat-text(e.repeat)) }
@@ -92,7 +92,7 @@
       _field("Where", if type(e.where) == array { e.where.join(", ") } else { e.where })
     }
     if "who" in e {
-      _field("Who", e.who.map(n => ref(label("idea:" + n))).join(", "))
+      _field(who, e.who.map(n => ref(label("idea:" + n))).join(", "))
     }
     if e.at("status", default: "confirmed") != "confirmed" { _field("Status", e.status) }
   })
