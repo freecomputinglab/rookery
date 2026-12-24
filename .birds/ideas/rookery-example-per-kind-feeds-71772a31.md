@@ -6,7 +6,6 @@ created-at: 2026-12-24T09:52:22+01:00
 priority: 1
 labels:
 - feat-idea-kinds
-- parked
 deps:
 - blocked-by:rookery-courses-unpack-record-into-tags-09100a4a
 - blocked-by:rookery-todos-kind-d884c820
@@ -29,7 +28,7 @@ Paths are relative to the project root. Read `CLAUDE.md` "Comment style" first. 
 Preconditions (check each; if any fails, stop and report):
 - The kind birds for courses, todos, events, bibtex and cfps have landed: `rg -n 'TODO-KIND|EVENT-KIND|CITATION-KIND|CFP-KIND|COURSE-KIND' --glob '*/src/kind.typ' .` finds all five.
 - The converters exist: `rg -nF 'standard: todo-to-jscalendar' todos`, `rg -nF 'standard: event-to-jscalendar' events` and `rg -nF 'cfp-to-jscalendar' cfps` each hit.
-- Meetings live in `@rookery/events` (`rg -nF '#let meetings(' events/0.1.0/src` hits) and carry the `meeting` tag; there is no meeting kind.
+- Meetings live in `@rookery/events` (`rg -nF '#let meetings(' packages/events/0.1.0/src` hits) and carry the `meeting` tag; there is no meeting kind.
 - `@rheo/feeds` 0.1.2 is released with `format: "ics"` and `advertise:` (rheo birds "Feeds writes iCalendar" and "Feeds can skip autodiscovery per feed", in `/home/lox/code/_tangled/fcl.ohrg.org/rheo`): `https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo-packages/feeds-0.1.2/feeds-0.1.2.tar.gz` returns 200.
 
 ## Facts (anchors run at filing; precondition birds may have moved lines)
@@ -66,4 +65,4 @@ Touches: example/content/index.typ, example/content/_lib/rookery.typ, example/re
 
 ## Blocked on a release
 
-Needs `@rheo/feeds` 0.1.2 published (`https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo-packages/feeds-0.1.2/feeds-0.1.2.tar.gz` returned 404 on 2026-12-24; only 0.1.0 and 0.1.1 are released). Release it from the rheo repo after its open feeds birds settle, then unpark. Drift found on a dry run: `_lib/rookery.typ` already imports `COURSE-KIND`; check bibtex and events `lib.typ` re-export `CITATION-KIND` and `EVENT-KIND`.
+Needs `@rheo/feeds` 0.1.2 published (`https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo-packages/feeds-0.1.2/feeds-0.1.2.tar.gz`); it is released, so this no longer blocks. Drift found on a dry run: `_lib/rookery.typ` already imports `COURSE-KIND`; check bibtex and events `lib.typ` re-export `CITATION-KIND` and `EVENT-KIND`.
