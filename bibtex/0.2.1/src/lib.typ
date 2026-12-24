@@ -37,6 +37,7 @@
 #import "claim.typ": *
 #import "keywords.typ": *
 #import "kind.typ": *
+#import "standard.typ": citation-to-csl
 
 #let _KEYWORDS-MODES = (none, "all", "existing")
 

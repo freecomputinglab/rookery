@@ -165,3 +165,36 @@
   let ref = rows.filter(r => "ref" in r.tags).first()
   assert.eq(ref.kinds, ())
 }
+
+// ---- citation-to-csl — the CSL-JSON item a citation row maps to -------------
+#let _row(tags, title: "A Paper") = (
+  name: "k",
+  title: title,
+  tags-dict: tags,
+)
+#let _csl = citation-to-csl(_row((
+  citation-key: "lind2023",
+  citation-type: "article",
+  citation-author: "Lind, Anna and Bo Chen",
+  citation-year: "2023",
+  citation-container: "Journal of Things",
+  citation-pages: "1--9",
+)))
+#assert.eq(_csl.id, "lind2023")
+#assert.eq(_csl.type, "article-journal")
+#assert.eq(_csl.title, "A Paper")
+#assert.eq(_csl.author, ((family: "Lind", given: "Anna"), (family: "Chen", given: "Bo")))
+#assert.eq(_csl.issued, ("date-parts": ((2023,),)))
+#assert.eq(_csl.at("container-title"), "Journal of Things")
+#assert.eq(_csl.page, "1--9")
+#assert("editor" not in _csl and "DOI" not in _csl)
+
+#let _lit = citation-to-csl(_row((
+  citation-key: "who",
+  citation-type: "weird",
+  citation-author: "{World Health Organization} and Lind, Anna",
+  citation-year: "n.d.",
+)))
+#assert.eq(_lit.type, "document")
+#assert.eq(_lit.author, ((literal: "World Health Organization"), (family: "Lind", given: "Anna")))
+#assert.eq(_lit.issued, (literal: "n.d."))

@@ -232,6 +232,23 @@ Export from your reference manager with macros expanded and Unicode rather
 than LaTeX escapes (Zotero and most others do this by default) and the parser
 sees exactly what you'd expect.
 
+## CSL-JSON
+
+`CITATION-KIND` carries `citation-to-csl` (exported) as its `standard`, so
+`events(kind: CITATION-KIND, format: "standard")` is a CSL-JSON bibliography.
+Keys whose tag is absent are omitted.
+
+| tag | CSL-JSON key |
+| --- | --- |
+| `citation-key` | `id` |
+| the note's title, as plain text | `title` |
+| `citation-type` | `type`: article to `article-journal`; book; inproceedings and conference to `paper-conference`; incollection and inbook to `chapter`; phdthesis and mastersthesis to `thesis`; techreport to `report`; online to `webpage`; unpublished to `manuscript`; misc and anything else to `document` |
+| `citation-author`, `citation-editor` | `author`, `editor`: arrays of `{family, given}`; names split on ` and `, written `Family, Given` or `Given Family`; a name wrapped in braces is `{literal}` |
+| `citation-year` | `issued`: `{"date-parts": [[year]]}` when all digits, else `{"literal": year}` |
+| `citation-container` | `container-title` |
+| `citation-publisher`, `citation-volume`, `citation-pages` | `publisher`, `volume`, `page` |
+| `citation-doi`, `citation-url` | `DOI`, `URL` |
+
 ## Requirements
 
 No build step and no JavaScript: `typst.toml`'s `entrypoint` points straight
