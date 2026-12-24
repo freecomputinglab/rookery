@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tangled.org/fcl.ohrg.org/rookery/todos/0.2.2/schema.json",
+  "title": "Rookery todo",
+  "allOf": [
+    { "$ref": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json" },
+    { "$ref": "#/$defs/todo" }
+  ],
+  "x-rookery": {
+    "kinds": {
+      "todo": {
+        "tag": "todo",
+        "standard": { "name": "JSCalendar Task", "uri": "https://www.rfc-editor.org/rfc/rfc8984#section-2.2" }
+      }
+    }
+  },
+  "$defs": {
+    "todo": {
+      "properties": {
+        "tags": {
+          "properties": {
+            "todo": { "type": "null" },
+            "todo-closed": { "type": "null" },
+            "todo-task": { "type": "null" },
+            "todo-bug": { "type": "null" },
+            "todo-feature": { "type": "null" },
+            "todo-epic": { "type": "null" },
+            "todo-chore": { "type": "null" },
+            "todo-docs": { "type": "null" },
+            "todo-question": { "type": "null" },
+            "todo-in-progress": { "type": "null" },
+            "todo-deferred": { "type": "null" },
+            "todo-draft": { "type": "null" },
+            "todo-metadata": { "type": "object" }
+          },
+          "patternProperties": { "^todo-p[1-9][0-9]*$": { "type": "null" } },
+          "required": ["todo"]
+        }
+      }
+    }
+  }
+}

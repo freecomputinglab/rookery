@@ -2,6 +2,7 @@
 
 #import "@rookery/core:0.2.1": idea, _merge-base-tags, _norm
 #import "@rookery/timeline:0.2.1": CLOSED-STAGE, dated
+#import "kind.typ": TODO-KIND
 #import "tags.typ": *
 #import "fields.typ": todo-blocked-by, todo-dep-binds
 
@@ -131,6 +132,7 @@
   tags: none,
   done: none,
   timeline: none,
+  kind: none,
   ..args,
 ) = {
   // The old dependency argument is gone; `descends:` (core's ordering relation)
@@ -199,14 +201,15 @@
     todo-blocked-by(descends.map(_norm))
     body
   }
+  let kinds = (TODO-KIND,) + if kind == none { () } else if std.type(kind) == array { kind } else { (kind,) }
   let mint = dated(idea)
   // Two branches because a name is positional and Typst has no way to pass "no
   // positional argument here": an unnamed todo must be called with the body
   // alone, not with `none` in front of it, which `#idea` would read as the name.
   let minted = if name == none {
-    mint(timeline: log, tags: all-tags, ..args.named(), full)
+    mint(timeline: log, kind: kinds, tags: all-tags, ..args.named(), full)
   } else {
-    mint(name, timeline: log, tags: all-tags, ..args.named(), full)
+    mint(name, timeline: log, kind: kinds, tags: all-tags, ..args.named(), full)
   }
   // OUTSIDE `full`, deliberately: this is `#todo`'s own return value, shown
   // exactly once, at the call site — see `todo-dep-binds`'s own comment for

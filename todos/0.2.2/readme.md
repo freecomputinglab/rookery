@@ -1018,6 +1018,13 @@ produced.
 - rheo 0.6.2 or later (`min_version`).
 - A built package: `dist/` must exist before a project sees an edit.
 
+## Kind
+
+`schema.json` declares the kind `todo` (tag `todo`), and `TODO-KIND` is exported
+for callers. Every `#todo` records it in `kinds`, plus `dated` when it carries a
+timeline log. `#todo(kind: ..)` takes extra kinds, one or an array, so a note
+can be a todo and something else.
+
 ## Development
 
 ```sh

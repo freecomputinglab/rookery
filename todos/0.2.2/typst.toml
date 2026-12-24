@@ -64,7 +64,7 @@ js_rehydrate = true
 # Supported range of each rookery package this one imports (CLAUDE.md, Versioning).
 # Typst imports are exact; `just check-versions` holds the pins in src/ to these.
 [tool.rookery.requires]
-core = ">=0.2.0, <0.3.0"
+core = ">=0.2.1, <0.3.0"
 search = ">=0.2.0, <0.3.0"
 slipshow = ">=0.2.0, <0.3.0"
 timeline = ">=0.2.0, <0.3.0"

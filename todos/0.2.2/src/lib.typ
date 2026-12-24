@@ -24,6 +24,7 @@
 
 #import "target.typ": *
 #import "tags.typ": *
+#import "kind.typ": TODO-KIND
 #import "todo.typ": *
 #import "graph.typ": *
 #import "fields.typ": *

@@ -6,7 +6,8 @@
 // rookery-timeline is NOT re-exported by this package's lib, deliberately — a
 // consumer imports it itself. The fixture does the same, for the derivations
 // `TODO-LADDER` exists to feed.
-#import "@rookery/timeline:0.2.1": timeline-tags, is-settled, next-stage, rung
+#import "@rookery/timeline:0.2.1": timeline-tags, is-settled, next-stage, rung, DATED-KIND
+#import "@rookery/core:0.2.1": ideas, rookery
 
 #let d(y, m, dd) = datetime(year: y, month: m, day: dd)
 
@@ -536,3 +537,13 @@
 #assert(_sort-key(0, "open", "20261231", "urgency") < _sort-key(0, "open", none, "urgency"))
 // Complementing survives the reversal `descending:` applies under "newest".
 #assert(_sort-key(0, "open", "20260825", "newest") > _sort-key(1, "open", "20260825", "newest"))
+
+// A todo records its kind; a dated log adds the dated kind after it.
+#show: rookery
+#todo("kind-plain")[No log.]
+#todo("kind-due", deadline: d(2026, 9, 1))[Has a deadline.]
+#context {
+  let row(n) = ideas().find(r => r.name == n)
+  assert.eq(row("kind-plain").kinds, (TODO-KIND.id,))
+  assert.eq(row("kind-due").kinds, (TODO-KIND.id, DATED-KIND.id))
+}
