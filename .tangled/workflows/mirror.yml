@@ -62,5 +62,7 @@ steps:
           GIT_COMMITTER_NAME="GitHub mirror" GIT_COMMITTER_EMAIL="noreply@ohrg.org" GIT_COMMITTER_DATE="$date" \
           git commit-tree "$tree" -p main -m "Marks this GitHub repository as a read-only mirror of $tangled_url")
 
+        # Tags are forced like main: Tangled owns them, so a tag moved there
+        # moves here too.
         git -c http.extraHeader="$auth" push "$github_url" \
-          "+$banner:refs/heads/main" 'refs/tags/*:refs/tags/*'
+          "+$banner:refs/heads/main" '+refs/tags/*:refs/tags/*'
