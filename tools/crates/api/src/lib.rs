@@ -128,16 +128,18 @@ impl Idea {
     }
 }
 
-/// One path segment made from an idea or tag name: bytes in `[A-Za-z0-9._-]`
-/// stay, every other UTF-8 byte becomes `%XX` in uppercase hex. Core's
+/// One path segment made from an idea or tag name, written to disk as-is:
+/// every character stays except ASCII controls, DEL and
+/// `/ \ : * ? " < > | % ~`, each of which becomes `~XX` in uppercase hex.
+/// `~` is escaped too, so no two names share a file (case aside). Core's
 /// `_api-segment` in `src/serial.typ` applies the same rule.
 pub fn segment(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
-    for b in s.bytes() {
-        if b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-') {
-            out.push(char::from(b));
+    for c in s.chars() {
+        if c.is_ascii_control() || "/\\:*?\"<>|%~".contains(c) {
+            out.push_str(&format!("~{:02X}", c as u32));
         } else {
-            out.push_str(&format!("%{b:02X}"));
+            out.push(c);
         }
     }
     out
@@ -188,19 +190,26 @@ mod tests {
     }
 
     #[test]
-    fn segment_escapes_space_and_slash() {
-        assert_eq!(segment("a b/c"), "a%20b%2Fc");
+    fn segment_escapes_the_unsafe_set() {
+        assert_eq!(segment("a b/c"), "a b~2Fc");
+        assert_eq!(segment("cafe notes"), "cafe notes");
+        assert_eq!(
+            segment("a~b%c\\d:e*f?g\"h<i>j|k"),
+            "a~7Eb~25c~5Cd~3Ae~2Af~3Fg~22h~3Ci~3Ej~7Ck"
+        );
+        assert_eq!(segment("a\u{0}b\u{7f}"), "a~00b~7F");
+        assert_ne!(segment("a/b"), segment("a~2Fb"));
     }
 
     #[test]
-    fn segment_escapes_each_utf8_byte_in_uppercase() {
-        assert_eq!(segment("é"), "%C3%A9");
+    fn segment_keeps_non_ascii_text() {
+        assert_eq!(segment("é"), "é");
     }
 
     #[test]
     fn paths_encode_their_segment() {
         assert_eq!(index_path(), "index.json");
-        assert_eq!(idea_path("a b"), "ideas/a%20b.json");
+        assert_eq!(idea_path("a b"), "ideas/a b.json");
         assert_eq!(tag_path("school-nyu"), "tags/school-nyu.json");
     }
 

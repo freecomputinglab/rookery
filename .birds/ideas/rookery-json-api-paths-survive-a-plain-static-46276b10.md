@@ -9,7 +9,8 @@ labels:
 - austringer
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T12:30:18+01:00
 ---
 ## Problem
 

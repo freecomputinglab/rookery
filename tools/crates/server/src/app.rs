@@ -14,7 +14,7 @@ use axum::response::Response;
 use axum::routing::get;
 use rookery_api::{
     API_DIR, API_VERSION, CORE_SCHEMA_ID, Corpus, Idea, Index, Manifest, Page, SearchQuery,
-    Summary, TagFile, idea_path, index_path, manifest_path, segment, tag_path,
+    Summary, TagFile, idea_path, index_path, manifest_path, tag_path,
 };
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -274,16 +274,17 @@ fn fnv1a(bytes: &[u8]) -> u64 {
 }
 
 /// The snapshot key for a raw request path under `rookery/api/`: each
-/// segment percent-decoded and re-encoded by [`segment`], so `a%20b`, a raw
-/// `a b` and lowercase hex such as `%c3%a9` all reach the one file the
-/// export wrote.
+/// segment percent-decoded once, which gives the file name the export wrote
+/// (see `rookery_api::segment`). A static host does the same, so
+/// `cafe%20notes.json` and a raw `cafe notes.json` both reach
+/// `cafe notes.json`. A decoded `/` inside a segment is refused.
 fn normalize(rest: &str) -> Option<String> {
     let parts: Option<Vec<String>> = rest
         .split('/')
         .map(|part| {
             String::from_utf8(percent_decode(part))
                 .ok()
-                .map(|s| segment(&s))
+                .filter(|s| !s.contains('/'))
         })
         .collect();
     Some(parts?.join("/"))
@@ -567,10 +568,12 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_encoded_name_reaches_its_file() {
+    async fn a_name_with_a_space_is_fetched_by_the_url_a_static_host_needs() {
         let (status, _, body) = get(app("site"), "/rookery/api/ideas/cafe%20notes.json").await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(value(&body)["name"], "cafe notes");
+        let (status, _, _) = get(app("site"), "/rookery/api/ideas/cafe%2520notes.json").await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "no double encoding");
     }
 
     #[tokio::test]
@@ -583,10 +586,13 @@ mod tests {
     }
 
     #[test]
-    fn normalize_reencodes_each_segment() {
-        assert_eq!(normalize("ideas/a b.json").unwrap(), "ideas/a%20b.json");
-        assert_eq!(normalize("ideas/%c3%a9.json").unwrap(), "ideas/%C3%A9.json");
-        assert_eq!(normalize("tags/a%2Fb.json").unwrap(), "tags/a%2Fb.json");
+    fn normalize_decodes_each_segment_once() {
+        assert_eq!(normalize("ideas/a%20b.json").unwrap(), "ideas/a b.json");
+        assert_eq!(normalize("ideas/a b.json").unwrap(), "ideas/a b.json");
+        assert_eq!(normalize("ideas/%c3%a9.json").unwrap(), "ideas/é.json");
+        assert_eq!(normalize("tags/a~2Fb.json").unwrap(), "tags/a~2Fb.json");
+        assert_eq!(normalize("tags/a%252Fb.json").unwrap(), "tags/a%2Fb.json");
+        assert_eq!(normalize("ideas%2Fa.json"), None);
     }
 
     #[test]

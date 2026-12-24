@@ -78,17 +78,22 @@
 // The wire form of one row: `idea-to-json` plus the schema it conforms to.
 #let idea-event(row) = ("$schema": IDEA-SCHEMA-ID, ..idea-to-json(row))
 
-// One path segment of the static API: bytes in `[A-Za-z0-9._-]` stay, every
-// other UTF-8 byte becomes `%XX` with uppercase hex. The Rust tools apply the
-// same rule.
+// One path segment of the static API, written to disk as-is: every character
+// stays except ASCII controls, DEL and `/ \ : * ? " < > | % ~`, each of which
+// becomes `~XX` with uppercase hex. `~` is escaped too, so the map is
+// injective and two names never share a file (apart from case, on a
+// case-insensitive file system). A client percent-encodes the segment once
+// for the URL. `segment` in `tools/crates/api/src/lib.rs` applies the same
+// rule.
 #let _api-segment(s) = {
   let hex = "0123456789ABCDEF"
-  array(bytes(s)).map(b => {
-    let c = str.from-unicode(b)
-    if (b >= 48 and b <= 57) or (b >= 65 and b <= 90) or (b >= 97 and b <= 122) or b in (45, 46, 95) {
-      c
+  let unsafe = "/\\:*?\"<>|%~"
+  s.codepoints().map(c => {
+    let n = str.to-unicode(c)
+    if n < 32 or n == 127 or unsafe.contains(c) {
+      "~" + hex.at(calc.quo(n, 16)) + hex.at(calc.rem(n, 16))
     } else {
-      "%" + hex.at(calc.quo(b, 16)) + hex.at(calc.rem(b, 16))
+      c
     }
   }).join()
 }

@@ -104,8 +104,12 @@ reads them. Plain `typst query` cannot resolve `@rookery/*` packages, so the
 build is the only place the ideas exist as data.
 
 All paths are relative to the site root. A path SEGMENT made from an idea name
-or tag name is encoded as follows: bytes in `[A-Za-z0-9._-]` stay as they are;
-every other UTF-8 byte becomes `%XX`, uppercase hex. Rust and Typst must agree.
+or tag name is the name as it is, except that ASCII control characters, DEL and
+`/ \ : * ? " < > | % ~` each become `~XX`, uppercase hex of the character. `~`
+is escaped too, so two names never share a file. The file on disk has exactly
+that name (`cafe notes` is `ideas/cafe notes.json`), and a client builds the URL
+by percent-encoding the segment once, so a plain static host finds it
+(`ideas/cafe%20notes.json`, `ideas/a~2Fb.json`). Rust and Typst must agree.
 
 - `rookery/api/manifest.json`: `{"api": 1, "schema": "<core idea schema $id>", "count": N, "kinds": [<every distinct kind URI among the ideas, sorted>], "capabilities": ["index", "idea", "tag"]}`. A server adds `"search"`.
 - `rookery/api/index.json`: `{"api": 1, "count": N, "ideas": [Summary, ..]}`, sorted by `name`.

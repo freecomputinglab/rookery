@@ -1135,7 +1135,11 @@ third]
 #context assert.eq(_idea-entries((_row("a"),), updated: r => datetime(year: 2028, month: 2, day: 2)).first().updated, datetime(year: 2028, month: 2, day: 2))
 #context assert.eq(_idea-entries((_row("a", kinds: ("k",)),), kind: _k, calendar: true).first().calendar, (uid: "a"))
 
-#assert.eq(_api-segment("a b/c"), "a%20b%2Fc")
+#assert.eq(_api-segment("a b/c"), "a b~2Fc")
+#assert.eq(_api-segment("cafe notes"), "cafe notes")
+#assert.eq(_api-segment("a~b%c\\d:e*f?g\"h<i>j|k"), "a~7Eb~25c~5Cd~3Ae~2Af~3Fg~22h~3Ci~3Ej~7Ck")
+#assert.eq(_api-segment("a~2Fb"), "a~7E2Fb")
+#assert.eq(_api-segment("a\u{0}b\u{7f}"), "a~00b~7F")
 #assert.eq(_api-segment("plain-name_1.x"), "plain-name_1.x")
-#assert.eq(_api-segment("é"), "%C3%A9")
+#assert.eq(_api-segment("é"), "é")
 #assert.eq(idea-summary((name: "n", title: "T", tags: (b: 1, a: none), kinds: (), created: none, href: "ideas/n.html", data: (x: 1), body: none, from: (), descends: ())), (name: "n", title: "T", tags: ("a", "b"), kinds: (), created: none, href: "ideas/n.html"))
