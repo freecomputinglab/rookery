@@ -23,9 +23,9 @@ The called-for event is its own note rather than event arguments on the cfp. A c
 ## Method
 
 - **No second deadline.** The deadline stays timeline's `deadline:`. `cfp-to-jscalendar` reads it through `todo-to-jscalendar`, and `close-on` and `cfp-state` are untouched.
-- **The deadline's zone** (Anywhere-on-Earth calls) is the open question in the bird "Decide event open questions", not this bird's.
+- **The deadline's zone** (Anywhere-on-Earth calls) comes from timeline's `zone:` (the bird "Timeline stages carry a zone"), not from this bird.
 - **`#venue` stays dateless.** A conference series is not a recurrence anyone can write a rule for, and a venue's rounds are already its cfps.
-- **Where.** `cfps/0.2.2/src/cfp.typ` (the `cfp(` parameter list inside `#let cfps(kinds: (:))`, near `#let APPLY-KEY`), the converter from "Cfps kinds", `schema.json`'s `$defs/cfp` (add `cfp-event`, a string), `typst.toml` (`events = ">=0.1.0, <0.2.0"` in `[tool.rookery.requires]`), and CLAUDE.md's graph line. `cfps/0.2.2` has no release tag (only `cfps-0.2.0` does), so edit in place. A cfp without `event:` renders and exports exactly as before.
+- **Where.** `cfps/0.2.2/src/cfp.typ` (the `cfp(` parameter list inside `#let cfps(kinds: (:))`, near `#let APPLY-KEY`), the converter from "Cfps kinds", `schema.json`'s `$defs/cfp` (add `cfp-event`, a string). `cfps/0.2.2` has no release tag (only `cfps-0.2.0` does), so edit in place. A cfp without `event:` renders and exports exactly as before.
 - **Watch the name clash.** `cfp` already has a parameter called `kind`, the venue kind.
-- **Open decision.** Whether `cfps` needs to import `@rookery/events` at all. `cfp-event` is a plain tag and the Relation needs only the event's name, so the edge exists only if the "Held" row uses events' readers to show the dates. Without that, it shows the title alone.
+- **Decided: no `events` import.** `cfps` does not import `@rookery/events`. The "Held" row is a reference to the event note, so it shows the event's title (and earns the backlink); it does not read or show the event's dates. `cfp-event` is a plain tag and the Relation needs only the name.
 - **Done when.** `cd cfps/0.2.2 && just test` passes, with a unit asserting the `cfp-event` tag and the `relatedTo` key, and a view check that the "Held" row links to the event note.

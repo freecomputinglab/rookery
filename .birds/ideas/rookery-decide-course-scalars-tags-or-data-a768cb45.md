@@ -25,3 +25,6 @@ One of these, decided and written back into "Courses unpack record into tags" (i
 - **Where it bites.** `#course` in `courses/0.1.0/src/course.typ` (the `let added = (course: none, ..` dictionary), `course-sections()` in `src/sections.typ`, `_row` and `courses-table` in `src/table.typ`, and the importer's `CourseFile::from_summary` in `courses/import/crates/record/src/file.rs`, which already writes the `course`, `school-*` and `term-*` flat tags into the file's `tags` (option A would extend that).
 - **Context.** The flat `school-*`/`term-*` tags are not duplication in the same sense. They are presence tags that feeds and search pills filter on, and they have no other home.
 - **Done when.** The chosen option is recorded here and "Courses unpack record into tags" is edited to match (or abandoned, for C).
+## Decided (2026-12-24)
+
+Option A, move: the scalars live only in `course-*` tags; `data` keeps nested material plus prose and bookkeeping. The importer writes schema version 2 and upgrades version-1 files on read. Bird "Courses keep their scalar facts in tags" (formerly "Courses unpack record into tags"); section start and end dates follow as `course-start`/`course-end` tags.

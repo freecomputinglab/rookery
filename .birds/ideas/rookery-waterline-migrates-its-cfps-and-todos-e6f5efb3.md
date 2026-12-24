@@ -12,6 +12,7 @@ deps:
 - blocked-by:rookery-export-ideas-json-asset-16fd5881
 - blocked-by:rookery-core-idea-source-for-feeds-51983414
 - blocked-by:rookery-validate-every-schema-json-98c34a13
+- blocked-by:rookery-events-absorb-meetings-e5602ba3
 closed: false
 ---
 Migrating a large consuming site onto the kind contract is tracked in that site's own repository.

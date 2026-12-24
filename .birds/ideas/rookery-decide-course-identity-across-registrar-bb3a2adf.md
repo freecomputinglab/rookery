@@ -56,3 +56,6 @@ Read-only reference: `/home/lox/code/_other/fledgling/crates/store/src/store.rs`
 ## Then
 
 File the implementation bird for the chosen option against `courses/import/crates/record/src/store.rs` (and `file.rs` for C), and give it a test for each case above. Its test for case 3 must keep the existing `colliding_sections_get_separate_files` passing.
+## Decided (2026-12-24)
+
+Option B, a key index over `(school, termCode, registrarKey)`, looked up before the computed path. A file's name is fixed at first write and may drift from a later code or section; no redirects. A reissued CRN still makes a new file. Withdrawing a dropped section moves `updatedAt`. Bird "Importer finds a course by registrar key".

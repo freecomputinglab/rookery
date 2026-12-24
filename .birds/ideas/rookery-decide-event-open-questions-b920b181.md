@@ -22,3 +22,8 @@ Three questions block parts of the events and kinds work (birds labelled `feat-e
 ## Method and context
 
 - Record each decision as a bird (or as an edit to the affected one) once made. This bird exists so the questions aren't lost in a design document.
+## Decided (2026-12-24)
+
+1. Deadline zones live in timeline, for every family: `dated(..)` takes `zone:` (an IANA name or `AoE`), stamped on the `scheduled`/`deadline` entries. Bird "Timeline stages carry a zone".
+2. Meetings are events. `@rookery/events` absorbs `@rookery/meetings`: `on:` becomes `event.start` (no `occurred` entry), `with:` becomes `event.who` (no `meeting-with` tag), the `meeting` presence tag stays, and there is no meeting kind. Bird "Events absorb meetings"; the meeting-kind and meeting-converter birds are deleted.
+3. A time of day serializes as floating time, `YYYY-MM-DDTHH:MM:SS`, no `Z`. Applied in "Core idea events on the wire" (with core's `jscal-zone`) and in the timeline schema's timestamp pattern.

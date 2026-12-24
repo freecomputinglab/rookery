@@ -25,5 +25,5 @@ An event can say that it repeats weekly until December, but nothing turns that i
 - **Where.** `events/0.1.0/src/occur.typ` and `src/agenda.typ`, exported from `src/lib.typ`.
 - **Name clash.** Core's wire bird adds a function called `events(..)`, and this package is `@rookery/events`. They don't collide in Typst, but a file importing `events` from core next to this package's names should alias one of them. Say so in the readme.
 - **Context.** Comparisons are wall-clock in each object's own `timeZone`, because Typst has no zones. Month arithmetic (monthly on the 31st) follows RFC 5545: a month with no such day has no occurrence.
-- **Open decision.** Whether `#agenda` groups rows by day (a heading per date) or draws one flat table. By day reads better for a week view; flat is simpler for a filter panel later.
+- **Decided.** `#agenda` groups rows by day: a heading per date, that day's occurrences under it.
 - **Done when.** `cd events/0.1.0 && just test` passes, with units for: a weekly rule with two `byDay`s over four weeks, `count`, `until`, an excluded override, a Group whose entries are one Event and one Task, and the panic for `bySetPosition`. A view test draws an agenda over a fixture with an event, a todo with a deadline, and a meeting.
