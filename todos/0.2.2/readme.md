@@ -1038,3 +1038,26 @@ rheo compile demo/rheo
 The demo exercises every surface above: twelve todos, a three-level two-branch
 DAG, a closed todo, a deferred one, one with a deadline, a stale one, a dangling
 dependency, an epic, and all six views.
+
+## As a JSCalendar Task
+
+`TODO-KIND` carries `todo-to-jscalendar` as its `standard`, so
+`events(kind: TODO-KIND, format: "standard")` returns one JSCalendar `Task`
+(RFC 8984) per todo, readable by any calendar tool.
+
+| Todo | Task |
+|---|---|
+| name | `uid` |
+| title (else name) | `title` |
+| scheduled date | `start` |
+| deadline | `due` (`showWithoutTime: true` when every date is date-only) |
+| zone | `timeZone` |
+| `todo-p<N>` | `priority`: `max(1, 10 - N)`, `0` when unset; raw `N` in `fcl.ohrg.org:priority` |
+| `todo-closed` / `todo-in-progress` / else | `progress`: `completed` / `in-process` / `needs-action` |
+| every tag | `keywords` |
+| created | `created` (UTC) |
+| type | `fcl.ohrg.org:type` |
+| deferred, draft | `fcl.ohrg.org:status` |
+| href | `fcl.ohrg.org:href` |
+
+Dependencies are not mapped.

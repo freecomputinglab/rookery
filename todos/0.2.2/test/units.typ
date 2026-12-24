@@ -7,7 +7,7 @@
 // consumer imports it itself. The fixture does the same, for the derivations
 // `TODO-LADDER` exists to feed.
 #import "@rookery/timeline:0.2.1": timeline-tags, is-settled, next-stage, rung, DATED-KIND, zone-of
-#import "@rookery/core:0.2.1": ideas, rookery, tag-data
+#import "@rookery/core:0.2.1": ideas, rookery, tag-data, events
 
 #let d(y, m, dd) = datetime(year: y, month: m, day: dd)
 
@@ -548,4 +548,28 @@
   assert.eq(zone-of(tag-data().at("idea:zone-due")), "AoE")
   assert.eq(row("kind-plain").kinds, (TODO-KIND.id,))
   assert.eq(row("kind-due").kinds, (TODO-KIND.id, DATED-KIND.id))
+}
+
+// A todo converts to a JSCalendar Task.
+#todo("std-bug", priority: 3, type: "bug", deadline: d(2027, 3, 4))[A bug.]
+#todo("std-done", done: d(2027, 1, 2))[Done.]
+#todo("std-wip", active: true)[Active.]
+#todo("std-def", status: "deferred")[Deferred.]
+#context {
+  let tasks = events(kind: TODO-KIND, format: "standard")
+  let task(n) = tasks.find(t => t.uid == n)
+  let bug = task("std-bug")
+  assert.eq(bug.at("@type"), "Task")
+  assert.eq(bug.priority, 7)
+  assert.eq(bug.progress, "needs-action")
+  assert.eq(bug.due, "2027-03-04T00:00:00")
+  assert.eq(bug.showWithoutTime, true)
+  assert("todo-bug" in bug.keywords)
+  assert.eq(bug.at("fcl.ohrg.org:priority"), 3)
+  assert.eq(bug.at("fcl.ohrg.org:type"), "bug")
+  assert.eq(task("std-done").progress, "completed")
+  assert.eq(task("std-done").priority, 0)
+  assert.eq(task("std-wip").progress, "in-process")
+  assert.eq(task("std-def").at("fcl.ohrg.org:status"), "deferred")
+  assert.eq(tasks.len(), ideas().filter(r => TODO-KIND.id in r.kinds).len())
 }
