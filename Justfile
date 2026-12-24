@@ -32,7 +32,7 @@ build:
 # Hidden files are searched on purpose: `.marrow.typ` carries the import that
 # mints every page, and it is the one place a stale spec silently produces no
 # output at all. `grep -r` reads dotfiles by default, so this needs no flag for
-# them — unlike the `rg` this recipe used to be written with.
+# them.
 #
 # This recipe uses `grep` and `sed` rather than `rg` because `rg` is not on
 # the CI runner image, and a lint that only runs on the author's machine is
