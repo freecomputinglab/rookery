@@ -13,7 +13,7 @@
 // package EXPECTS to fail, with its stderr checked for the valid-kinds message.
 #import "/src/lib.typ": *
 #import "@rookery/core:0.2.1": rookery, tag-data, idea-tag-names
-#import "@rookery/timeline:0.2.1": CLOSED-STAGE, timeline-tags, has-stage
+#import "@rookery/timeline:0.2.1": CLOSED-STAGE, timeline-tags, has-stage, zone-of
 
 #show: rookery
 
@@ -61,6 +61,12 @@
 #context {
   let t = tag-data().at("idea:no-venue-unit")
   assert(CFP-VENUE-KEY not in t, message: "a cfp with no venue stamped a venue key anyway")
+}
+
+// A `zone:` given to `#cfp` reaches the deadline entry through `todo`.
+#cfp("zone-unit", kind: "job", deadline: day(20), zone: "AoE", today: TODAY)[Zoned.]
+#context {
+  assert.eq(zone-of(tag-data().at("idea:zone-unit")), "AoE")
 }
 
 // 4. See the file header: a bad `kind:` is `test/check.sh`'s job, not this

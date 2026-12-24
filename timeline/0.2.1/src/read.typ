@@ -70,6 +70,16 @@
 #let scheduled-of(tags) = stage-date(tags, SCHEDULED-STAGE)
 #let deadline-of(tags) = stage-date(tags, DEADLINE-STAGE)
 
+// The time zone the deadline (else the scheduled date) was written in, or `none`.
+// Informational: comparisons against `today:` stay wall-clock.
+#let zone-of(tags) = {
+  for name in (DEADLINE-STAGE, SCHEDULED-STAGE) {
+    let hits = timeline-of(tags).filter(e => e.stage == name)
+    if hits.len() > 0 { return hits.last().at("zone", default: none) }
+  }
+  none
+}
+
 // ---- created / updated — one from core, one derived -----------------------
 //
 // `created` IS NOT STORED BY THIS PACKAGE, deliberately. `#idea(created:)`

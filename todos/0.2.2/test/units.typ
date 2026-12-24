@@ -6,8 +6,8 @@
 // rookery-timeline is NOT re-exported by this package's lib, deliberately — a
 // consumer imports it itself. The fixture does the same, for the derivations
 // `TODO-LADDER` exists to feed.
-#import "@rookery/timeline:0.2.1": timeline-tags, is-settled, next-stage, rung, DATED-KIND
-#import "@rookery/core:0.2.1": ideas, rookery
+#import "@rookery/timeline:0.2.1": timeline-tags, is-settled, next-stage, rung, DATED-KIND, zone-of
+#import "@rookery/core:0.2.1": ideas, rookery, tag-data
 
 #let d(y, m, dd) = datetime(year: y, month: m, day: dd)
 
@@ -542,8 +542,10 @@
 #show: rookery
 #todo("kind-plain")[No log.]
 #todo("kind-due", deadline: d(2026, 9, 1))[Has a deadline.]
+#todo("zone-due", deadline: d(2026, 9, 1), zone: "AoE")[Has a zoned deadline.]
 #context {
   let row(n) = ideas().find(r => r.name == n)
+  assert.eq(zone-of(tag-data().at("idea:zone-due")), "AoE")
   assert.eq(row("kind-plain").kinds, (TODO-KIND.id,))
   assert.eq(row("kind-due").kinds, (TODO-KIND.id, DATED-KIND.id))
 }

@@ -213,7 +213,12 @@
 // `created` IS NOT IN THE LOG. Rookery core resolves and stores it (from
 // `#idea(created:)`, else the document's own date), and `read.typ` reads it off an
 // `ideas()` row rather than keeping a second copy that could only disagree.
-#let timeline-tags(scheduled: none, deadline: none, timeline: none) = {
+#let timeline-tags(scheduled: none, deadline: none, timeline: none, zone: none) = {
+  assert(
+    zone == none or (type(zone) == str and zone != ""),
+    message: "@rookery/timeline: `zone` must be none or a non-empty string (an IANA name or \"AoE\") — got "
+      + repr(zone),
+  )
   assert(
     scheduled == none or type(scheduled) == datetime,
     message: "@rookery/timeline: `scheduled` must be none or a datetime — got " + repr(scheduled),
@@ -223,8 +228,11 @@
     message: "@rookery/timeline: `deadline` must be none or a datetime — got " + repr(deadline),
   )
   let entries = (:)
-  if scheduled != none { entries.insert(SCHEDULED-STAGE, scheduled) }
-  if deadline != none { entries.insert(DEADLINE-STAGE, deadline) }
+  // `zone` rides on the scheduled and deadline entries only; entries from
+  // `timeline:` carry their own keys.
+  let stamp(on) = if zone == none { on } else { (timestamp: on, zone: zone) }
+  if scheduled != none { entries.insert(SCHEDULED-STAGE, stamp(scheduled)) }
+  if deadline != none { entries.insert(DEADLINE-STAGE, stamp(deadline)) }
   if timeline != none {
     assert(
       type(timeline) == dictionary,
@@ -292,8 +300,8 @@
       + "`idea`, an `idea.with(..)` constructor, or another decorated one. Got "
       + repr(mint),
   )
-  (scheduled: none, deadline: none, timeline: none, tags: none, kind: none, ..args) => {
-    let fragment = timeline-tags(scheduled: scheduled, deadline: deadline, timeline: timeline)
+  (scheduled: none, deadline: none, timeline: none, tags: none, kind: none, zone: none, ..args) => {
+    let fragment = timeline-tags(scheduled: scheduled, deadline: deadline, timeline: timeline, zone: zone)
     let kinds = if kind == none { () } else if type(kind) == array { kind } else { (kind,) }
     if fragment.len() > 0 { kinds = kinds + (DATED-KIND,) }
     mint(

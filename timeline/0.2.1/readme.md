@@ -921,6 +921,13 @@ read the tag; `dated(mint)` adds `DATED-KIND` automatically whenever a date is g
 beside any `kind:` the caller passes. Kinds compose on one note: a todo is both `todo`
 and `dated`.
 
+## Zones
+
+`dated(mint)` accepts `zone:` (an IANA name such as `"America/New_York"`, or `"AoE"`),
+stamped as a `zone` key onto the `scheduled` and `deadline` entries only. `zone-of(tags)`
+returns the deadline's zone, else the scheduled one's, else `none`. It is informational:
+comparisons against `today:` stay wall-clock.
+
 ## Development
 
 ```sh

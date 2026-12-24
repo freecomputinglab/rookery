@@ -104,6 +104,16 @@
 // ---- readers ---------------------------------------------------------------
 #assert.eq(deadline-of(timeline-tags(deadline: d(2026, 9, 1))), d(2026, 9, 1))
 #assert.eq(deadline-of((:)), none)
+
+// ---- zone: ----------------------------------------------------------------
+// `zone: 3` panics (`zone` must be none or a non-empty string); no panic fixture
+// exists, so the case is listed here.
+#let _zoned = _dated-spy(deadline: d(2026, 9, 1), zone: "AoE").tags.at("timeline-log")
+#assert.eq(_zoned, ((stage: "deadline", timestamp: d(2026, 9, 1), zone: "AoE"),))
+#assert.eq(zone-of((timeline-log: _zoned)), "AoE")
+#assert.eq(zone-of(timeline-tags(deadline: d(2026, 9, 1))), none)
+#assert("zone" not in timeline-tags(deadline: d(2026, 9, 1)).at("timeline-log").first())
+#assert.eq(zone-of(timeline-tags(scheduled: d(2026, 9, 1), zone: "Europe/Paris")), "Europe/Paris")
 #assert.eq(scheduled-of(timeline-tags(scheduled: d(2026, 9, 1))), d(2026, 9, 1))
 #assert.eq(scheduled-of((phd: none)), none)
 
