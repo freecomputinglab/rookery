@@ -271,6 +271,7 @@ async fn run(
         }
         let mut file = file.clone();
         file.set_withdrawn_at(Some(now));
+        file.data.updated_at = Some(now);
         store.write_to(path, &file)?;
         summary.withdrawn += 1;
     }

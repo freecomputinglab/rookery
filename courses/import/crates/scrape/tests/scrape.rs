@@ -268,11 +268,17 @@ async fn dropped_key_is_withdrawn_and_restored() {
     go(&r, &store, &opts(Depth::Listing)).await;
 
     let dropped = r.listing.lock().unwrap().remove(1);
+    let existing_before: std::collections::HashMap<_, _> = records(&store)
+        .iter()
+        .map(|(_, f)| (f.registrar_key().unwrap().to_owned(), f.data.updated_at))
+        .collect();
     let (s, e) = go(&r, &store, &opts(Depth::Listing)).await;
     assert!(e.is_none());
     assert_eq!(s.withdrawn, 1);
     let withdrawn = by_key(&store, &dropped.key).1;
     assert!(withdrawn.withdrawn_at().is_some());
+    let before = existing_before[&dropped.key];
+    assert!(withdrawn.data.updated_at > before);
     assert!(
         withdrawn.tags["course-withdrawn"]
             .as_ref()

@@ -337,3 +337,60 @@ async fn resaving_a_version_1_file_writes_version_2() {
     assert!(written["tags"].get("course-withdrawn").is_none());
     assert_eq!(written["tags"]["course-school"], "mock");
 }
+
+#[tokio::test]
+async fn renumbered_section_merges_into_the_original_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let d = &sample_details().await[0];
+    let path = store.save(CourseFile::from_detail(d, None, now())).unwrap();
+
+    let mut edited = store.load(&path).unwrap();
+    edited.data.weeks.push(Week {
+        number: 1,
+        date: None,
+        topic: Some("Scarcity".into()),
+        notes: None,
+        readings: vec![],
+    });
+    edited.data.assignments.push(Assignment {
+        title: "Essay".into(),
+        due: None,
+        week: Some(1),
+        weight: Some(0.2),
+        description: None,
+    });
+    store.write_to(&path, &edited).unwrap();
+
+    let mut renumbered = CourseFile::from_detail(d, None, now() + Duration::days(1));
+    renumbered.set_str("course-section", Some("002"));
+    renumbered.name = "mock-2026f-econ-101-002".into();
+    assert_ne!(store.path_for(&renumbered), path);
+
+    // A fresh store has no index to lean on.
+    for store in [store.clone(), Store::new(dir.path())] {
+        assert_eq!(store.save(renumbered.clone()).unwrap(), path);
+    }
+    let merged = store.load(&path).unwrap();
+    assert_eq!(merged.name, edited.name);
+    assert_eq!(merged.created, edited.created);
+    assert_eq!(merged.data.weeks, edited.data.weeks);
+    assert_eq!(merged.data.assignments, edited.data.assignments);
+    assert_eq!(merged.section(), Some("002"));
+    assert_eq!(store.school_files("mock").unwrap(), vec![path]);
+}
+
+#[tokio::test]
+async fn reissued_key_gets_a_file_of_its_own() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let d = &sample_details().await[0];
+    let a = CourseFile::from_detail(d, None, now());
+    let mut b = a.clone();
+    b.set_str("course-registrar-key", Some("reissued"));
+    let pa = store.save(a).unwrap();
+    let pb = store.save(b).unwrap();
+    assert_ne!(pa, pb);
+    assert!(pb.to_string_lossy().ends_with("-2.json"));
+    assert_eq!(store.school_files("mock").unwrap().len(), 2);
+}

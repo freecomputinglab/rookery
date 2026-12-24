@@ -55,7 +55,12 @@ The run lists every section of a term, saves a minimal file for each, marks sect
 that vanished from the listing as withdrawn (and restores them if they
 return), then at `details` depth fetches each section's description and
 meetings, paced and retried. Saves merge with the file on disk, so an owner's
-weeks and assignments survive.
+weeks and assignments survive. A section is matched to its file by registrar
+key, wherever the file lives, so a section the registrar renumbers merges into
+the file the owner has been annotating. A course file's name is fixed at first
+write and can drift from a later code or section; the `course-code` and
+`course-section` tags carry the current values. A reissued key is a new course
+and gets a new file.
 
 Robots first: before any request the registrar's `robots.txt` is consulted,
 and the run refuses unless it allows bulk access. An unclear or disallowing
