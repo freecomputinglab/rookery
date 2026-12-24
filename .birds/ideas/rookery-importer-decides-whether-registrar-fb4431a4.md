@@ -9,7 +9,8 @@ labels:
 - austringer
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T12:27:31+01:00
 ---
 ## Problem
 
@@ -27,3 +28,8 @@ Decide which `course-*` tags are registrar-owned and whether "absent upstream" s
 ## Done when
 
 `merge_from_registrar`'s doc comment states the rule, and a record test pins it. The test covers a fresh file without `course-start`, plus one more registrar-owned tag. `cd courses/import && just check` passes.
+## Decision
+
+Clear: registrar-owned tags are replaced wholesale on each import, so a fact the registrar stops sending is removed. An empty string or empty list counts as not sent, so it clears too.
+
+The operator confirmed this bird for an agent.

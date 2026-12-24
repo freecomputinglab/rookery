@@ -32,3 +32,8 @@ Choose one of these and make the contract, the exporter and the tools agree:
 - The readme's "JSON API" section states the rule.
 - `core/0.2.1` `just test` passes.
 - `tools/` `just check` passes, with a server test that fetches `cafe notes` by the URL a static host would need.
+## Decision
+
+Safe plain filenames on disk, by one safe-filename rule shared by core's `_api-segment` and rookery-server; a URL needs only ordinary single-level encoding. The readme states the rule.
+
+The operator confirmed this bird for an agent.

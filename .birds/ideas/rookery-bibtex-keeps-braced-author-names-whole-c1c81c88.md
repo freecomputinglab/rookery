@@ -9,7 +9,8 @@ labels:
 - austringer
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T12:27:31+01:00
 ---
 ## Problem
 
@@ -30,3 +31,8 @@ Keep the information a braced name group carries for name fields. Options:
 ## Done when
 
 `bibtex/0.2.1/test/units.typ` parses `author = {{World Health Organization} and Lind, Anna}` and `citation-to-csl` yields `author: ((literal: "World Health Organization"), (family: "Lind", given: "Anna"))`. `cd bibtex/0.2.1 && just test` and `test/check.sh` pass.
+## Decision
+
+Braces stay in the `citation-author`/`citation-editor` tag values verbatim; the CSL converter reads them, display strips them. Only a name wholly wrapped in braces becomes a CSL `literal`; partial braces (`{von} Neumann`) parse as today.
+
+The operator confirmed this bird for an agent.

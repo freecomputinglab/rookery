@@ -58,3 +58,7 @@ Dictionary keys: `start` (required), `duration`, `zone`, `repeat`, `except`, `wh
 - **Decided.** `#event` takes `start` positionally: `#event("talk", datetime(..), duration: ..)`.
 - **Not in scope.** The JSCalendar converter, recurrence expansion and the agenda. Those are the birds "Event JSCalendar export" and "Event recurrence and agenda".
 - **Done when.** `cd events/0.1.0 && just test` passes, with unit tests for: both tag forms, derived end, all-day from a date-only start, the duration defaults, `repeat` shorthand and dictionary, a rejected `repeat` (`every: "fortnight"`), and `"AoE"` accepted. `just check-versions` passes at the root.
+
+## Decision
+
+The operator confirmed this bird for an agent. Times are floating (no `Z`).

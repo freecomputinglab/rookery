@@ -8,7 +8,8 @@ labels:
 - austringer
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T12:27:31+01:00
 ---
 ## Problem
 
@@ -26,3 +27,8 @@ Give the test recipes a way to resolve `@rookery` from the checkout they run in.
 ## Done when
 
 From inside a flight, introduce a deliberate break in `core/0.2.1/src/lib.typ`, and `cd courses/0.1.0 && just test` fails; revert it and the test passes.
+## Decision
+
+Mechanism: recipes build a scratch `XDG_CACHE_HOME` whose `typst/packages/rookery` links the checkout the recipe runs in. Every other namespace in that scratch cache symlinks to the matching entry in the real `~/.cache/typst/packages`, so nothing re-downloads.
+
+The operator confirmed this bird for an agent.
