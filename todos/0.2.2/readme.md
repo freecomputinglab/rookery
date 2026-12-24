@@ -1011,7 +1011,7 @@ produced.
 
 ## Requirements
 
-- `@rookery/core` 0.2.0 and `@rookery/timeline` 0.2.0. Both are hard imports.
+- `@rookery/core` >=0.2.1, <0.3.0 and `@rookery/timeline` >=0.2.0, <0.3.0. Both are hard imports.
 - `@rookery/search`, optionally: `#todos-search`'s `tags:` expression and its
   `sync:` argument (see above) both feature-detect that package at wire time
   rather than importing it, and degrade to doing nothing without it.

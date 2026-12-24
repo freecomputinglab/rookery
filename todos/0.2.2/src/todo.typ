@@ -24,7 +24,7 @@
 //
 //   #todo("ship", deadline: d, timeline: (activated: d2, closed: d3))[..]
 //
-// WHAT THIS PACKAGE IS, stated plainly because the boundary moved: a LIFECYCLE
+// WHAT THIS PACKAGE IS: a LIFECYCLE
 // declared over @rookery/timeline. It contributes the stage names `activated`
 // and `closed` (see `ACTIVATED-STAGE` and that package's `CLOSED-STAGE`), the
 // `TODO-LADDER` that orders them, its own tag family, and the views. It owns NO
@@ -55,9 +55,8 @@
 // `#done(d)` (below) is the same close as a FACTORY, for a date several todos
 // share — see its own comment for why the date cannot lead a positional list.
 //
-// The old form still works and is still supported — `dated` merges its fragment
-// into whatever `tags:` the caller passed — so `#todo("ship", tags: timeline-tags(deadline: d))`
-// is unchanged:
+// `tags:` can carry the dates too, through `timeline-tags(..)`. `dated` merges
+// its fragment into whatever `tags:` the caller passed, so:
 //
 //   #todo("ship", tags: timeline-tags(deadline: d))[..]
 //
@@ -135,9 +134,8 @@
   kind: none,
   ..args,
 ) = {
-  // The old dependency argument is gone; `descends:` (core's ordering relation)
-  // replaced it. Read off the pass-through arguments so a stray one gets a
-  // pointer, not a silent drop.
+  // `descends:` (core's ordering relation) is the dependency argument. Read off
+  // the pass-through arguments so a stray `deps:` gets a pointer, not a silent drop.
   assert(
     "deps" not in args.named(),
     message: "@rookery/todos: #todo's `deps:` is now `descends:`",
@@ -153,7 +151,7 @@
   let all-tags = todo-tags(
     tags: tags,
     priority: priority,
-    // Renamed on the way in: a parameter named `type` shadows Typst's built-in
+    // Passed on as `kind:` because a parameter named `type` shadows Typst's built-in
     // `type()` for the whole callee body, and `todo-tags` needs that builtin.
     kind: type,
     status: status,

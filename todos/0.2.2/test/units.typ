@@ -212,9 +212,9 @@
 #assert.eq(is-ready(settled.nodes.at("a"), settled, today: NOW), false)
 
 // Deferral is what makes this br's `ready` and not merely "not blocked".
-// Built through `timeline-tags(..)` rather than by hardcoding `the `scheduled` log stage`, which is
-// what this fixture used to do — and exactly the drift the exported stage names
-// exist to prevent. There is no such key: it is a stage in the log.
+// Built through `timeline-tags(..)` rather than by hardcoding the `scheduled` log
+// stage: the exported stage names exist to prevent that drift. There is no such
+// key: it is a stage in the log.
 #let deferred = g(row("x", tags: timeline-tags(scheduled: d(2026, 12, 1))))
 #assert.eq(is-ready(deferred.nodes.at("x"), deferred, today: NOW), false)
 #let arrived = g(row("x", tags: timeline-tags(scheduled: d(2026, 8, 1))))
@@ -262,9 +262,10 @@
   "in-progress",
 )
 
-// ---- updated-of over a todo's log — what todos-stale now reads ------------
-// It used to read core's `updated`, which fell back to the DOCUMENT's date, so
-// staleness measured document age on any project that did not hand-write one.
+// ---- updated-of over a todo's log — what todos-stale reads ------------
+// Reads the todo's log, not core's `updated`: that falls back to the DOCUMENT's
+// date, which would make staleness measure document age on any project that
+// does not hand-write one.
 #assert.eq(
   updated-of((created: d(2026, 1, 1), tags-dict: timeline-tags(timeline: (activated: d(2026, 7, 1))))),
   d(2026, 7, 1),

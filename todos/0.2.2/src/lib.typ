@@ -14,7 +14,7 @@
 // THE ORDER OF THESE IMPORTS IS DEPENDENCY ORDER and it is load-bearing: a
 // Typst `#let` closure captures the scope visible AT DEFINITION time, so a
 // module can only use names from a module imported before it. A wrong order is
-// an unknown-variable error, which is how this order was arrived at.
+// an unknown-variable error.
 
 // Depended on for its JavaScript, not for any Typst API it exports: this
 // import is what puts `@rheo/rehydrate`'s script on the page, which this
@@ -34,7 +34,7 @@
 // AFTER `graph.typ`, whose `is-ready`/`is-blocked` it projects, and after
 // `search.typ`, where the reasoning about this package's relationship to
 // @rookery/search lives. `#todo-table` is the ONE name here sourced from that
-// package — see `table.typ`'s own header for why the edge now exists.
+// package — see `table.typ`'s own header for why the edge exists.
 #import "table.typ": *
 
 // AFTER `graph.typ`, whose `dfs-of`/`is-ready`/`is-blocked` it projects, and
