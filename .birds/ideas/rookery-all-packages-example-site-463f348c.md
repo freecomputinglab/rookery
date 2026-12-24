@@ -24,46 +24,21 @@ Touches: example/rheo.toml, example/Justfile, example/readme.md, example/content
 
 ## Where the shape comes from, and the privacy rule
 
-The wiring copies the operator's personal rookery at
-`/home/lox/code/waterline/rookery`. That repository is PRIVATE CONTENT.
+The wiring follows the shape of a real, private rookery site. That site's
+content is PRIVATE. Use the package readmes in this repo as the authority on
+every signature; do not guess an API.
 
-- You MAY read these files for structure only (imports, show rules, config
-  keys, function signatures): `/home/lox/code/waterline/rookery/rheo.toml`,
-  `/home/lox/code/waterline/rookery/index.typ`, and files under
-  `/home/lox/code/waterline/rookery/_lib/`.
-- You MUST NOT open anything under `/home/lox/code/waterline/rookery/nest/`,
-  and you MUST NOT open `references.bib`.
-- You MUST NOT copy any note text, title, person name, venue, todo or meeting
-  subject, citation key or tag value from waterline into `example/`. Every
-  piece of content in `example/` is invented. Use a neutral theme, such as a
-  fictional community garden, a reading group, or a small open-source project.
-- Do not copy the waterline-only parts: fonts, `themes.css`, `palette.js`,
-  the `templates/` dir, `@rheo/sitemap`, `@rheo/feeds`, `@rheo/contents-panel`,
-  the reveal slide engine, the CSS-only `tabs` helper, and the `[inputs]` keys.
-
-These waterline sites are the models. Each anchor was run at filing time and
-hit exactly once. Line numbers are only hints.
-
-| What | Find with | Landmark | Hint |
-|---|---|---|---|
-| One file importing every package | `rg -n 'import "@rookery/core:0.2.0": \*' /home/lox/code/waterline/rookery/_lib` | `_lib/rookery.typ`, whole file (9 lines) | line 2 |
-| Prelude binds per-page constructors | `rg -n -F '= vertebra(ctx: rheo-context())' /home/lox/code/waterline/rookery/_lib` | `_lib/prelude.typ` | line 32 |
-| Core show rule | `rg -n -F 'show: rookery.with(' /home/lox/code/waterline/rookery/_lib/template.typ` | inside the page show rule `vertebra` returns | line 1688 |
-| Meetings constructor | `rg -n -F 'meeting: meetings(own, today: TODAY)' /home/lox/code/waterline/rookery/_lib` | inside `vertebra` | line 1998 |
-| BibTeX reader | `rg -n -F '#let BIBTEX = bibtex(' /home/lox/code/waterline/rookery/_lib` | `_lib/template.typ` top level | line 1031 |
-| cfps wrapper | `rg -n -F '#let cfps(' /home/lox/code/waterline/rookery/_lib` | `_lib/template.typ` | line 1071 |
-| Timeline rail | `rg -n -F 'timeline-view((:), t, today: TODAY' /home/lox/code/waterline/rookery/_lib` | idea-page template | line 805 |
-| Slipshow import | `rg -n -F 'slip, slip-rows, slipshow' /home/lox/code/waterline/rookery/_lib` | `_lib/slides.typ` | line 71 |
-| Pinboard over a view | `rg -n -F 'rows => pinboard(' /home/lox/code/waterline/rookery/_lib` | `_lib/index.typ`, `index` function | line 64 |
-| Todo table on the index | `rg -n -F 'context todo-table(' /home/lox/code/waterline/rookery/index.typ` | root `index.typ` | line 10 |
-
-If an anchor has gone, widen the search to `/home/lox/code/waterline`. If it
-is still missing, rely on the package readmes in this repo, which are the
-authority on every signature. Do not guess an API.
+- Every piece of content in `example/` is invented: no note text, title,
+  person name, venue, todo or meeting subject, citation key or tag value comes
+  from a real site. Use a neutral theme, such as a fictional community garden,
+  a reading group, or a small open-source project.
+- Do not copy site-specific parts: fonts, theme CSS, palette scripts, a
+  `templates/` dir, `@rheo/sitemap`, `@rheo/feeds`, `@rheo/contents-panel`,
+  a reveal slide engine, a CSS-only `tabs` helper, or `[inputs]` keys.
 
 ## The wiring, already worked out
 
-- Waterline puts all nine imports in one hub file, `_lib/rookery.typ`.
+- Put all nine imports in one hub file, `_lib/rookery.typ`.
 - `rheo.toml` sets `[spine] prelude = "_lib/prelude.typ"`. Rheo prepends the
   prelude to every page.
 - The prelude does two things. First it calls
@@ -75,7 +50,7 @@ authority on every signature. Do not guess an API.
   `cfps(kinds: ..)`.
 
 Copy that shape, but keep it small: one `_lib/` with a hub, a prelude and a
-template of a few dozen lines, not waterline's 2,000-line template.
+template of a few dozen lines, not a 2,000-line template.
 
 ## Steps
 
@@ -165,5 +140,4 @@ Run from the repo root inside the flight:
 4. `rg -o -N --no-filename '@rookery/[a-z]+:0\.2\.0' example/content | sort -u`
    prints nine lines, one for each package.
 5. `just check-versions` passes.
-6. Privacy check: `rg -n -i 'waterline' example/` prints nothing. Do not
-   mention the private source anywhere in `example/`, readme included.
+6. Privacy check: `example/` names no private source, readme included.

@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import { parseHTML } from "linkedom";
 import { wirePanel } from "../src/panel.js";
 
-// The waterline shape, minimised: `epic` is scalar, `tag` is multi-valued, `state` is the
+// A todo panel's shape, minimised: `epic` is scalar, `tag` is multi-valued, `state` is the
 // group on the other line. No row has both `epic="rheo"` and `birds` among its tags —
 // that is the point, and it is not a gap in the fixture.
 const PANEL = `<!doctype html><body>

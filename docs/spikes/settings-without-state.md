@@ -16,8 +16,7 @@ warranted from this spike alone.**
 ## Setup
 
 - `/tmp/sws-pkg` — a full copy of this repository, edited only in
-  `core/0.1.1` (never `/home/lox/code/_fcl/rookery` or
-  `/home/lox/code/waterline`).
+  `core/0.1.1` (never `/home/lox/code/_fcl/rookery`).
 - `/tmp/sws-fx` — a copy of `core/0.1.1/demo/rheo`, `[packages.rookery] path`
   repointed at `/tmp/sws-pkg`.
 - `/tmp/sws-pkg-clean` / `/tmp/sws-fx-clean` — a second, wholly untouched
@@ -128,7 +127,7 @@ any note exists — the 5-pass ceiling on this fixture looks driven by
   wouldn't otherwise need 5 passes; this spike's one fixture cannot
   distinguish "settings cost nothing" from "settings cost something already
   masked by a higher-order driver its own recon names."
-- Not tested at waterline's actual scale (858 pages, many settings readers
+- Not tested at a large real site's scale (many settings readers
   invoked per page via `ideas()`/`tag-data()`-style aggregate reads) — the
   per-note-registry spike (`docs/spikes/per-note-registry.md`, this same
   directory) found that a per-key `state.final()`'s cost can scale with how

@@ -2,7 +2,7 @@
 
 **Question:** does handing each minted note page its own handle, instead of
 letting it read `state("rheo-handle").get()`, cut a convergence pass from
-waterline's build?
+a large real site's build?
 
 **Verdict: no.** The ablation that gives the handle read every chance to cost
 a pass (`ceil`, below) converges in the same number of iterations as its own
@@ -14,7 +14,7 @@ built. The minted-page handle is not the last link in the pass-count chain.
 Rookery checkout used for every variant: commit `bd5b9591920b` (`jj log -r @-
 --no-graph -T 'commit_id.short()'` in `/home/lox/code/_fcl/rookery`), copied
 once to `/tmp/handle-spike/base` before any edit and re-copied per variant
-from there. Timings are noisy — other flights built waterline concurrently
+from there. Timings are noisy — other flights built the same site concurrently
 throughout — so only the convergence iteration *count* is load-bearing; each
 variant was run once since counts, unlike timings, were not observed to
 jitter.
@@ -23,8 +23,8 @@ jitter.
 
 All builds: `rheo compile rookery --config <variant>.toml --html --input
 today=2026-09-27 --iterations --build-dir /tmp/handle-spike/b-<variant>`,
-against waterline, with `@rookery` repointed via `path =` at the variant's
-copy under `/tmp/handle-spike/`. 1784 pages throughout.
+against a large real site, with `@rookery` repointed via `path =` at the variant's
+copy under `/tmp/handle-spike/`. Every page was built throughout.
 
 | Variant | Change | Iteration line |
 |---|---|---|
@@ -59,7 +59,7 @@ not, on its own, costing a pass under the version of the chain this flight
 
 ## Non-goals observed
 
-No rookery or waterline source was left edited — every change lives under
+No rookery or site source was left edited — every change lives under
 `/tmp/handle-spike/`. The duplicate-title note and the slug counter were not
 "fixed"; the `pre` patches that touch them are measurement scaffolding
 only, as scoped by the bird.

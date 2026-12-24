@@ -12,7 +12,7 @@ This document designs a **partition**: a set of ideas declared, at the top of
 a vertebra, to be unable to reference ideas outside it. Getting this declared
 rather than discovered matters on its own — `docs/spikes/watch-rebuild-latency.md`
 in the rheo checkout records an attempt to find a compile boundary in
-waterline's existing `@idea:` graph, and it failed: the graph has no small
+a large site's existing `@idea:` graph, and it failed: the graph has no small
 cut. Narrowing the spine to one tree broke on a dangling label, and excluding
 the two pages responsible produced eight further breaks elsewhere. A boundary
 nobody declared is not there to find. A boundary an author declares and the
@@ -73,12 +73,12 @@ posture, and it should be closed, not open.** Two options:
 
 The first is the right default. The security case here is specifically
 **public content must not be able to leak private content**, not "every idea
-everywhere must be walled off from every other by default." Waterline's
+everywhere must be walled off from every other by default." A large real
 rookery, and most rookeries that will adopt this, are overwhelmingly one big
 shared partition with a small number of genuinely sensitive corners cut out
 of it — exactly the shape blog and weeknotes vertebrae have today, freely
-cross-referencing each other, with something like `writing/private/` or
-`writing/team/` the exception. Making the default closed would force every
+cross-referencing each other, with something like `private/` or
+`team/` the exception. Making the default closed would force every
 existing vertebra in every existing project to declare a partition just to
 keep working, for a threat model (accidental leak from ordinary content into
 other ordinary content) nobody has described. Making the default open and
@@ -194,10 +194,9 @@ partition as a **separate bundle**. That is a rheo change, not a
 spine, and a multi-bundle compile means an author's project splits into
 several documents that share a `core` template but never share a Typst
 compilation. `docs/spikes/watch-rebuild-latency.md` is the record of the
-narrower version of this same idea already being measured — under the
-sibling spike `wl-spike-a-leaf-vertebra-fast-path-21d77821` — with concrete
+narrower version of this same idea already being measured with concrete
 numbers: 92-95ms per rebuild against 13 pages, versus 626-658ms against the
-full 812-page rookery. If a declared partition is also what a multi-bundle
+full site. If a declared partition is also what a multi-bundle
 compile keys its split on, the security feature becomes the input the
 performance feature needs to be safe at all — the earlier attempt to find a
 cut failed because nothing declared one, not because bundling itself doesn't

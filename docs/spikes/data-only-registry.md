@@ -67,7 +67,7 @@ Iteration count: **unchanged, 5 both times.** Wall time is within noise of concu
 - `diff -r /tmp/dor-fx-before/html /tmp/dor-fx-after/html`: **zero differences.** The fixture's 67 pages are byte-identical.
 - `cd /tmp/dor-pkg/core/0.1.1 && just test`: **passes.** `units.typ`'s `raw:` fixture (used by `_rec-label`) needed no change — it builds its own literal record for a different function than the one this spike touched, and Typst dictionaries tolerate the extra key regardless.
 
-Waterline was not built against the patched package: step 6 of the bird is conditional on dropping below 5 passes, which did not happen.
+A large real site was not built against the patched package: step 6 of the bird is conditional on dropping below 5 passes, which did not happen.
 
 ## Why the pass count didn't move
 
@@ -88,4 +88,4 @@ Do not pursue a data-only registry as a route to fewer convergence passes — th
 - `/tmp/dor-pkg` — patched package copy (`core/0.1.1/src/idea.typ`, `src/transclusion.typ`, `src/window.typ`, `.marrow.typ` touched; nothing else).
 - `/tmp/dor-fx` — fixture repointed at `/tmp/dor-pkg`, `/tmp/dor-fx-before` and `/tmp/dor-fx-after` its two builds.
 
-No file in `/home/lox/code/_fcl/rookery/core/` or `/home/lox/code/waterline` was touched.
+No file in `/home/lox/code/_fcl/rookery/core/` was touched.

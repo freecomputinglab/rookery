@@ -47,7 +47,7 @@ ONE content-to-string walker in core, used for titles, ids, derived titles, `<ti
 
 ## Ids may change. Read before starting.
 
-Ids are public. `idea.typ` derives an untitled-or-titled note's slug from `_plain(title)` (`rg -n 'let slug = if not named and title != none' core/0.1.1/src`). Any title that today loses a styled word, math or footnote will get a DIFFERENT id after this change. That is the bug being fixed, but it moves permalinks. Do NOT add a compatibility shim. List in your report which of the unit fixtures' ids changed, and leave the waterline check to the human (below).
+Ids are public. `idea.typ` derives an untitled-or-titled note's slug from `_plain(title)` (`rg -n 'let slug = if not named and title != none' core/0.1.1/src`). Any title that today loses a styled word, math or footnote will get a DIFFERENT id after this change. That is the bug being fixed, but it moves permalinks. Do NOT add a compatibility shim. List in your report which of the unit fixtures' ids changed, and leave the consuming-site check to the human (below).
 
 ## Locate by anchor
 
@@ -83,6 +83,6 @@ From `core/0.1.1/` in the flight:
 
 ## Human follow-up after landing
 
-Before moving rookery's `dev` bookmark, build waterline (`just build` in `/home/lox/code/waterline`) against the old and the new rookery, and diff the list of `rookery/build/html/ideas/*.html` filenames. Any id that moved is an old permalink, so add a redirect or pin the idea's name.
+Before moving rookery's `dev` bookmark, build a large real consuming site against the old and the new rookery, and diff the list of `build/html/ideas/*.html` filenames. Any id that moved is an old permalink, so add a redirect or pin the idea's name.
 
 Touches: core/0.1.1/src/pure.typ, core/0.1.1/src/validate.typ, core/0.1.1/test/units.typ

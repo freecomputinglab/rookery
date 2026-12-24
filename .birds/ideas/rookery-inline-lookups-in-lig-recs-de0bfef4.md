@@ -18,9 +18,9 @@ Under `rheo watch` with `[watch] narrow = true`, rheo recompiles only the edited
 
 Find it with: `rg --hidden --no-ignore -n '#let _LIG-RECS = \{' core/0.1.1` (one hit, `state.typ` ~line 722; landmark: the top-level `_LIG-RECS` block, directly above `_reg-merge`). Package code is git-ignored, so always search with `rg --hidden --no-ignore` from the rookery root.
 
-Its loop calls `_ligament-rec(entry, ligaments)` once per note (`rg --hidden --no-ignore -n 'recs.insert\(id, _ligament-rec\(entry, ligaments\)\)' core/0.1.1`, one hit). `_ligament-rec` in turn calls `_ligament-body(id, override: ligaments)`. Both calls pass the WHOLE ligament dictionary as an argument. Typst memoises closure calls by hashing their arguments, so each call hashes that dictionary, every body included. On waterline (about 1,100 notes) that is about 2,200 full hashes.
+Its loop calls `_ligament-rec(entry, ligaments)` once per note (`rg --hidden --no-ignore -n 'recs.insert\(id, _ligament-rec\(entry, ligaments\)\)' core/0.1.1`, one hit). `_ligament-rec` in turn calls `_ligament-body(id, override: ligaments)`. Both calls pass the WHOLE ligament dictionary as an argument. Typst memoises closure calls by hashing their arguments, so each call hashes that dictionary, every body included. On a large real site (about 1,100 notes) that is about 2,200 full hashes.
 
-Measured on waterline (prose edit in `writing/papers/ends-of-theory/index.typ`, three narrowed rebuilds each, same rheo binary): the narrowed rebuild takes 57–63s as it stands and 15–19s with the lookups inlined. Typst's convergence passes take the same ~8s in both, so the whole difference is module evaluation (a Typst timing trace attributed 33s of a 42s compile to `eval`).
+Measured on a large real site (a prose edit in one page, three narrowed rebuilds each, same rheo binary): the narrowed rebuild takes 57–63s as it stands and 15–19s with the lookups inlined. Typst's convergence passes take the same ~8s in both, so the whole difference is module evaluation (a Typst timing trace attributed 33s of a 42s compile to `eval`).
 
 ## Steps
 
@@ -43,4 +43,4 @@ Measured on waterline (prose edit in `writing/papers/ends-of-theory/index.typ`, 
 
 1. From `core/0.1.1`: `just test` prints `units OK`.
 2. `rg --hidden --no-ignore -c '_ligament-rec\(entry, ligaments\)' core/0.1.1/src/state.typ` reports 1 (only `_reg-merge`'s call remains).
-3. Orchestrator only, not the worker: on a copy of waterline pointed at the flight with `path =`, (a) a full build is byte-identical to the base on the same tree, with 5 iterations; (b) a narrowed rebuild's output is identical (modulo `loc-N`) to the base's narrowed output for the same edit; (c) narrowed wall time is at least 20s below the base's.
+3. Orchestrator only, not the worker: on a copy of a large real consuming site pointed at the flight with `path =`, (a) a full build is byte-identical to the base on the same tree, with 5 iterations; (b) a narrowed rebuild's output is identical (modulo `loc-N`) to the base's narrowed output for the same edit; (c) narrowed wall time is at least 20s below the base's.

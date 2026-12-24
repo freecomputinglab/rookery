@@ -15,7 +15,7 @@ closed-at: 2026-12-12T12:43:51+01:00
 
 No rookery package is downloadable from the release host yet. Every package sits at `<pkg>/0.2.0/` in
 `/home/lox/code/_tangled/fcl.ohrg.org/rookery`, and the tag-triggered `publish-packages` workflow is in place, but
-no tag has been pushed. The release waits on rheo 0.7.0: readers, bower and waterline select rookery with
+no tag has been pushed. The release waits on rheo 0.7.0: readers and bower select rookery with
 `[packages.rookery] releases = "fcl.ohrg.org/rookery"`, a shorthand only rheo 0.7.0 understands. The operator is
 releasing rheo 0.7.0 separately.
 
@@ -43,6 +43,6 @@ That was confirmed on 2026-12-11.
 5. Check that each of the nine release URLs answers 200:
    `for p in core bibtex cfps meetings pinboard search slipshow timeline todos; do curl -s -o /dev/null -w "$p %{http_code}\n" https://releases.ohrg.org/tangled/fcl.ohrg.org/rookery/$p-0.2.0/$p-0.2.0.tar.gz; done`
 
-**Then:** this unblocks bower's and waterline's "rookery 0.2.0 imports" birds and rookery's "site on rheo 0.7.0".
+**Then:** this unblocks bower's "rookery 0.2.0 imports" bird and rookery's "site on rheo 0.7.0".
 
 **Done when:** all nine URLs answer 200.

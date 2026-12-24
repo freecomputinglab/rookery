@@ -15,7 +15,7 @@ Touches: core/0.1.1/src/state.typ, core/0.1.1/src/outline.typ, core/0.1.1/demo/p
 
 ## Why
 
-rheo (`/home/lox/code/_fcl/rheo`) can recompile only the edited vertebrae under `rheo watch` (`[watch] narrow = true`), feeding every other vertebra's attached ligaments back in through `sys.inputs.rheo-ligaments` (rheo's `docs/contract.md`, "Ligaments", "Feeding ligaments back through sys.inputs"). On waterline (1,767 pages) a narrowed rebuild after a prose edit takes 21–26s, no faster than a full warm rebuild. The profile in rheo's `docs/spikes/narrowed-rebuild-profile.md` measured: emptying `@rookery/search`'s marrow leaves ~13s; making `_reg-final()` return the live registry only leaves 1.8–4.1s. A trace showed 7M Typst function calls and no single large operation.
+rheo (`/home/lox/code/_fcl/rheo`) can recompile only the edited vertebrae under `rheo watch` (`[watch] narrow = true`), feeding every other vertebra's attached ligaments back in through `sys.inputs.rheo-ligaments` (rheo's `docs/contract.md`, "Ligaments", "Feeding ligaments back through sys.inputs"). On a large real site a narrowed rebuild after a prose edit takes 21–26s, no faster than a full warm rebuild. The profile in rheo's `docs/spikes/narrowed-rebuild-profile.md` measured: emptying `@rookery/search`'s marrow leaves ~13s; making `_reg-final()` return the live registry only leaves 1.8–4.1s. A trace showed 7M Typst function calls and no single large operation.
 
 `_reg-final()` (`core/0.1.1/src/state.typ`; `rg --hidden --no-ignore -n '#let _reg-final\(\) = _reg-merge\(_ligaments\(\)\)' core/0.1.1/src/state.typ`, one hit) is `_reg-merge(_ligaments())`, and `_reg-merge(ligaments)` (`rg --hidden --no-ignore -n '#let _reg-merge\(ligaments\)' core/0.1.1/src/state.typ`, one hit) loops over every `ideas` attach, about 1,100 entries, inserting a record for each id the live registry lacks. `_reg-final()` is called from about thirty sites, `hyperlink` among them, so it runs for every reference on every page in every convergence pass. Each call passes the WHOLE `rheo-ligaments` dictionary, every note's body included, as an argument. Typst memoises function calls by hashing their arguments, so each call either hashes that whole structure to find its cached result or misses and loops again. Package code is git-ignored: search with `rg --hidden --no-ignore` from the rookery root.
 
@@ -35,21 +35,11 @@ This is a hypothesis about where the time goes. Step 1 measures it, and step 5 i
 
 ## Harness
 
-Never edit `/home/lox/code/waterline`. The operator usually has `rheo watch` running on it; never signal a process you did not start. Each build directory is ~2GB; delete it when read. Run one compile at a time.
+Never edit the consuming site you test against. The operator usually has `rheo watch` running on it; never signal a process you did not start. Each build directory is ~2GB; delete it when read. Run one compile at a time.
 
-```bash
-G=/tmp/reg-merge; mkdir -p $G
-rsync -a --exclude build /home/lox/code/waterline/rookery/ $G/rookery/
-# In $G/rookery/rheo.toml, under [packages.rookery]: replace the `repo = ...` line with
-#   path = "<package checkout: the nest for step 1, the flight for step 5>"
-# delete its `branch = "dev"` line, and append:
-#   [watch]
-#   narrow = true
-cp /tmp/claude-1000/-home-lox-code-waterline/ea59d2f9-c583-4b73-9609-e550c9d955fa/scratchpad/rheo $G/rheo
-cd $G && ./rheo watch rookery --html --input today=2026-10-07 --iterations --build-dir $G/watch > $G/watch.log 2>&1 &
-```
+On a scratch copy of a large real consuming site, point `[packages.rookery]` at the package checkout (the nest for step 1, the flight for step 5) with `path =`, delete its `branch` line, and append `[watch]` / `narrow = true`. Run `rheo watch --html --iterations` on the copy.
 
-Wait for the cold build's `page(s)` line. Then append a sentence inside the idea body in `$G/rookery/writing/papers/ends-of-theory/index.typ`, wait for the `narrowed:` line, and record it with the `convergence iteration(s)` line and the wall time from the file change to `narrowed:`. Repeat twice with a different sentence each time. Stop the watch you started before switching packages.
+Wait for the cold build's `page(s)` line. Then append a sentence inside an idea body in the copy, wait for the `narrowed:` line, and record it with the `convergence iteration(s)` line and the wall time from the file change to `narrowed:`. Repeat twice with a different sentence each time. Stop the watch you started before switching packages.
 
 ## Non-goals
 
@@ -61,4 +51,4 @@ Wait for the cold build's `page(s)` line. Then append a sentence inside the idea
 
 1. From `core/0.1.1`: `just test` prints `units OK`.
 2. The bank message carries both measurement sets, and step 5's gate held.
-3. Orchestrator (not the worker): waterline full-build gate against the flight (byte-identical HTML to `dev` on the same tree, 5 iterations), and a narrowed rebuild compared against a full compile of the same edited tree, page for page modulo `loc-N` ids.
+3. Orchestrator (not the worker): full-build gate of a large real consuming site against the flight (byte-identical HTML to `dev` on the same tree, 5 iterations), and a narrowed rebuild compared against a full compile of the same edited tree, page for page modulo `loc-N` ids.

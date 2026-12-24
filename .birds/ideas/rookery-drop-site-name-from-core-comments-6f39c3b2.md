@@ -13,14 +13,14 @@ closed-at: 2026-12-23T18:50:30+01:00
 ---
 ## Problem
 
-Four comments in `core/0.2.0/src/` name the operator's personal site "waterline" as the site a measurement was taken on. The operator decided (see the decision bird "Decide on waterline in package comments") that shipped package source names no site: keep each number, describe the site instead. `core/0.2.0` is released and is never edited, so the change goes into core's NEXT version dir when one is cut. Cutting core cascades a patch dir into every package, so do not cut one for this alone.
+Four comments in `core/0.2.0/src/` name the operator's personal site as the site a measurement was taken on. The operator decided that shipped package source names no site: keep each number, describe the site instead. `core/0.2.0` is released and is never edited, so the change goes into core's NEXT version dir when one is cut. Cutting core cascades a patch dir into every package, so do not cut one for this alone.
 
-The sites, in `core/<next>/src/` (find each with `rg -n waterline core/<next>/src`):
+The sites, in `core/<next>/src/` (find each by searching `core/<next>/src` for the site name):
 
-- `state.typ`: `convergence on the real waterline build, not placement`
-- `state.typ`: `(327 on waterline)`
-- `core.css`: `MEASURED on waterline's ohrg.org index at a 485px viewport`
-- `idea.typ`: `on the real waterline build (1767`
+- `state.typ`: `convergence on the real <site> build, not placement`
+- `state.typ`: `(327 on <site>)`
+- `core.css`: `MEASURED on <site>'s index at a 485px viewport`
+- `idea.typ`: `on the real <site> build (1767`
 
 ## Steps
 
@@ -30,7 +30,7 @@ The sites, in `core/<next>/src/` (find each with `rg -n waterline core/<next>/sr
 ## VERIFY
 
 ```bash
-rg -n waterline core/<next>/src     # no hits
+rg -n -i '<site>' core/<next>/src     # no hits
 just check-versions
 ```
 

@@ -19,7 +19,7 @@ Let a project put footnotes and citations in the margin INDEPENDENTLY. Every pat
 - So `footnotes: "horizontal", citations: "vertical"` keeps margin footnotes but a normal References block with no citation margin notes.
 - `footnotes: "vertical", citations: "horizontal"` gives margin citations with footnotes at the bottom.
 
-**THE HARD CONSTRAINT, and why:** Typst's html output must NOT depend on either mode. A mode-dependent `context`/state read in the body path costs extra convergence passes, and on a large project (waterline's main site sits at exactly Typst's 5-pass cap) that breaks the build: "document did not converge within five attempts". So core already emits, always and in both modes:
+**THE HARD CONSTRAINT, and why:** Typst's html output must NOT depend on either mode. A mode-dependent `context`/state read in the body path costs extra convergence passes, and on a large project (a large real site can sit at exactly Typst's 5-pass cap) that breaks the build: "document did not converge within five attempts". So core already emits, always and in both modes:
 
 - each footnote's margin note beside its marker (`<span data-rookery="sidenote" id="sn-B-N">`);
 - the bottom Footnotes block;

@@ -15,9 +15,9 @@ Touches: core/0.1.1/src/idea.typ, core/0.1.1/src/state.typ, core/0.1.1/.marrow.t
 
 ## Why
 
-Every `#idea` registers itself with `_registry.update(r => { .. r.insert(id, rec); r })` (`src/idea.typ`; anchor: `rg -n -F '_registry.update(r => {' core/0.1.1/src`, one hit). Typst folds a state by calling each update closure with the accumulated dictionary. It keeps every intermediate value, so each `r.insert` copies the whole dictionary. Each call is also memoized, which hashes the whole accumulated dictionary. That makes building the registry O(N²) per pass, about 1,180 notes on waterline.
+Every `#idea` registers itself with `_registry.update(r => { .. r.insert(id, rec); r })` (`src/idea.typ`; anchor: `rg -n -F '_registry.update(r => {' core/0.1.1/src`, one hit). Typst folds a state by calling each update closure with the accumulated dictionary. It keeps every intermediate value, so each `r.insert` copies the whole dictionary. Each call is also memoized, which hashes the whole accumulated dictionary. That makes building the registry O(N²) per pass, about 1,180 notes on a large real site.
 
-`docs/spikes/registry-update-cost.md` (in this repo) prototyped the replacement below on the full waterline build. It got **byte-identical HTML across 1,783 pages, the same 5 convergence passes**, and a lower `typst-compile`, though that was a single noisy run under load. Read its "The change" and "The risk" sections before starting.
+`docs/spikes/registry-update-cost.md` (in this repo) prototyped the replacement below on a full build of a large real site. It got **byte-identical HTML, the same 5 convergence passes**, and a lower `typst-compile`, though that was a single noisy run under load. Read its "The change" and "The risk" sections before starting.
 
 **One correction to the spike's prototype.** It built the dictionary with `query(..).fold((:), (acc, elem) => ..)`. Every fold step is a memoized closure call whose key hashes the growing `acc`, which reintroduces the quadratic hashing. Use a plain `for` loop instead: loop bodies are not memoized, and inserting into a dictionary the loop owns alone does not copy it.
 
@@ -45,7 +45,7 @@ Every `#idea` registers itself with `_registry.update(r => { .. r.insert(id, rec
 
 3. `src/idea.typ`: replace the whole `_registry.update(r => { .. })` expression, panic included, with `[#metadata((id: id, rec: rec)) <rookery-rec>]`, at the same position in the same block. Do not move it relative to the "Hidden referenceable anchor" block below it.
 
-4. `src/idea.typ`: rewrite the comment that begins `LIGAMENTS does NOT emit from here any more` (anchor; one hit, just below the update). It warns that adding ANY per-note queryable element here broke 5-pass convergence on waterline. It must now say that this spot emits exactly one per-note element, the `<rookery-rec>` registry carrier, which REPLACES the state update rather than adding to it, and that a ligament or any further per-note element must still not be added here, for the reason it records. Per the repo's CLAUDE.md, describe the present only: no "used to", no history.
+4. `src/idea.typ`: rewrite the comment that begins `LIGAMENTS does NOT emit from here any more` (anchor; one hit, just below the update). It warns that adding ANY per-note queryable element here broke 5-pass convergence on a large real site. It must now say that this spot emits exactly one per-note element, the `<rookery-rec>` registry carrier, which REPLACES the state update rather than adding to it, and that a ligament or any further per-note element must still not be added here, for the reason it records. Per the repo's CLAUDE.md, describe the present only: no "used to", no history.
 
 5. Rename every `_registry.final()` read to `_registry-final()`. As filed, the code reads (`rg -n --hidden '_registry\.final\(\)' core/0.1.1 | rg -v ':\s*//'`) are:
    - `src/state.typ` ×2 (in `_reg-merge` and `_reg-final`)
@@ -69,22 +69,9 @@ Every `#idea` registers itself with `_registry.update(r => { .. r.insert(id, rec
 
 7. Rebuild AFTER with `--iterations`, diff, and confirm the pass count.
 
-## Harness: building waterline against THIS flight
+## Harness: building a large site against THIS flight
 
-Waterline (`/home/lox/code/waterline/rookery/rheo.toml`) normally resolves `@rookery` from a **git ref** (`[packages.rookery] repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"`, `branch = "dev"`), which is a fixed point your flight's edits never reach. So build a scratch copy of waterline's content whose `[packages.rookery]` is repointed with rheo's `path =` source at your flight root (the directory that contains `core/` and `search/`). Run this once, before you edit anything, with `FLIGHT` set to your flight path:
-
-```bash
-FLIGHT=/absolute/path/to/your/flight
-W=/tmp/rookery-perf-wl
-rm -rf "$W" && mkdir -p "$W"
-rsync -a --exclude build --exclude '*.pdf' --exclude '*.epub' --exclude '*.mp4' /home/lox/code/waterline/rookery/ "$W/"
-(cd /home/lox/code/waterline/rookery && find . -path ./build -prune -o -type f \( -name '*.pdf' -o -name '*.epub' -o -name '*.mp4' \) -print) \
-  | while read -r f; do mkdir -p "$W/$(dirname "$f")"; ln -sf "/home/lox/code/waterline/rookery/$f" "$W/$f"; done
-perl -0pi -e "s|\[packages.rookery\]\nrepo = \"[^\"]*\"\nbranch = \"[^\"]*\"|[packages.rookery]\npath = \"$FLIGHT\"|" "$W/rheo.toml"
-grep -A1 '^\[packages.rookery\]' "$W/rheo.toml"
-```
-
-The last line must print `path = "<your FLIGHT>"`. If it still shows `repo =`/`branch =`, the block's shape changed: edit `$W/rheo.toml` by hand so `[packages.rookery]` holds only `path = "<FLIGHT>"`. The PDFs are symlinked rather than skipped because some pages `read()` them.
+A large real consuming site normally resolves `@rookery` from a **git ref**, which is a fixed point your flight's edits never reach. So build a scratch copy of that site at `$W` with `[packages.rookery]` repointed, via rheo's `path =` source, at your flight root (the directory that contains `core/` and `search/`), holding only `path = "<FLIGHT>"`. Symlink any PDFs rather than skipping them, because some pages `read()` them.
 
 Build into a directory OUTSIDE the flight (each build is a cold build, ~30-40s; `rheo` on PATH is 0.6.4 and supports `path =`):
 
@@ -104,8 +91,8 @@ Add `--iterations` to either compile to get the per-pass times on stderr (`5 con
 
 - Do not change `_reg-final`/`_reg-merge`'s ligament merge logic, or `_LIG-RECS`.
 - Do not add any other per-note element anywhere. `<rookery-rec>` replaces the state update and is the only one.
-- Do not touch `core/0.1.0/`, other packages, or waterline.
-- Do not keep a `_registry` state "for compatibility". Nothing outside `core/0.1.1` reads it (checked across this repo and waterline at filing time).
+- Do not touch `core/0.1.0/` or other packages.
+- Do not keep a `_registry` state "for compatibility". Nothing outside `core/0.1.1` reads it (checked across this repo at filing time).
 
 ## VERIFY
 

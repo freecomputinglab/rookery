@@ -46,24 +46,13 @@ rheo's DOCX writer handles only **Typst's own** footnote markup (`<sup role="doc
 
 Parked bird 75, "Use native footnotes, own only their placement", wants authors writing Typst's own `#footnote` everywhere. This bird does that **only** under `docx`, where placement is the word processor's job, so it does not need 75's convergence fixes.
 
-## Out of this repo: human follow-up in waterline
+## Added by rheo's corpus sweep (17 documents)
 
-`/home/lox/code/waterline/rookery` has no birds project, so these are for the operator:
-- `_lib/templates/paper.typ`'s `#let paper-as-idea` branches on `let paged = target() == "paged"`. That is the standard Typst `target()`, which reads `"html"` in a DOCX compile, since a module does not see rheo's per-page polyfill. Under `docx` it should take the paged branch's structure (the paper's body as is, not minted into ideas) while still emitting the bibliography. It needs to read rheo's target, e.g. via `sys.inputs.at("rheo-context", default: (:)).at("target", default: none)`.
-- The site chrome (`<header class="site-header">`, the theme switcher, the search modal, the `idea-footer`) comes from waterline's own page template and must not render under `docx`.
-- `_lib/templates/technophany.docx` is a ready pandoc reference document with double-spaced body styles (`w:line="480"`), and is the natural `[docx] reference_doc` for papers.
-- **Found by rheo's ends-of-theory DOCX spike (`docs/spikes/docx-route.md` in rheo):** the paper's `#word-count(total => [*Word count:* #total.words. …])` wrapper in `nest/papers/ends-of-theory/index.typ` prints a "Word count: 8228." paragraph at the top of the body, which a submission DOCX should not carry. Hide it under `docx` (or under every non-paged target), wherever `word-count` is used across `nest/papers/`.
-- **Heading levels skip in the web branch:** `paper-as-idea`'s `set heading(offset: 1)` puts the paper's sections at `h3` under an `h1` idea title, with References at `h2`. Word would show Heading 1 then Heading 3. Under `docx` the paper's own `= Section` headings should stay at level 1 (the paged branch's structure gives that for free).
-
-## Added by rheo's corpus sweep (17 waterline documents)
-
-The sweep (rheo `docs/spikes/docx-route.md`, "## Corpus sweep") found more rookery output to suppress under `docx`, beyond the ends-of-theory list above:
-- **Citation sidenotes in author-date mode.** Under `citations = "author-date"` (dissertation c0, c5, a paper), `_margin-cite` in `core/0.2.0/src/bib.typ` (its `_target() == "html"` branch) appends `<span class="idea-sidenote idea-sidenote-cite" data-rookery="sidenote" data-rookery-cite="cite">` holding the full reference after each in-text citation. Without scraping, the DOCX reads `(Minsky 2012, 2:41-3:28)Minsky, Yaron…`. Under `_plain()` emit the citation alone.
-- **A References list per page.** Every idea page carries its own `<h2>References</h2>`; a multi-page document gets one per page (c5: 9). Under `docx` one bibliography per spine, at the end.
-- **Slide material.** Papers using `with-slips` (basel-hapop, london-hm, the-machine, unimore, c0) emit slide pages and `slide-marker` spans that must not reach a DOCX.
-- **Heading levels** also jump from 2 to 4 in c0, c4 and forensic-computation, not only the h1/h3 skip noted above.
-
-Waterline follow-up (human, no birds project there): `<paper>/submission.typ` registers its notes only when `target() == "paged"`, so any HTML-family build of it panics with `@rookery/core: #idea-body unknown note 'idea:bio-short'`. It must register them for `docx` too.
+The sweep (rheo `docs/spikes/docx-route.md`, "## Corpus sweep") found more rookery output to suppress under `docx`:
+- **Citation sidenotes in author-date mode.** Under `citations = "author-date"` (long multi-page documents), `_margin-cite` in `core/0.2.0/src/bib.typ` (its `_target() == "html"` branch) appends `<span class="idea-sidenote idea-sidenote-cite" data-rookery="sidenote" data-rookery-cite="cite">` holding the full reference after each in-text citation. Without scraping, the DOCX reads `(Minsky 2012, 2:41-3:28)Minsky, Yaron…`. Under `_plain()` emit the citation alone.
+- **A References list per page.** Every idea page carries its own `<h2>References</h2>`; a multi-page document gets one per page (one document had 9). Under `docx` one bibliography per spine, at the end.
+- **Slide material.** Documents using `with-slips` emit slide pages and `slide-marker` spans that must not reach a DOCX.
+- **Heading levels** also jump from 2 to 4 in some documents.
 
 ## Non-goals
 

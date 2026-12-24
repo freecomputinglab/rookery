@@ -16,12 +16,12 @@ Touches: core/0.1.1/src/core.css, core/0.1.1/.marrow.typ, core/0.1.1/demo/sideno
 Two fixes to `@rookery/core`'s horizontal footnote mode. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 1. **Cover the strip above a pinned gutter block.**
-   - A `#gutter(body, sticky: true)` block pins at `top: var(--idea-gutter-top, 0px)`. On a site with a sticky header, `--idea-gutter-top` is the header's height plus a gap (waterline sets `7rem`).
+   - A `#gutter(body, sticky: true)` block pins at `top: var(--idea-gutter-top, 0px)`. On a site with a sticky header, `--idea-gutter-top` is the header's height plus a gap (one real site sets `7rem`).
    - While the block is pinned, margin notes and citation notes scroll up through the gap between the viewport top and the block's top edge, and show there.
    - The block must paint an opaque cover from the viewport top down to its own top edge, as wide as the block, so notes disappear behind it. That is the style of https://anil.recoil.org/ideas/tessera-ghost-roads, whose contents box has a fade beneath it.
 2. **Theme colours on minted pages.**
    - A theme's colours (`rookery(theme: ..)`: `--idea-border-color`, `--idea-link-color`, …) arrive as INLINE custom properties on the elements that `_themed(attrs)` (core/0.1.1/src/theme.typ) wraps: the card box, a minted page's head, and its footer.
-   - The minted page's `<div data-rookery="page-body">` (core/0.1.1/.marrow.typ) is NOT wrapped with `_themed`. So margin notes inside it (their left rule is `border-left: 2px solid var(--idea-border-color, …)`, their number uses `var(--idea-link-color, …)`) fall back to core's defaults instead of the theme. Seen on waterline's blog, whose theme colours every other border.
+   - The minted page's `<div data-rookery="page-body">` (core/0.1.1/.marrow.typ) is NOT wrapped with `_themed`. So margin notes inside it (their left rule is `border-left: 2px solid var(--idea-border-color, …)`, their number uses `var(--idea-link-color, …)`) fall back to core's defaults instead of the theme. Seen on a real site whose theme colours every other border.
 
 ## What exists (researched; anchors run from core/0.1.1)
 
@@ -55,7 +55,6 @@ Two fixes to `@rookery/core`'s horizontal footnote mode. Every path below is rel
 - No JavaScript.
 - Do not change the gutter block's width, float or sticky offset.
 - Do not theme anything else.
-- Do not touch waterline; its alignment and background colour are a separate bird.
 
 ## VERIFY
 

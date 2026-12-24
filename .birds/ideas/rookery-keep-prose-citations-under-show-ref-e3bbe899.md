@@ -12,7 +12,7 @@ closed: true
 
 A citation written in page prose OUTSIDE any `#idea` or `#window` renders as nothing at all — no marker, no text — and every bibliography after it lists no entries, only its heading. It happens on every target and every citation mode (`"notes"`, `"vertical"`, any CSL style), whenever `#show: rookery` runs with `refs: true`, which is the default. Passing `refs: false` makes it go away, which isolates the cause to the page-wide `show ref: hyperlink` rule.
 
-It was found through waterline's paper PDFs (`rheo compile rookery --pdf --config <paper>/pdf.toml` in `/home/lox/code/waterline`): a paper's paged build passes its body through un-minted, so all of its citations are prose citations, and every one of them vanished.
+It was found through a large consuming site's paper PDFs: a paper's paged build passes its body through un-minted, so all of its citations are prose citations, and every one of them vanished.
 
 ## Root cause
 
@@ -64,7 +64,7 @@ All paths are relative to the repository root, `/home/lox/code/_tangled/fcl.ohrg
 - Do NOT edit `core/0.1.0`. Only `0.1.1` is live.
 - Do NOT make a prose citation under `citations: "notes"` render as a FOOTNOTE. After this fix it renders inline as a full short note ("Brooks, The Mythical Man-Month."), which is `_margin-cite`'s documented safety net for citations outside an idea. Whether a paged build should promote prose citations to footnotes is a separate design question. Leave it alone and mention it in your landing report.
 - Do NOT change the `query(label(id)).len() == 0` test or the ligament-registry branch.
-- Do NOT touch anything in `/home/lox/code/waterline`. Its PDFs pick the fix up once the `dev` bookmark carries it, which is a human step.
+- Do NOT touch any consuming site. Its PDFs pick the fix up once the `dev` bookmark carries it, which is a human step.
 
 ## VERIFY
 
@@ -75,6 +75,6 @@ All paths are relative to the repository root, `/home/lox/code/_tangled/fcl.ohrg
 
 ## Human follow-up after landing
 
-waterline resolves `@rookery` from this checkout's `dev` branch (`[packages.rookery] branch = "dev"` in its `pdf.toml` files), so its paper PDFs only pick up the fix once `dev` carries the landed commit. That bookmark move is the operator's job, not the worker's. Afterwards, run `rheo compile rookery --pdf --config <paper>/pdf.toml --build-dir /tmp/paper-pdf` from `/home/lox/code/waterline`. `pdftotext /tmp/paper-pdf/pdf/rookery.pdf -` should then show the citations and a non-empty Bibliography.
+A consuming site resolves `@rookery` from this checkout's `dev` branch, so its paper PDFs only pick up the fix once `dev` carries the landed commit. That bookmark move is the operator's job, not the worker's. Afterwards, compiling one of its papers to PDF should show the citations and a non-empty Bibliography.
 
 Touches: core/0.1.1/src/hyperlink.typ, core/0.1.1/test/paged-cite.typ, core/0.1.1/Justfile

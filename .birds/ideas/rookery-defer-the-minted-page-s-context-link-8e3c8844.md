@@ -9,13 +9,13 @@ deps:
 - blocked-by:rookery-resolve-refs-without-passing-the-d974a433
 closed: true
 ---
-Tries two ways of emitting a minted note page's "Context" footer link that may let waterline converge in 4 passes instead of 5. If one gives byte-identical output in 4 passes it lands; either way the result is recorded in the existing spike report.
+Tries two ways of emitting a minted note page's "Context" footer link that may let a large real site converge in 4 passes instead of 5. If one gives byte-identical output in 4 passes it lands; either way the result is recorded in the existing spike report.
 
 Touches: core/0.1.1/.marrow.typ, docs/spikes/minted-page-pass.md
 
 ## Background (established, do not re-derive)
 
-`docs/spikes/minted-page-pass.md` (this repo) bisected waterline's 5th convergence pass down to two parts of the minted page's footer, built in `core/0.1.1/.marrow.typ`'s per-note mint loop. Read its table first.
+`docs/spikes/minted-page-pass.md` (this repo) bisected a large real site's 5th convergence pass down to two parts of the minted page's footer, built in `core/0.1.1/.marrow.typ`'s per-note mint loop. Read its table first.
 - **`context-part`**: anchor `rg -n --hidden -F 'let context-part = ' core/0.1.1/.marrow.typ`, one hit, ~line 707.
 - **The `window(..)` rows of `backlinks-part`**: `parent-rows`, `child-rows`, `note-rows`.
 
@@ -30,7 +30,7 @@ So the suspect is the `link(context-dest, ..)` ELEMENT itself, emitted eagerly i
 
 Two facts point at the fix:
 - `page-rows` in the same footer ALSO emits `link(..)` elements, and removing them made no difference. They are built INSIDE their own `context { .. }` (`page-list(gated-back-pages.map(handle => context { .. link(href, shown) }))`).
-- `_page-href` (`core/0.1.1/src/outline.typ`, anchor `#let _page-href(handle, here: auto)`) always returns a string URL under rheo when `here:` is passed, so the `label(id)` fallback in `context-dest` is not taken on waterline. rheo's `show link` rule (`rheo-link-rule` in rheo's `crates/core/src/typ/rheo.typ`) returns a string-destination link unchanged, so the rule is not the cause.
+- `_page-href` (`core/0.1.1/src/outline.typ`, anchor `#let _page-href(handle, here: auto)`) always returns a string URL under rheo when `here:` is passed, so the `label(id)` fallback in `context-dest` is not taken on a large real site. rheo's `show link` rule (`rheo-link-rule` in rheo's `crates/core/src/typ/rheo.typ`) returns a string-destination link unchanged, so the rule is not the cause.
 
 ## Steps
 
@@ -45,24 +45,11 @@ Two facts point at the fix:
    - If the diff is non-empty only in how the `<a>` is serialised (attribute order, an extra class), report the exact difference and REVERT. Byte-identical output is required.
    - Otherwise revert.
 
-4. Append a section `## Follow-up: deferring the context link` to the END of `docs/spikes/minted-page-pass.md`, in the same style as the rest of that report. Include one table row per variant tried (what changed, the iteration line verbatim, `typst-compile`, diff result), and a one-paragraph conclusion: which variant landed, or that neither moved the count. If one landed, also add a short code comment above `context-part` saying why the link is built that way: an eagerly emitted link here costs waterline a fifth convergence pass alongside the backlink windows. Follow the repo's CLAUDE.md comment rules: present tense, no bird ids.
+4. Append a section `## Follow-up: deferring the context link` to the END of `docs/spikes/minted-page-pass.md`, in the same style as the rest of that report. Include one table row per variant tried (what changed, the iteration line verbatim, `typst-compile`, diff result), and a one-paragraph conclusion: which variant landed, or that neither moved the count. If one landed, also add a short code comment above `context-part` saying why the link is built that way: an eagerly emitted link here costs a large real site a fifth convergence pass alongside the backlink windows. Follow the repo's CLAUDE.md comment rules: present tense, no bird ids.
 
-## Harness: building waterline against THIS flight
+## Harness: building a large site against THIS flight
 
-Waterline (`/home/lox/code/waterline/rookery/rheo.toml`) normally resolves `@rookery` from a **git ref** (`[packages.rookery] repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"`, `branch = "dev"`), which is a fixed point your flight's edits never reach. So build a scratch copy of waterline's content whose `[packages.rookery]` is repointed with rheo's `path =` source at your flight root (the directory that contains `core/` and `search/`). Run this once, before you edit anything, with `FLIGHT` set to your flight path:
-
-```bash
-FLIGHT=/absolute/path/to/your/flight
-W=/tmp/rookery-perf-wl
-rm -rf "$W" && mkdir -p "$W"
-rsync -a --exclude build --exclude '*.pdf' --exclude '*.epub' --exclude '*.mp4' /home/lox/code/waterline/rookery/ "$W/"
-(cd /home/lox/code/waterline/rookery && find . -path ./build -prune -o -type f \( -name '*.pdf' -o -name '*.epub' -o -name '*.mp4' \) -print) \
-  | while read -r f; do mkdir -p "$W/$(dirname "$f")"; ln -sf "/home/lox/code/waterline/rookery/$f" "$W/$f"; done
-perl -0pi -e "s|\[packages.rookery\]\nrepo = \"[^\"]*\"\nbranch = \"[^\"]*\"|[packages.rookery]\npath = \"$FLIGHT\"|" "$W/rheo.toml"
-grep -A1 '^\[packages.rookery\]' "$W/rheo.toml"
-```
-
-The last line must print `path = "<your FLIGHT>"`. If it still shows `repo =`/`branch =`, the block's shape changed: edit `$W/rheo.toml` by hand so `[packages.rookery]` holds only `path = "<FLIGHT>"`. The PDFs are symlinked rather than skipped because some pages `read()` them.
+A large real consuming site normally resolves `@rookery` from a **git ref**, which is a fixed point your flight's edits never reach. So build a scratch copy of that site at `$W` with `[packages.rookery]` repointed, via rheo's `path =` source, at your flight root (the directory that contains `core/` and `search/`), holding only `path = "<FLIGHT>"`. Symlink any PDFs rather than skipping them, because some pages `read()` them.
 
 Build into a directory OUTSIDE the flight (each build is a cold build, ~30-40s; `rheo` on PATH is 0.6.4 and supports `path =`):
 

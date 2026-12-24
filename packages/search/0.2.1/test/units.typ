@@ -55,7 +55,7 @@
 #let old-bodies = (
   "rheo context typst changes removing types html released",
   "search index rebuild ligaments typst narrowed compile",
-  "waterline rookery search index typst bundle root asset",
+  "site rookery search index typst bundle root asset",
 )
 #let new-bodies = (
   old-bodies.at(0),

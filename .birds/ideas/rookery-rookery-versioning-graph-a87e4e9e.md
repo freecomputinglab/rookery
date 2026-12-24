@@ -54,8 +54,8 @@ literal `@rookery/pkg:ver` specs resolve. Local dev symlinks into `~/.cache/typs
 (CLAUDE.md ~117-128).
 
 **Outside consumers pinned to 0.1.1:** bower (`src/emit.rs` `ROOKERY_IMPORT`/`SEARCH_IMPORT`, its
-emit snapshots, and `packages/docsite/0.1.0`), and waterline (`rookery/_lib/*.typ` and
-`sites/maths.ohrg.org`). rookery.ohrg.org's docs still import `core:0.1.0`. Whatever the policy says about
+emit snapshots, and `packages/docsite/0.1.0`), and other consuming sites.
+rookery.ohrg.org's docs still import `core:0.1.0`. Whatever the policy says about
 version numbers is what these consumers will have to follow.
 
 **Open decisions:**

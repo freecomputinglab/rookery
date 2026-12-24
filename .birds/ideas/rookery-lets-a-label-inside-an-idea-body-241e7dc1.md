@@ -64,13 +64,13 @@ Facts established by testing before filing, so you need not re-derive them:
 - Do NOT try to namespace `name` automatically inside `labelled`. A call can sit arbitrarily deep in arguments, so it has no reliable way to know which idea it is in. Prefixing is the caller's job, and the comment says so.
 - Do NOT change how footnotes or citations are placed (`_footnoted`, `bib.typ`). They use a different, re-rendering mechanism on purpose.
 - Do NOT try to make figure NUMBERS agree between the canonical page and its copies. A copy's figure takes the next number in the shared counter ("Figure 2" on the minted page for what the canonical page calls "Figure 1"). That is existing behaviour of the one-compile bundle and out of scope. Mention it in the helper's comment if you like.
-- Do NOT edit anything outside `core/0.1.1/`, and do not touch the waterline repository.
+- Do NOT edit anything outside `core/0.1.1/`, and do not touch any consuming site.
 
 Touches: core/0.1.1/src/state.typ, core/0.1.1/src/transclusion.typ, core/0.1.1/demo/rheo/content/labelled.typ, core/0.1.1/demo/rheo/check.sh, core/0.1.1/demo/rheo/rheo.toml
 
 ## After landing (for the human, not the worker)
 
-Waterline (`/home/lox/code/waterline`) consumes this package through `[packages.rookery] repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"`, `branch = "dev"` in its `rookery/rheo.toml`. rheo resolves that by git commit, not from the working tree. The change reaches waterline only once it is committed on `dev` here. Waterline has a parked bird waiting on that, "Restores a page's figure cross-references", which uses `labelled` in `<page>`.
+A consuming site pulls this package from `branch = "dev"` of this repository. rheo resolves that by git commit, not from the working tree, so the change reaches the site only once it is committed on `dev` here.
 
 ## VERIFY
 

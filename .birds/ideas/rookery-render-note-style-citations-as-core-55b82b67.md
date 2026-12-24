@@ -67,7 +67,7 @@ If an anchor does not hit, widen to the repo root; if still missing, stop and re
 - Do not restructure `_bib`, `_bib-call`, `_refs-block`, `_sweep-block` or `.marrow.typ`'s bibliography handling.
 - Do not change the CSS: `"notes"` is not `"horizontal"`, so every citation-sidenote rule already stays off and References blocks stay visible, as they should.
 - Do not try to reproduce the CSL's note-form text; `form: "full"` is accepted.
-- Do not edit waterline or any other repository.
+- Do not edit any other repository.
 
 ## VERIFY
 

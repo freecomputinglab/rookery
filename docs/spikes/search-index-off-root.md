@@ -2,7 +2,7 @@
 
 **Verdict: keep the index build as a single Typst-script pass in
 `.marrow.typ`. Prototype a WASM plugin (route A) and it is correct — a
-real waterline build with the plugin wired in produces a byte-identical
+real large-site build with the plugin wired in produces a byte-identical
 `index.json` and byte-identical HTML everywhere else — but it is only about
 2.5-3x faster than the Typst script it replaces, not the 10-100x a
 plugin is usually worth. That turns an estimated ~6s of a ~30-45s cold
@@ -18,18 +18,17 @@ arithmetic.**
 
 All times are `typst-compile` seconds from rheo's own summary line (never
 wall time, which includes HTML writing and asset copying). The machine ran
-two other spike flights' waterline builds concurrently throughout this
+two other spike flights' large-site builds concurrently throughout this
 work, so every full-build figure below carries several seconds of noise —
 every number is reported with its spread, and none of the per-configuration
 splits taken from full builds alone should be trusted on their own; they
 are corroborated against a clean, isolated microbenchmark run with no other
 load.
 
-### Full waterline builds (noisy — concurrent builds on the machine)
+### Full large-site builds (noisy — concurrent builds on the machine)
 
-`rheo compile` of a scratch copy of waterline's rookery
-(`/home/lox/code/waterline/rookery`) with `[packages.rookery]` repointed at
-a flight-copy of this package tree, `--build-dir /tmp/srch-*`, 1783 pages,
+`rheo compile` of a scratch copy of a large real site with `[packages.rookery]` repointed at
+a flight-copy of this package tree, `--build-dir /tmp/srch-*`, all pages,
 41.2MB output.
 
 | Configuration | typst-compile (s), n samples | mean |
@@ -41,7 +40,7 @@ a flight-copy of this package tree, `--build-dir /tmp/srch-*`, 1783 pages,
 | WASM plugin prototype wired into `.marrow.typ` (route A) | 40.3, 33.3 | 36.8 |
 
 The baseline-vs-emptied delta (42.3s - 36.3s ≈ 6.0s) is this rookery's
-version of the bird's own ~3s waterline measurement — larger here, plausibly
+version of the bird's own ~3s measurement — larger here, plausibly
 because of the concurrent load, not a real regression. The within-block
 split implied by the middle two rows (tokenize costs ~7s added to the
 `ideas()` floor, ranking costs ~1s added on top) does not match the clean
@@ -103,13 +102,13 @@ a new one.
 `/tmp/srch-pkg` is a flight copy with `.marrow.typ` and
 `search/0.1.1/src/compress.typ` modified to call the plugin instead of the
 Typst-script pass; `search/0.1.1/search-tokenize.wasm` is the compiled
-plugin binary. Built the full waterline scratch project against it
+plugin binary. Built the full large-site scratch project against it
 (`/tmp/srch-after`, `/tmp/srch-after2`) and compared against the unmodified
 baseline build (`/tmp/srch-before2`):
 
 ```
 diff -rq /tmp/srch-before2/html /tmp/srch-after/html
-# (no output — zero differences across all 1783 pages)
+# (no output — zero differences across all pages)
 
 md5sum /tmp/srch-before2/html/rookery/search/index.json \
        /tmp/srch-after/html/rookery/search/index.json
@@ -244,7 +243,7 @@ this prototype's shortcuts.
   microbenchmark above shows ranking taking ~2-3s on top of tokenizing's
   ~3.3s — a real cost, but tokenizing is still the larger half, so even a
   free fix to the sort-key closures `_compress-ranked` uses (~1.26M calls on
-  waterline, per the bird) would not reclaim most of the ~6s prize. Not
+  a large real site, per the bird) would not reclaim most of the ~6s prize. Not
   pursued further in this spike; a follow-up targeting just the sort
   mechanics could still be worth a small, low-risk patch on its own terms,
   independent of this verdict.

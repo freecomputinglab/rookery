@@ -14,7 +14,7 @@ closed: true
 
 > @rookery/core: this note has no name, no title, and a body that yields no readable text, so no id can be derived for it.
 
-when the content above the first separating heading is a single call to a user function that emits only invisible markers. The real case is waterline's `#slide(title: [..], inline: false)[]` placed above a chapter's first `==`: the call returns ONE child that is a *sequence* of `metadata(..) <paper-slide>` plus a `context` block. That preamble group is minted as a note, and the note has no name, no title and no text.
+when the content above the first separating heading is a single call to a user function that emits only invisible markers. The real case is a consuming site's `#slide(title: [..], inline: false)[]` placed above a chapter's first `==`: the call returns ONE child that is a *sequence* of `metadata(..) <paper-slide>` plus a `context` block. That preamble group is minted as a note, and the note has no name, no title and no text.
 
 The group should be emitted bare, exactly as a group holding a top-level `metadata` or `context` already is.
 
@@ -40,12 +40,12 @@ Do NOT touch `core/0.1.0/` — it is the previous release and has an identical c
 ## Non-goals
 
 - Do not change `_blank`, the emit-loop order, or `#idea`'s panic.
-- Do not drop the group: inert groups are emitted bare, never discarded (the marker must survive so waterline's `_records` walk finds the slide).
+- Do not drop the group: inert groups are emitted bare, never discarded (the marker must survive so the site's `_records` walk finds the slide).
 - Do not edit `core/0.1.0/` or any other package.
 
 ## VERIFY
 
 - `cd core/0.1.1 && just test` prints `units OK`.
-- Human follow-up, outside the flight: waterline resolves `@rookery` from this checkout's `dev` branch (`rookery/rheo.toml` local path), so after landing and moving `dev`, a `#slide(title: [T], inline: false)[]` above the first `==` of a `paper-as-idea.with(separator: heading.where(level: 2))` page builds with `just build` in waterline.
+- Human follow-up, outside the flight: after landing, check that a `#slide(title: [T], inline: false)[]` above the first `==` of a `paper-as-idea.with(separator: heading.where(level: 2))` page builds in a consuming site.
 
 Touches: core/0.1.1/src/ideate.typ, core/0.1.1/test/units.typ

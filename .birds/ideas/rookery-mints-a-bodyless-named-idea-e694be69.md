@@ -156,10 +156,10 @@ change.
 
 ## Human follow-up (not part of VERIFY)
 
-The downstream consumer is `waterline/sites/maths.ohrg.org`, whose `rheo.toml`
+The downstream consumer is a separate consuming site, whose `rheo.toml`
 pulls `[packages.rookery]` from `https://github.com/freecomputinglab/rookery` on
 branch `dev`. The flight's edits reach it only after this lands and is pushed to
-`dev`, which the human does. Once it is pushed, `rheo compile .` in that site
+`dev`, which the human does. Once it is pushed, compiling that site
 should succeed with `#person(<handelman-matthew>, title: [Matthew Handelman])`
 written without `[]`.
 

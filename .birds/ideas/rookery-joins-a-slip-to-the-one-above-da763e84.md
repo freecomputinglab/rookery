@@ -10,7 +10,7 @@ closed: true
 ---
 **`#slip(join: true)` draws a slip flush against the slip above it, with no gap, so two slips read as one slip that fills in.**
 
-The gap between two slips is `.slip`'s `margin-bottom: var(--slip-gap, 0)` in `slipshow.css`. A deck that sets `--slip-gap` (waterline sets `1rem`) gets that gap above every slip. A joined slip takes it away for the one slip that asks.
+The gap between two slips is `.slip`'s `margin-bottom: var(--slip-gap, 0)` in `slipshow.css`. A deck that sets `--slip-gap` gets that gap above every slip. A joined slip takes it away for the one slip that asks.
 
 Touches: slipshow/0.1.1/src/slip.typ, slipshow/0.1.1/src/tags.typ, slipshow/0.1.1/src/slipshow.typ, slipshow/0.1.1/src/slipshow.css, slipshow/0.1.1/test/units.typ, slipshow/0.1.1/test/panics.sh, slipshow/0.1.1/test/panic-join-type.typ, slipshow/0.1.1/demo/rheo/content/explicit.typ, slipshow/0.1.1/demo/rheo/check.sh, slipshow/0.1.1/readme.md
 
@@ -42,7 +42,7 @@ If an anchor prints nothing, widen the search to the flight root. If it is still
 7. Demo: add `slip("joined", join: true)[Flush against the slip above: no gap between them.]` as the last element of `explicit.typ`'s array, and change `check_page explicit 3 all` to `check_page explicit 4 all`. In `check.sh`, after the `check_page` lines, assert that `build/html/explicit.html` contains `slip-join` (copy how the script already greps a page and fails).
 8. readme: add `join` to the signature block and the options table ("`bool` | `false` | tags the note `slip-join`; the stylesheet removes the gap between this slip and the one above it"). Add a sentence under "A slip's own spacing" saying that `join:` overrides `--slip-gap` for one pair of slips.
 
-**Non-goals.** Do not change `--slip-gap`'s default, the reveal JS, rows (`.slip-row`), or any other option. Do not add a waterline-specific class.
+**Non-goals.** Do not change `--slip-gap`'s default, the reveal JS, rows (`.slip-row`), or any other option. Do not add a site-specific class.
 
 **VERIFY.** Run from `slipshow/0.1.1`:
 - `just test` passes, including the new panic.

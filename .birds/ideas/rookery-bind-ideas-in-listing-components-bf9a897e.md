@@ -9,7 +9,7 @@ deps:
 - blocked-by:rookery-add-ideas-view-22184532
 closed: true
 ---
-Binds rookery's own listing components (the package code that renders ideas as content, not waterline's own pages) so they declare what they depend on for rheo's narrowed rebuilds, using the `_ideas-binds` helper the dependency bird `rookery-add-ideas-view-22184532` ("Add ideas-view") adds to `@rookery/core`'s `state.typ`.
+Binds rookery's own listing components (the package code that renders ideas as content, not a consuming site's own pages) so they declare what they depend on for rheo's narrowed rebuilds, using the `_ideas-binds` helper the dependency bird `rookery-add-ideas-view-22184532` ("Add ideas-view") adds to `@rookery/core`'s `state.typ`.
 
 ## Background
 
@@ -53,4 +53,4 @@ Re-run `rg --hidden --no-ignore -n '\bideas\(' --glob '*.typ' --glob '!**/demo/*
 2. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/pinboard/0.1.1 && just check` exits 0 (needs `rheo` on `PATH`).
 3. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/timeline/0.1.1 && just test` exits 0.
 4. `cd /home/lox/code/_tangled/fcl.ohrg.org/rookery/slipshow/0.1.1 && just test` exits 0.
-5. The waterline full-build gate, confirming the real 1,767-page waterline build (which uses `filter-panel`, `pinboard`, and the cfps panel) still renders identically: `rsync -a --exclude build /home/lox/code/waterline/rookery/ /tmp/rv2-gate/rookery/`; in `/tmp/rv2-gate/rookery/rheo.toml`, under `[packages.rookery]`, replace the `repo = ...` line with `path = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"` and delete the `branch = "dev"` line; then from `/tmp/rv2-gate`: `rheo compile rookery --html --input today=2026-10-07 --iterations --build-dir /tmp/rv2-gate/build` must exit 0, print a `page(s)` summary of 1767 pages, and report 5 convergence iterations. Afterwards delete `/tmp/rv2-gate`. Never write into `/home/lox/code/waterline` itself.
+5. Orchestrator only: build a large real consuming site (one using `filter-panel`, `pinboard`, and the cfps panel) against the change; it must exit 0, converge in 5 iterations, and render identically.

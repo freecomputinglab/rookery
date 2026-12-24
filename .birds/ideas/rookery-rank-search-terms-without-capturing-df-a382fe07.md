@@ -18,7 +18,7 @@ Touches: search/0.1.1/src/compress.typ
 - `let kept = order.filter(t => { let d = df.at(t); .. })`
 - `let ranked = kept.sorted(key: t => ( -1 * int(calc.round(100 * tf.at(t) * calc.log(n / df.at(t), base: 2))) ))`
 
-Typst memoizes every closure call and hashes the closure, captures included, into the memo key. A dictionary caches no hash, so each of these freshly created closures hashes all of `df` the first time it is called, twice per note. The sort key closure is then called about 1.26M times on waterline, each a memoized call. A clean standalone benchmark (`docs/spikes/search-index-off-root.md`, "Clean microbenchmark") measured ranking at about **2-3s** on top of tokenising, for a 1,179-note synthetic corpus. Plain `for` loops are not memoized and capture nothing, so they remove both costs.
+Typst memoizes every closure call and hashes the closure, captures included, into the memo key. A dictionary caches no hash, so each of these freshly created closures hashes all of `df` the first time it is called, twice per note. The sort key closure is then called about 1.26M times on a large real site, each a memoized call. A clean standalone benchmark (`docs/spikes/search-index-off-root.md`, "Clean microbenchmark") measured ranking at about **2-3s** on top of tokenising, for a 1,179-note synthetic corpus. Plain `for` loops are not memoized and capture nothing, so they remove both costs.
 
 The output must not change by a single byte. `search/0.1.1/test/parity.mjs` (`just parity`) pins the Typst ranking rule to the JavaScript one, and the shipped `index.json` must stay identical.
 

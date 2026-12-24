@@ -8,15 +8,15 @@ labels:
 deps: []
 closed: true
 ---
-Stops every `_ref-text` call from handing the whole note registry to a memoized Typst call, which makes waterline's cold build about 6s faster with byte-identical output.
+Stops every `_ref-text` call from handing the whole note registry to a memoized Typst call, which makes a large real site's cold build about 6s faster with byte-identical output.
 
 Touches: core/0.1.1/src/pure.typ, core/0.1.1/src/state.typ, core/0.1.1/src/data.typ, core/0.1.1/src/hyperlink.typ, core/0.1.1/src/transclusion.typ, core/0.1.1/src/permalink.typ, core/0.1.1/src/outline.typ, core/0.1.1/.marrow.typ
 
 ## Why
 
-Typst memoizes every closure call. The memo key hashes the closure's arguments, and a closure value is hashed together with everything it captures. A Typst dictionary caches no hash, so hashing one walks every entry. `_ref-text(reg)` takes the WHOLE registry (~1,180 notes on waterline, each record carrying content) as an argument and returns a fresh closure that captures it. So every call costs time proportional to the corpus, and it is called once per minted note per convergence pass from `.marrow.typ`, plus from `ideas()`, `#hyperlink`, windows, permalinks and outlines. A native profile of waterline's cold build put **18.8% of all CPU** in closure memo-key hashing. In the Typst trace, `pure.typ`'s `_ref-text` was the top self-time entry (12.2s of CPU, 8,532 calls, about half of it on the serial main thread).
+Typst memoizes every closure call. The memo key hashes the closure's arguments, and a closure value is hashed together with everything it captures. A Typst dictionary caches no hash, so hashing one walks every entry. `_ref-text(reg)` takes the WHOLE registry (~1,180 notes on a large real site, each record carrying content) as an argument and returns a fresh closure that captures it. So every call costs time proportional to the corpus, and it is called once per minted note per convergence pass from `.marrow.typ`, plus from `ideas()`, `#hyperlink`, windows, permalinks and outlines. A native profile of a large real site's cold build put **18.8% of all CPU** in closure memo-key hashing. In the Typst trace, `pure.typ`'s `_ref-text` was the top self-time entry (12.2s of CPU, 8,532 calls, about half of it on the serial main thread).
 
-A prototype of exactly the change below took waterline's `typst-compile` from 40.2s to 34.9s, with iteration times going from 2.7/13.5/9.7/4.3/0.5s to 2.5/11.7/6.7/3.0/0.3s, and `diff -rq` of the full HTML output was empty.
+A prototype of exactly the change below took a large real site's `typst-compile` from 40.2s to 34.9s, with iteration times going from 2.7/13.5/9.7/4.3/0.5s to 2.5/11.7/6.7/3.0/0.3s, and `diff -rq` of the full HTML output was empty.
 
 The fix: the resolver reads the registry itself instead of being handed it. Every one of the seven call sites already passes exactly `_reg-final()`: they either call it inline or bind `let reg = _reg-final()` a few lines above. So a module-level closure that calls `_reg-final()` inside its body is semantically identical. It captures nothing large, and its own hash is computed once.
 
@@ -59,22 +59,9 @@ The fix: the resolver reads the registry itself instead of being handed it. Ever
 
 6. Rebuild into `/tmp/rookery-perf-after` with the harness and diff.
 
-## Harness: building waterline against THIS flight
+## Harness: building a large site against THIS flight
 
-Waterline (`/home/lox/code/waterline/rookery/rheo.toml`) normally resolves `@rookery` from a **git ref** (`[packages.rookery] repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"`, `branch = "dev"`), which is a fixed point your flight's edits never reach. So build a scratch copy of waterline's content whose `[packages.rookery]` is repointed with rheo's `path =` source at your flight root (the directory that contains `core/` and `search/`). Run this once, before you edit anything, with `FLIGHT` set to your flight path:
-
-```bash
-FLIGHT=/absolute/path/to/your/flight
-W=/tmp/rookery-perf-wl
-rm -rf "$W" && mkdir -p "$W"
-rsync -a --exclude build --exclude '*.pdf' --exclude '*.epub' --exclude '*.mp4' /home/lox/code/waterline/rookery/ "$W/"
-(cd /home/lox/code/waterline/rookery && find . -path ./build -prune -o -type f \( -name '*.pdf' -o -name '*.epub' -o -name '*.mp4' \) -print) \
-  | while read -r f; do mkdir -p "$W/$(dirname "$f")"; ln -sf "/home/lox/code/waterline/rookery/$f" "$W/$f"; done
-perl -0pi -e "s|\[packages.rookery\]\nrepo = \"[^\"]*\"\nbranch = \"[^\"]*\"|[packages.rookery]\npath = \"$FLIGHT\"|" "$W/rheo.toml"
-grep -A1 '^\[packages.rookery\]' "$W/rheo.toml"
-```
-
-The last line must print `path = "<your FLIGHT>"`. If it still shows `repo =`/`branch =`, the block's shape changed: edit `$W/rheo.toml` by hand so `[packages.rookery]` holds only `path = "<FLIGHT>"`. The PDFs are symlinked rather than skipped because some pages `read()` them.
+A large real consuming site normally resolves `@rookery` from a **git ref**, which is a fixed point your flight's edits never reach. So build against a scratch copy of the site (`W=/tmp/rookery-perf-site`) whose `[packages.rookery]` is repointed with rheo's `path =` source at your flight root (the directory that contains `core/` and `search/`), so that `[packages.rookery]` holds only `path = "<FLIGHT>"`. Symlink rather than skip any binary files pages `read()`. Do this once, before you edit anything.
 
 Build into a directory OUTSIDE the flight (each build is a cold build, ~30-40s; `rheo` on PATH is 0.6.4 and supports `path =`):
 

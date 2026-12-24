@@ -23,7 +23,7 @@ string-keyed vocabulary `idea:<id>`, `idea-body:<id>`, `tag:<t>`,
 Nothing in this bird reads ligaments back (a sibling bird does that); this
 bird only emits.
 
-**Why this matters in practice, measured on waterline (`rheo watch`, 1767
+**Why this matters in practice, measured on a large real site (`rheo watch`, 1767
 pages):** an edit INSIDE an existing idea currently costs 14–24s under watch
 — adding a `#todo` 24.4s, rewording prose inside it 19.9s, adding body prose
 to an existing CfP 22.0s — against 1.3s for a no-byte-change save. The
@@ -118,16 +118,15 @@ for minted pages instead, where that scheme applies.
 one hit, the function's own signature line, a handful of lines above the
 `let handle = state("rheo-handle").get()` line this bird's filing message
 named as the anchor, around line 280–307) reads `_registry.final()` and
-returns one row per surviving note. It is a package-level public function and three waterline call sites
-use it directly: `/home/lox/code/waterline/rookery/index.typ` line 31
+returns one row per surviving note. It is a package-level public function and three call sites in a large consuming site
+use it directly: its index page
 (`ideas().filter(...)`, no `tagged:`, the site's ideas tab), and
-`/home/lox/code/waterline/rookery/_lib/template.typ` lines 282 (`let all =
-ideas(values: true)` inside `_cfp-index()`) and 1030 (`ideas(tagged: want,
+its template (`let all =
+ideas(values: true)` inside `_cfp-index()` and `ideas(tagged: want,
 match: "all", index: CFP-INDEX, values: true)` inside `cfps()`). Both
-template.typ call sites sit inside named functions (`_cfp-index()`,
-`cfps()`), invoked only by the specific waterline pages that call `cfps()`
-(the listing pages), not by every page's chrome — confirmed by
-reading how `_cfp-index`/`cfps` are reached; nothing at template.typ's module
+template call sites sit inside named functions (`_cfp-index()`,
+`cfps()`), invoked only by the specific pages that call `cfps()`, not by every page's chrome — confirmed by
+reading how `_cfp-index`/`cfps` are reached; nothing at the template's module
 top level calls `ideas()` unconditionally. So none of the three sites
 currently makes "every page" a dependent of `ideas`; each site's bind below
 lands only on the page(s) that actually call it. If a future chrome change
@@ -227,11 +226,8 @@ are gated behind a new `body:` parameter instead (decision 4).
      on every prose edit anywhere in the corpus. The default stays `true`
      so no existing caller changes behaviour; `values:` is unrelated (it
      controls `tags-dict` only) and must not gate anything here.
-     Switching waterline's callers that never read `.body` to
-     `body: false` (for example `/home/lox/code/waterline/rookery/index.typ`
-     around line 31, and `_cfp-index()` in
-     `/home/lox/code/waterline/rookery/_lib/template.typ` around line 282)
-     is a separate waterline change, NOT part of this bird.
+     Switching a consuming site's callers that never read `.body` to
+     `body: false` is a separate change in that site, NOT part of this bird.
 5. **Emit via two small private rookery helpers wrapping the raw protocol**
    (`_attach(key, value, page: auto)` / `_bind(key, page: auto)`, per the
    intro's "Package code cannot reach rheo's convenience helpers" section),

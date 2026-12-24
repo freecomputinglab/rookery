@@ -18,7 +18,7 @@ In `@rookery/core`, `#show: rookery.with(..)` takes two margin-note settings, `f
 - `footnotes:` keeps its current default (`"vertical"`) and behaviour. Do not change it.
 - A citation written INSIDE a footnote (`#footnote[... @key ...]`) belongs to that footnote. Its full reference, which `_fn-side` (state.typ) gathers into a `data-rookery="sidenote-refs"` span at the end of the footnote's own margin note, must show whenever FOOTNOTES are horizontal, not only when citations are. Today core.css shows that span only under `citations: "horizontal"`, so under the new default a horizontal footnote would lose its trailing reference.
 
-The motivating site is waterline's blog post `birdkeeping`: its template sets `footnotes: "horizontal"` and no `citations:`, and its one citation lives inside a footnote. It should keep that footnote, with its reference, in the margin, without the site ever opting citations into horizontal.
+The motivating case is a real site's blog post: its template sets `footnotes: "horizontal"` and no `citations:`, and its one citation lives inside a footnote. It should keep that footnote, with its reference, in the margin, without the site ever opting citations into horizontal.
 
 ## Steps
 
@@ -63,7 +63,7 @@ If any anchor above does not hit, widen the search to the repo root; if it is st
 - Do not add note-style (e.g. `chicago-notes`) bibliography detection — that is a separate spike; `chicago-notes` currently fails to compile under core and this bird does not touch that.
 - Do not touch `.marrow.typ`: it reads `_citation-mode.final()`, which now simply holds "vertical" for an `auto` project.
 - Do not touch `display-bibliography` logic; its `auto` already follows `_citation-mode`, so a vertical-citation page shows its References block, as intended.
-- Do not edit anything outside this repository (waterline is a separate repo; see the follow-up below).
+- Do not edit anything outside this repository (consuming sites are separate repos; see the follow-up below).
 
 ## VERIFY
 
@@ -86,4 +86,4 @@ The first prints at least 1; the second has one hit; the third's hits include th
 
 ## Human follow-up after landing (not for the worker)
 
-Waterline resolves `@rookery` from this repo's `dev` branch (`waterline/rookery/rheo.toml`: `repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"`, `branch = "dev"`), so the flight's edits do not reach it until `dev` moves. After moving `dev`, reload `http://localhost:3000/ideas/birdkeeping.html`: its mode marker should read `data-rookery-footnotes="horizontal" data-rookery-citations="vertical"`, the Wajcman footnote should still sit in the margin with its reference at the end, and a References block should now appear under the note. Waterline's `_lib/template.typ` comment above `footnotes: "horizontal",` ("Footnotes and citations sit in the right margin on this site.") becomes stale and should say footnotes only.
+A consuming site that resolves `@rookery` from a git ref does not see the flight's edits until that ref moves. After moving it, reload a page of that site whose footnote holds a citation: its mode marker should read `data-rookery-footnotes="horizontal" data-rookery-citations="vertical"`, the footnote should still sit in the margin with its reference at the end, and a References block should now appear under the note. A site template comment saying footnotes and citations both sit in the margin becomes stale and should say footnotes only.

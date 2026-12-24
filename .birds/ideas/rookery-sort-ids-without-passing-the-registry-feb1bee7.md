@@ -15,7 +15,7 @@ Touches: core/0.1.1/src/pure.typ, core/0.1.1/src/state.typ, core/0.1.1/src/data.
 
 ## Why
 
-Typst memoizes every closure call, and the memo key hashes every argument. A Typst dictionary caches no hash, so passing the registry (~1,180 records with content on waterline) costs time proportional to the corpus on every call. That holds even when the function returns at once, as `_sort-ids` does whenever `sort != "date"`. This is the same mechanism a sibling bird fixes for `_ref-text`, where it was measured at about 6s of waterline's cold build. Here the call count is lower (~108 `ideas()` calls per pass, plus sorted windows), so expect well under a second. The saving is UNMEASURED, so measure it and report it.
+Typst memoizes every closure call, and the memo key hashes every argument. A Typst dictionary caches no hash, so passing the registry (~1,180 records with content on a large real site) costs time proportional to the corpus on every call. That holds even when the function returns at once, as `_sort-ids` does whenever `sort != "date"`. This is the same mechanism a sibling bird fixes for `_ref-text`, where it was measured at about 6s of a large real site's cold build. Here the call count is lower (~108 `ideas()` calls per pass, plus sorted windows), so expect well under a second. The saving is UNMEASURED, so measure it and report it.
 
 `_sort-ids(ids, reg, sort)` lives in `core/0.1.1/src/pure.typ` (anchor: `rg -n -F '#let _sort-ids(ids, reg, sort)' core/0.1.1/src`, one hit, ~line 258). It reads `reg` only in its inner `stamp-of` helper, to get each id's `created`. Both callers pass exactly `_reg-final()`:
 - `src/data.typ`, in `ideas(`: `let ids = _sort-ids(survivors, reg, sort)` (`reg` is `let reg = _reg-final()` earlier in `ideas`)
@@ -31,22 +31,9 @@ Typst memoizes every closure call, and the memo key hashes every argument. A Typ
 4. Leave `_sort-ids` in `pure.typ` if anything still calls it (`rg -n '_sort-ids\(' core/0.1.1`). If nothing does, delete it and move its banner comment (the "lexicographic"/"date" ordering contract) onto `_sort-ids-live`.
 5. Rebuild AFTER and diff.
 
-## Harness: building waterline against THIS flight
+## Harness: building a large site against THIS flight
 
-Waterline (`/home/lox/code/waterline/rookery/rheo.toml`) normally resolves `@rookery` from a **git ref** (`[packages.rookery] repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"`, `branch = "dev"`), which is a fixed point your flight's edits never reach. So build a scratch copy of waterline's content whose `[packages.rookery]` is repointed with rheo's `path =` source at your flight root (the directory that contains `core/` and `search/`). Run this once, before you edit anything, with `FLIGHT` set to your flight path:
-
-```bash
-FLIGHT=/absolute/path/to/your/flight
-W=/tmp/rookery-perf-wl
-rm -rf "$W" && mkdir -p "$W"
-rsync -a --exclude build --exclude '*.pdf' --exclude '*.epub' --exclude '*.mp4' /home/lox/code/waterline/rookery/ "$W/"
-(cd /home/lox/code/waterline/rookery && find . -path ./build -prune -o -type f \( -name '*.pdf' -o -name '*.epub' -o -name '*.mp4' \) -print) \
-  | while read -r f; do mkdir -p "$W/$(dirname "$f")"; ln -sf "/home/lox/code/waterline/rookery/$f" "$W/$f"; done
-perl -0pi -e "s|\[packages.rookery\]\nrepo = \"[^\"]*\"\nbranch = \"[^\"]*\"|[packages.rookery]\npath = \"$FLIGHT\"|" "$W/rheo.toml"
-grep -A1 '^\[packages.rookery\]' "$W/rheo.toml"
-```
-
-The last line must print `path = "<your FLIGHT>"`. If it still shows `repo =`/`branch =`, the block's shape changed: edit `$W/rheo.toml` by hand so `[packages.rookery]` holds only `path = "<FLIGHT>"`. The PDFs are symlinked rather than skipped because some pages `read()` them.
+A large real consuming site normally resolves `@rookery` from a **git ref**, which is a fixed point your flight's edits never reach. So build against a scratch copy of the site (`W=/tmp/rookery-perf-site`) whose `[packages.rookery]` is repointed with rheo's `path =` source at your flight root (the directory that contains `core/` and `search/`), so that `[packages.rookery]` holds only `path = "<FLIGHT>"`. Symlink rather than skip any binary files pages `read()`. Do this once, before you edit anything.
 
 Build into a directory OUTSIDE the flight (each build is a cold build, ~30-40s; `rheo` on PATH is 0.6.4 and supports `path =`):
 

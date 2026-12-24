@@ -91,9 +91,8 @@ naming throughout instead, per decisions below):
   `hyperlink.typ`, `permalink.typ`, `pure.typ`, and `.marrow.typ` — re-run
   that grep fresh rather than trusting this count, since it is a snapshot
   and a reader may have been added or removed since filing. `ideas()` is
-  named explicitly here because it is the one most waterline call sites use
-  directly (`/home/lox/code/waterline/rookery/index.typ`,
-  `/home/lox/code/waterline/rookery/_lib/template.typ`), and because the
+  named explicitly here because it is the one most consuming call sites use
+  directly, and because the
   merge-not-swap requirement is easiest to get backwards exactly here: a
   swap would make `ideas()` on a narrowed compile return ONLY
   ligament-sourced notes, silently dropping the vertebra that is actually
@@ -230,7 +229,7 @@ All paths relative to the flight's repository root.
    (do not trust the count given above, a snapshot that predates this bird)
    and switch each to `_reg-final()` — explicitly confirm `data.typ`'s
    `ideas()` (line 297's `let reg = _registry.final()`) is among them, since
-   it is the call site most waterline pages use directly and the one where
+   it is the call site most consuming pages use directly and the one where
    a leftover swap-not-merge bug would be most visible (a narrowed compile's
    `ideas()` silently omitting the very vertebra that just recompiled).
 5. Confirm `_registry.update(...)` in `core/0.1.1/src/idea.typ` (around line

@@ -18,7 +18,7 @@ error: element sequence has no method `replace`
   #let _body-plain-with(c, resolve) = _body-text-with(c, resolve).replace(regex("\s+"), " ").trim()
 ```
 
-Found in the waterline site, where a titleless note minted by `#ideate` has the paragraph text `Setting $lambda = log w$ gives ...`. `#idea` derives that note's title from its body through `_derived-title` → `_body-plain-with` → `_body-text-with`.
+Found in a large consuming site, where a titleless note minted by `#ideate` has the paragraph text `Setting $lambda = log w$ gives ...`. `#idea` derives that note's title from its body through `_derived-title` → `_body-plain-with` → `_body-text-with`.
 
 **Cause (measured, not guessed).** Both plain-text walkers in `core/0.1.1/src/pure.typ` have a branch `c.has("text") { c.text }` that assumes every `text` field is a `str`. For `text` and `raw` it is. For `math.op` (what `log`, `max`, `sin` … are inside `$…$`), the `text` field is **content**. You can check this: a Typst file containing `#metadata(type($log x$.body.children.first().text)) <x>` reports `content`. Joining that content with the surrounding strings produces a content sequence, and the later `.replace(...)` call on it errors.
 
@@ -81,6 +81,6 @@ Run from `core/0.1.1/` inside the flight:
 
 ## Human follow-up after landing
 
-Waterline resolves `@rookery` from this checkout at bookmark `dev` (its build logs `@rookery resolves from /home/lox/code/_tangled/fcl.ohrg.org/rookery at branch dev`). Once this lands and `dev` points at it, `just dev` in waterline should compile again. A flight cannot check that.
+A consuming site may resolve `@rookery` from this checkout at bookmark `dev`. Once this lands and `dev` points at it, that site should compile again. A flight cannot check that.
 
 Touches: core/0.1.1/src/pure.typ, core/0.1.1/test/units.typ

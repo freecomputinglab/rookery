@@ -21,7 +21,7 @@ Make `@rookery/core`'s `footnotes: "vertical" | "horizontal"` a STYLING-ONLY swi
 - it drops the bottom Footnotes block;
 - it hides the References block conditionally.
 
-Each of these changes what Typst lays out between convergence passes. On a large project (the waterline main site, which already needs exactly Typst's maximum of 5 passes in vertical mode), turning horizontal on fails with `document did not converge within five attempts` / `failed to determine link anchor`.
+Each of these changes what Typst lays out between convergence passes. On a large project (a large real site, which already needs exactly Typst's maximum of 5 passes in vertical mode), turning horizontal on fails with `document did not converge within five attempts` / `failed to determine link anchor`.
 
 The fix was prototyped on that site before filing. With the html output fixed as "marker + inline margin note + bottom Footnotes block + margin citation span, always, with no state reads or updates", the site converged in 5 passes again. Keeping the bottom block alone was NOT enough while the state reads remained. Both halves are needed.
 
@@ -109,4 +109,4 @@ The fix was prototyped on that site before filing. With the html output fixed as
 3. `cd core/0.1.1/demo/rheo && just check-typst` passes. `~/.cache/typst/packages/rookery/core/0.1.1` symlinks the MAIN checkout, so run it with `TYPST_PACKAGE_PATH` pointed at a scratch dir holding `rookery/core/0.1.1 -> <flight>/core/0.1.1`.
 4. `rg -n '_in-window|_in-sidenote' core/0.1.1/src core/0.1.1/.marrow.typ` finds nothing, and `rg -n '_footnote-mode.final' core/0.1.1/src core/0.1.1/.marrow.typ` finds only the `.marrow.typ` marker.
 
-Human or orchestrator follow-up after landing (not VERIFY; it needs a second project): move rookery's `dev` onto the landing, then compile the waterline main site with `footnotes: "horizontal"` and `--iterations`. It must converge in 5 passes or fewer.
+Human or orchestrator follow-up after landing (not VERIFY; it needs a second project): move rookery's `dev` onto the landing, then compile a large real site with `footnotes: "horizontal"` and `--iterations`. It must converge in 5 passes or fewer.

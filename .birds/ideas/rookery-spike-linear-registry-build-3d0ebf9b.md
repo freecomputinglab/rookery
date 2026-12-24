@@ -16,9 +16,9 @@ Touches: docs/spikes/registry-update-cost.md
 
 - Every `#idea` registers itself with `_registry.update(r => { .. r.insert(id, rec); r })`, in `core/0.1.1/src/idea.typ` (anchor: `rg -n -F '_registry.update(r => {' core/0.1.1/src`, one hit, ~line 504, inside the idea constructor). The same closure panics on a duplicate id via `existing != rec` (one hit, a line or two below). `_registry` is `state("rheo-ideas", (:))` in `src/state.typ` (anchor `#let _registry = state(`). It is read through `_registry.final()` in `state.typ` (`_reg-final` and one other helper) and once in `.marrow.typ`.
 - Typst folds a state by calling every update closure in document order with the accumulated value (`sequence_impl` in typst-library 0.15's `introspection/state.rs`). It keeps EVERY intermediate value (`stops.push(current.clone())`), so the dictionary each closure receives is shared and `r.insert` copies the whole thing. The call is also memoized, so the memo key hashes the whole accumulated dictionary. Both are O(N) per note, which makes the fold O(N²) per pass. A dictionary caches no hash.
-- Measured on waterline (~1,180 notes): this closure was 5,697 calls and 1.1s of CPU across the build, about 0.5s of it serial on the main thread in each of passes 2 and 3. That is the ceiling for what this spike can win.
+- Measured on a large real site: this closure was 5,697 calls and 1.1s of CPU across the build, about 0.5s of it serial on the main thread in each of passes 2 and 3. That is the ceiling for what this spike can win.
 - Ruled out already, do not retry: splitting the registry into one state per note. `docs/spikes/per-note-registry.md` built it, got byte-identical output, and abandoned it because watch latency got worse. Read its verdict section.
-- A hard constraint, recorded in a comment in `idea.typ` (anchor: `rg -n -F 'LIGAMENTS does NOT emit from here' core/0.1.1/src`): adding ANY extra queryable per-note element, even an empty `#metadata`, once tipped waterline over Typst's 5-pass limit ("document did not converge within five attempts"). An alternative must REPLACE the per-note `state.update` element, not add one beside it. `docs/spikes/data-only-registry.md` is related prior art (a per-note metadata body carrier); read its verdict.
+- A hard constraint, recorded in a comment in `idea.typ` (anchor: `rg -n -F 'LIGAMENTS does NOT emit from here' core/0.1.1/src`): adding ANY extra queryable per-note element, even an empty `#metadata`, once tipped a large real site's build over Typst's 5-pass limit ("document did not converge within five attempts"). An alternative must REPLACE the per-note `state.update` element, not add one beside it. `docs/spikes/data-only-registry.md` is related prior art (a per-note metadata body carrier); read its verdict.
 
 ## Steps
 
@@ -27,22 +27,9 @@ Touches: docs/spikes/registry-update-cost.md
 3. Build AFTER the same way and `diff -rq` against BEFORE. Record the iteration count and per-pass times. If it fails to converge, or the count rises, stop there: that is a valid verdict, so write it up.
 4. Write `docs/spikes/registry-update-cost.md` in the style of the neighbouring spike reports. Lead with a one-paragraph bold **Verdict**. Then cover setup (commands, binary, project), the BEFORE and AFTER iteration lines, the `diff -rq` result, `typst-compile` figures, a caveat that timings came from a shared machine, and the patch as a fenced diff so a follow-up bird can apply it.
 
-## Harness: building waterline against THIS flight
+## Harness: building a large consuming site against THIS flight
 
-Waterline (`/home/lox/code/waterline/rookery/rheo.toml`) normally resolves `@rookery` from a **git ref** (`[packages.rookery] repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"`, `branch = "dev"`), which is a fixed point your flight's edits never reach. So build a scratch copy of waterline's content whose `[packages.rookery]` is repointed with rheo's `path =` source at your flight root (the directory that contains `core/` and `search/`). Run this once, before you edit anything, with `FLIGHT` set to your flight path:
-
-```bash
-FLIGHT=/absolute/path/to/your/flight
-W=/tmp/rookery-perf-wl
-rm -rf "$W" && mkdir -p "$W"
-rsync -a --exclude build --exclude '*.pdf' --exclude '*.epub' --exclude '*.mp4' /home/lox/code/waterline/rookery/ "$W/"
-(cd /home/lox/code/waterline/rookery && find . -path ./build -prune -o -type f \( -name '*.pdf' -o -name '*.epub' -o -name '*.mp4' \) -print) \
-  | while read -r f; do mkdir -p "$W/$(dirname "$f")"; ln -sf "/home/lox/code/waterline/rookery/$f" "$W/$f"; done
-perl -0pi -e "s|\[packages.rookery\]\nrepo = \"[^\"]*\"\nbranch = \"[^\"]*\"|[packages.rookery]\npath = \"$FLIGHT\"|" "$W/rheo.toml"
-grep -A1 '^\[packages.rookery\]' "$W/rheo.toml"
-```
-
-The last line must print `path = "<your FLIGHT>"`. If it still shows `repo =`/`branch =`, the block's shape changed: edit `$W/rheo.toml` by hand so `[packages.rookery]` holds only `path = "<FLIGHT>"`. The PDFs are symlinked rather than skipped because some pages `read()` them.
+A large real consuming site normally resolves `@rookery` from a **git ref**, which is a fixed point your flight's edits never reach. So build a scratch copy of such a site (`W=/tmp/rookery-perf-site`) whose `[packages.rookery]` is repointed with rheo's `path =` source at your flight root (the directory that contains `core/` and `search/`), so that the block holds only `path = "<FLIGHT>"`. Do this once, before you edit anything. Symlink any PDFs, EPUBs and MP4s back rather than skipping them, because some pages `read()` them.
 
 Build into a directory OUTSIDE the flight (each build is a cold build, ~30-40s; `rheo` on PATH is 0.6.4 and supports `path =`):
 

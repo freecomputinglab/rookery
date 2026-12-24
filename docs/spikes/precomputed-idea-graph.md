@@ -207,5 +207,4 @@ rheo's own 2-pass floor.
   builds along the way (setup verification, first graph dump, re-dump after
   the tag-value fix).
 
-No file in `/home/lox/code/_fcl/rookery/core/`, `/home/lox/code/_fcl/rheo`, or
-`/home/lox/code/waterline` was touched.
+No file in `/home/lox/code/_fcl/rookery/core/`, or `/home/lox/code/_fcl/rheo` was touched.

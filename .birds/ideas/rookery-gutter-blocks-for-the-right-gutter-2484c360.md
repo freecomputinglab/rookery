@@ -21,7 +21,7 @@ Give `@rookery/core` (package `core/0.1.1`, pure Typst + CSS, NO JavaScript) a p
 
 - A gutter block goes to the TOP of the gutter at the point where it is written. Margin notes and citations generated after it are pushed down below it, rather than overlapping it.
 - It works in two places:
-  - **at page level, before the ideas.** It then sits at the top of the gutter of the split cards that follow it. This is how a site puts a contents panel beside its posts. A consuming site (waterline) will wrap `@rheo/contents-panel`'s panel in `#gutter(sticky: true)[…]`; core itself knows nothing about contents panels.
+  - **at page level, before the ideas.** It then sits at the top of the gutter of the split cards that follow it. This is how a site puts a contents panel beside its posts. A consuming site will wrap `@rheo/contents-panel`'s panel in `#gutter(sticky: true)[…]`; core itself knows nothing about contents panels.
   - **inside an idea's body.** It then sits in that card's own gutter.
 - `sticky: true` pins the block to the top of the viewport while its containing block scrolls past, with an opaque background, so notes scroll underneath it (the style of https://anil.recoil.org/ideas/tessera-ghost-roads).
 

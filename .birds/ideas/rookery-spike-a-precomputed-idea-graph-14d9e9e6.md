@@ -23,7 +23,7 @@ Before starting, read that document. **If its verdict is that the body carrier c
 
 ## Why this matters (do not re-measure)
 
-- A full waterline build takes ~20s, ~93% of it in Typst's convergence loop at its maximum of 5 passes. Under `rheo watch`, the loop is ~94% of a warm rebuild. The rheo watch spike estimated a document that converged in 2 passes would take a cheap rebuild from ~635ms to about its ~200ms floor. Sources: `/home/lox/code/_fcl/rheo/docs/spikes/rookery-compile-profile.md` and `watch-rebuild-latency.md`.
+- A full build of a large real site takes ~20s, ~93% of it in Typst's convergence loop at its maximum of 5 passes. Under `rheo watch`, the loop is ~94% of a warm rebuild. The rheo watch spike estimated a document that converged in 2 passes would take a cheap rebuild from ~635ms to about its ~200ms floor. Sources: `/home/lox/code/_fcl/rheo/docs/spikes/rookery-compile-profile.md` and `watch-rebuild-latency.md`.
 - A plain rheo page converges in 2 passes. That is the floor rheo alone sets, and the target to beat.
 - Baseline at filing (2026-09-26), scratch copy of `core/0.1.1/demo/rheo`: `5 convergence iteration(s)`, 67 pages, 481ms.
 
@@ -49,7 +49,7 @@ Before starting, read that document. **If its verdict is that the body carrier c
 
 ## Non-goals
 
-- **Do not edit `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/`, `/home/lox/code/_fcl/rheo`, or `/home/lox/code/waterline`.** Code changes happen in `/tmp` only. The only project file written is the spike document, in the flight.
+- **Do not edit `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/`, or `/home/lox/code/_fcl/rheo`.** Code changes happen in `/tmp` only. The only project file written is the spike document, in the flight.
 - Do not implement a rheo pre-pass, a static `#idea` scanner, or watch-mode graph reuse. They are what this spike sizes.
 - Do not try to pass note bodies through `sys.inputs`.
 - Do not run `jj` or `git`.

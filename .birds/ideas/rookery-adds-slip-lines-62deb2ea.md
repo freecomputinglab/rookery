@@ -11,7 +11,7 @@ closed: true
 ---
 **`#slip-lines` turns one multi-line equation into one slip per row, each row joined to the one above, so a block of math is revealed row by row and its `&` alignment holds across the slips.**
 
-Typst aligns `&` only inside one equation, so separate slips cannot line up their arrows. The fix is to keep ONE equation and draw each row as its own band of it. Each slip shows the whole equation clipped vertically to its row, so every slip has the same width and the same columns. This has been prototyped and checked: the code under "The band" is that prototype, which renders correctly in Typst 0.15.1 (PDF) and inside `html.frame` (HTML) on the waterline site.
+Typst aligns `&` only inside one equation, so separate slips cannot line up their arrows. The fix is to keep ONE equation and draw each row as its own band of it. Each slip shows the whole equation clipped vertically to its row, so every slip has the same width and the same columns. This has been prototyped and checked: the code under "The band" is that prototype, which renders correctly in Typst 0.15.1 (PDF) and inside `html.frame` (HTML) on a real site.
 
 Touches: slipshow/0.1.1/src/lines.typ, slipshow/0.1.1/src/lib.typ, slipshow/0.1.1/test/units.typ, slipshow/0.1.1/test/panics.sh, slipshow/0.1.1/test/panic-lines-equations.typ, slipshow/0.1.1/demo/rheo/content/explicit.typ, slipshow/0.1.1/demo/rheo/check.sh, slipshow/0.1.1/readme.md
 

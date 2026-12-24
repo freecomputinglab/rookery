@@ -12,7 +12,7 @@ closed: true
 
 Touches: slipshow/0.1.1/src/slip.typ, slipshow/0.1.1/src/tags.typ, slipshow/0.1.1/src/select.typ, slipshow/0.1.1/src/slipshow.typ, slipshow/0.1.1/src/lines.typ, slipshow/0.1.1/src/slipshow.css, slipshow/0.1.1/test/units.typ, slipshow/0.1.1/test/panics.sh, slipshow/0.1.1/test/panic-lines-equations.typ, slipshow/0.1.1/test/panic-lines-over.typ, slipshow/0.1.1/test/panic-steps-type.typ, slipshow/0.1.1/test/panic-steps-over.typ, slipshow/0.1.1/test/panic-lines-renamed.typ, slipshow/0.1.1/demo/rheo/content/explicit.typ, slipshow/0.1.1/demo/rheo/check.sh, slipshow/0.1.1/readme.md
 
-All paths are relative to the flight root. `slipshow/0.1.1` is unreleased: edit it in place, do not bump its version, and breaking the old names is allowed. The only known consumer outside this repository (the waterline site) is migrated by its own follow-up there.
+All paths are relative to the flight root. `slipshow/0.1.1` is unreleased: edit it in place, do not bump its version, and breaking the old names is allowed. The only known consumer outside this repository is migrated by its own follow-up there.
 
 ## Why
 

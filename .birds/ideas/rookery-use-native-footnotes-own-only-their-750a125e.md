@@ -15,7 +15,7 @@ closed: false
 Flown once and cast. Two blockers, both measured:
 
 - Under rheo, `show footnote.entry: none` written in a page (or in a package that page applies) never reaches the endnote section. Typst styles `<section role="doc-endnotes">` with the styles shared by the WHOLE document body, and rheo puts its `rheo-handle` anchor figures (rendered as `<div id=..>` by `rheo.typ`) before the page's `#include`, outside any rule the page installs. Only rheo itself could install the rule at document level (e.g. an opt-in `[html]` flag), which no rheo-tests reference output depends on.
-- Reading footnote numbers from a `counter` through `context` and collecting bodies by `query` cost extra layout passes: `core/0.2.0/demo/rheo` (already at 5 passes) stopped converging, and the banner above `_footnoted` in `bib.typ` records the same counter approach failing on waterline. A show rule on rookery's own `<rkfn>` marker fires and avoids the endnotes, but has the same counter/query convergence problem.
+- Reading footnote numbers from a `counter` through `context` and collecting bodies by `query` cost extra layout passes: `core/0.2.0/demo/rheo` (already at 5 passes) stopped converging, and the banner above `_footnoted` in `bib.typ` records the same counter approach failing on a large real site. A show rule on rookery's own `<rkfn>` marker fires and avoids the endnotes, but has the same counter/query convergence problem.
 
 The literal-number walk stays. Its concrete defects are fixed by the birds that replaced this one.
 
@@ -94,6 +94,6 @@ From `core/0.2.0/` in the flight:
 
 ## Human follow-up after landing (not for the worker)
 
-Waterline imports the removed `footnote` by name in `rookery/nest/blog/template.typ` and `rookery/nest/weeknotes/_lib/prelude.typ` (`#import "@rookery/core:0.2.0": footnote, …`). Drop `footnote` from both import lists BEFORE moving rookery's `dev` bookmark, or waterline stops compiling. Then compare a footnote-heavy page (a dissertation chapter) before and after.
+A consuming site may import the removed `footnote` by name (`#import "@rookery/core:0.2.0": footnote, …`). Drop `footnote` from such import lists BEFORE moving rookery's `dev` bookmark, or the site stops compiling. Then compare a footnote-heavy page (a dissertation chapter) before and after.
 
 Touches: core/0.2.0/src/bib.typ, core/0.2.0/src/pure.typ, core/0.2.0/src/idea.typ, core/0.2.0/src/lib.typ, core/0.2.0/src/links.typ, core/0.2.0/src/state.typ, core/0.2.0/src/template.typ, core/0.2.0/src/transclusion.typ, core/0.2.0/src/core.css, core/0.2.0/test/units.typ, core/0.2.0/test/footnotes.typ, core/0.2.0/Justfile

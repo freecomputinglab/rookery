@@ -15,7 +15,7 @@ closed-at: 2026-12-11T11:36:17+01:00
 # Releases rookery's first versions from Tangled
 
 No rookery package version is available from the new release host yet, and the versions bower and
-waterline import (`@rookery/core:0.1.1`, `@rookery/search:0.1.1`, and timeline, slipshow and bibtex
+other consuming projects import (`@rookery/core:0.1.1`, `@rookery/search:0.1.1`, and timeline, slipshow and bibtex
 0.1.1) are only on rookery's `dev` branch. A project that fetches rookery from `main`, which is the
 default for `bower build` and `bower lsp`, fails at its first import. 0.1.1 is deliberately not going to
 `main` on GitHub. It ships from Tangled, once rookery has moved there and the versioning policy says
@@ -31,7 +31,7 @@ Consumers can then select it with `[packages.rookery] releases = "fcl.ohrg.org/r
 renames each `0.1.1/` to `0.2.0/` and declares version ranges in `[tool.rookery.requires]`. GitHub stays as it is
 and nothing more is pushed there. Only `main` exists on Tangled. A release is cut by pushing a
 `<name>-<version>` tag (e.g. `core-0.2.0`), as rheo does with `vX.Y.Z`. So this bird pushes one tag per package
-at 0.2.0, once the spindle's tag-triggered publish workflow exists. bower and waterline then move their pins
+at 0.2.0, once the spindle's tag-triggered publish workflow exists. bower and the other consumers then move their pins
 from `0.1.1` to `0.2.0` with `releases = "fcl.ohrg.org/rookery"`.
 
 **Blocked on rheo 0.7.0 (2026-12-11):** the docs and consumers select releases with
@@ -63,7 +63,7 @@ freezes it.
 **Open decisions:**
 - **Which version the non-core packages start at.** The plan was "0.1.0 of the other packages", but they
   exist only as 0.1.1. Decide whether to renumber them to 0.1.0 before their first release (and re-pin
-  their dependents and bower/waterline to match), or release them at 0.1.1 as they stand.
+  their dependents and bower and the other consumers to match), or release them at 0.1.1 as they stand.
 - **core 0.1.0.** Decide whether core 0.1.0 is published alongside 0.1.1 (rookery.ohrg.org's docs import
   it), or the docs move to 0.1.1 and 0.1.0 is never released from Tangled.
 - **The `repository` key,** as above.

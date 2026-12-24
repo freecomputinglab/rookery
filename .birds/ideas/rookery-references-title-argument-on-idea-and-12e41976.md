@@ -223,11 +223,11 @@ with these exact edits at filing.
 
 ## Human follow-up after landing
 
-waterline resolves `@rookery` from this repository's `dev` branch by git ref,
-so it sees the argument only once `dev` is moved to include it and pushed.
-Then waterline's `<paper>/submission.typ`
+A consuming site resolving `@rookery` from this repository's `dev` branch by git ref
+sees the argument only once `dev` is moved to include it and pushed.
+Then a paper template there
 can drop its `show std.bibliography` rename and pass
-`references-title: [Bibliography]` to `#idea-body(<paper-abstract>)`
+`references-title: [Bibliography]` to `#idea-body(<some-note>)`
 instead.
 
 Touches: core/0.1.1/src/bib.typ, core/0.1.1/src/window.typ, core/0.1.1/src/idea.typ, core/0.1.1/test/paged-references-title.typ, core/0.1.1/Justfile

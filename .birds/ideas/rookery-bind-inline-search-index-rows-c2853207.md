@@ -20,7 +20,7 @@ rheo (`/home/lox/code/_fcl/rheo`) narrows `rheo watch` rebuilds using LIGAMENTS 
 `@rookery/core` exports `_ideas-binds(tagged: none, filter: none, index: none, ids: (), body: true, page: auto)` (`rg --hidden --no-ignore -n '#let _ideas-binds' core/0.1.1/src/state.typ`, one hit): the bind content one query implies (`ideas` when `tagged` is none, else `tag:<t>` per tag; plus `idea:<id>` per id; plus `idea-body:<id>` per id unless `body: false`), empty off a vertebra, called inside `context`, and its content MUST be joined into what the caller returns. `search/0.1.1/src/filter-panel.typ` already imports it: `#import "@rookery/core:0.1.1": idea-row, ideas, _ideas-binds`.
 
 `search-index(..)` in `search/0.1.1/src/corpus.typ` (`rg --hidden --no-ignore -n '^#let search-index\(' search/0.1.1/src`, one hit) has three return paths:
-1. `mode == "asset" and tags == none` returns a `<script>` POINTER to the bundle-wide `index.json`; it embeds nothing per note, and the asset is rebuilt at bundle root every compile. This path needs NO bind. It is the one waterline uses.
+1. `mode == "asset" and tags == none` returns a `<script>` POINTER to the bundle-wide `index.json`; it embeds nothing per note, and the asset is rebuilt at bundle root every compile. This path needs NO bind. It is the path a large real site uses.
 2. The `_rows-cache` path (find `let pre = _rows-cache.final().at(cache-key, default: none)`), taken when `tags == none` and the cache is filled, embeds every note's row in the page.
 3. The fallback (find `let selected = search-ideas("", tags: tags, match: match)`) embeds the rows of a `tags:`-filtered (or uncached) query.
 

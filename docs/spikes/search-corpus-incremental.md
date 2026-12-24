@@ -53,11 +53,10 @@ tokens or not — this is the mechanism `/home/lox/code/_fcl/rheo-f5/docs/spikes
 
 All times are `typst-compile` milliseconds from `rheo`'s own `RUST_LOG=rheo=debug`
 trace (`phase="typst-compile" ms=`), never wall time. `rheo watch --html` on
-a `/tmp/searchspike-wl-8a` copy of `rookery/` (`rsync -a
-/home/lox/code/waterline/rookery/`), with `[packages.rookery]` repointed at
+a `/tmp/searchspike-site-8a` copy of a large real site, with `[packages.rookery]` repointed at
 `path = "/home/lox/code/_fcl/rookery-8a"` (this spike's own jj workspace,
 `[watch] narrow = true` already set in the site's `rheo.toml`). Edits appended
-one sentence to the last paragraph of `nest/papers/ends-of-theory/index.typ`,
+one sentence to the last paragraph of one page,
 reverted between series. `uptime`/`pgrep -af 'rheo|typst'` were checked
 before every timing series and showed no other `rheo`/`typst` process
 running and load averages of 1.3-3.9 throughout (this machine, not an idle

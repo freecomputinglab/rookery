@@ -1,4 +1,4 @@
-> **Caveat, added after the spike.** Every latency and cold-build figure below was taken while two other agents were compiling waterline copies on the same 12-core machine. The cold build read 23.0s against ~12s measured quietly the same week, and the append row's own spread (5.3-9.5s) is noise of that size. Treat the latency verdict as unconfirmed. The correctness results (byte-identical output, package checks) stand. The split itself is `per-note-registry.patch`, against core/0.1.1 as of dev on 2026-09-25.
+> **Caveat, added after the spike.** Every latency and cold-build figure below was taken while two other agents were compiling copies of a large real site on the same 12-core machine. The cold build read 23.0s against ~12s measured quietly the same week, and the append row's own spread (5.3-9.5s) is noise of that size. Treat the latency verdict as unconfirmed. The correctness results (byte-identical output, package checks) stand. The split itself is `per-note-registry.patch`, against core/0.1.1 as of dev on 2026-09-25.
 
 # Spike report: per-note registry reads in rookery core
 
@@ -47,7 +47,7 @@ bare name. Once corrected, the mechanism worked as expected.)
 ## Steps 2–3: the split, implemented
 
 I split the registry in the package copy (`/tmp/rookery-spike`, path-pinned
-from `/tmp/wl-spike/rheo.toml`) as designed:
+from `/tmp/site-spike/rheo.toml`) as designed:
 
 - `state.typ`: `_registry` keeps only light fields (`title`, `label`,
   `created`, `origin`, `links`, `tag-links`, `tags`, `display`). A new
@@ -82,8 +82,8 @@ metadata payload with no id and no `raw`, unaffected by the split either way.
 
 ## VERIFY 1 — byte-identical cold output: PASSES
 
-Built a `/tmp` copy of waterline's rookery (858 pages from the current
-content, not the bird's 816 — the corpus has grown since filing) cold, once
+Built a `/tmp` copy of a large real site (the current
+content) cold, once
 with the corrected unmodified baseline package and once with the split
 package: `diff -r` reports zero differences. The split changes no rendered
 byte.
@@ -103,14 +103,14 @@ Not re-run as a separate manual watch session beyond what's already covered:
 `check.sh`/`check-native.sh` assert cross-vertebra window content, ref-derived
 titles, and tag-derived windows all render correctly from a single compile of
 the split package, and the byte-identical full-corpus diff in VERIFY 1 confirms
-nothing is silently stale across the whole of waterline's rookery. I did not
+nothing is silently stale across the whole of that site. I did not
 additionally re-run a live watch-and-edit-and-eyeball pass on top of this;
 if you want that as an extra gate before implementing for real, it's cheap to
 add.
 
-## VERIFY 4 — latency, before vs after (my own baseline, this binary, 858 pages)
+## VERIFY 4 — latency, before vs after (my own baseline, this binary)
 
-Three runs each, editing `writing/weeknotes/26w37.typ` under `rheo watch`,
+Three runs each, editing one page under `rheo watch`,
 same as the bird's original table but re-measured with the replacement
 binary and the corrected baseline:
 
@@ -155,8 +155,7 @@ split, `ideas()` (and, transitively, the marrow's per-page label resolution
 for every UNTITLED note, and `_window-content` for every unfolded/labeled
 window) now issues one such walk PER NOTE ID it touches — up to ~680 separate
 walks instead of one. If `ideas()`/`tag-data()` are invoked on more than a
-handful of waterline's pages (very likely — CFP indices, tag pages, the
-weeknotes' own index), the AGGREGATE number of per-key state walks across a
+handful of the site's pages (very likely — index pages, tag pages), the AGGREGATE number of per-key state walks across a
 full rebuild goes up by roughly the note count, and that fixed overhead
 appears to swamp the isolation win whenever an edit's blast radius already
 includes anything that triggers one of these whole-corpus aggregate readers.
@@ -166,18 +165,18 @@ of extra per-id walks to redo work — only the one note's own state. The
 append case seems to land on a code path (possibly the marrow's own
 containment/backlink-graph build, which iterates every note's `links` on
 every rebuild regardless, or `ideas()`/`tag-data()` running somewhere in
-waterline's per-page chrome) where the sheer number of distinct per-note
+the site's per-page chrome) where the sheer number of distinct per-note
 state objects, not just the one that changed, drives the cost.
 
 I did not fully isolate which specific aggregate reader is responsible —
 doing so would mean bisecting the split (reverting one reader's migration at
-a time on the 858-page corpus and re-measuring, each iteration costing
+a time on the corpus and re-measuring, each iteration costing
 another ~25s cold + watch cycle) and I judged that past the spike's scope
 given the result is already a clear "don't ship this as designed."
 
 ## `ideas()` `bodies:` switch — the open question, un-decided
 
-Confirmed unconditionally needed by nothing in waterline: `ideas(values:
+Confirmed unconditionally needed by nothing in that site: `ideas(values:
 true)`'s callers (`_cfp-index`, the CFP rounds view) and `tag-data().at(..)`
 (the `cfp` window wrapper) never read the `body` field. A `bodies: false`
 switch (or making `body` lazy) would move those specific callers off the
@@ -200,7 +199,7 @@ for a worse and less-understood one.
 
 Before filing an implementation bird, the open question is why the append
 case regressed — most plausibly that `ideas()`/`tag-data()`/the marrow's
-backlink pass, run across many of waterline's pages, turn "N notes changed"
+backlink pass, run across many of the site's pages, turn "N notes changed"
 into "read N separate per-note states from scratch" where they used to be one
 dict read. That would need investigating (and possibly fixing) at the rheo/
 Typst introspection layer — whether a `state(key).final()` query's cost is
@@ -223,21 +222,21 @@ Everything above is `/tmp`-only, per the bird's constraints:
 - `/tmp/rookery-clean-before` — the corrected, uncontaminated baseline (my
   own split edits reverted on top of the original copy — NOT a re-copy of the
   live checkout, which had moved on).
-- `/tmp/wl-spike` — waterline's rookery, repointed at `/tmp/rookery-spike`.
-- `/tmp/wl-spike-clean-before` / `/tmp/wl-spike-after` — the two cold builds
+- `/tmp/site-spike` — the site copy, repointed at `/tmp/rookery-spike`.
+- `/tmp/site-spike-clean-before` / `/tmp/site-spike-after` — the two cold builds
   diffed for VERIFY 1.
 
-No file in `/home/lox/code/_fcl/rookery` or `/home/lox/code/waterline` was
+No file in `/home/lox/code/_fcl/rookery` was
 touched.
 
 ## Re-measured on a quiet machine, 2026-09-25: abandon
 
-Same binary before and after, only the operator's two idle `rheo watch` processes running, waterline at 4 convergence passes. The split still built byte-identical output.
+Same binary before and after, only the operator's two idle `rheo watch` processes running, the site at 4 convergence passes. The split still built byte-identical output.
 
 | edit | before | after |
 |---|---|---|
-| rheo's `watch-bench` vertebra edit (appends a new comment to waterline's `index.typ`, which calls `ideas()`) | 860ms median | 1900ms median |
-| first comment line appended to `writing/weeknotes/26w37.typ` in a session | 5.8s | 6.8s |
+| rheo's `watch-bench` vertebra edit (appends a new comment to the site's `index.typ`, which calls `ideas()`) | 860ms median | 1900ms median |
+| first comment line appended to a page in a session | 5.8s | 6.8s |
 | `touch`, and the bench's asset edit | flat | flat |
 
 Append to the weeknote again after undoing the first append, and the rebuild drops to ~400ms. That is not warm-up. The bytes are identical to a state already compiled, so the parse cache and comemo serve it. **Only an edit that produces bytes never compiled before measures a real edit**, which is why `watch-bench` writes a numbered comment each run. By that measure, the split makes a whole-registry reader about 2.2x slower and a note edit about 17% slower, with no case where it wins. The note edit's ~6s is not caused by the single registry state.

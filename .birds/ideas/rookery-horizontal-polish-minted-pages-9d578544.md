@@ -12,12 +12,12 @@ Touches: core/0.1.1/.marrow.typ, core/0.1.1/src/core.css, core/0.1.1/demo/sideno
 
 ## Goal
 
-Fix three defects in `@rookery/core`'s horizontal footnote mode, all found on the waterline site. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
+Fix three defects in `@rookery/core`'s horizontal footnote mode, all found on a large consuming site. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
 1. **Minted note pages (`ideas/<slug>.html`) never show margin notes.** `.marrow.typ` renders a note's body FLAT under `<body>`: a `[data-rookery="head"]` div, then the paragraphs, then the Footnotes and References blocks, then the footer. There is NO `[data-rookery="box"]` card, and core.css only shows margin notes, and only splits, inside an "own card" box. On a minted page every margin note stays `display: none`, and no gutter is reserved.
 2. **Blockquotes (and lists) break the gutter alignment.** A margin note is a float whose width and negative margin come from `--_g: calc((100% + var(--_inset, 0px)) * f / (1 - f))`, where `100%` is the width of the note's containing block. For a note inside a `<blockquote>` or `<li>`, that block is narrower by the element's left border and padding. The note therefore lands short of, or past, the card's right edge.
 
-   Measured on a waterline page at a 1440px viewport:
+   Measured on a page at a 1440px viewport:
    - the card is 201–1225px, and its text column ends at 883px;
    - the site CSS sets `blockquote { width: 100%; padding: 1rem 1rem 1rem 2rem; border-left: 2px … }` without `box-sizing`, so the blockquote spans 201–933px, overflowing the column;
    - the citation note inside it spans 932–1259px, overflowing the card, while a note in a plain paragraph correctly spans 899–1225px.
@@ -82,4 +82,4 @@ Fix three defects in `@rookery/core`'s horizontal footnote mode, all found on th
 3. `cd core/0.1.1/demo/rheo && just check-typst` passes. Point `TYPST_PACKAGE_PATH` at a scratch dir holding `rookery/core/0.1.1 -> <flight>/core/0.1.1`, and do not touch ~/.cache.
 4. `rg -n 'data-rookery: "page-body"' core/0.1.1/.marrow.typ` finds one hit.
 
-Orchestrator follow-up after landing: rebuild the waterline main site and re-measure `<chapter>` and `ideas/information-wants-to-be-free.html`.
+Orchestrator follow-up after landing: rebuild a large consuming site and re-measure the affected pages.

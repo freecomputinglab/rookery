@@ -21,7 +21,7 @@ rheo (`/home/lox/code/_fcl/rheo`) narrows `rheo watch` rebuilds using LIGAMENTS 
 - `rg --hidden --no-ignore -n 'let used-own-query = rows == none' search/0.1.1/src` (one hit; landmark: inside `filter-panel`, under the comment "Only the fallback below runs its own `ideas()` query").
 - `rg --hidden --no-ignore -n 'let binds = if used-own-query' search/0.1.1/src` (one hit, a few lines below, after the date sort).
 
-A caller passing `rows:` gets no binds at all. Waterline's root `index.typ` does exactly that (`filter-panel(rows: rows, ..)` with `rows` from a plain `ideas()` call), so after a body edit elsewhere a narrowed rebuild leaves `index.html` with stale body text. Measured: the edited paper's word count reads 6153 in the narrowed output against 6162 in a full build.
+A caller passing `rows:` gets no binds at all. A large consuming site's root `index.typ` does exactly that (`filter-panel(rows: rows, ..)` with `rows` from a plain `ideas()` call), so after a body edit elsewhere a narrowed rebuild leaves `index.html` with stale body text. Measured: the edited paper's word count reads 6153 in the narrowed output against 6162 in a full build.
 
 Whatever the caller's query was, the panel itself renders these rows' records and bodies, so the panel is the right place to bind them. Membership (a NEW note that should join the caller's list) stays the caller's job, since only the caller knows its query.
 
@@ -37,11 +37,11 @@ Whatever the caller's query was, the panel itself renders these rows' records an
 
 - Do not change `_ideas-binds`, core, or any other package.
 - Do not change `data-panel-text`, `_row-haystack`, or what the panel renders.
-- Do not edit `/home/lox/code/waterline`. Making its `index.typ` bind membership is the operator's call.
+- Do not edit any consuming site. Making its `index.typ` bind membership is the site owner's call.
 
 ## VERIFY
 
 1. From `search/0.1.1`: `just check` passes. If a test suite fails with `Cannot find package 'linkedom'`, run `pnpm install --frozen-lockfile` in the flight's own `search/0.1.1` first.
 2. From `search/0.1.1/demo/rheo`: `just check` prints `demo/rheo OK`, with no `ligaments harvest dropped malformed node(s)` warning in its output. This demo resolves `@rookery` from its own tree (`[packages.rookery] path = "../../../.."`), so it exercises the flight's code.
 3. `rg --hidden --no-ignore -c '_LIG-IDEA-BODY' search/0.1.1/src/filter-panel.typ` reports at least 1.
-4. Orchestrator only, not the worker: on a copy of waterline pointed at the flight, after a body edit to a note listed on the root page, the narrowed `index.html` matches a full build's (modulo `loc-N`).
+4. Orchestrator only, not the worker: on a copy of a large consuming site pointed at the flight, after a body edit to a note listed on the root page, the narrowed `index.html` matches a full build's (modulo `loc-N`).

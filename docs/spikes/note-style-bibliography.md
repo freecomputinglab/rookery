@@ -53,7 +53,7 @@ Each case below was verified at filing with `typst 0.15.1`, `typst compile --fea
 
 9. A citation written inside a `#footnote[..]` under a note style mints a second, nested native footnote. Typst does not special-case citations already in a note.
 
-10. A `show footnote: it => ..` rule does see Typst's auto-minted note footnotes (their `it.body` is the note-form text), but Typst still emits its own `<section role="doc-endnotes">`. Core numbers footnotes by walking the raw markup for its own `#footnote` markers, and an auto-minted footnote never appears in that walk. That is why a note-style citation on `http://localhost:3000/ideas/26w25.html` (waterline) shows as a native endnote at the page end, not a margin note.
+10. A `show footnote: it => ..` rule does see Typst's auto-minted note footnotes (their `it.body` is the note-form text), but Typst still emits its own `<section role="doc-endnotes">`. Core numbers footnotes by walking the raw markup for its own `#footnote` markers, and an auto-minted footnote never appears in that walk. That is why a note-style citation on a rendered idea page shows as a native endnote at the page end, not a margin note.
 
 11. Typst built-in styles that are note-class (each mints `doc-noteref`): `chicago-notes`, `chicago-shortened-notes`, `chicago-fullnotes`, `turabian-fullnote-8`, `modern-humanities-research-association`. Checked and NOT note-class: `chicago-author-date`, `turabian-author-date`, `harvard-cite-them-right`, `ieee`, `apa`, `mla`.
 

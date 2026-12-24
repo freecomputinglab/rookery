@@ -16,7 +16,7 @@ Find out whether `@rookery/core`'s document-wide SETTINGS cost Typst convergence
 
 ## Why this matters (do not re-measure)
 
-- A full build of waterline's rookery takes ~20s, ~93% of it in Typst's convergence loop, which runs its maximum of 5 passes. One pass fewer is worth roughly 3s cold and a large share of each `rheo watch` rebuild. Source: `/home/lox/code/_fcl/rheo/docs/spikes/rookery-compile-profile.md`.
+- A full build of a large real site takes ~20s, ~93% of it in Typst's convergence loop, which runs its maximum of 5 passes. One pass fewer is worth roughly 3s cold and a large share of each `rheo watch` rebuild. Source: `/home/lox/code/_fcl/rheo/docs/spikes/rookery-compile-profile.md`.
 - Pass counts measured 2026-09-23: plain rheo page = 2; `#show: rookery` with no notes = 3; plus any `#idea` = 4; plus a citation = 5. The 3rd pass comes from `context _page-links-beacon(doc)`, whose context exists to read `_pfx()` (a settings `.final()`) and `state("rheo-handle").get()`. Making that beacon contextless did NOT reduce the count once any note exists. **So the settings may well cost nothing, and this spike exists to confirm or refute that with a number, not to assume it.**
 - Baseline at filing (2026-09-26), scratch copy of `core/0.1.1/demo/rheo`: `5 convergence iteration(s) — iter(1) 34ms, iter(2) 31ms, iter(3) 157ms, iter(4) 141ms, iter(5) 13ms`, 67 pages, 481ms.
 
@@ -44,7 +44,7 @@ Search at `core/0.1.1` with `--hidden`, because `.marrow.typ` is a dotfile.
 
 ## Non-goals
 
-- **Do not edit `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/` or anything in `/home/lox/code/waterline`.** Code changes happen in `/tmp` only. The only project file written is the spike document, in the flight.
+- **Do not edit `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/`.** Code changes happen in `/tmp` only. The only project file written is the spike document, in the flight.
 - Do not change the registry, `#idea`, minted pages, or the page-links beacon. Those are other experiments.
 - Do not design or implement the replacement mechanism beyond a paragraph in the document.
 - Do not run `jj` or `git`.

@@ -114,13 +114,8 @@ From `/home/lox/code/_tangled/fcl.ohrg.org/rookery/core/0.1.1`:
 2. `demo/rheo`: `just check`. The only allowed failure is the one already failing before this
    bird: "sub/deeper/page.html renders w-inner's body 5 times, expected exactly 8". The
    default-prefix build must otherwise behave exactly as before.
-3. Convergence on a large real project, default prefix. Build waterline against this flight
-   and compare it with a build against the commit the flight started from:
-   ```bash
-   S=/tmp/claude-1000/prefix-none; mkdir -p $S; cd /home/lox/code/waterline
-   sed 's#^repo = "/home/lox/code/_tangled/fcl.ohrg.org/rookery"#path = "<FLIGHT PATH>"#; /^branch = "dev"/d' rookery/rheo.toml > $S/rheo.toml
-   rheo compile rookery --config $S/rheo.toml --html --build-dir $S/new --input today=$(date +%F)
-   ```
+3. Convergence on a large real project, default prefix. Build a large real consuming site against this flight
+   and compare it with a build against the commit the flight started from, pointing the consuming site's rookery `repo`/`branch` at the flight path (`path = "<FLIGHT PATH>"`) for the first and at `rev = "<flight base commit>"` for the second.
    It must succeed in roughly the same time as before (about 46s). Compare against a build
    with `rev = "<flight base commit>"` in place of `branch`: `diff -rq` must show no
    difference. Replace `<FLIGHT PATH>` with the flight's path, and get the base commit from

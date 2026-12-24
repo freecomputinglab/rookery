@@ -12,7 +12,7 @@ closed: false
 ---
 Adds a concept section explaining what rheo's narrowed rebuilds do with a rookery, so a reader of this site's docs can understand the feature before it is advertised more widely.
 
-PARKED on purpose: this bird is filed `parked` so fan-out never picks it up. rheo's narrowed rebuilds are measured no faster yet on waterline's real rookery (13-27s, against the 14-24s full rebuild they replace — see `wl-enable-narrowed-rebuilds-for-the-rookery-9025483b` in the waterline repository, and the rheo spike it names). Do not unpark or fly this bird until that measurement has improved and the operator says so.
+PARKED on purpose: this bird is filed `parked` so fan-out never picks it up. rheo's narrowed rebuilds are measured no faster yet on a large real rookery site (13-27s, against the 14-24s full rebuild they replace — see the rheo spike on narrowed-rebuild profiling). Do not unpark or fly this bird until that measurement has improved and the operator says so.
 
 ## Where this work is destined to live
 
@@ -20,7 +20,7 @@ This section describes rheo's `[watch] narrow` (now on rheo's `main`, `crates/co
 
 ## Precondition (human, before this bird flies)
 
-Depends on the sibling bird "Document ideas-view" (`rkdoc-document-ideas-view-ad1ccc50`) landing first, since this section links to and assumes that reference entry exists. Confirm it is retired, and confirm the performance caveat below still holds (ask the operator, or check `wl-enable-narrowed-rebuilds-for-the-rookery-9025483b`'s status in the waterline repository) before unparking.
+Depends on the sibling bird "Document ideas-view" (`rkdoc-document-ideas-view-ad1ccc50`) landing first, since this section links to and assumes that reference entry exists. Confirm it is retired, and confirm the performance caveat below still holds (ask the operator) before unparking.
 
 ## Goal
 

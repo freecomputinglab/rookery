@@ -14,8 +14,8 @@ closed: true
 minted page was built with `display-title: false` (or `display: (title: false)`). It
 falls back to the keyword-chip row instead, with the message "This note's page could
 not be loaded — showing its keywords instead." — even when the page fetched fine and
-is a genuine minted note. This was found on a consuming site (`maths.ohrg.org`, a
-`waterline` sub-site, NOT in this repo) where every session/meeting note uses
+is a genuine minted note. This was found on a large consuming site
+(NOT in this repo) where every session/meeting note uses
 `display-title: false`, so every one of them shows keywords instead of a real preview.
 
 ## Root cause (already located, both sides)
@@ -110,7 +110,7 @@ via an `<h1>`:
 - Do NOT change anything in `core/` — the decision to omit an empty `<h1>` rather than
   render one is core's own documented tradeoff (`core/0.1.1/.marrow.typ:300-303`), not
   a bug.
-- Do NOT change the `maths.ohrg.org` site (a different repository, `waterline`) — this
+- Do NOT change the consuming site (a different repository) — this
   bird is the upstream fix; the site is just where the symptom was noticed.
 - Do NOT touch `core/0.1.0` — only the currently-imported `0.1.1` copy needs the
   consuming-side fix, and this bird only touches `search/`.

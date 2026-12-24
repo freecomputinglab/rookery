@@ -76,7 +76,7 @@ When todos moves to `descends:`, update that page in the same change: every `dep
 
 - No change to core (the depended-on bird does that).
 - No new version directories or pin changes.
-- No migration outside this repo (waterline and rookery.ohrg.org are the operator's).
+- No migration outside this repo.
 
 ## VERIFY
 

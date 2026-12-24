@@ -21,7 +21,7 @@ on the same page — not `_handle-title`, not `page-rows`'s own (already
 deferred) page-href call, and not generic footer bulk (a same-sized inert
 placeholder in `context-part`'s place also dropped the count to 4).
 
-**Caveat on timings:** this machine ran two other spike flights' waterline
+**Caveat on timings:** this machine ran two other spike flights' site
 builds concurrently throughout. Wall times below swing by several seconds
 build to build for that reason and are reported only for context — the load-
 bearing number in every row is the convergence **iteration count**, which is
@@ -30,15 +30,15 @@ produced identical 5-iteration counts both times.
 
 ## Builds
 
-All builds: `rheo compile /tmp/mpp-wl --html --input today=2026-10-15
---build-dir <dir> --iterations`, against a scratch copy of waterline's
-content repointed at this flight via `path =` (see harness in the bird). Page
-count 1783 unless noted.
+All builds: `rheo compile /tmp/mpp-site --html --input today=2026-10-15
+--build-dir <dir> --iterations`, against a scratch copy of a large real
+site's content repointed at this flight via `path =` (see harness in the bird). Page
+count is the full site unless noted.
 
 | # | What changed | Iteration line | typst-compile |
 |---|---|---|---|
 | 1 | BEFORE — unmodified tree | `5 convergence iteration(s) — iter(1) 3.8s, iter(2) 18.6s, iter(3) 11.7s, iter(4) 5.5s, iter(5) 378ms` | 46.9s |
-| 2 | `.slice(0, 0)` on the mint loop's `registry.pairs()` (confirms the known 4-pass result; 604 pages, not 1783) | `4 convergence iteration(s) — iter(1) 2.6s, iter(2) 11.8s, iter(3) 7.3s, iter(4) 408ms` | 28.2s |
+| 2 | `.slice(0, 0)` on the mint loop's `registry.pairs()` (confirms the known 4-pass result; a reduced page count) | `4 convergence iteration(s) — iter(1) 2.6s, iter(2) 11.8s, iter(3) 7.3s, iter(4) 408ms` | 28.2s |
 | 3 | Both `page-body` (lines 530-600: `_footnoted`/`_refs-block`) and the whole footer (601-798: `context-part` + `backlinks-part`) replaced with `[]` | `4 convergence iteration(s) — iter(1) 3.7s, iter(2) 15.1s, iter(3) 10.4s, iter(4) 1.4s` | 38.8s |
 | 4 | Footer only replaced with `[]`; `page-body` untouched | `4 convergence iteration(s) — iter(1) 2.6s, iter(2) 14.4s, iter(3) 10.0s, iter(4) 678ms` | 36.0s |
 | 5 | `page-body` only replaced with `[]`; footer untouched | `5 convergence iteration(s) — iter(1) 3.3s, iter(2) 15.8s, iter(3) 8.9s, iter(4) 3.3s, iter(5) 350ms` | 38.9s |

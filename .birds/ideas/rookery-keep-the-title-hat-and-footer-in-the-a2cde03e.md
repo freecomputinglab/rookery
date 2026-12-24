@@ -14,11 +14,11 @@ Touches: core/0.1.1/.marrow.typ, core/0.1.1/src/core.css, core/0.1.1/demo/sideno
 
 On a split page or card, in `@rookery/core`'s horizontal footnote mode, EVERYTHING that belongs to the note keeps to the text column (the left `1 − f` of the width), not just the body. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
-Three defects, seen on waterline's blog:
+Three defects, seen on a consuming site's blog:
 
 1. **The minted page's title runs full width.** On a minted note page (`ideas/<slug>.html`, built by `core/0.1.1/.marrow.typ`), the note renders as three SIBLINGS: `<div data-rookery="head">` (the hat/tab and the `<h1>`), then `<div data-rookery="page-body">`, then `<footer data-rookery="footer">` (Context/Backlinks). core.css only splits the page body, so the head and the footer still span the full width. The sticky gutter block (e.g. a contents panel) then overlaps the title and the footer.
 2. **The hat's date isn't aligned with the text edge.** The date (`[data-rookery="date"]`, pushed right by `[data-rookery="tab"] > [data-rookery="date"] { margin-left: auto; }`) must end exactly at the text column's right edge, on minted pages AND on split `[data-rookery="box"]` cards.
-3. **`display-right-gutter` never reaches minted pages.** `.marrow.typ` emits the page body with no `data-rookery-gutter` attribute. So a project with `rookery(display-right-gutter: true)` (waterline's blog) still gets a full-width minted page for a note that has no margin notes, and a per-note `#idea(display-right-gutter: ..)` is ignored there too.
+3. **`display-right-gutter` never reaches minted pages.** `.marrow.typ` emits the page body with no `data-rookery-gutter` attribute. So a project with `rookery(display-right-gutter: true)` (that blog) still gets a full-width minted page for a note that has no margin notes, and a per-note `#idea(display-right-gutter: ..)` is ignored there too.
 
 ## What exists (researched; anchors run from core/0.1.1)
 

@@ -15,14 +15,14 @@ Touches: core/0.1.1/src/bib.typ, core/0.1.1/src/state.typ, core/0.1.1/src/core.c
 
 In `@rookery/core`'s horizontal mode, a citation written INSIDE a footnote currently shows its reference nowhere. Every path below is relative to the repo root `/home/lox/code/_tangled/fcl.ohrg.org/rookery`.
 
-Seen on waterline's `ideas/birdkeeping.html`. Footnote 1 ends "… (Wajcman 2009, p.131)."
+Seen on a large real site. Footnote 1 ends "… (Wajcman 2009, p.131)."
 - The citation's own margin-note span (`<span data-rookery="sidenote" data-rookery-cite="cite">Wajcman, Gérard. 2009. …</span>`) is emitted INSIDE the footnote's margin note, mid-sentence.
 - core.css hides it with `[data-rookery="sidenote"] [data-rookery-cite] { display: none; }`, to avoid a note inside a note.
 - The References block is hidden too, because citations are in the margin.
 
 Wanted: when citations are in the margin, every work cited inside a footnote has its full reference shown DIRECTLY BELOW that footnote's text, inside the same margin note, one per line, after the footnote's closing punctuation.
 
-CSS cannot move the existing mid-sentence span to the end of the note. So Typst appends a small refs block at the end of each footnote's margin note. It has to be emitted the same way in EVERY mode, with CSS deciding visibility. Typst's output must never depend on the footnote or citation mode, because each mode-dependent difference costs convergence passes, and the waterline main site already sits at Typst's cap of 5.
+CSS cannot move the existing mid-sentence span to the end of the note. So Typst appends a small refs block at the end of each footnote's margin note. It has to be emitted the same way in EVERY mode, with CSS deciding visibility. Typst's output must never depend on the footnote or citation mode, because each mode-dependent difference costs convergence passes, and a large real site can already sit at Typst's cap of 5.
 
 ## What exists (researched; anchors run from core/0.1.1)
 
@@ -71,4 +71,4 @@ CSS cannot move the existing mid-sentence span to the end of the note. So Typst 
 3. `cd core/0.1.1/demo/rheo && just check-typst` passes. Point `TYPST_PACKAGE_PATH` at a scratch dir holding `rookery/core/0.1.1 -> <flight>/core/0.1.1`, and do not touch ~/.cache.
 4. `rg -n 'sidenote-refs' core/0.1.1/src/state.typ core/0.1.1/src/core.css` hits both files.
 
-Orchestrator follow-up after landing, not VERIFY: compile the waterline main site against the landing with `--iterations`. It must stay at 5 passes or fewer, and `ideas/birdkeeping.html`'s footnote 1 must show the Wajcman reference.
+Orchestrator follow-up after landing, not VERIFY: compile a large real consuming site against the landing with `--iterations`. It must stay at 5 passes or fewer, and a footnote citing a work must show that reference.

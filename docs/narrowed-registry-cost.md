@@ -2,7 +2,7 @@
 
 **Verdict: the slowdown came from comemo constraint replay, not from walking
 the registry. `_lig-built()` read one `idea-body:<id>` key per titleless note
-(327 on waterline) to rebuild their records. Each read is a tracked token-file
+(327 on a large real site) to rebuild their records. Each read is a tracked token-file
 access. Comemo replays every one of them on every memo hit of every function
 whose call reached `_lig-built()`, and a narrowed compile makes thousands of
 those hits. Titleless bodies now also go under one aggregate key,
@@ -14,11 +14,11 @@ faster, and the output does not change.**
 
 - rheo: `/tmp/main-target/release/rheo` (rheo main: per-key ligament store,
   spine store, hash change detection).
-- Project: rsync copy of `waterline/rookery` (2,395 pages) with `[packages.rookery]`
+- Project: rsync copy of a large real site with `[packages.rookery]`
   set to `path =` the rookery checkout under test.
 - Sequence (`measure-v4.sh`): initial full build, then `rheo watch --trigger
-  stdin`. The steps are: touch `nest/tidbits.typ`, touch `nest/admin.typ`, add a
-  never-seen sentence to `nest/dissertation/chapters/c5/1.what-is-a-unit.typ`,
+  stdin`. The steps are: touch one page, touch a second (`admin`), add a
+  never-seen sentence to a third,
   touch admin again, then append `#todo(priority: 2)[probe]` to admin. After
   that the script compiles the same source in full and diffs it against the
   watch output with `diff -rq`.
@@ -45,7 +45,7 @@ gap. The fix matches or beats A on every step. Touching tidbits got faster as
 well (3.0 → 1.9 s): that step also suffered, but A never measured it.
 
 The Zoom-room deletion check (delete `#idea(title: [Zoom room])` from
-`nest/tidbits.typ` under watch, one narrowed rebuild, then a full compile of
+the first page under watch, one narrowed rebuild, then a full compile of
 the same source, diffed with `diff -rq` and no style stripping) reports **no
 differing files** both before and after the fix. `review.html` carries its 3
 `todo-fields` blocks. That deletion's narrowed round dropped from 15.2 s to
