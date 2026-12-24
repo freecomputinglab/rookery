@@ -8,7 +8,7 @@ labels:
 - feat-idea-kinds
 deps:
 - blocked-by:rookery-meetings-kind-1b5196a1
-- blocked-by:rookery-todo-to-jscalendar-task-0422d6d7
+- blocked-by:rookery-decide-event-open-questions-b920b181
 closed: false
 ---
 ## Goal
@@ -28,16 +28,17 @@ This is the design the whole batch implements. It is restated in every bird so e
 - **Loading a schema.** A Typst package can only read files inside itself, so each package loads its own: `src/kind.typ` holds `#let _SCHEMA = json("../schema.json")` and `#let <NAME>-KIND = kind(_SCHEMA, "<kind-name>")`, using core's `kind`. The constant is exported from the package's `lib.typ`, and the package's constructor passes it to core's `idea(kind: ..)`.
 - **`kind(schema, name, standard: none)`** (core) returns `(id: schema.at("$id") + "#/$defs/" + name, tag: <the declared tag>, standard: standard)`. `standard` is `none` or a function `row => dictionary`, the converter to the kind's open standard.
 - **`#idea(kind: none)`** (core) takes a kind or an array of kinds. It asserts that the merged tags contain each kind's tag, then records `kinds: (<ids>)` (always an array, possibly empty) on the registry record and on every `ideas()` row.
-- **The wire** (core). `idea-event(row)` is `idea-to-json(row)` plus `"$schema": <core's $id>` and `"kinds": row.kinds`. `events(kind: none, as: "rookery", ..)` returns a plain array of those, optionally only ideas having `kind`; with `as: "standard"` it returns that kind's `standard` converter output instead. The `<feeds:item>` beacon carries `kinds`, and `kind-filter(K, where: none)` is the predicate a project passes to `@rheo/feeds`'s `items(filter:)`.
+- **The wire** (core). `idea-event(row)` is `idea-to-json(row)` plus `"$schema": <core's $id>` and `"kinds": row.kinds`. `events(kind: none, as: "rookery", ..)` returns a plain array of those, optionally only ideas having `kind`; with `as: "standard"` it returns that kind's `standard` converter output instead. `jscal-local(dt)` and `jscal-utc(dt)` (core) format datetimes the way JSCalendar wants them, for every converter.
+- **Feeds** (core). `idea-source(kind: none, tagged: none, where: none, updated: none, calendar: false)` returns a `@rheo/feeds` source (`cfg => entries`) built on `ideas()`, so a project advertises one feed per kind with `sources: (idea-source(kind: TODO-KIND),)`. Core never imports feeds; the source is only the shape feeds calls. With `calendar: true` each entry also carries the kind's `standard` output as `calendar`, which `@rheo/feeds`'s `format: "ics"` writes as iCalendar text. The `<feeds:item>` beacon is not part of the contract.
 - **Open standards where one exists.** A kind maps to an existing open standard through its `standard` converter, never by renaming its tags; the tags stay the rookery-native, filterable form. The standards chosen are: todo (and so cfp) to JSCalendar `Task` (RFC 8984, the JSON form of iCalendar VTODO); meeting to JSCalendar `Event`; citation to CSL-JSON. Course waits for the `@rookery/events` package (birds labelled `feat-events`), which also picks JSCalendar. Rookery-only facts in a JSCalendar object go under the vendor prefix `fcl.ohrg.org:<name>`, as RFC 8984 §3.3 names an extension.
 
 
-Further preconditions: the birds "Meetings kind" and "Todo to JSCalendar Task" have landed (`rg -nF 'MEETING-KIND' meetings/0.2.1/src` and `rg -nF '#let jscal-local(' timeline/0.2.1/src` each hit).
+Further preconditions: the bird "Meetings kind" has landed (`rg -nF 'MEETING-KIND' meetings/0.2.1/src` hits), core has its JSCalendar date helpers (`rg -nF '#let jscal-local(' core/0.2.1/src` hits), and the human bird "Decide event open questions" (`bd show b92`) has answered question 2 with "keep `#meeting` as it is". If question 2 was answered "move `#meeting` onto `timed(idea)`", this bird is obsolete: stop and report so it can be deleted.
 
 ## Facts (anchors run at filing)
 
 - RFC 8984 `Event`: `@type: "Event"`, `uid` and `start` (LocalDateTime `YYYY-MM-DDTHH:MM:SS`) are mandatory; also `title`, `duration` (ISO 8601 such as `PT1H`, default `PT0S`), `showWithoutTime` (boolean), `participants` (an object id -> `{"@type": "Participant", "name": .., "roles": {"attendee": true}}`), `keywords` (string -> `true`), `created` (UTCDateTime). Vendor properties are `fcl.ohrg.org:<name>`.
-- `#let occurred-of(tags) = tl.stage-date(tags, OCCURRED-STAGE)` in `meetings/0.2.1/src/lib.typ` returns the meeting's date or `none`. `meeting-with` is an array of idea names. timeline's `jscal-local(dt)` returns `(value:, date-only:)`, and `jscal-utc(dt)` returns a string.
+- `#let occurred-of(tags) = tl.stage-date(tags, OCCURRED-STAGE)` in `meetings/0.2.1/src/lib.typ` returns the meeting's date or `none`. `meeting-with` is an array of idea names. Core's `jscal-local(dt)` (from `@rookery/core:0.2.1`) returns `(value:, date-only:)`, and `jscal-utc(dt)` returns a string.
 - A row from `ideas(values: true)` carries `name`, `title`, `href`, `created` and `tags-dict`.
 
 ## Steps

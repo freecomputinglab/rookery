@@ -8,33 +8,40 @@ labels:
 - feat-courses-feeds
 deps:
 - blocked-by:rookery-example-site-uses-feeds-0-1-1-fe2299de
+- blocked-by:rookery-core-idea-source-for-feeds-51983414
+- blocked-by:rookery-courses-adopt-the-kind-contract-d8c86740
 closed: false
 ---
 ## Goal
 
-The example site publishes one Atom feed per course section (school and term), built from `@rookery/courses`'s `course-sections()`. Course entries carry a real `updated` date from `course-updated`, and the existing timeline notes keep theirs from `updated-of`.
+The example site publishes one Atom feed per course section (school and term), built from `@rookery/courses`'s `course-sections()` and core's `idea-source`. Course entries carry a real `updated` date from `course-updated`; the existing feeds and timeline notes are untouched.
 
-Repo: `/home/lox/code/_tangled/fcl.ohrg.org/rookery`. Read `courses/0.1.0/readme.md` "Advertising sections as Atom feeds" first. It is the recipe this bird applies.
+Repo: `/home/lox/code/_tangled/fcl.ohrg.org/rookery`. Read `courses/0.1.0/readme.md` "Advertising sections as Atom feeds" first; it is the recipe this bird applies. Preconditions: the birds "Example site uses feeds 0.1.1", "Core idea source for feeds" and "Courses adopt the kind contract" have landed. Check that `rg -nF '#let idea-source(' core/0.2.1/src` hits, that `rg -nF 'COURSE-KIND' courses/0.1.0/src/kind.typ` hits, and that the readme recipe uses `idea-source`. If not, stop and report.
 
 Facts:
-- `example/content/index.typ` makes the site's ONE `#configure(feeds: (..))` call, with two feeds: `feed.xml` (all ideas) and `tags/meeting.xml`. Course feeds must join that same call, not a second `configure`.
-- `course-sections()` must be called inside `context`. Each section has `path` (e.g. `courses/nyu/1268.xml`, or `courses/<school>/uncategorized.xml`), `title`, and the other fields listed in the readme. `course-filter(s)` is the `items(filter: ..)` predicate.
-- `example/content/_lib/template.typ` applies `rookery.with(.., syndicate: (updated: updated-of))`. The `updated` function takes one row `(created, tags-dict, data)`. `course-updated(row)` returns `data.updatedAt` (kept to the day) or `row.created`. `updated-of(row)` returns the last timeline log entry's timestamp, or `created`.
-- The example's two courses are in `example/content/courses.typ`, loaded from `example/content/courses/*.json`. `example/content/_lib/rookery.typ` re-exports the courses names.
+- `example/content/index.typ` makes the site's ONE `#configure(feeds: (..))` call (`rg -nF '#configure(feeds: (' example/content`), with two feeds: `feed.xml` (`sources: (items(),)`, all ideas via the `syndicate:` beacon) and `tags/meeting.xml`. Course feeds must join that same call, not a second `configure`.
+- `course-sections()` must be called inside `context`. Each section has `path` (e.g. `courses/nyu/1268.xml`, or `courses/<school>/uncategorized.xml`), `title`, `count` and the other fields listed in the readme. `course-filter(s)` is a predicate over an `ideas()` row, meant for `idea-source(where: ..)`.
+- `idea-source(kind:, where:, updated:)` takes its own `updated` function, so `example/content/_lib/template.typ`'s `syndicate: (updated: updated-of)` stays as it is; do not compose a combined `updated` function.
+- `example/content/_lib/rookery.typ` is the one place the example names rookery versions and re-exports `course-sections`, `course-filter`, `course-updated`. The example's two courses are in `example/content/courses/*.json`.
 
 ## Steps
 
-1. In `template.typ`, compose the two `updated` functions: course rows (`"course" in row.tags-dict`) use `course-updated`, and every other row uses `updated-of`. Write it as a small named `#let` in `_lib/rookery.typ` or `template.typ`, with a one-line comment saying why there is one function.
-2. In `index.typ`, wrap the `configure` call in `#context` and append `course-sections().map(s => feed(path: s.path, title: s.title, base-url: "https://example.invalid", sources: (items(filter: course-filter(s)),)))` to the existing two feeds. Import `course-sections` and `course-filter` if the file does not already see them.
+1. In `example/content/_lib/rookery.typ`, add `COURSE-KIND` to the courses import list, and `idea-source` to core's if core is imported by name there.
+2. In `index.typ`, wrap the `configure` call in `#context` and append `course-sections().map(s => feed(path: s.path, title: s.title, base-url: "https://example.invalid", sources: (idea-source(kind: COURSE-KIND, where: course-filter(s), updated: course-updated),)))` to the existing two feeds. Import what the file does not already see.
 3. If `configure` cannot be called inside `context` (a compile error saying so), stop and report the exact message. Do not restructure `@rheo/feeds`.
+
+## Non-goals
+
+- Do not touch `template.typ` or the `syndicate:` option.
+- Do not change the two existing feeds.
 
 ## Touches
 
-Touches: example/content/index.typ, example/content/_lib/template.typ, example/content/_lib/rookery.typ
+Touches: example/content/index.typ, example/content/_lib/rookery.typ
 
 ## Done when
 
 `cd example && just build` exits 0, and:
 - each section path that `course-sections()` yields exists under `build/html/courses/`, and its entry count matches that section's `count`;
-- `build/html/feed.xml` and `build/html/tags/meeting.xml` keep their entry counts (3 and 2). Count with `grep -o '<entry>' FILE | wc -l`.
+- `build/html/feed.xml` and `build/html/tags/meeting.xml` keep their entry counts (3 and 2). Count with `grep -o '<entry>' FILE | wc -l`, because the XML is a single line;
 - a course entry's `<updated>` equals its JSON `data.updatedAt` day (check `example/content/courses/econ-2-001.json`).

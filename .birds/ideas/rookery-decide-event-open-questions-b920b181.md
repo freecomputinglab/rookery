@@ -10,12 +10,14 @@ labels:
 deps: []
 closed: false
 ---
-Two questions block parts of the events work (birds labelled `feat-events`), and both are design calls rather than implementation.
+Three questions block parts of the events and kinds work (birds labelled `feat-events` and `feat-idea-kinds`), and each is a design call rather than implementation.
 
 ## Decide
 
 1. **The zone of a timeline deadline.** A call's deadline is often Anywhere-on-Earth (`Etc/GMT+12`) while its event is in Lisbon. A timeline entry can carry a free `zone` key, but `deadline:` writes a bare date. Option A: `cfps` takes `deadline-zone:` and writes the entry in its dictionary form (local to cfps). Option B: timeline grows a zone argument for every family (right if todos want it too).
 2. **`#meeting` as an event.** A meeting is a pinpoint with participants, and its `occurred` log entry stands in for an occurrence. Moving `#meeting` onto `timed(idea)` would make it kind `event` and give it the full JSCalendar Event, which would replace the narrower `meeting-to-jscalendar` converter. Decide whether to do it, and whether `occurred` then goes away.
+
+3. **What a time of day means on the wire.** `_date-to-json` in `core/0.2.1/src/serial.typ` writes any datetime that has a time as `YYYY-MM-DDTHH:MM:SSZ`. A Typst datetime has no zone, so the `Z` asserts UTC for what is really wall-clock time, and every JSON consumer (the static API, the TUI) will read a 16:00 meeting as 16:00 UTC. The bird "Timeline schema and dated kind" hardcodes that `Z` in its timestamp pattern. Option A: write floating time (no `Z`), matching JSCalendar's `LocalDateTime`, and fix it in the bird "Core idea events on the wire" before the wire shape is published. Option B: keep `Z` and document that rookery times are UTC, which makes authors convert. Decide before "Core idea events on the wire" flies.
 
 ## Method and context
 
