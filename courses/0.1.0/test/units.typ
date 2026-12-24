@@ -147,3 +147,18 @@
 #let loose = course-to-jscalendar(std-row(data: (..sample.data, weeks: ())))
 #assert.eq(loose.entries.map(e => e.at("@type")), ("Task",))
 #assert.eq(loose.at("fcl.ohrg.org:courses").meetings.len(), 2)
+
+// A row minted through `#course` and read back from `ideas(values: true)` exports
+// the same Group; its `course-start`/`course-end` tags arrive as the minted values.
+#let minted = (..sample, name: "minted", tags: (..facts(), "course-start": "2026-09-02", "course-end": "2026-12-16"))
+#course(minted)
+
+#context {
+  let row = ideas(values: true).find(r => r.name == "minted")
+  let g = course-to-jscalendar(row)
+  assert.eq(g.uid, "minted")
+  let m = g.entries.first()
+  assert.eq(m.uid, "minted/meeting-1")
+  assert.eq(m.start, "2026-09-02T09:30:00")
+  assert.eq(m.recurrenceRules.first().until, "2026-12-16T23:59:59")
+}
