@@ -1,8 +1,8 @@
 // Unit fixture for the pure, state-free helpers in `/src/lib.typ`.
 //
-// Every case below pins a MEASURED defect recorded in that file's own comments,
-// named in the comment above the assertion. This is a regression suite: a case
-// is here because the behaviour was once wrong, not to describe the API.
+// Every case below pins one behaviour of the helpers, named in the comment above
+// its assertions. The cases are regression pins: each guards a behaviour that is
+// easy to break, and none of them describes the API.
 //
 // Run it with `just test` from `core/0.2.1`. There is no runner and no JS:
 // `assert.eq` fails the compile with a line number, which is the whole harness.
@@ -43,8 +43,8 @@
 #assert.eq(_norm-tags(("a", "b")), (a: none, b: none))
 #assert.eq(_norm-tags((a: 1)), (a: 1))
 #assert.eq(_norm-tags(()), (:))
-// Insertion order survives the fold. MEASURED: typst dictionaries iterate in
-// insertion order, so `.keys()` here is authored order, not sorted order.
+// Insertion order survives the fold: typst dictionaries iterate in insertion
+// order, so `.keys()` here is authored order, not sorted order.
 #assert.eq(_norm-tags(("zeta", "alpha")).keys(), ("zeta", "alpha"))
 
 // ---- _dedup-tag — `#todo("x", tags: ("todo",))` must not double the tag ----
@@ -58,7 +58,7 @@
 // A caller's own value for the tag WINS OUTRIGHT over the factory default —
 // no deep merge. This is the mechanism by which `#todo("x", tags: (todo: ..))`
 // sets a value for the wrapper's own tag, and it is why the "already a key"
-// guard must run before the merge: dict `+` is right-wins (MEASURED), so an
+// guard must run before the merge: dict `+` is right-wins, so an
 // unconditional merge would clobber the caller's value with the default.
 #assert.eq(_dedup-tag("todo", (todo: (p: 1))), (todo: (p: 1)))
 #assert.eq(_dedup-tag("todo", (todo: (p: 1)), value: "default"), (todo: (p: 1)))
@@ -193,15 +193,15 @@
 )
 
 // ---- _plain — a `raw` span must contribute its text, not a hole ------------
-// MEASURED defect: "The  marker" (two spaces) where `raw` fell through to "".
+// A `raw` span contributes its text; dropping it would leave "The  marker" with two spaces.
 #assert.eq(_plain(none), "")
 #assert.eq(_plain("x"), "x")
 #assert.eq(_plain([The #raw("marker") marker]), "The marker marker")
 
 // ---- _plain-with — a `ref` in a title is the caller's to name ---------------
-// MEASURED defect: a derived title reading [Meeting with #ref(<idea:x>)]
-// flattened to "Meeting with " — the reference contributed nothing, so every
-// search hit and index row for the note dropped the name it was about.
+// A `ref` in a title is the caller's to name. Under `_plain` the title
+// [Meeting with #ref(<idea:x>)] flattens to "Meeting with", so the name the note
+// is about would be missing from every search hit and index row.
 // `_plain` is still the pure answer; `ideas()` passes a resolver that reads the
 // target's own label.
 #assert.eq(_plain([Meeting with #ref(<idea:doshi-velez-finale>)]), "Meeting with")
@@ -218,10 +218,10 @@
 )
 
 // ---- _ref-text / _rec-label — one name for one note, everywhere ------------
-// MEASURED defect: a meeting titled [Meeting with #ref(<idea:x>)] was called
-// "Meeting with " in a window summary and a backlink, and "MeetingWith Bought
-// large with the idea that a .." in the search index — the reference contributed
-// nothing and the fallback reached for the body.
+// A meeting titled [Meeting with #ref(<idea:x>)] is named by its resolved title
+// in a window summary, a backlink and the search index. The reference is read
+// through `_ref-text`, so the name is never cut to "Meeting with" and the
+// fallback never reaches for the body.
 #let REG = (
   "idea:doshi-velez-finale": (title: [Finale Doshi-Velez], label: "Finale Doshi-Velez"),
   "idea:96": (title: [Meeting with #ref(<idea:doshi-velez-finale>)], label: "Meeting with "),
@@ -241,11 +241,9 @@
 // name, the note's own name for `ideas()`, whose `label` is never empty.
 #assert.eq(_rec-label(REG.at("idea:98"), _ref-text(REG)), none)
 #assert.eq(_rec-label(REG.at("idea:98"), _ref-text(REG), fallback: "98"), "98")
-// MEASURED defect: a titleless note whose BODY references another —
-// `#todo[Write @idea:nz-man post]` — was called "Write post" on every worklist,
-// index row, outline entry and search hit. Its `label` was flattened before
-// there was a registry, and `_rec-label` read that field rather than deriving
-// the body rung again with the resolver it holds.
+// A titleless note whose BODY references another, `#todo[Write @idea:nz-man post]`,
+// is named from its body with the reference resolved. `_rec-label` derives the
+// body rung again with the resolver it holds, so the reference is not dropped.
 #let TODO-REC = (
   title: none,
   label: "Write post",
@@ -270,8 +268,8 @@
 #assert.eq(_rebody(math.underbrace[x][n], [y]), math.underbrace([y], [n]))
 
 // ---- _body-text / _body-plain — block boundaries, and the empty body -------
-// MEASURED defect: "raw code.A second paragraph" — a `parbreak` contributed
-// nothing, gluing two blocks into one word.
+// A `parbreak` is a block boundary: it contributes a word break, so two
+// paragraphs read as two sentences rather than one glued word.
 #assert.eq(_body-plain([]), "")
 #assert.eq(_body-plain([A.#parbreak()B.]), "A. B.")
 #assert.eq(
@@ -292,14 +290,13 @@
 )
 
 // ---- _blocks — the styled unwrap, item grouping, whitespace ---------------
-// MEASURED REGRESSION (v6y.7): every registry body goes through `_flatten`,
-// which wraps it in a `show`-rule scope Typst represents as a `styled` node
-// with no children. Without the unwrap `_blocks` returned one block for every
-// body, silently disabling `limit:` truncation everywhere.
-// Built in a CODE block, not markup: `[#show ..; body]` puts the `styled` node
-// under a leading space inside a sequence, where `_blocks` never had a problem.
-// `_flatten` wraps the whole body, so the `styled` node is the ROOT — which is
-// the shape that broke, and the shape this reproduces.
+// Every registry body goes through `_flatten`, which wraps it in a `show`-rule
+// scope that Typst represents as a `styled` node with no children. `_blocks`
+// unwraps that node; without the unwrap every body is one block and `limit:`
+// truncation is silently disabled. The `styled` node is the root here, as it is
+// for a flattened body. The fixture is built in a CODE block because markup
+// `[#show ..; body]` nests the node under a leading space inside a sequence,
+// a different shape.
 #let _styled-two-blocks = {
   show emph: it => it
   [First.#parbreak()Second.]
@@ -344,11 +341,10 @@
 // A childless body is one block, itself.
 #assert.eq(_blocks([A]).len(), 1)
 
-// ---- _blocks — an inline run is ONE block, and keeps its spaces (akb) -------
-// MEASURED DEFECT: children here are `text space raw space text`, and dropping
-// every `space` made a truncating slice rejoin the runs as "layers,because".
-// The whole paragraph is one block now, so `limit:` cannot land inside it, and
-// the spaces survive either way.
+// ---- _blocks — an inline run is ONE block, and keeps its spaces -----------
+// Children here are `text space raw space text`. Every `space` is kept, so a
+// truncating slice rejoins the runs with their spaces intact. The whole
+// paragraph is one block, so `limit:` cannot land inside it.
 #let _inline-raw = [Some text #raw("x") and more text here.]
 #assert.eq(_blocks(_inline-raw).len(), 1)
 #assert.eq(_body-plain(_blocks(_inline-raw).first()), "Some text x and more text here.")
@@ -365,32 +361,25 @@
 // confirms it never takes a whole block — and therefore a whole `limit`
 // slot — to itself.
 #assert.eq(_blocks([A#metadata((k: 1))B]).len(), 1)
-// A SMARTQUOTE IS INLINE, and nothing in a paragraph looks less like a block.
-// MEASURED DEFECT, on `rookery.ohrg.org`'s packages shelf: a `#window(..,
-// limit: 1)` whose body said "the reader's own browser" rendered it as THREE
-// paragraphs — `the reader`, `‘`, `s own browser`. `repr(smartquote().func())`
-// is `"smartquote"`, that name was in neither list, and unknown names default
-// to BLOCK. The split also flipped the glyph: alone in a block of its own the
-// quote has no preceding word, so Typst resolved it as an OPENING `‘` rather
-// than the apostrophe it was written as.
+// A smartquote is inline. `_blocks` classifies a node by `repr(node.func())`
+// against the inline list in `pure.typ`, and an unlisted name defaults to BLOCK.
+// Split off as a block of its own, the apostrophe has no preceding word and
+// Typst resolves it as an opening quote, so the glyph would flip too.
 #assert.eq(_blocks([the reader's own browser]).len(), 1)
-// The same gap, on four more things written mid-sentence. `ref` is the one that
-// matters most after the apostrophe: `@idea:etal` is a `ref`, so a transcluded
-// sentence pointing at another note was cut in three wherever a `limit:` sent
-// it through `_blocks`. Each of these MEASURED at 3 before the names went in.
+// The same holds for other inline nodes written mid-sentence. `ref` matters most:
+// `@idea:etal` is a `ref`, so a transcluded sentence pointing at another note
+// stays whole under a `limit:`.
 #assert.eq(_blocks([see #ref(<lbl>) here]).len(), 1)
 #assert.eq(_blocks([as #cite(<key>) says]).len(), 1)
 #assert.eq(_blocks([a #smallcaps[b] c]).len(), 1)
 #assert.eq(_blocks([a #sym.dash.em b]).len(), 1)
 
 // ---- _blocks — an inert node never costs a block -------------------------
-// MEASURED DEFECT, on `rookery.ohrg.org`'s packages shelf: every `#window(..,
-// limit: 1)` there rendered as a bare `…` with no text at all. `_flatten`
-// opens every registry body with `_scope.update(..)` and closes it with
-// another, `repr(state.update(..).func())` is `"state-update"`, that name was
-// in neither list, and unknown names default to BLOCK — so a one-paragraph
-// body split as `[state-update, paragraph, state-update]`, `limit: 1` kept
-// the INVISIBLE first block, and the paragraph went behind the ellipsis.
+// `_flatten` opens and closes every registry body with a `state` update. Those
+// updates are inert (`_INERT-FUNCS` in `pure.typ`) and never cost a block: a
+// one-paragraph body is `[state-update, paragraph, state-update]`, and an
+// invisible leading block under `limit: 1` would push the paragraph behind the
+// ellipsis.
 #let _st = state("units-inert", 0)
 #let _ct = counter("units-inert")
 // The shape of every flattened body: an update, the prose, an update.
@@ -455,9 +444,9 @@
 #assert.eq(_body-plain(_split-2.shown), "One. Two.")
 #assert.eq(_body-plain(_split-2.rest), "Three.")
 
-// A dictionary `tags:` argument must work on the QUERY side too, now that
-// `_assert-tags` accepts one: MEASURED, a typst dictionary has no `.any`/`.all`,
-// so `_tag-pred` normalizes `want` to keys or hard-errors.
+// A dictionary `tags:` argument works on the query side too, as `_assert-tags`
+// accepts one. A typst dictionary has no `.any`/`.all`, so `_tag-pred` normalizes
+// `want` to keys first.
 #assert.eq(_tag-pred((draft: none), "any")((draft: none, phd: 1)), true)
 #assert.eq(_tag-pred((draft: none), "any")((phd: 1)), false)
 #assert.eq(_tag-pred("draft", "any")((draft: none)), true)
