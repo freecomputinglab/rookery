@@ -3,7 +3,7 @@
 // using `search` imports both in its own files.
 #import "@rookery/core:0.2.1": idea
 #import "@rookery/search:0.2.2": filter-panel
-#import "@rheo/feeds:0.1.0": feed, configure, items
+#import "@rheo/feeds:0.1.1": feed, configure, items
 
 #configure(feeds: (
   feed(

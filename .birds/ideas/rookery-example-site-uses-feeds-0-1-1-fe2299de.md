@@ -7,7 +7,8 @@ priority: 2
 labels:
 - feat-courses-feeds
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T10:33:35+01:00
 ---
 ## Goal
 
