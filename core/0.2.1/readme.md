@@ -114,6 +114,14 @@ every other UTF-8 byte becomes `%XX`, uppercase hex. Rust and Typst must agree.
 - `Summary` = `{"name", "title", "tags": [tag names, sorted], "kinds", "created", "href"}`: the full idea minus tag values, `from`, `descends`, `body`, `data`.
 - Server-only: `GET rookery/api/ideas?q=<query>&limit=<n>&offset=<n>&full=<bool>` returns `{"api": 1, "total": T, "offset": o, "limit": l, "ideas": [Summary or full idea, ..]}`. `limit` defaults to 100 (max 1000), `offset` to 0, `full` to false. `q` uses the `bd watch` search grammar: plain words are case-insensitive substrings of name, title, or the JSON text of `data`; `+word` keeps ideas with a tag name starting with `word`; `!` negates either; `"a phrase"` in quotes is one word.
 
+Every `href` inside this contract is relative to the site root too, never to the
+JSON file that carries it: a client resolves `ideas/<name>.json` from the site root,
+not from `rookery/api/ideas/`.
+
+Names that differ only by case map to distinct API paths, but they collide as files
+on a case-insensitive file system (macOS, Windows). A site served from one must not
+rely on case alone to tell ideas apart.
+
 ## Atom feeds
 
 With `syndicate:` on, `@rheo/feeds` turns the beacons into Atom files, one per

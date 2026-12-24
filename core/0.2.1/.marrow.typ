@@ -1009,6 +1009,8 @@
   // template that assumes a string id fails here — `demo/rheo/content/lib.typ`
   // shows the two-line branch that handles it.
   // The index lists only standalone pages, so `standalone-pages: false` drops it too.
+  // Writes the static JSON API (opt-in `export: true`); its contract is the
+  // "JSON API" section of core's readme.
   if _export.final() {
     let full = ideas(values: true).map(idea-event).sorted(key: i => i.name)
     let summaries = full.map(idea-summary)
