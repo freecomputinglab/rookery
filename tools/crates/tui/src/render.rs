@@ -70,6 +70,19 @@ impl App {
             (Some(_), Some(Err(e))) => vec![Line::from(format!("could not read: {e}"))],
             (Some(_), Some(Ok(idea))) => detail_lines(idea),
         };
+        let mut lines = lines;
+        if let Some(file) = self.selected_file() {
+            lines.insert(
+                0,
+                Line::from(vec![
+                    Span::styled(
+                        format!("{:<9}", "file"),
+                        Style::new().add_modifier(Modifier::BOLD),
+                    ),
+                    Span::raw(file.display().to_string()),
+                ]),
+            );
+        }
         let last = u16::try_from(lines.len().saturating_sub(1)).unwrap_or(u16::MAX);
         self.detail_scroll = self.detail_scroll.min(last);
         let paragraph = Paragraph::new(lines)
@@ -86,18 +99,43 @@ impl App {
         if let Some(flash) = &self.flash {
             return Line::from(flash.clone());
         }
-        let mut text = format!(
+        let mut text = String::new();
+        if !self.origin.is_empty() {
+            text.push_str(&format!("{} · ", self.origin));
+        }
+        text.push_str(&format!(
             "{}/{} ideas · {}",
             self.rows.len(),
             self.summaries.len(),
             self.order.label()
-        );
+        ));
+        if self.stats.skipped > 0 {
+            text.push_str(&format!(" · {} skipped", self.stats.skipped));
+        }
+        if self.stats.duplicates > 0 {
+            text.push_str(&format!(" · {} duplicates", self.stats.duplicates));
+        }
+        if let Some(at) = self.loaded_at {
+            text.push_str(&format!(" · loaded {}", clock(at)));
+        }
+        if let Some(error) = &self.load_error {
+            text.push_str(&format!(" · reload failed: {error}"));
+        }
         if !self.search.is_empty() {
             text.push_str(&format!(" · /{}", self.search));
         }
         text.push_str(" · ? help");
         Line::from(text)
     }
+}
+
+/// `HH:MM:SS` UTC; the standard library has no local time zone.
+fn clock(at: std::time::SystemTime) -> String {
+    let secs = at
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+        % 86_400;
+    format!("{:02}:{:02}:{:02}Z", secs / 3600, secs / 60 % 60, secs % 60)
 }
 
 fn row_line(s: &Summary) -> Line<'static> {
@@ -239,6 +277,31 @@ mod tests {
             "{loaded}"
         );
         assert!(!loaded.contains("loading…"));
+    }
+
+    #[test]
+    fn the_status_line_names_the_source_and_its_counts() {
+        use crate::source::{Load, Stats};
+        let (mut app, _) = fixture_app();
+        app.origin = "some/dir".into();
+        app.apply_load(Load {
+            summaries: app.summaries.clone(),
+            stats: Stats {
+                skipped: 2,
+                duplicates: 1,
+            },
+            loaded_at: std::time::SystemTime::UNIX_EPOCH,
+            files: Default::default(),
+            changed: Vec::new(),
+        });
+        app.apply_error("boom".into());
+        let text = screen(&mut app);
+        assert!(text.contains("some/dir · 6/6 ideas"), "{text}");
+        assert!(
+            text.contains("2 skipped · 1 duplicates · loaded 00:00:00Z"),
+            "{text}"
+        );
+        assert!(text.contains("reload failed: boom"), "{text}");
     }
 
     #[test]

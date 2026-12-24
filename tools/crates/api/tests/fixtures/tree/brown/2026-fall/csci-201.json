@@ -1,0 +1,8 @@
+{
+  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json",
+  "name": "csci-201",
+  "title": "Databases",
+  "tags": {"school-brown": null, "course-term": "2026-fall"},
+  "created": "2026-08-30T09:00:00",
+  "data": {"room": "CIT 101"}
+}

@@ -7,7 +7,11 @@ A Rust workspace for reading rookery ideas outside a Typst build.
   encoding (`segment`, `index_path`, `idea_path`, `tag_path`) and the `bd watch`
   search grammar (`SearchQuery`, with `matches_summary` and `matches_idea`).
   The contract is `core/0.2.1/readme.md`, section "JSON API".
-- `rookery-tui` (`crates/tui`): a read-only terminal viewer over an export.
+  `Corpus` loads ideas from local files: `load_dir` walks a tree of loose
+  serialized ideas (the course importer's output, say), `load_export` reads a
+  static export's `ideas/*.json`.
+- `rookery-tui` (`crates/tui`): a read-only terminal viewer over an export or a
+  directory of loose idea files.
 
 ## Producing an export
 
@@ -27,6 +31,18 @@ build directory: `manifest.json`, `index.json`, `ideas/<name>.json` and
 just tui path/to/site/build          # a directory containing rookery/api/
 just tui path/to/site/build/rookery/api
 ```
+
+A directory with no `rookery/api/index.json` is read as loose idea files:
+every `*.json` under it that holds one idea (a `name` and a `tags` object).
+Other JSON is counted as skipped, the importer's `lastmod.json`,
+`robots-overrides.json` and `subscriptions.json` are ignored, and of two
+ideas with one name the first in path order wins and the other counts as a
+duplicate. The details pane shows the selected idea's file.
+
+Both kinds of source are polled once a second and the screen follows: the
+cursor stays on the same idea, the search and panes are kept, and a failed
+reload leaves the previous ideas up with the error in the status line. An
+export is re-read only when `index.json` changes.
 
 The viewer reads `index.json` at start and each `ideas/<name>.json` only when
 the details pane first shows it. `just tui tests/fixtures/site` from

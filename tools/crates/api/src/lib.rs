@@ -5,8 +5,10 @@
 //!
 //! Every type ignores fields it does not know, so a newer export still reads.
 
+mod corpus;
 mod search;
 
+pub use corpus::Corpus;
 pub use search::SearchQuery;
 
 use serde::{Deserialize, Serialize};
