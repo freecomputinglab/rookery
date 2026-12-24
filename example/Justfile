@@ -6,3 +6,4 @@ watch:
 
 build:
     rheo compile . --html
+    ./check.sh

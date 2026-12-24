@@ -7,7 +7,8 @@ priority: 0
 labels:
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T14:37:41+01:00
 ---
 The `<feeds:item>` beacon title in `core/0.2.1/.marrow.typ` now resolves refs live (`_rec-label(rec, _ref-text-live, fallback: slug)`), but only a manual example build checks it: no test greps a built feed.
 
