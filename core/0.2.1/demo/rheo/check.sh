@@ -1031,6 +1031,21 @@ if grep -rq 'data-rookery="relation-row"' "$H"; then
   note "a page still renders a relation-row chip"
 fi
 
+# JSON API (export: true). Manifest and index parse and agree on the count; the
+# first summary's idea file and one tag file exist.
+A=$H/rookery/api
+python3 -c 'import json,sys; m=json.load(open(sys.argv[1]+"/manifest.json")); assert m["api"]==1 and "index" in m["capabilities"]' "$A" ||
+  note "rookery/api/manifest.json missing or malformed"
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1]+"/index.json")); assert d["count"]==len(d["ideas"])>0' "$A" ||
+  note "rookery/api/index.json missing or its count differs from len(ideas)"
+python3 -c 'import json,sys; a=sys.argv[1]; m=json.load(open(a+"/manifest.json")); d=json.load(open(a+"/index.json")); assert m["count"]==d["count"]' "$A" ||
+  note "rookery/api manifest count differs from index count"
+python3 -c 'import json,sys,urllib.parse as u; a=sys.argv[1]; n=json.load(open(a+"/index.json"))["ideas"][0]["name"]; i=json.load(open(a+"/ideas/"+u.quote(n,safe="")+".json")); assert i["name"]==n' "$A" ||
+  note "rookery/api/ideas/<first name>.json missing"
+python3 -c 'import json,sys,urllib.parse as u; a=sys.argv[1]; t=[s for s in json.load(open(a+"/index.json"))["ideas"] if s["tags"]][0]["tags"][0]; d=json.load(open(a+"/tags/"+u.quote(t,safe="")+".json")); assert d["tag"]==t and d["count"]==len(d["ideas"])>0' "$A" ||
+  note "rookery/api/tags/<tag>.json missing"
+echo "  json api: manifest, index, one idea file and one tag file agree"
+
 if [ "$fail" -ne 0 ]; then
   echo "demo/rheo: FAILED"
   exit 1

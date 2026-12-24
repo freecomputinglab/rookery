@@ -89,7 +89,7 @@
 // any package) sourcing `ideas(tags:, match:)` straight into feeds's
 // `items()` is the primary one; this exists for what that route cannot
 // reach, e.g. a hand-authored page syndicating itself.
-#import "@rookery/core:0.2.1": _registry-final, _reg-final, _note-page, _pfx, _dir, _c, _index-page, _standalone-pages, ideas, _head, _permalink, _permalink-tab, _themed, _tags-color-rules, _handle-title, _page-links, _page-tag-selectors, _page-href, _body-at, _footnoted, _refs-block, _own-cited-keys, _window-depth, _idea-page-template, _syndicate, _syndicate-on, _syndicate-updated, _display-context, _display-backlinks, _display-parents, _display-children, _display-ancestors, _display-descendants, _display-title, _assert-no-descends-cycle, _show-parent-tag, _show-child-tag, _display-final, _page-titles, _plain, _visible-tags, _tags-attr, window, hyperlink, _ref-text, _ref-text-live, _rec-label, _assert-unique-names, _dup-warning-content, _tag-pred, _footnote-mode, _citation-mode, _margin-cite, _bind, _idea-ligaments, _LIG-IDEA, _LIG-IDEA-BODY, _LIG-TAG, _LIG-IDEAS, _LIG-PAGE-LINKS, _LIG-OUTLINE, _outline-live-by-page, _attach, _page-links-live, _norm-tags, _excluded-ids, _fn-block
+#import "@rookery/core:0.2.1": _registry-final, _reg-final, _note-page, _pfx, _dir, _c, _index-page, _standalone-pages, ideas, _head, _permalink, _permalink-tab, _themed, _tags-color-rules, _handle-title, _page-links, _page-tag-selectors, _page-href, _body-at, _footnoted, _refs-block, _own-cited-keys, _window-depth, _idea-page-template, _syndicate, _export, IDEA-SCHEMA-ID, idea-event, idea-summary, _api-segment, _syndicate-on, _syndicate-updated, _display-context, _display-backlinks, _display-parents, _display-children, _display-ancestors, _display-descendants, _display-title, _assert-no-descends-cycle, _show-parent-tag, _show-child-tag, _display-final, _page-titles, _plain, _visible-tags, _tags-attr, window, hyperlink, _ref-text, _ref-text-live, _rec-label, _assert-unique-names, _dup-warning-content, _tag-pred, _footnote-mode, _citation-mode, _margin-cite, _bind, _idea-ligaments, _LIG-IDEA, _LIG-IDEA-BODY, _LIG-TAG, _LIG-IDEAS, _LIG-PAGE-LINKS, _LIG-OUTLINE, _outline-live-by-page, _attach, _page-links-live, _norm-tags, _excluded-ids, _fn-block
 
 #context {
   // Two notes sharing a name, checked once here at bundle root rather than
@@ -1009,6 +1009,26 @@
   // template that assumes a string id fails here — `demo/rheo/content/lib.typ`
   // shows the two-line branch that handles it.
   // The index lists only standalone pages, so `standalone-pages: false` drops it too.
+  if _export.final() {
+    let full = ideas(values: true).map(idea-event).sorted(key: i => i.name)
+    let summaries = full.map(idea-summary)
+    let api = "rookery/api/"
+    let enc = x => json.encode(x, pretty: false)
+    asset(api + "manifest.json", enc((
+      api: 1,
+      schema: IDEA-SCHEMA-ID,
+      count: full.len(),
+      kinds: full.map(i => i.kinds).flatten().dedup().sorted(),
+      capabilities: ("index", "idea", "tag"),
+    )))
+    asset(api + "index.json", enc((api: 1, count: full.len(), ideas: summaries)))
+    for i in full { asset(api + "ideas/" + _api-segment(i.name) + ".json", enc(i)) }
+    for t in summaries.map(s => s.tags).flatten().dedup().sorted() {
+      let hits = summaries.filter(s => t in s.tags)
+      asset(api + "tags/" + _api-segment(t) + ".json", enc((api: 1, tag: t, count: hits.len(), ideas: hits)))
+    }
+  }
+
   if _index-page.final() and standalone-pages and merged.len() > 0 {
     // NOT `.filter(e => e.href != none)` any more, even though `e.href` (an
     // `ideas()` row's `_note-href`) is exactly the UNMINTED GUARD that reads

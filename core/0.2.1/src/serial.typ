@@ -59,6 +59,32 @@
 // The wire form of one row: `idea-to-json` plus the schema it conforms to.
 #let idea-event(row) = ("$schema": IDEA-SCHEMA-ID, ..idea-to-json(row))
 
+// One path segment of the static API: bytes in `[A-Za-z0-9._-]` stay, every
+// other UTF-8 byte becomes `%XX` with uppercase hex. The Rust tools apply the
+// same rule.
+#let _api-segment(s) = {
+  let hex = "0123456789ABCDEF"
+  array(bytes(s)).map(b => {
+    let c = str.from-unicode(b)
+    if (b >= 48 and b <= 57) or (b >= 65 and b <= 90) or (b >= 97 and b <= 122) or b in (45, 46, 95) {
+      c
+    } else {
+      "%" + hex.at(calc.quo(b, 16)) + hex.at(calc.rem(b, 16))
+    }
+  }).join()
+}
+
+// A full idea (`idea-event` output) reduced to the listing form: no tag
+// values, relations, body or data.
+#let idea-summary(full) = (
+  name: full.name,
+  title: full.title,
+  tags: full.tags.keys().sorted(),
+  kinds: full.kinds,
+  created: full.created,
+  href: full.href,
+)
+
 // Inverse of `_date-to-json`. A time with no zone, `Z` or `+00:00` is taken
 // as written: shifting a zone silently would change the day a note is filed under.
 #let _date-from-json(s) = {

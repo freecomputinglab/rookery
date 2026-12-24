@@ -186,6 +186,9 @@
 // contract.
 #let _syndicate = state("rheo-idea-syndicate", false)
 
+// Whether `.marrow.typ` publishes the static JSON API under `rookery/api/`.
+#let _export = state("rookery-export", false)
+
 // Whether a `syndicate:` value turns the beacon on: `true`, or a dictionary
 // carrying options.
 #let _syndicate-on(cfg) = cfg == true or type(cfg) == dictionary

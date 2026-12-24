@@ -20,7 +20,7 @@
   _bib, _bib-keys, _blocks, _body-plain, _body-plain-with, _body-text, _cite-scan, _dedup-tag,
   _is-inline, _join, _merge-base-tags, _nest-outline, _norm, _norm-tags, _note-file, _outbound,
   _derived-title, _derived-title-with, _own-cited-keys, _plain, _plain-with, _rec-label, _ref-text, _resolve-excluded, _resolve-tags-color, _sort-ids,
-  _syndicate-on, _syndicate-updated, _date-to-json, _date-from-json, _day, idea-to-json, idea-from-json, idea-event, events, jscal-local, jscal-utc, jscal-zone, IDEA-SCHEMA-ID,
+  _syndicate-on, _syndicate-updated, _date-to-json, _date-from-json, _day, idea-to-json, idea-from-json, idea-event, _api-segment, idea-summary, events, jscal-local, jscal-utc, jscal-zone, IDEA-SCHEMA-ID,
   _project, _split-tag-list, _tag-pred, _truncate, _truncate-split, _blank, _heading-only, _level-of, _sel-level, _inert, _no-content, _slug, _id-slug, _name-slug, _h3, _b36, _ideate-tag-value, _ideate-name-value,
   _resolve-display, _assert-no-descends-cycle, _DISPLAY-KEYS, _rechild, _rebody, _strip-labelled, _footnotes, _number-footnotes, _spread,
   footnote, idea, idea-href, idea-path, ideas, slug,
@@ -1136,3 +1136,8 @@ third]
 #context assert.eq(_idea-entries((_row("a"), _row("b")), where: r => r.name == "b").map(e => e.title), ("b",))
 #context assert.eq(_idea-entries((_row("a"),), updated: r => datetime(year: 2028, month: 2, day: 2)).first().updated, datetime(year: 2028, month: 2, day: 2))
 #context assert.eq(_idea-entries((_row("a", kinds: ("k",)),), kind: _k, calendar: true).first().calendar, (uid: "a"))
+
+#assert.eq(_api-segment("a b/c"), "a%20b%2Fc")
+#assert.eq(_api-segment("plain-name_1.x"), "plain-name_1.x")
+#assert.eq(_api-segment("é"), "%C3%A9")
+#assert.eq(idea-summary((name: "n", title: "T", tags: (b: 1, a: none), kinds: (), created: none, href: "ideas/n.html", data: (x: 1), body: none, from: (), descends: ())), (name: "n", title: "T", tags: ("a", "b"), kinds: (), created: none, href: "ideas/n.html"))

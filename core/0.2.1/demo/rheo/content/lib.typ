@@ -72,6 +72,7 @@
     idea-page-template: idea-page,
     index-page: true,
     syndicate: syndicate-cfg,
+    export: true,
     // Themes the `note` tag a demo note already carries, so check.sh can assert
     // that the generated `.idea-tag-<tag>` rules reach the pages `.marrow.typ`
     // mints — `rookery()`'s own emission runs per vertebra and never reaches

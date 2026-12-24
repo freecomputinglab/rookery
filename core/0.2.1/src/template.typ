@@ -31,6 +31,7 @@
   bibliography,
   hyperlink-target-minted,
   syndicate,
+  export,
   show-parent-tag,
   show-child-tag,
   index-page,
@@ -143,6 +144,10 @@
     type(syndicate) == bool or type(syndicate) == dictionary,
     message: "@rookery/core: `syndicate` must be a boolean or a dictionary "
       + "`(updated: <function>)` — got " + repr(syndicate),
+  )
+  assert(
+    type(export) == bool,
+    message: "@rookery/core: `export` must be a boolean — got " + repr(export),
   )
   if type(syndicate) == dictionary {
     for (k, v) in syndicate {
@@ -644,6 +649,7 @@
   refs: true,
   hyperlink-target-minted: true,
   syndicate: false,
+  export: false,
   show-parent-tag: true,
   show-child-tag: true,
   index-page: true,
@@ -743,6 +749,7 @@
     bibliography,
     hyperlink-target-minted,
     syndicate,
+    export,
     show-parent-tag,
     show-child-tag,
     index-page,
@@ -812,6 +819,7 @@
   // `_ => f`, not `f` — see `_idea-page-template`.
   _idea-page-template.update(_ => idea-page-template)
   _syndicate.update(syndicate)
+  _export.update(export)
   _show-parent-tag.update(show-parent-tag)
   _show-child-tag.update(show-child-tag)
   _index-page.update(index-page)
