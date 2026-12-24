@@ -12,6 +12,8 @@ A Rust workspace for reading rookery ideas outside a Typst build.
   static export's `ideas/*.json`.
 - `rookery-tui` (`crates/tui`): a read-only terminal viewer over an export or a
   directory of loose idea files.
+- `rookery-server` (`crates/server`): an HTTP server for a built site or a
+  directory of loose idea files, serving the static API and a search endpoint.
 
 ## Producing an export
 
@@ -48,6 +50,42 @@ The viewer reads `index.json` at start and each `ideas/<name>.json` only when
 the details pane first shows it. `just tui tests/fixtures/site` from
 `crates/tui` (or `just tui crates/tui/tests/fixtures/site` here) opens the
 six-idea fixture the tests use.
+
+## Server
+
+```sh
+just server path/to/site/build                 # a directory containing rookery/api/
+just server path/to/ideas --bind 0.0.0.0:7878  # loose idea files, on every interface
+```
+
+It listens on `127.0.0.1:7878` unless `--bind` says otherwise, and logs one
+line per request to stderr. A site directory is served from disk, HTML and
+all. Any other directory is read as loose idea files, as the viewer reads
+them, and gets the static API synthesized from its ideas; an API directory on
+its own (`index.json` at its top) is refused, since its files would not sit at
+their contract paths. Either way it serves:
+
+- `rookery/api/manifest.json`, with `"search"` among its capabilities;
+- `rookery/api/index.json`, `rookery/api/ideas/<name>.json` and
+  `rookery/api/tags/<tag>.json`, as the contract encodes their names;
+- `rookery/api/ideas?q=&limit=&offset=&full=`: the ideas matching `q` (the
+  viewer's search grammar, words also matching `data`), by name, a page of
+  `limit` (default 100, at most 1000) from `offset`, as summaries or, with
+  `full=true`, whole ideas. A bad parameter is a 400 with `{"error": ".."}`.
+
+Every API response carries an `ETag` and answers a matching `If-None-Match`
+with 304. Once a second the server re-reads a site whose `index.json` changed,
+or a loose directory, and a failed reload keeps the previous ideas served.
+
+That makes a live editing loop, one terminal each:
+
+```sh
+rheo watch <project> --html
+just server <project's HTML build dir>
+just tui http://127.0.0.1:7878/   # once the viewer reads over HTTP
+```
+
+It has no writes, no auth and no TLS; put it behind a proxy to expose it.
 
 ## Keys
 

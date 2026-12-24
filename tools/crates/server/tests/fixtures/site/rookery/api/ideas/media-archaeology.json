@@ -1,0 +1,18 @@
+{
+  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json",
+  "name": "media-archaeology",
+  "title": "Media archaeology",
+  "tags": {
+    "school-brown": null,
+    "media": null
+  },
+  "created": "2025-11-12",
+  "from": [
+    "attention-economy"
+  ],
+  "descends": [],
+  "href": "rookery/media-archaeology.html",
+  "body": null,
+  "data": null,
+  "kinds": []
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json",
+  "name": "cafe notes",
+  "title": "Notes from the café",
+  "tags": {
+    "meeting": "2026-05-01"
+  },
+  "created": "2026-05-01T14:30:00",
+  "from": [],
+  "descends": [],
+  "href": "rookery/cafe notes.html",
+  "body": null,
+  "data": null,
+  "kinds": []
+}

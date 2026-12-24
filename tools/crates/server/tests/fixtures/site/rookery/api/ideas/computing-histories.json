@@ -1,0 +1,25 @@
+{
+  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json",
+  "name": "computing-histories",
+  "title": "Computing histories seminar",
+  "tags": {
+    "school-nyu": null,
+    "course-term": "2026-fall"
+  },
+  "created": "2026-08-20",
+  "from": [],
+  "descends": [],
+  "href": "rookery/computing-histories.html",
+  "body": null,
+  "data": {
+    "sections": [
+      {
+        "room": "Bobst LL1",
+        "days": "TR"
+      }
+    ]
+  },
+  "kinds": [
+    "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json#/$defs/course"
+  ]
+}

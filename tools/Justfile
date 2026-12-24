@@ -1,5 +1,5 @@
 default:
-    @echo "rookery tools: 'just check' to build and test, 'just tui PATH' to view an export"
+    @echo "rookery tools: 'just check' to build and test, 'just tui PATH' to view an export, 'just server PATH' to serve one"
 
 check:
     cargo fmt --all -- --check
@@ -11,3 +11,6 @@ fmt:
 
 tui *ARGS:
     cargo run -p rookery-tui -- {{ARGS}}
+
+server *ARGS:
+    cargo run -p rookery-server -- {{ARGS}}

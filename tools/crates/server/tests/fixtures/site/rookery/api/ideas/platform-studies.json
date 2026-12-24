@@ -1,0 +1,18 @@
+{
+  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json",
+  "name": "platform-studies",
+  "title": "Platform studies reading group",
+  "tags": {
+    "reading": null,
+    "school-nyu": null
+  },
+  "created": "2026-01-15",
+  "from": [],
+  "descends": [
+    "media-archaeology"
+  ],
+  "href": "rookery/platform-studies.html",
+  "body": null,
+  "data": null,
+  "kinds": []
+}

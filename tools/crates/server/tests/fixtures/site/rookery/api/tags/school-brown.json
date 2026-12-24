@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "tag": "school-brown",
+  "count": 1,
+  "ideas": [
+    {
+      "name": "media-archaeology",
+      "title": "Media archaeology",
+      "tags": [
+        "media",
+        "school-brown"
+      ],
+      "kinds": [],
+      "created": "2025-11-12",
+      "href": "rookery/media-archaeology.html"
+    }
+  ]
+}
