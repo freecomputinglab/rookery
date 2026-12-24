@@ -71,7 +71,7 @@ already define them. Both of its source files carry all three edges —
 
 ## Versioning
 
-The first Tangled release put every package at 0.2.0; search, slipshow, pinboard, todos and cfps have 0.2.1 patch releases.
+The first Tangled release put every package at 0.2.0. The newest release of each pins `core` 0.2.1: core, timeline and bibtex at 0.2.1; search, slipshow, pinboard, todos and cfps at 0.2.2; events and courses at 0.1.0. meetings stops at 0.2.0, superseded by events.
 
 - **Semver while 0.x.** A minor bump is breaking (a changed signature or
   output); a patch is a fix or a new opt-in flag.
