@@ -1,6 +1,6 @@
 //! The rookery JSON API, version 1: the files `#show: rookery.with(export:
 //! true)` writes under a site's `rookery/api/`, their path encoding, and the
-//! `bd watch` search grammar over them. `core/0.2.1/readme.md`, section "JSON
+//! `bd watch` search grammar over them. `packages/core/0.2.1/readme.md`, section "JSON
 //! API", is the contract; these types follow it.
 //!
 //! Every type ignores fields it does not know, so a newer export still reads.

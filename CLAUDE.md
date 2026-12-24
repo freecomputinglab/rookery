@@ -8,11 +8,13 @@ constructor (`bibtex`), an endlessly scrolling presentation over notes
 (`slipshow`), a board of draggable cards for arranging notes by hand
 (`pinboard`), venues with their calls and deadlines (`cfps`), university
 course sections, imported from registrars (`courses`), and dated, placed
-events and meetings (`events`). Meetings are `#meeting` in `events`;
-`meetings/` holds only the released history of the separate package that
-preceded it, and gets no further work. Each package
-lives in `<name>/<version>/` (e.g. `search/0.2.0/`)
-and mirrors the same layout: `typst.toml`, `src/`, and a `Justfile`, plus a
+events and meetings (`events`, whose `#meeting` replaces the released
+`@rookery/meetings` 0.2.x). Each package lives in `packages/<name>/<version>/`
+(e.g. `packages/search/0.2.0/`), so `packages/` is the namespace root: a
+project resolving `@rookery` from a git ref sets `subdir = "packages"` in its
+`[packages.rookery]` table, and one reading a checkout sets
+`path = "<checkout>/packages"`. Each package
+mirrors the same layout: `typst.toml`, `src/`, and a `Justfile`, plus a
 `flake.nix` where the package pins a toolchain of its own (`search` for
 node/pnpm, `slipshow` likewise). Four of them (`search`, `todos`, `slipshow`,
 `pinboard`) also ship JS via `package.json`/vite — see "Pure-Typst packages"
@@ -103,7 +105,7 @@ The first Tangled release put every package at 0.2.0; search, slipshow, pinboard
   2. Tag the commit `<name>-<version>` (e.g. `core-0.2.0`) and push the tag.
      One tag releases one package version.
   3. The `publish-packages` workflow runs `.tangled/scripts/release-package.sh`.
-     It fails if `<name>/<version>/typst.toml` is missing or does not declare
+     It fails if `packages/<name>/<version>/typst.toml` is missing or does not declare
      that version, skips a version already in the bucket, and otherwise builds
      the archive and uploads it to
      `tangled/fcl.ohrg.org/rookery/<tag>/<tag>.tar.gz`.
@@ -118,7 +120,7 @@ The first Tangled release put every package at 0.2.0; search, slipshow, pinboard
 
 ## Build
 
-- Per package: `cd <name>/<version> && just build` (copies/bundles `src/` into
+- Per package: `cd packages/<name>/<version> && just build` (copies/bundles `src/` into
   `dist/`, where applicable). `dist/` is gitignored — it is a build artifact.
 - All packages: `just build` at the repo root (walks every nested `Justfile`).
 - There is no separate linter. "Lint" = the package builds and its demo/test
@@ -166,7 +168,7 @@ cannot be changed apart.
 
 ## Local development against a live rheo project
 
-`just link-cache` links the whole checkout as the `rookery` namespace, as CI does, and is the usual way to set this up.
+`just link-cache` links the checkout's `packages/` as the `rookery` namespace, as CI does, and is the usual way to set this up.
 The manual per-package recipe below is still right for linking a single package from a different checkout.
 
 `@rookery/<pkg>` resolves from the Typst package cache
@@ -178,7 +180,7 @@ trusting an edit to show up:
 ```sh
 ls -la ~/.cache/typst/packages/rookery/<pkg>/     # symlink, or a real directory?
 mkdir -p ~/.cache/typst/packages/rookery/<pkg>
-ln -s "$PWD/<pkg>/<version>" ~/.cache/typst/packages/rookery/<pkg>/<version>
+ln -s "$PWD/packages/<pkg>/<version>" ~/.cache/typst/packages/rookery/<pkg>/<version>
 ```
 
 Note the link path ends in the VERSION and must not exist yet. `ln -sfn
@@ -193,7 +195,7 @@ packages" below) and `rheo
 compile` a test project that imports it. No per-package devShell needed
 either for most work: this repo's own root `flake.nix`/`.envrc` provide
 `just` and `typst`, and direnv finds them by walking up from anywhere under
-the repo. `search/0.2.0` and `slipshow/0.2.0` each carry their own `flake.nix`
+the repo. `search` and `slipshow` versions each carry their own `flake.nix`
 on top of that, for `node`/`pnpm` pinned to that package specifically.
 
 ## Pattern: consuming the injected `rheo-context`
@@ -322,15 +324,15 @@ build produced one — so `core`/`timeline`/`bibtex`/`cfps`/`courses`/`events` s
 (entrypoint, stylesheet, source-mode scripts) and `dist/` (the optimized JS
 bundle).
 
-`courses/import/` beside `courses/0.1.0/` is an unversioned Rust workspace (the
+`packages/courses/import/` beside `packages/courses/0.1.0/` is an unversioned Rust workspace (the
 registrar importer), not a package version. It has no `typst.toml`, so
 `check-versions` ignores it.
 
 ## Kinds: one schema.json per package
 
-Every idea serializes to one JSON shape, `core/<version>/schema.json`. A package
+Every idea serializes to one JSON shape, `packages/core/<version>/schema.json`. A package
 that defines a kind of note (or a tag others reuse) ships its own
-`<pkg>/<version>/schema.json`, JSON Schema 2020-12, with `$id`
+`packages/<pkg>/<version>/schema.json`, JSON Schema 2020-12, with `$id`
 `https://tangled.org/fcl.ohrg.org/rookery/<pkg>/<version>/schema.json`.
 - A kind is `$defs/<kind>`, constraining TAGS only (and `data` only if it owns
   it), listed in `x-rookery.kinds` as `{tag, standard?}`. It never `$ref`s core.

@@ -21,7 +21,7 @@ build:
 # closure holds one version of each package):
 #   - a spec naming its OWN package must name the version its manifest declares;
 #   - a spec naming ANOTHER package THAT IS HERE must name a version that exists;
-#   - `<name>/<version>/` is the layout (CLAUDE.md), so the directory must match.
+#   - `packages/<name>/<version>/` is the layout (CLAUDE.md), so the directory must match.
 #
 # The second rule is deliberately scoped to packages present in the tree. A
 # branch can hold one package without the siblings its readme points readers
@@ -41,6 +41,7 @@ check-versions:
     #!/usr/bin/env bash
     set -euo pipefail
     fail=0
+    cd packages
     for manifest in */*/typst.toml; do
         dir="${manifest%/typst.toml}"
         name=$(sed -n 's/^name = "\([^"]*\)".*/\1/p' "$manifest")
@@ -81,7 +82,7 @@ check-versions:
         exit 1
     fi
     echo "check-versions OK across $(ls -d */*/typst.toml | wc -l) manifests"
-    python3 scripts/versions.py check
+    python3 ../scripts/versions.py check
 
 # Real-engine tests, across WebKit (the Safari engine), Chromium and Gecko.
 # One runner per file under a package's `test/browser/`, so a package adds a
@@ -98,6 +99,7 @@ browser:
     shopt -s nullglob
     found=0
     failed=()
+    cd packages
     for pkg in */; do
         pkg="${pkg%/}"
         versions=("$pkg"/[0-9]*/)
@@ -120,10 +122,10 @@ browser:
         echo "browser: no suites yet — nothing to run"
     fi
 
-# Points Typst's `@rookery` namespace at this checkout, as CI does, so every
-# `<pkg>/<version>` here resolves by spec. Refuses to replace a real directory
-# that holds anything but dangling links; move it aside first. Refuses to run
-# from a birds flight, whose directory does not outlive the flight.
+# Points Typst's `@rookery` namespace at this checkout's `packages/`, as CI
+# does, so every `packages/<pkg>/<version>` resolves by spec. Refuses to replace
+# a real directory that holds anything but dangling links; move it aside first.
+# Refuses to run from a birds flight, whose directory does not outlive it.
 link-cache:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -145,8 +147,8 @@ link-cache:
         fi
         rm -rf "$target"
     fi
-    ln -s "$PWD" "$target"
-    echo "link-cache: $target -> $PWD"
+    ln -s "$PWD/packages" "$target"
+    echo "link-cache: $target -> $PWD/packages"
 
 # Cuts `<pkg>/<new>/` from `<pkg>/<old>/`, then cascades through the packages
 # that depend on it (scripts/versions.py, CLAUDE.md "Versioning"): each

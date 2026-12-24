@@ -6,7 +6,7 @@ A Rust workspace for reading rookery ideas outside a Typst build.
   (`Manifest`, `Index`, `TagFile`, `Summary`, `Idea`, `Page`), its path
   encoding (`segment`, `index_path`, `idea_path`, `tag_path`) and the `bd watch`
   search grammar (`SearchQuery`, with `matches_summary` and `matches_idea`).
-  The contract is `core/0.2.1/readme.md`, section "JSON API".
+  The contract is `packages/core/0.2.1/readme.md`, section "JSON API".
   `Corpus` loads ideas from local files: `load_dir` walks a tree of loose
   serialized ideas (the course importer's output, say), `load_export` reads a
   static export's `ideas/*.json`.

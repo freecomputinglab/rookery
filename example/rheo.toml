@@ -10,4 +10,4 @@ prelude = "_lib/prelude.typ"
 # replaces the table with `releases = "fcl.ohrg.org/rookery"`, which needs
 # rheo 0.7.0.
 [packages.rookery]
-path = ".."
+path = "../packages"

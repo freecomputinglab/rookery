@@ -73,8 +73,9 @@ cache:
     when: always
 
 steps:
-  # Each package's version under test is the newest `<pkg>/<version>/` holding
-  # a `typst.toml`, written to `.ci-env` as `<PKG>_DIR` (e.g. `CORE_DIR=<pkg>/<version>`).
+  # Each package's version under test is the newest `packages/<pkg>/<version>/`
+  # holding a `typst.toml`, written to `.ci-env` as `<PKG>_DIR`
+  # (e.g. `CORE_DIR=packages/core/<version>`).
   # A spindle has no $GITHUB_ENV, so every later step that needs the values
   # runs `. ./.ci-env` first.
   - name: Resolve the version of each package under test
@@ -87,8 +88,9 @@ steps:
       while IFS= read -r manifest; do
         dir=${manifest#./}
         dir=${dir%/typst.toml}
-        dirs[${dir%%/*}]=$dir
-      done < <(printf '%s\n' ./*/*/typst.toml | sort -V)
+        pkg=${dir#packages/}
+        dirs[${pkg%%/*}]=$dir
+      done < <(printf '%s\n' ./packages/*/*/typst.toml | sort -V)
       : > .ci-env
       for pkg in "${!dirs[@]}"; do
         key=${pkg^^}
@@ -220,9 +222,9 @@ steps:
       . ./.ci-env
       cache="${XDG_CACHE_HOME:-$HOME/.cache}/typst/packages"
       mkdir -p "$cache"
-      ln -s "$PWD" "$cache/rookery"
+      ln -s "$PWD/packages" "$cache/rookery"
       # Fail HERE with something legible rather than inside a typst error later.
-      test -f "$cache/rookery/$CORE_DIR/typst.toml"
+      test -f "$cache/rookery/${CORE_DIR#packages/}/typst.toml"
 
   # `search`, `todos`, `slipshow` and `pinboard` each import
   # `@rheo/rehydrate:0.1.0` from their entrypoint, for the `RheoRehydrate`

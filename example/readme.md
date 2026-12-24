@@ -16,7 +16,7 @@ exist first, so build `search`, `todos`, `slipshow` and `pinboard` before it.
 | `deck.typ` | `slipshow` built from a tag query |
 | `history.typ` | `timeline` (`timeline-view`, `timeline-upcoming`) |
 
-To copy it out of this repo, replace `[packages.rookery]`'s `path = ".."` in
+To copy it out of this repo, replace `[packages.rookery]`'s `path = "../packages"` in
 `rheo.toml` with:
 
 ```toml

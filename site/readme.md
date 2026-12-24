@@ -13,6 +13,6 @@ just watch   # live-rebuild and open
 just build   # one-shot HTML into build/html/
 ```
 
-The site builds against the packages in this checkout (`path = ".."` in `rheo.toml`).
+The site builds against the packages in this checkout (`path = "../packages"` in `rheo.toml`).
 
 

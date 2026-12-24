@@ -46,7 +46,7 @@ if [ -d "$real" ]; then
         link "$ns" "$(basename "$ns")"
     done
 fi
-link "$root" rookery
+link "$root/packages" rookery
 
 # Drop links whose namespace has left the real cache.
 for l in "$pkgs"/*; do

@@ -24,6 +24,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parent.parent
+PKGS = ROOT / "packages"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from versions import newest, packages  # noqa: E402
 
@@ -109,7 +110,7 @@ registered = set()
 newest_dirs = []
 for pkg in sorted(pkgs):
     ver = newest(pkgs, pkg)
-    d = ROOT / pkg / ver
+    d = PKGS / pkg / ver
     f = d / "schema.json"
     if not f.exists():
         continue

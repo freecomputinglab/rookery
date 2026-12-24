@@ -21,6 +21,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PKGS = ROOT / "packages"
 SPEC = re.compile(r"@rookery/([a-z-]+):(\d+\.\d+\.\d+)")
 SKIP_DIRS = {"dist", "node_modules", ".direnv", "build"}
 
@@ -47,7 +48,7 @@ def satisfies(version, rng):
 def packages():
     """name -> sorted list of versions present in the tree."""
     out = {}
-    for m in sorted(ROOT.glob("*/*/typst.toml")):
+    for m in sorted(PKGS.glob("*/*/typst.toml")):
         out.setdefault(m.parent.parent.name, []).append(m.parent.name)
     for vs in out.values():
         vs.sort(key=vkey)
@@ -55,7 +56,7 @@ def packages():
 
 
 def manifest(pkg, ver):
-    return tomllib.loads((ROOT / pkg / ver / "typst.toml").read_text())
+    return tomllib.loads((PKGS / pkg / ver / "typst.toml").read_text())
 
 
 def requires(pkg, ver):
@@ -76,7 +77,7 @@ def src_imports(pkg, ver):
     """{other package: {pinned versions}} for `#import "@rookery/x:v"` lines in
     src/ and .marrow.typ, leaving out the package's own name."""
     out = {}
-    d = ROOT / pkg / ver
+    d = PKGS / pkg / ver
     files = list((d / "src").rglob("*.typ")) + [d / ".marrow.typ"]
     for f in files:
         if not f.is_file():
@@ -101,7 +102,7 @@ def pnpm_pin_failures(pkgs):
     """
     pins = []
     for pkg in pkgs:
-        f = ROOT / pkg / newest(pkgs, pkg) / "package.json"
+        f = PKGS / pkg / newest(pkgs, pkg) / "package.json"
         if not f.is_file():
             continue
         m = re.fullmatch(r"pnpm@(\S+)", json.loads(f.read_text()).get("packageManager", ""))
@@ -136,7 +137,7 @@ def check():
             if dep not in imps:
                 fail.append(f"{pkg}/{ver}: declares a range for {dep} but src/ never imports it")
         # Every exact pin to another package, wherever it is written.
-        for f in text_files(ROOT / pkg / ver):
+        for f in text_files(PKGS / pkg / ver):
             for n, (name, v) in enumerate(
                     ((m.group(1), m.group(2)) for line in f.read_text().splitlines() for m in SPEC.finditer(line)), 1):
                 if name == pkg:
@@ -239,7 +240,7 @@ def sub_tree(d, subs):
 
 
 def cut(pkg, old, new, repins, pkgs):
-    src, dst = ROOT / pkg / old, ROOT / pkg / new
+    src, dst = PKGS / pkg / old, PKGS / pkg / new
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*SKIP_DIRS))
     subs = [
         (rf"@rookery/{pkg}:{re.escape(old)}\b", f"@rookery/{pkg}:{new}"),
@@ -286,7 +287,7 @@ def uncut_notices(pkgs, final, cut_pkgs):
     for p in pkgs:
         if p in cut_pkgs:
             continue
-        d = ROOT / p / newest(pkgs, p)
+        d = PKGS / p / newest(pkgs, p)
         for f in doc_files(d):
             seen = {}
             for name, v in SPEC.findall(f.read_text()):
@@ -317,15 +318,15 @@ def bump(args):
     stale = uncut_notices(pkgs, final, {p for p, *_ in steps})
     if dry:
         for p, o, n, _ in steps:
-            for f in doc_repins(ROOT / p / o, final, False):
-                print(f"  docs: {p}/{n}/{f.relative_to(ROOT / p / o)}: repin to newest")
+            for f in doc_repins(PKGS / p / o, final, False):
+                print(f"  docs: {p}/{n}/{f.relative_to(PKGS / p / o)}: repin to newest")
         for n in stale:
             print(f"  notice: {n}")
         return 0
     for p, o, n, rp in steps:
         cut(p, o, n, rp, pkgs)
     for p, _, n, _ in steps:
-        for f in doc_repins(ROOT / p / n, final, True):
+        for f in doc_repins(PKGS / p / n, final, True):
             print(f"  docs: {f.relative_to(ROOT)}: repinned to newest")
     for n in stale:
         print(f"  notice: {n}")
