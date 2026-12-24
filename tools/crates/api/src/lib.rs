@@ -18,6 +18,9 @@ use std::collections::BTreeMap;
 /// The API version these types read.
 pub const API_VERSION: u32 = 1;
 
+/// The core schema an idea declares when its manifest names none.
+pub const CORE_SCHEMA_ID: &str = "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json";
+
 /// `rookery/api/manifest.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Manifest {
@@ -73,6 +76,9 @@ pub struct Summary {
     /// Relative to the site root.
     #[serde(default)]
     pub href: Option<String>,
+    /// Fields this struct does not name, kept so a round trip loses nothing.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, Value>,
 }
 
 /// `rookery/api/ideas/<name>.json`: one full idea, as core's `idea-event`
@@ -102,6 +108,9 @@ pub struct Idea {
     pub data: Option<Value>,
     #[serde(default)]
     pub kinds: Vec<String>,
+    /// Fields this struct does not name, kept so a round trip loses nothing.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, Value>,
 }
 
 impl Idea {
@@ -114,6 +123,7 @@ impl Idea {
             kinds: self.kinds.clone(),
             created: self.created.clone(),
             href: self.href.clone(),
+            extra: serde_json::Map::new(),
         }
     }
 }
@@ -159,6 +169,18 @@ pub fn tag_path(tag: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn idea_keeps_unknown_fields_through_a_round_trip() {
+        let src = serde_json::json!({
+            "name": "n", "title": null, "tags": {}, "created": null,
+            "from": [], "descends": [], "href": null, "body": null,
+            "data": null, "kinds": [], "future": {"a": 1}
+        });
+        let idea: Idea = serde_json::from_value(src).unwrap();
+        let out = serde_json::to_value(&idea).unwrap();
+        assert_eq!(out["future"], serde_json::json!({"a": 1}));
+    }
 
     #[test]
     fn segment_keeps_the_safe_set() {

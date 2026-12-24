@@ -13,8 +13,8 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri, header};
 use axum::response::Response;
 use axum::routing::get;
 use rookery_api::{
-    API_DIR, API_VERSION, Corpus, Idea, Index, Manifest, Page, SearchQuery, Summary, TagFile,
-    idea_path, index_path, manifest_path, segment, tag_path,
+    API_DIR, API_VERSION, CORE_SCHEMA_ID, Corpus, Idea, Index, Manifest, Page, SearchQuery,
+    Summary, TagFile, idea_path, index_path, manifest_path, segment, tag_path,
 };
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -25,8 +25,6 @@ use tower_http::services::ServeDir;
 const DEFAULT_LIMIT: usize = 100;
 const MAX_LIMIT: usize = 1000;
 const CAPABILITIES: [&str; 4] = ["index", "idea", "tag", "search"];
-/// The manifest's `schema` for a loose directory whose ideas name none.
-const CORE_SCHEMA: &str = "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json";
 
 /// What the server was pointed at.
 #[derive(Debug, Clone)]
@@ -372,7 +370,7 @@ fn synthesize(corpus: &Corpus) -> Result<HashMap<String, Bytes>> {
     }
     let manifest = Manifest {
         api: API_VERSION,
-        schema: schema.unwrap_or_else(|| CORE_SCHEMA.to_string()),
+        schema: schema.unwrap_or_else(|| CORE_SCHEMA_ID.to_string()),
         count: corpus.len(),
         kinds: kinds.into_iter().collect(),
         capabilities: CAPABILITIES.iter().map(|c| c.to_string()).collect(),
@@ -476,7 +474,7 @@ mod tests {
         let m = value(&body);
         assert_eq!(m["capabilities"], serde_json::json!(CAPABILITIES));
         assert_eq!(m["count"], 2);
-        assert_eq!(m["schema"], CORE_SCHEMA);
+        assert_eq!(m["schema"], CORE_SCHEMA_ID);
     }
 
     #[tokio::test]

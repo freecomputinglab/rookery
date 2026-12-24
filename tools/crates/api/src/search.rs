@@ -108,6 +108,7 @@ mod tests {
             kinds: Vec::new(),
             created: None,
             href: None,
+            extra: Default::default(),
         }
     }
 
@@ -255,6 +256,7 @@ mod tests {
             body: None,
             data: Some(serde_json::json!({"room": "Bobst LL1"})),
             kinds: Vec::new(),
+            extra: Default::default(),
         };
         assert!(SearchQuery::parse("bobst").matches_idea(&idea));
         assert!(!SearchQuery::parse("bobst").matches_summary(&idea.summary()));
