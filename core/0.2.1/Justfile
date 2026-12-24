@@ -1,9 +1,6 @@
 # Resolves `@rookery/*` imports against this checkout, not the shared package cache.
 export XDG_CACHE_HOME := `../../scripts/scratch-cache.sh`
 
-# Per-run directory for the PDFs the paged tests render, so concurrent test runs do not share output files.
-tmp := `mktemp -d`
-
 default:
     @echo "rookery: pure Typst package, entrypoint is src/lib.typ directly — nothing to build"
 
@@ -48,16 +45,29 @@ test:
     typst compile --features html --root . --format html test/prefix-none.typ /dev/null
     typst compile --features html --root . --format html demo/pure/ligaments.typ /dev/null
     typst compile --features html --root . --format html demo/pure/outline-merge.typ /dev/null
+    {{just_executable()}} rendered
+    @echo "units OK"
+
+# Renders the paged and export fixtures into a per-run temp directory, removed on exit
+# whether a check passes or fails. Each check is its own line so `set -e` stops on the
+# first failure; `&&` chains would not stop the script.
+rendered:
+    #!/usr/bin/env bash
+    set -eu
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
     # Guards a prose citation written OUTSIDE any `#idea`/`#window`: it must
     # still reach the rendered PDF, with its bibliography entry, rather than
     # vanishing under `show ref: hyperlink`.
-    typst compile --features html --root . test/paged-cite.typ {{tmp}}/paged-cite.pdf && pdftotext {{tmp}}/paged-cite.pdf - | grep -q 'Mythical Man-Month'
-    typst compile --features html --root . test/paged-footnotes.typ {{tmp}}/paged-footnotes.pdf && pdftotext {{tmp}}/paged-footnotes.pdf - | grep -qx 'Footnotes'
-    typst compile --features html --root . test/paged-references-title.typ {{tmp}}/paged-references-title.pdf && pdftotext {{tmp}}/paged-references-title.pdf - | grep -qx 'Works Cited' && pdftotext {{tmp}}/paged-references-title.pdf - | grep -qx 'Bibliography'
+    typst compile --features html --root . test/paged-cite.typ "$tmp"/paged-cite.pdf
+    pdftotext "$tmp"/paged-cite.pdf - | grep -q 'Mythical Man-Month'
+    typst compile --features html --root . test/paged-footnotes.typ "$tmp"/paged-footnotes.pdf
+    pdftotext "$tmp"/paged-footnotes.pdf - | grep -qx 'Footnotes'
+    typst compile --features html --root . test/paged-references-title.typ "$tmp"/paged-references-title.pdf
+    pdftotext "$tmp"/paged-references-title.pdf - | grep -qx 'Works Cited'
+    pdftotext "$tmp"/paged-references-title.pdf - | grep -qx 'Bibliography'
     # A real rheo export must write the plain file names `_api-segment` promises:
     # a space kept, `/` as `~2F`. Only a compile through `asset()` shows that.
-    rheo compile test/api-names --build-dir {{tmp}}/api-names
-    test -f "{{tmp}}/api-names/html/rookery/api/ideas/cafe notes.json"
-    test -f "{{tmp}}/api-names/html/rookery/api/ideas/a~2Fb.json"
-    rm -rf {{tmp}}
-    @echo "units OK"
+    rheo compile test/api-names --build-dir "$tmp"/api-names
+    test -f "$tmp/api-names/html/rookery/api/ideas/cafe notes.json"
+    test -f "$tmp/api-names/html/rookery/api/ideas/a~2Fb.json"

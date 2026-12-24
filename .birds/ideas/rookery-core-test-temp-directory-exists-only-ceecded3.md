@@ -7,7 +7,8 @@ priority: 1
 labels:
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T14:36:13+01:00
 ---
 `core/0.2.1/Justfile` sets `tmp := \`mktemp -d\`` at top level, so every `just` call in core (even `just --list`, and each root walk) creates a temp directory, and `rm -rf {{tmp}}` in the test recipe is skipped when a paged check fails, leaking it.
 
