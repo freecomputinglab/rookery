@@ -101,13 +101,8 @@
 //     estimated: true,                      FREE — yours, stored and ignored here
 //   )
 //
-// WHY AN ENTRY NEEDS CONTENT OF ITS OWN. Prose about an event kept ending up on
-// the NOTE, where it reads as a claim about the whole thing. In the project this
-// was built for, seven submission bodies carried a sentence that belonged to one
-// event — "Offered and accepted, for autumn 2026", "Dropped — not a good fit",
-// "Read and let go" — and one file opened with a FOURTEEN-LINE comment explaining
-// per-entry date provenance at file level, invisible on the built site, because no
-// entry could carry it.
+// WHY AN ENTRY NEEDS CONTENT OF ITS OWN. Prose about one event belongs to that
+// event: on the NOTE it reads as a claim about the whole thing.
 //
 // `timestamp` and `note` are reserved; every other key is the consumer's, stored
 // verbatim and ignored by everything here. That is what lets per-entry provenance

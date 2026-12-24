@@ -94,11 +94,9 @@
 // `_fmt-day`.
 #let _iso(d) = d.display("[year]-[month]-[day]")
 
-// `#days-until` and `#countdown` USED TO LIVE HERE, as privates. They are in
-// `when.typ` now, and public, because @rookery/todos' `#todo-table` draws the
-// same chip on its own rows and cannot reach a private of the one file in this
-// package that reads the note registry. Nothing about them changed in the move
-// except the underscore.
+// `#days-until` and `#countdown` live in `when.typ` and are public, because
+// @rookery/todos' `#todo-table` draws the same chip on its own rows and cannot
+// reach a private of the one file in this package that reads the note registry.
 
 // What to call a note in a row: its authored title where it has one, and rookery's
 // own `label` otherwise — which is never empty (the title flattened, else the
@@ -166,7 +164,7 @@
 // Computing rows here and rendering them there costs no package edge, because the
 // project names both packages itself.
 //
-// Every argument means exactly what it means on `#timeline-upcoming`, which is now this plus
+// Every argument means exactly what it means on `#timeline-upcoming`, which is this plus
 // the rendering. Returns the row dictionaries: rookery's own `ideas()` fields, plus
 // `shown` (what to call it), `link-to`, `when`, `firm`, `key` (the sort stamp),
 // `at` (the stage reached) and `in-days` (whole days until the row's date,
@@ -352,12 +350,8 @@
       attrs: (class: "upcoming-list"),
       rows
         .map(r => idea-row(
-          // THE ROW IS `#idea-row`, from rookery core, and this file no longer draws
-          // one. It used to emit its own `<li>` with its own `.upcoming-when` /
-          // `.upcoming-name` / `.upcoming-stage` cells, and the stylesheet carried a
-          // hand copy of the chip's shape — which its own comment admitted was copied
-          // from @rookery/search's. One object, three copies, and this was one
-          // of them.
+          // THE ROW IS `#idea-row`, from rookery core. Its grid and chip shape are
+          // declared once there, for every list in the family.
           //
           // `extra:` keeps this package's own hook on the row, so a project that
           // wrote a `.upcoming-row` rule still reaches it, and so does the stylesheet

@@ -48,9 +48,8 @@
 */
 @layer timeline {
   /* THE RAIL IS ONE ABSOLUTELY-POSITIONED LINE, spanning the list top to bottom.
-     It was the list's own `border-left` until the dates moved into a left gutter —
-     a border can only sit outside the content box, and the line now has to fall
-     BETWEEN two columns. Still one element rather than one per row, which is what
+     A border of the list itself could only sit outside the content box, and the
+     line has to fall BETWEEN the date gutter and the rows. Still one element rather than one per row, which is what
      keeps it from developing gaps between items however they wrap. */
   .timeline {
     position: relative;
@@ -137,10 +136,9 @@
     border-style: dotted;
   }
 
-  /* EVERY STAGE IS MUTED, and the CURRENT one is not. This inverts what the rail
-     used to do — every past stage took the foreground colour, so a laddered rail
-     with six reached rungs shouted six times and said nothing about which one the
-     note is actually at. */
+  /* EVERY STAGE IS MUTED, and the CURRENT one is not, so a laddered rail marks the
+     stage the note is actually at rather than giving every reached rung the
+     foreground colour. */
   .timeline-stage {
     color: var(--timeline-muted, gray);
     text-transform: uppercase;
@@ -209,10 +207,8 @@
      `#timeline-upcoming` — one row per note, ordered by what is coming.
 
      ALMOST NOTHING IS LEFT HERE, and that is the point. The row is `#idea-row` from
-     @rookery/core now — its grid, its date column, its badge strip and the chip's
+     @rookery/core — its grid, its date column, its badge strip and the chip's
      shape all live in `core.css`, declared once for every list in this family.
-     This file used to carry a copy of all four, and its own comment admitted the chip
-     was copied from @rookery/search's.
 
      What remains is what belongs to this VIEW rather than to a row: the list's own
      margins, the label above it, and the empty line. A rule that would tune the

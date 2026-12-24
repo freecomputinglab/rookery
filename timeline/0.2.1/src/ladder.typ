@@ -79,7 +79,7 @@
   // A rung that is in BOTH arrays makes `is-settled` and `rung` disagree about the
   // same note, and nothing else would report it.
   //
-  // OVERLAP, NOT JUST EQUALITY, now that a rung can be a family: `review-*` in
+  // OVERLAP, NOT JUST EQUALITY, because a rung can be a family: `review-*` in
   // transit and `review-1` in terminal is the same mistake as `review` in both, and
   // reads even less obviously. So each pair is tested both ways round — a family
   // pattern against the other array's names, and its own name against the other

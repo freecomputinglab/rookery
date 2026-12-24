@@ -1,6 +1,6 @@
 // `#timeline-view` — a note's dated log as a vertical rail.
 //
-// THE ONE PLACE THIS PACKAGE EMITS HTML, and the reason it now ships a
+// THE ONE PLACE THIS PACKAGE EMITS HTML, and the reason it ships a
 // stylesheet at all. Everything else here is a function of its arguments; this
 // draws something.
 //
@@ -35,10 +35,8 @@
 // datetime (insufficient information)", and `.hour()` on one is `none`.
 #let _has-time(d) = d.hour() != none
 
-// `_fmt-day` USED TO LIVE HERE and now comes in from `read.typ` with the rest of
-// the readers, because `#timeline-upcoming` (`upcoming.typ`) draws a column of the same
-// dates and a second copy of the format would be a second answer to "how does
-// this package write a date". Its reasoning moved with it.
+// Time of day for same-day events. The date form is `_fmt-day` in `read.typ`,
+// shared with `#timeline-upcoming` so the package writes a date one way.
 #let _fmt-time(d) = d.display("[hour]:[minute]")
 
 // A CONTEXT FUNCTION, because it branches on `target()` — the same shape every
@@ -104,11 +102,10 @@
     }
   }
 
-  // SAME-DAY EVENTS SHOW THEIR TIMES rather than repeating a date. This is the
-  // case the component was designed against: a todo activated at 15:00 and closed
-  // at 16:00 on one day renders two identical dates and a rule between them
-  // otherwise, saying nothing. Decided per event by looking at its NEIGHBOURS, so
-  // a lone timed event still reads as a date.
+  // SAME-DAY EVENTS SHOW THEIR TIMES rather than repeating a date. A todo activated
+  // at 15:00 and closed at 16:00 on one day would otherwise render two identical
+  // dates and a rule between them. Decided per event by looking at its NEIGHBOURS,
+  // so a lone timed event still reads as a date.
   let dated = past + booked
   let shares-day(i) = {
     let d = dated.at(i).timestamp

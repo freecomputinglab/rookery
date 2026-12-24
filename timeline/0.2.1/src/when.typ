@@ -156,9 +156,8 @@
 //
 // THREE BANDS, and the split at 2 is what makes them three: today, tomorrow and
 // anything overdue are `urgent`, the rest of the week is `soon`, the week after
-// that is `later`. Two bands were a red and an orange; a third is what a red /
-// orange / yellow ramp needs, and it is the same ramp @rookery/todos colours
-// a todo's priority with.
+// that is `later`. Three bands fit a red / orange / yellow ramp, the same ramp
+// @rookery/todos colours a todo's priority with.
 //
 // THE CUTOFFS ARE FIXED at 7 and 14 and take no arguments. What a project retunes
 // is the COLOUR — the `--rookery-heat-*` ramp in this package's stylesheet —
