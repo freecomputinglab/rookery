@@ -8,7 +8,8 @@ labels:
 - feat-courses-import
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T10:29:56+01:00
 ---
 ## Question
 
