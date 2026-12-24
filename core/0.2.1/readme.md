@@ -36,7 +36,7 @@ leave the note out). `@rookery/timeline` derives it from the lifecycle log:
 
 ## Serialization
 
-`schema/idea.schema.json` (JSON Schema 2020-12) describes an idea's JSON form.
+`schema.json` (JSON Schema 2020-12) describes an idea's JSON form.
 `idea-to-json(row)` turns one row of `ideas(values: true)` into a dictionary
 matching it; call it inside `#context`. `body` is `null`, since a row does not
 keep the markup source.
@@ -47,7 +47,7 @@ A kind extends the schema by composing it:
 
 ```json
 { "allOf": [
-  { "$ref": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema/idea.schema.json" },
+  { "$ref": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json" },
   { "properties": { "data": { "...": "the kind's payload" } } }
 ] }
 ```
@@ -64,6 +64,27 @@ a package cannot read project files:
 
 `mint:` swaps in another minting function, such as one a kind package wraps
 with `dated`: `#idea-from-json(json("notes/x.json"), mint: my-kind-idea)`.
+
+### Kinds
+
+A package that defines a kind of note ships `<pkg>/<version>/schema.json` next to
+its `typst.toml`. The kind is a `$defs/<kind>` entry that constrains the note's
+tags only, listed under a top-level `x-rookery.kinds` with the tag that marks it.
+`kind(schema, name, standard: none)` reads that declaration and returns
+`(id, tag, standard)`; `#idea(kind: K)` takes one kind or an array of them,
+asserts the note carries each kind's tag, and records the ids as `row.kinds`
+(always an array). Kinds compose on one note because each constrains only its own
+namespaced tags and none restates core's shape. A package loads its own schema,
+since Typst can only read files inside the package:
+
+```typ
+// src/kind.typ
+#import "@rookery/core:0.2.1": kind
+#let _SCHEMA = json("../schema.json")
+#let THING-KIND = kind(_SCHEMA, "thing")
+```
+
+Filter by kind with `ideas(filter: r => THING-KIND.id in r.kinds)`.
 
 ## Atom feeds
 

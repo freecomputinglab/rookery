@@ -2,7 +2,7 @@
 
 One university course section as a [`@rookery/core`](../../core/0.2.1) note.
 
-A course is an idea in core's JSON form (`core/0.2.1/schema/idea.schema.json`)
+A course is an idea in core's JSON form (`core/0.2.1/schema.json`)
 whose `data` is the course record: code, term, instructors, meetings, weekly
 readings, assignments. The record is a JSON file that matches
 `schema/course.schema.json`; an importer can refresh its registrar-owned fields

@@ -24,7 +24,7 @@
   _project, _split-tag-list, _tag-pred, _truncate, _truncate-split, _blank, _heading-only, _level-of, _sel-level, _inert, _no-content, _slug, _id-slug, _name-slug, _h3, _b36, _ideate-tag-value, _ideate-name-value,
   _resolve-display, _assert-no-descends-cycle, _DISPLAY-KEYS, _rechild, _rebody, _strip-labelled, _footnotes, _number-footnotes, _spread,
   footnote, idea, idea-href, idea-path, ideas, slug,
-  tag-index, window,
+  tag-index, window, kind,
 )
 
 // ---- _norm — bare name, full id, label, and a name with its own colon ------
@@ -1083,4 +1083,24 @@ third]
   assert.eq(j.tags, (a: none, b: 2))
   assert.eq(j.created, "2026-03-04")
   assert.eq(j.data, (k: 1))
+}
+
+#let _kind-schema = (
+  "$id": "https://example.org/units/schema.json",
+  "$defs": (thing: (:), other: (:)),
+  "x-rookery": (kinds: (thing: (tag: "thing"), other: (tag: "other"))),
+)
+#let _K1 = kind(_kind-schema, "thing")
+#let _K2 = kind(_kind-schema, "other")
+#assert.eq(_K1.id, "https://example.org/units/schema.json#/$defs/thing")
+#assert.eq(_K1.tag, "thing")
+#assert.eq(_K1.standard, none)
+#idea(<idea-units-kind-one>, title: [K one], tags: ("thing",), kind: _K1)
+#idea(<idea-units-kind-two>, title: [K two], tags: ("thing", "other"), kind: (_K1, _K2, _K1))
+#idea(<idea-units-kind-none>, title: [K none])
+#context {
+  let row(n) = ideas(values: true).filter(r => r.name == n).at(0)
+  assert.eq(row("idea-units-kind-one").kinds, (_K1.id,))
+  assert.eq(row("idea-units-kind-two").kinds, (_K1.id, _K2.id))
+  assert.eq(row("idea-units-kind-none").kinds, ())
 }

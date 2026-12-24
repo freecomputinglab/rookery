@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema/idea.schema.json",
+  "$id": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json",
   "title": "Rookery idea",
   "type": "object",
   "required": ["name", "tags"],
@@ -27,6 +27,12 @@
       "type": ["object", "null"],
       "description": "Kind-owned payload; core places no constraint on it.",
       "additionalProperties": true
+    },
+    "kinds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Kind URIs (`<package schema $id>#/$defs/<kind>`) this idea conforms to."
     }
   }
 }

@@ -1,4 +1,4 @@
-// rookery — the JSON form of an idea, as described by `schema/idea.schema.json`.
+// rookery — the JSON form of an idea, as described by `schema.json`.
 //
 // `idea-to-json` takes one row from `ideas(values: true)` and returns plain
 // data: strings, arrays and dictionaries, never content. A kind package puts
@@ -80,7 +80,7 @@
 
 #let _idea-json-keys = ("$schema", "name", "title", "tags", "created", "from", "descends", "href", "body", "data")
 
-// Mints a note from a dictionary shaped like `schema/idea.schema.json`. `mint`
+// Mints a note from a dictionary shaped like `schema.json`. `mint`
 // lets a kind package supply its own minting function in place of `idea`.
 // `body: auto` evaluates the JSON `body` string as markup, else the note is empty.
 #let idea-from-json(d, mint: idea, body: auto, ..args) = {

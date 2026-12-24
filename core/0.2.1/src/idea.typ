@@ -69,7 +69,7 @@
   (if r.len() > 4096 { r.slice(0, 4096) } else { r }) + "#" + str(r.len())
 }
 
-#let idea(level: 1, title: none, tags: (), tag: none, base-tags: none, exclude-tags: (), created: none, handle: auto, from: (), descends: (), data: none, display: (:), display-date: auto, display-tags: auto, display-frame: auto, display-name: auto, display-label: auto, display-background: auto, display-context: auto, display-backlinks: auto, display-parents: auto, display-children: auto, display-ancestors: auto, display-descendants: auto, display-title: auto, display-right-gutter: auto, display-bibliography: auto, references-title: [References], ..args) = {
+#let idea(level: 1, title: none, tags: (), tag: none, base-tags: none, exclude-tags: (), created: none, handle: auto, from: (), descends: (), data: none, kind: none, display: (:), display-date: auto, display-tags: auto, display-frame: auto, display-name: auto, display-label: auto, display-background: auto, display-context: auto, display-backlinks: auto, display-parents: auto, display-children: auto, display-ancestors: auto, display-descendants: auto, display-title: auto, display-right-gutter: auto, display-bibliography: auto, references-title: [References], ..args) = {
   // Same leniency as `#window`/`#ideas-outline`/`#ideas`: a single tag needs
   // no array ceremony. Without this, a bare string reached `v.tags.map(...)`
   // below and further down at render time — str has no `.map`, so the error
@@ -116,6 +116,13 @@
     data == none or type(data) == dictionary,
     message: "@rookery/core: #idea's `data` must be none or a dictionary — got " + repr(data),
   )
+  let kinds = if kind == none { () } else if type(kind) == array { kind } else { (kind,) }
+  assert(
+    kinds.all(k => type(k) == dictionary and type(k.at("id", default: none)) == str and type(k.at("tag", default: none)) == str),
+    message: "@rookery/core: #idea's `kind` must be a kind, or an array of kinds, made by "
+      + "`kind(json(\"../schema.json\"), \"<name>\")` — got " + repr(kind),
+  )
+  let kinds = kinds.fold((), (acc, k) => if acc.any(x => x.id == k.id) { acc } else { acc + (k,) })
   // `from` declares this note as produced out of an antagonism between the
   // ideas it names — every entry takes the same name shape `#idea`'s own
   // name does: a label, a string, or a prefixed form like `<idea:x>`. A
@@ -148,6 +155,12 @@
     "#idea's",
   )
   let tags = _merge-base-tags(tag, _merge-base-tags(base-tags, tags))
+  for k in kinds {
+    assert(
+      k.tag in tags,
+      message: "@rookery/core: #idea declares kind " + k.id + " but is missing its tag `" + k.tag + "`",
+    )
+  }
   let pos = args.pos()
   // An argument sink accepts every named argument silently, so a misspelled
   // `display-*` flag would do nothing and report nothing — see `#hyperlink`
@@ -509,6 +522,7 @@
         from: resolved-from,
         descends: resolved-descends,
         data: data,
+        kinds: kinds.map(k => k.id),
         tags: tags,
         // `display` carries `context`/`backlinks`/`title` as `auto` (the
         // default) when unset, meaning "use the document-wide

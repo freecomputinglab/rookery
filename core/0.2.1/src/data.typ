@@ -49,6 +49,7 @@
   "tags-dict",
   "from",
   "data",
+  "kinds",
 )
 
 // Three extractor forms and no more. Each may carry `stamp: true`.
@@ -423,6 +424,7 @@
         origin: rec.at("origin", default: none),
         created: rec.at("created", default: none),
         data: rec.at("data", default: none),
+        kinds: rec.at("kinds", default: ()),
         // The projection's own fields, merged LAST so a spec cannot silently
         // shadow a row field — `tag-index` refuses those names outright, and
         // merging here rather than earlier keeps that refusal the only defence

@@ -324,6 +324,23 @@ bundle).
 registrar importer), not a package version. It has no `typst.toml`, so
 `check-versions` ignores it.
 
+## Kinds: one schema.json per package
+
+Every idea serializes to one JSON shape, `core/<version>/schema.json`. A package
+that defines a kind of note (or a tag others reuse) ships its own
+`<pkg>/<version>/schema.json`, JSON Schema 2020-12, with `$id`
+`https://tangled.org/fcl.ohrg.org/rookery/<pkg>/<version>/schema.json`.
+- A kind is `$defs/<kind>`, constraining TAGS only (and `data` only if it owns
+  it), listed in `x-rookery.kinds` as `{tag, standard?}`. It never `$ref`s core.
+- Kinds compose on one idea by `allOf` over core plus each kind; a cfp is also a todo.
+- Tags are the primitive, namespaced per kind (`todo-*`, `cfp-*`, `course-*`);
+  `data` is only for nested payload, owned by at most one kind per idea.
+- `src/kind.typ` holds `#let _SCHEMA = json("../schema.json")` and
+  `#let X-KIND = kind(_SCHEMA, "x")` (core's `kind`); the constructor passes it
+  to `#idea(kind: ..)`, which records `kinds` on every `ideas()` row.
+- A kind maps to an open standard through its `standard` converter (todo to
+  JSCalendar Task, event to Event, citation to CSL-JSON), never by renaming tags.
+
 ## Cross-package data without an import: the beacon protocol
 
 A package can contribute data to another package it has no import
