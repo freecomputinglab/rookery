@@ -160,3 +160,10 @@ link-cache:
 bump PKG OLD NEW *FLAGS:
     python3 scripts/versions.py bump {{PKG}} {{OLD}} {{NEW}} {{FLAGS}}
     @case " {{FLAGS}} " in *" --dry-run "*) ;; *) just check-versions ;; esac
+
+# Checks every package's newest schema.json, test/fixtures/*.json and the
+# events emitted by test/events.typ, plus any extra instance PATHS (a .json
+# file or a directory of them, e.g. a site's api/ideas/). Needs nix on first
+# run; not part of any test recipe.
+validate-schemas *paths:
+    nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages (p: [p.jsonschema p.referencing])' -c python3 -B scripts/validate_schemas.py {{paths}}

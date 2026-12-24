@@ -340,6 +340,7 @@ that defines a kind of note (or a tag others reuse) ships its own
   to `#idea(kind: ..)`, which records `kinds` on every `ideas()` row.
 - A kind maps to an open standard through its `standard` converter (todo to
   JSCalendar Task, event to Event, citation to CSL-JSON), never by renaming tags.
+- `just validate-schemas` checks every newest `schema.json`, `test/fixtures/*.json` and `test/events.typ`.
 
 ## Cross-package data without an import: the beacon protocol
 

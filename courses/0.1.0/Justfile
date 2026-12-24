@@ -21,8 +21,3 @@ test:
     @echo "view paged OK"
     ./test/check.sh
     ./test/panics.sh
-
-# Checks every course fixture against the schema, resolving core's idea schema
-# offline. Needs nix on first run, so it is kept out of `test`.
-validate-schema:
-    nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages (p: [p.jsonschema p.referencing])' -c python3 test/validate.py ../../core/0.2.1/schema.json schema.json test/fixtures/*.json

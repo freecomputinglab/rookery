@@ -10,7 +10,7 @@ without touching anything else. The owner's prose lives in the Typst file that
 loads it, so a refresh never touches the writing.
 
 The record keeps camelCase keys; only `schemaVersion`, `school` and `name` are
-required in `data`. `just validate-schema` checks every fixture in
+required in `data`. `just validate-schemas` at the repo root checks every fixture in
 `test/fixtures/` against the schema, offline once nix has fetched nixpkgs.
 
 ## `course(record, body)`
