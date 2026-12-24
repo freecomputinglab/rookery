@@ -3,6 +3,7 @@
 // `@rheo/feeds`'s `feed(..)`, so this package carries no feeds import.
 
 #import "@rookery/core:0.2.1": ideas
+#import "kind.typ": COURSE-KIND
 
 // Every distinct (school, termCode) among course notes, sorted by school then
 // term code descending (a section without a term last). Call inside `context`.
@@ -36,14 +37,15 @@
   by-term.sorted(key: s => s.school)
 }
 
-// A predicate over a syndication item (a dict with `categories`) for
-// `items(filter: ..)`. A section with a term accepts its school tag and term
-// tag. A section without one accepts its school tag when the item carries no
-// `term-` tag at all.
-#let course-filter(section) = it => {
-  let cats = it.at("categories", default: ())
-  if section.school-tag not in cats { return false }
-  if section.tag != none { section.tag in cats } else {
-    cats.filter(c => c.starts-with("term-")).len() == 0
+// A predicate over an `ideas()` row, for `idea-source(where: ..)`. The row
+// must be a course. A section with a term accepts its school tag and term tag.
+// A section without one accepts its school tag when the row carries no `term-`
+// tag at all.
+#let course-filter(section) = row => {
+  if COURSE-KIND.id not in row.at("kinds", default: ()) { return false }
+  let tags = row.at("tags", default: ())
+  if section.school-tag not in tags { return false }
+  if section.tag != none { section.tag in tags } else {
+    tags.filter(c => c.starts-with("term-")).len() == 0
   }
 }

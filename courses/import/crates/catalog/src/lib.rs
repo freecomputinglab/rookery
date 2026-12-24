@@ -8,7 +8,7 @@ use std::path::Path;
 
 use chrono::{DateTime, Utc};
 use rookery_courses_fose::http;
-use rookery_courses_record::{CourseFile, CourseRecord, SCHEMA_URI, SCHEMA_VERSION, slugify};
+use rookery_courses_record::{CourseFile, CourseRecord, KIND_URI, SCHEMA_URI, SCHEMA_VERSION, slugify};
 use rookery_courses_registrar::{BulkAccess, RegistrarError, Result, School, SchoolId, USER_AGENT};
 
 /// Everything school-specific about a CourseLeaf catalog.
@@ -50,6 +50,7 @@ impl CatalogCourse {
         .collect();
         CourseFile {
             schema: SCHEMA_URI.to_owned(),
+            kinds: vec![KIND_URI.to_owned()],
             name: slugify(&format!("{}-{}", school.0, self.code)),
             title: format!("{} {}", self.code, self.title),
             tags,

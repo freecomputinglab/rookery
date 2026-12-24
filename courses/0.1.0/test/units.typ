@@ -18,6 +18,7 @@
   let row = ideas(values: true).find(r => r.name == "bare")
   let tags = row.tags-dict
   assert("course" in tags and "school-nyu" in tags and "term-1268" in tags, message: "course tags missing")
+  assert.eq(row.kinds, (COURSE-KIND.id,), message: "course kind missing")
 }
 
 // No termCode: no term tag.

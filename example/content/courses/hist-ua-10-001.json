@@ -1,5 +1,6 @@
 {
-  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema/course.schema.json",
+  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json",
+  "kinds": ["https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json#/$defs/course"],
   "name": "nyu-1268-hist-ua-10-001",
   "title": "HIST-UA 10 Soil and Society",
   "tags": {

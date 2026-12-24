@@ -10,7 +10,11 @@ use crate::store::slugify;
 
 /// The `$id` of the course schema, written as each file's `$schema`.
 pub const SCHEMA_URI: &str =
-    "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema/course.schema.json";
+    "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json";
+
+/// The kind id of a course, written as each file's `kinds`.
+pub const KIND_URI: &str =
+    "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json#/$defs/course";
 
 /// The format version `data.schemaVersion` carries.
 pub const SCHEMA_VERSION: u32 = 1;
@@ -21,6 +25,8 @@ pub const SCHEMA_VERSION: u32 = 1;
 pub struct CourseFile {
     #[serde(rename = "$schema")]
     pub schema: String,
+    #[serde(default)]
+    pub kinds: Vec<String>,
     pub name: String,
     pub title: String,
     pub tags: BTreeMap<String, Option<serde_json::Value>>,
@@ -170,6 +176,7 @@ impl CourseFile {
         .collect();
         CourseFile {
             schema: SCHEMA_URI.to_owned(),
+            kinds: vec![KIND_URI.to_owned()],
             name,
             title: format!("{} {}", s.code, s.title),
             tags,

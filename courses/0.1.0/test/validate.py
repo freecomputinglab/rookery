@@ -1,4 +1,4 @@
-# Validates course JSON records against course.schema.json offline. The course
+# Validates course JSON records against schema.json offline. The course
 # schema $refs core's idea schema by its https $id, so the base schema is
 # registered under that id instead of being fetched.
 #

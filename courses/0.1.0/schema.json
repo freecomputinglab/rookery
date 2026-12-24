@@ -1,15 +1,24 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema/course.schema.json",
+  "$id": "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json",
   "title": "Rookery course section",
   "allOf": [
     { "$ref": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json" },
-    {
-      "properties": { "data": { "$ref": "#/$defs/course" } },
-      "required": ["data"]
-    }
+    { "$ref": "#/$defs/course" }
   ],
+  "x-rookery": { "kinds": { "course": { "tag": "course" } } },
   "$defs": {
+    "course": {
+      "properties": {
+        "data": { "$ref": "#/$defs/record" },
+        "tags": {
+          "properties": { "course": { "type": "null" } },
+          "patternProperties": { "^school-": { "type": "null" }, "^term-": { "type": "null" } },
+          "required": ["course"]
+        }
+      },
+      "required": ["data"]
+    },
     "datetime": {
       "type": "string",
       "format": "date-time",
@@ -68,7 +77,7 @@
         "description": { "type": ["string", "null"] }
       }
     },
-    "course": {
+    "record": {
       "type": "object",
       "additionalProperties": false,
       "required": ["schemaVersion", "school", "name"],

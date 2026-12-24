@@ -4,6 +4,7 @@
 // is the body, so a refresh of the JSON never touches the writing.
 
 #import "@rookery/core:0.2.1": idea-from-json, _date-from-json, _day
+#import "kind.typ": COURSE-KIND
 #import "view.typ": course-block
 
 // Mints a course note from `json(..)`-loaded `record`. The owner's prose, given
@@ -13,6 +14,7 @@
   assert(pos.len() <= 1, message: "@rookery/courses: course takes the record and at most one body")
   if pos.len() == 1 { body = pos.first() }
   let args = args.named()
+  assert("kind" not in args, message: "@rookery/courses: course sets its own kind; do not pass `kind:`")
   assert(
     type(record) == dictionary
       and type(record.at("data", default: none)) == dictionary
@@ -33,10 +35,10 @@
     course-block(data)
     if type(body) == content { body }
   }
-  idea-from-json((..record, tags: tags), body: rendered, ..args)
+  idea-from-json((..record, tags: tags), body: rendered, kind: COURSE-KIND, ..args)
 }
 
-// The `updated` function for `syndicate: (updated: course-updated)`: the
+// The `updated` function for `idea-source(updated: ..)`: the
 // record's own `updatedAt`, else the note's `created`, kept to the day.
 #let course-updated(row) = {
   let data = row.at("data", default: none)

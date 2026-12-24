@@ -5,7 +5,7 @@ One university course section as a [`@rookery/core`](../../core/0.2.1) note.
 A course is an idea in core's JSON form (`core/0.2.1/schema.json`)
 whose `data` is the course record: code, term, instructors, meetings, weekly
 readings, assignments. The record is a JSON file that matches
-`schema/course.schema.json`; an importer can refresh its registrar-owned fields
+`schema.json`; an importer can refresh its registrar-owned fields
 without touching anything else. The owner's prose lives in the Typst file that
 loads it, so a refresh never touches the writing.
 
@@ -31,11 +31,8 @@ and per-term feeds can filter on them.
 
 ## `course-updated(row)`
 
-The record's `updatedAt`, else the note's `created`. Dates are kept to the day:
-
-```typ
-#show: rookery.with(syndicate: (updated: course-updated))
-```
+The record's `updatedAt`, else the note's `created`. Dates are kept to the day.
+Pass it as `idea-source(updated: course-updated)`.
 
 ## `courses-table(school: none, term: none)`
 
@@ -50,19 +47,18 @@ course: linked title, section, instructors and a meeting summary such as
 catalog, sorted by school then term code descending, as
 `(school, term, term-label, tag, school-tag, path, title, count)`. A section
 without a `termCode` has `term: none` and the path
-`courses/<school>/uncategorized.xml`; `course-filter(section)` matches it by
-school tag plus the absence of any `term-` tag. The package imports no feeds
+`courses/<school>/uncategorized.xml`; `course-filter(section)` is a predicate over an `ideas()` row that matches it by
+course kind, school tag and the absence of any `term-` tag. The package imports no feeds
 package; a project spreads the data into `@rheo/feeds`:
 
 ```typ
-#import "@rheo/feeds:0.1.1": feed, configure, items
+#import "@rheo/feeds:0.1.1": feed, configure
+#import "@rookery/core:0.2.1": idea-source
 #context configure(feeds: course-sections().map(s => feed(
   path: s.path, title: s.title, base-url: "https://example.org",
-  sources: (items(filter: course-filter(s)),),
+  sources: (idea-source(kind: COURSE-KIND, where: course-filter(s), updated: course-updated),),
 )))
 ```
-
-plus `#show: rookery.with(syndicate: (updated: course-updated))`.
 
 ## Tests
 

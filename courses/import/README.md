@@ -1,7 +1,7 @@
 # rookery-courses-import
 
 A Rust workspace that scrapes university registrars and writes records for
-`@rookery/courses` (see `courses/<version>/schema/course.schema.json`). It is
+`@rookery/courses` (see `courses/<version>/schema.json`). It is
 unversioned and has no `typst.toml`, so `just bump` and `just check-versions`
 ignore it.
 
