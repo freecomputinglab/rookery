@@ -112,6 +112,10 @@ JSCalendar `Event`. Core's `events` applies it to every note of the kind:
 - One `Event` per note, with `uid` the note's name.
 - Times are floating `LocalDateTime`s. `timeZone` comes from `zone`, with `AoE`
   written as `Etc/GMT+12`; absent `zone` leaves it out.
+- A rule's `until` becomes a `count` when the zone is not UTC-like or an
+  `Etc/GMT±N` zone: iCalendar wants a zoned `UNTIL` in UTC, which needs a zone
+  database. `count` is the number of occurrences from `start` up to `until`,
+  excluded dates included. Unzoned events and those fixed zones keep `until`.
 - An all-day event sets `showWithoutTime`.
 - `updated` is the note's `created`, which JSCalendar requires. A note without
   `created` panics.

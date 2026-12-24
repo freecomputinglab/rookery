@@ -101,6 +101,12 @@
 #event("std-weekly", t(9, 30), duration: duration(minutes: 75), zone: "Europe/Lisbon",
   repeat: (every: "week", on: ("mo", "we"), until: d(2027, 12, 10)),
   except: (d(2027, 11, 25),), created: d(2027, 1, 2))[Weekly.]
+#event("std-lisbon", datetime(year: 2027, month: 3, day: 1, hour: 18, minute: 0, second: 0), zone: "Europe/Lisbon",
+  repeat: (every: "week", on: ("mo",), until: d(2027, 6, 28)), except: (d(2027, 3, 8),), created: d(2027, 1, 2))[Lisbon.]
+#event("std-floating", datetime(year: 2027, month: 3, day: 1, hour: 18, minute: 0, second: 0),
+  repeat: (every: "week", until: d(2027, 6, 28)), created: d(2027, 1, 2))[Floating.]
+#event("std-utc", datetime(year: 2027, month: 3, day: 1, hour: 18, minute: 0, second: 0), zone: "Etc/GMT+5",
+  repeat: (every: "week", until: d(2027, 6, 28)), created: d(2027, 1, 2))[Fixed.]
 #event("std-daily", t(9, 0), repeat: "daily", created: d(2027, 1, 2))[Daily.]
 #context {
   let pin = std("std-pin")
@@ -123,8 +129,13 @@
   let weekly = std("std-weekly")
   assert.eq(weekly.timeZone, "Europe/Lisbon")
   assert.eq(weekly.duration, "PT1H15M")
-  assert.eq(weekly.recurrenceRules, (("@type": "RecurrenceRule", frequency: "weekly", byDay: (("@type": "NDay", day: "mo"), ("@type": "NDay", day: "we")), until: "2027-12-10T23:59:59"),))
+  assert.eq(weekly.recurrenceRules, (("@type": "RecurrenceRule", frequency: "weekly", byDay: (("@type": "NDay", day: "mo"), ("@type": "NDay", day: "we")), count: 81),))
   assert.eq(weekly.recurrenceOverrides, ("2027-11-25T09:30:00": (excluded: true)))
+  // Mondays 2027-03-01..06-28 are 18, the excluded 8 March still counting; only a zoned rule drops `until`.
+  let lisbon = std("std-lisbon")
+  assert.eq(lisbon.recurrenceRules, (("@type": "RecurrenceRule", frequency: "weekly", byDay: (("@type": "NDay", day: "mo"),), count: 18),))
+  assert.eq(std("std-floating").recurrenceRules.first().until, "2027-06-28T23:59:59")
+  assert.eq(std("std-utc").recurrenceRules.first().until, "2027-06-28T23:59:59")
   let daily = std("std-daily")
   assert.eq(daily.recurrenceRules, (("@type": "RecurrenceRule", frequency: "daily"),))
   assert("duration" not in daily)

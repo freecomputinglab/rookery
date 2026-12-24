@@ -9,6 +9,7 @@
 
 #import "@rookery/core:0.2.1" as core
 #import "tag.typ": event-of, event-duration-of
+#import "occur.typ": occurrences
 
 #let _FREQUENCY = (day: "daily", week: "weekly", month: "monthly", year: "yearly")
 
@@ -47,6 +48,32 @@
   out
 }
 
+// Zones whose offset is fixed, which `@rheo/feeds` converts itself: UTC-like
+// names and `Etc/GMT±N`.
+#let _FIXED-ZONE = regex("^(UTC|Etc/UTC|Etc/UCT|UCT|Etc/GMT|GMT|Etc/Zulu|Zulu|Etc/GMT[+-]\\d{1,2})$")
+
+// iCalendar wants a zoned rule's UNTIL in UTC, which needs a zone database
+// Typst lacks. Wall-clock counting needs none, so a local `until` in any other
+// zone becomes the `count` of occurrences up to it.
+#let _count-rules(out) = {
+  let tz = out.at("timeZone", default: none)
+  if tz == none or tz.match(_FIXED-ZONE) != none { return out }
+  let rules = out.at("recurrenceRules", default: ())
+  if rules.all(r => "until" not in r) { return out }
+  let probe = out
+  let _ = probe.remove("recurrenceOverrides", default: none)
+  out.insert("recurrenceRules", rules.map(r => {
+    if "until" not in r { return r }
+    let (y, mo, d, h, mi, s) = r.until.match(regex("^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})$")).captures.map(int)
+    let n = occurrences((..probe, recurrenceRules: (r,)), from: datetime(year: 1, month: 1, day: 1), to: datetime(year: y, month: mo, day: d, hour: h, minute: mi, second: s)).len()
+    let c = r
+    let _ = c.remove("until")
+    c.insert("count", n)
+    c
+  }))
+  out
+}
+
 // A JSCalendar `Event`. `start` is a datetime, written with no time for an
 // all-day event. Every other argument is omitted from the object when `none`
 // (`duration` also when zero, `status` when "confirmed").
@@ -75,6 +102,7 @@
   let tz = core.jscal-zone(zone)
   if tz != none { out.insert("timeZone", tz) }
   if rules.len() > 0 { out.insert("recurrenceRules", rules) }
+  out = _count-rules(out)
   if excluded.len() > 0 {
     out.insert("recurrenceOverrides", excluded.map(dt => (core.jscal-local(dt).value, (excluded: true))).to-dict())
   }
