@@ -15,6 +15,7 @@ An instance is a core idea plus each of its kinds: it must satisfy
 keyed by `$id`; nothing is fetched. Exits 1 on any failure.
 """
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -59,12 +60,21 @@ def check_schema(pkg, ver, schema):
     return errors
 
 
+def scratch_cache_env():
+    """Environment whose typst package cache resolves @rookery to this checkout."""
+    cache = subprocess.run(
+        [str(ROOT / "scripts/scratch-cache.sh")],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    return {**os.environ, "XDG_CACHE_HOME": cache}
+
+
 def query_events(pkg_dir):
     out = subprocess.run(
         ["typst", "query", "--features", "html", "--target", "html",
          "--root", str(pkg_dir), str(pkg_dir / "test/events.typ"),
          "<rookery-events>", "--field", "value", "--one"],
-        capture_output=True, text=True,
+        capture_output=True, text=True, env=scratch_cache_env(),
     )
     if out.returncode != 0:
         return None, out.stderr.strip().splitlines()

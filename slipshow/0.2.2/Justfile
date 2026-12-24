@@ -1,3 +1,6 @@
+# Resolves `@rookery/*` imports against this checkout, not the shared package cache.
+export XDG_CACHE_HOME := `../../scripts/scratch-cache.sh`
+
 build:
     pnpm install
     pnpm run build
