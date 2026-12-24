@@ -54,5 +54,10 @@ test:
     typst compile --features html --root . test/paged-cite.typ {{tmp}}/paged-cite.pdf && pdftotext {{tmp}}/paged-cite.pdf - | grep -q 'Mythical Man-Month'
     typst compile --features html --root . test/paged-footnotes.typ {{tmp}}/paged-footnotes.pdf && pdftotext {{tmp}}/paged-footnotes.pdf - | grep -qx 'Footnotes'
     typst compile --features html --root . test/paged-references-title.typ {{tmp}}/paged-references-title.pdf && pdftotext {{tmp}}/paged-references-title.pdf - | grep -qx 'Works Cited' && pdftotext {{tmp}}/paged-references-title.pdf - | grep -qx 'Bibliography'
+    # A real rheo export must write the plain file names `_api-segment` promises:
+    # a space kept, `/` as `~2F`. Only a compile through `asset()` shows that.
+    rheo compile test/api-names --build-dir {{tmp}}/api-names
+    test -f "{{tmp}}/api-names/html/rookery/api/ideas/cafe notes.json"
+    test -f "{{tmp}}/api-names/html/rookery/api/ideas/a~2Fb.json"
     rm -rf {{tmp}}
     @echo "units OK"
