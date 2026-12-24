@@ -8,7 +8,8 @@ labels:
 - feat-events
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T10:29:55+01:00
 ---
 The bird "Courses unpack record into tags" copies a course's scalar facts (school, term, code, section, instructors, url, registrar key, withdrawn) from the registrar record in `data` into `course-*` tags at mint time, and keeps them in `data` too. That stores each fact twice on every course note. The events design agreed on 2026-12-24 rests on the opposite rule: tags are the stored primitive, standard forms are derived on export, and nothing is duplicated between tags and `data`. The two need reconciling before that bird is flown.
 
