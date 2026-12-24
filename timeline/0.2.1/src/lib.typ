@@ -61,6 +61,7 @@
 //   follows it.
 
 #import "fragment.typ": *
+#import "kind.typ": DATED-KIND
 #import "read.typ": *
 #import "when.typ": *
 #import "ladder.typ": *

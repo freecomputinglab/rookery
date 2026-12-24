@@ -6,6 +6,8 @@
 // wraps any minting function for callers who would rather pass dates as named
 // arguments.
 
+#import "kind.typ": DATED-KIND
+
 // ---- The one key, and the stage names this package reserves ---------------
 //
 // NAMESPACED with a `timeline-` prefix, per the rookery key convention: a tag key
@@ -290,11 +292,17 @@
       + "`idea`, an `idea.with(..)` constructor, or another decorated one. Got "
       + repr(mint),
   )
-  (scheduled: none, deadline: none, timeline: none, tags: none, ..args) => mint(
-    // Caller's own tags on the LEFT, this package's fragment on the right. The
-    // two cannot collide by accident, since `timeline-log` is namespaced, and a
-    // caller who wrote that key by hand meant to.
-    tags: normalize-tags(tags) + timeline-tags(scheduled: scheduled, deadline: deadline, timeline: timeline),
-    ..args,
-  )
+  (scheduled: none, deadline: none, timeline: none, tags: none, kind: none, ..args) => {
+    let fragment = timeline-tags(scheduled: scheduled, deadline: deadline, timeline: timeline)
+    let kinds = if kind == none { () } else if type(kind) == array { kind } else { (kind,) }
+    if fragment.len() > 0 { kinds = kinds + (DATED-KIND,) }
+    mint(
+      // Caller's own tags on the LEFT, this package's fragment on the right. The
+      // two cannot collide by accident, since `timeline-log` is namespaced, and a
+      // caller who wrote that key by hand meant to.
+      tags: normalize-tags(tags) + fragment,
+      kind: if kinds.len() == 0 { none } else { kinds },
+      ..args,
+    )
+  }
 }

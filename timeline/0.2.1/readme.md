@@ -913,6 +913,14 @@ its own environment and write the resulting literal into the `.typ`.
   (`#timeline-view` and `#timeline-upcoming`) — inside `@layer timeline`, so an
   unlayered rule in your own stylesheet beats it whatever the specificity.
 
+## Kind
+
+The package ships `schema.json` and declares one kind, `dated`, whose tag is
+`timeline-log`. A note carrying a log declares it, so a JSON consumer knows how to
+read the tag; `dated(mint)` adds `DATED-KIND` automatically whenever a date is given,
+beside any `kind:` the caller passes. Kinds compose on one note: a todo is both `todo`
+and `dated`.
+
 ## Development
 
 ```sh

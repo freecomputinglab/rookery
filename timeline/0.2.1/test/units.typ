@@ -72,7 +72,7 @@
 // Takes a minting FUNCTION and returns one that also accepts the date arguments,
 // forwarding everything else untouched. A decorator rather than a finished
 // constructor, so a consumer can put its own tag family on top.
-#let _spy(tags: none, ..args) = (tags: tags, rest: args.named())
+#let _spy(tags: none, kind: none, ..args) = (tags: tags, rest: args.named())
 #let _dated-spy = dated(_spy)
 #assert.eq(
   _dated-spy(deadline: d(2026, 9, 1), tags: (phd: none), title: "T"),
@@ -87,6 +87,13 @@
   ("phd", "timeline-log"),
 )
 #assert.eq(_dated-spy(tags: ("a", "b")).tags, (a: none, b: none))
+// A dated note declares the `dated` kind, alongside whatever the caller passed.
+#let _kind-spy(kind: none, ..args) = kind
+#let _dated-kind-spy = dated(_kind-spy)
+#assert.eq(_dated-kind-spy(deadline: d(2026, 9, 1)), (DATED-KIND,))
+#assert.eq(_dated-kind-spy(deadline: d(2026, 9, 1), kind: (id: "x")), ((id: "x"), DATED-KIND))
+#assert.eq(_dated-kind-spy(tags: "a"), none)
+#assert.eq(_dated-kind-spy(tags: "a", kind: (id: "x")), ((id: "x"),))
 // No dates at all adds no key.
 #assert.eq(_dated-spy(tags: (phd: none)).tags, (phd: none))
 
@@ -480,3 +487,14 @@
 #assert.eq(days-until(d(2026, 9, 1), d(2026, 8, 27)), 5)
 #assert.eq(days-until(d(2026, 8, 27), d(2026, 8, 27)), 0)
 #assert.eq(days-until(d(2026, 8, 20), d(2026, 8, 27)), -7)
+
+// A note minted through `dated` records the kind on its registry row; an
+// undated one records none.
+#show: _rk.rookery
+#dated(_rk.idea)("dated-note", deadline: d(2026, 9, 1))[x]
+#_rk.idea("undated-note")[x]
+#context {
+  let rows = _rk.ideas()
+  assert.eq(rows.find(r => r.name == "dated-note").kinds, (DATED-KIND.id,))
+  assert.eq(rows.find(r => r.name == "undated-note").kinds, ())
+}
