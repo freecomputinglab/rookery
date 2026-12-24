@@ -1,11 +1,12 @@
 // The landing page: what the garden is, every open todo, and a filterable
 // panel over the notes. `core` and `search` are named here because a project
 // using `search` imports both in its own files.
-#import "@rookery/core:0.2.1": idea
+#import "@rookery/core:0.2.1": idea, idea-source
+#import "@rookery/courses:0.1.0": COURSE-KIND, course-sections, course-filter, course-updated
 #import "@rookery/search:0.2.2": filter-panel
 #import "@rheo/feeds:0.1.1": feed, configure, items
 
-#configure(feeds: (
+#context configure(feeds: (
   feed(
     path: "feed.xml",
     title: "Rookery example — all ideas",
@@ -18,6 +19,12 @@
     base-url: "https://example.invalid",
     sources: (items(filter: it => "meeting" in it.at("categories", default: ())),),
   ),
+  ..course-sections().map(s => feed(
+    path: s.path,
+    title: s.title,
+    base-url: "https://example.invalid",
+    sources: (idea-source(kind: COURSE-KIND, where: course-filter(s), updated: course-updated),),
+  )),
 ))
 
 #set document(title: "Elderfield Community Garden", date: datetime(year: 2026, month: 6, day: 1))
