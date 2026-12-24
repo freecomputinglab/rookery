@@ -77,3 +77,22 @@
 #assert.eq(cs.at(1).type, "Task")
 #assert.eq(cs.at(1).end, at(3, 5, 17, 0))
 #assert.eq(occurrences(course, from: day(4, 1), to: day(4, 30)), ())
+
+// A rule begun years before the window is walked from near the window, keeping
+// its alignment: daily, weekly every second week, monthly and yearly by calendar.
+#let old-daily = jscal-event("od", "OD", datetime(year: 2000, month: 1, day: 1, hour: 9, minute: 0, second: 0), rules: (jscal-rule("daily"),))
+#let win-from = datetime(year: 2026, month: 3, day: 1)
+#let win-to = datetime(year: 2026, month: 3, day: 3)
+#assert.eq(occurrences(old-daily, from: win-from, to: win-to).len(), 3)
+// Every second week from the start keeps a whole number of fortnights.
+#let old-weekly = jscal-event("ow", "OW", datetime(year: 2000, month: 1, day: 1, hour: 9, minute: 0, second: 0), rules: (jscal-rule((every: "week", interval: 2)),))
+#let ow = occurrences(old-weekly, from: win-from, to: datetime(year: 2026, month: 3, day: 31))
+#assert.eq(ow.len(), 2)
+#let old-monthly = jscal-event("om", "OM", datetime(year: 2000, month: 1, day: 31, hour: 9, minute: 0, second: 0), rules: (jscal-rule("monthly"),))
+#assert.eq(starts(occurrences(old-monthly, from: datetime(year: 2026, month: 1, day: 1), to: datetime(year: 2026, month: 5, day: 31))).map(d => d.month()), (1, 3, 5))
+#let old-yearly = jscal-event("oy", "OY", datetime(year: 2000, month: 2, day: 29, hour: 9, minute: 0, second: 0), rules: (jscal-rule("yearly"),))
+#assert.eq(starts(occurrences(old-yearly, from: datetime(year: 2020, month: 1, day: 1), to: datetime(year: 2030, month: 12, day: 31))).map(d => d.year()), (2020, 2024, 2028))
+// An override adding an occurrence in the window is kept though it is far from the start.
+#let old-ov = old-daily + (recurrenceOverrides: ("2026-03-02T09:00:00": (title: "Special")))
+#assert.eq(occurrences(old-ov, from: win-from, to: win-to).at(1).title, "Special")
+#assert.eq(calc.rem(int((ow.first().start - datetime(year: 2000, month: 1, day: 1, hour: 9, minute: 0, second: 0)).days()), 14), 0)

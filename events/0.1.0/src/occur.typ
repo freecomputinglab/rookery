@@ -89,16 +89,31 @@
   }
 }
 
+// The first period worth walking for a window opening at `first`: one whole
+// period before the one holding it, in the rule's own unit so months and years
+// jump by calendar, not by day count. A `count` rule walks from period 0.
+#let _first-period(r, start, first) = {
+  let step = r.at("interval", default: 1)
+  let gap = if first <= start { 0 }
+  else if r.frequency == "daily" { calc.floor((_midnight(first.year(), first.month(), first.day()) - _midnight(start.year(), start.month(), start.day())).days()) }
+  else if r.frequency == "weekly" { calc.floor((_midnight(first.year(), first.month(), first.day()) - _midnight(start.year(), start.month(), start.day())).days() / 7) }
+  else if r.frequency == "monthly" { (first.year() - start.year()) * 12 + first.month() - start.month() }
+  else { first.year() - start.year() }
+  calc.max(0, calc.quo(gap, step) - 1)
+}
+
 // Every start a rule yields, from `start` up to `until`, `count` or `last`,
 // whichever comes first. `start` is always the first and counts toward `count`.
-#let _expand(uid, r, start, last) = {
+// Without `count` the walk begins near `first`, the window's opening, and
+// starts before it are not generated.
+#let _expand(uid, r, start, first, last) = {
   _check-rule(uid, r)
   let until = if "until" in r { _parse-local(r.until, uid) } else { none }
   let count = r.at("count", default: none)
   let hours = r.at("byHour", default: (start.hour(),))
   let minutes = r.at("byMinute", default: (start.minute(),))
   let out = (start,)
-  let k = 0
+  let k = if count == none { _first-period(r, start, first) } else { 0 }
   let done = false
   while not done {
     let days = _period-days(r, start, k)
@@ -151,7 +166,7 @@
   let rules = obj.at("recurrenceRules", default: ())
   if all-day and rules.any(r => "byHour" in r or "byMinute" in r) { _fail(uid, "`byHour` or `byMinute` on an all-day object") }
   let starts = (start,)
-  for r in rules { starts += _expand(uid, r, start, to) }
+  for r in rules { starts += _expand(uid, r, start, from, to) }
   let by-key = starts.map(s => (_key(s), s)).to-dict()
   let overrides = obj.at("recurrenceOverrides", default: (:))
   for (key, patch) in overrides {
