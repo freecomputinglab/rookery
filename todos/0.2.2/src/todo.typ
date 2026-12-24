@@ -87,7 +87,7 @@
 // A TOP-LEVEL HELPER rather than a few lines inside `todo`, and that is forced:
 // `todo`'s public signature has a parameter named `type`, which shadows Typst's
 // built-in `type()` for the whole function body — so the assertions below cannot
-// live there. (`tags.typ`'s `todo-tags` renames to `kind` for the same reason.)
+// live there. (`tags.typ`'s `todo-tags` takes `kind:` for the same reason.)
 #let _closing(done, timeline) = {
   if done == none { return timeline }
   // Checked HERE rather than left to rookery-timeline, which would report a
@@ -138,7 +138,7 @@
   // the pass-through arguments so a stray `deps:` gets a pointer, not a silent drop.
   assert(
     "deps" not in args.named(),
-    message: "@rookery/todos: #todo's `deps:` is now `descends:`",
+    message: "@rookery/todos: #todo takes no `deps:`; use `descends:`",
   )
   // `descends:` itself flows on to `#idea` in `..args`; here it is only READ, for
   // the record and the binds, as one name or an array of them.

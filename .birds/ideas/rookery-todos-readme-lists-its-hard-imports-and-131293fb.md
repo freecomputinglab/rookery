@@ -7,7 +7,8 @@ priority: 0
 labels:
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T14:37:15+01:00
 ---
 ## Goal
 

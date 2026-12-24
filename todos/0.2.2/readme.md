@@ -1011,10 +1011,14 @@ produced.
 
 ## Requirements
 
-- `@rookery/core` >=0.2.1, <0.3.0 and `@rookery/timeline` >=0.2.0, <0.3.0. Both are hard imports.
-- `@rookery/search`, optionally: `#todos-search`'s `tags:` expression and its
-  `sync:` argument (see above) both feature-detect that package at wire time
-  rather than importing it, and degrade to doing nothing without it.
+- `@rookery/core` >=0.2.1, <0.3.0, `@rookery/timeline` >=0.2.0, <0.3.0,
+  `@rookery/search` >=0.2.0, <0.3.0 and `@rookery/slipshow` >=0.2.0, <0.3.0.
+  All four are hard imports: `src/table.typ` imports search to build
+  `#todo-table` on its `#panel`, and `src/deck.typ` imports slipshow for
+  `#todo-slipshow`.
+- `#todos-search`'s `tags:` expression and its `sync:` argument (see above)
+  feature-detect `@rookery/search` at wire time rather than importing it, and
+  degrade to doing nothing without it.
 - rheo 0.6.2 or later (`min_version`).
 - A built package: `dist/` must exist before a project sees an edit.
 
