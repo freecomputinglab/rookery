@@ -41,7 +41,7 @@ Other JSON is counted as skipped, the importer's `lastmod.json`,
 ideas with one name the first in path order wins and the other counts as a
 duplicate. The details pane shows the selected idea's file.
 
-Both kinds of source are polled once a second and the screen follows: the
+Both kinds of source are polled, once a second unless `--interval` says otherwise, and the screen follows: the
 cursor stays on the same idea, the search and panes are kept, and a failed
 reload leaves the previous ideas up with the error in the status line. An
 export is re-read only when `index.json` changes.

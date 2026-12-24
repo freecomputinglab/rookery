@@ -93,6 +93,9 @@ pub struct App {
     cache: HashMap<String, Detail>,
     /// Ideas asked of a background source and not yet answered.
     pending: HashSet<String>,
+    /// Names requested before the last change; the reply still owed for each
+    /// is from the old site and is dropped on arrival.
+    stale: HashSet<String>,
     /// The id of the newest search sent; replies to older ones are dropped.
     search_req: u64,
     /// The text that search was for.
@@ -130,6 +133,7 @@ impl App {
             total: None,
             cache: HashMap::new(),
             pending: HashSet::new(),
+            stale: HashSet::new(),
             search_req: 0,
             sent_query: String::new(),
             search_due: None,
@@ -186,6 +190,9 @@ impl App {
             Event::Load(Err(e)) => self.apply_error(e),
             Event::Page { req, result } => self.apply_page(req, result),
             Event::Idea { name, detail } => {
+                if self.stale.remove(&name) {
+                    return;
+                }
                 self.pending.remove(&name);
                 self.cache.insert(name, detail);
             }
@@ -196,6 +203,7 @@ impl App {
             Event::Changed(at) => {
                 self.checked_at = Some(at);
                 self.cache.clear();
+                self.stale.extend(self.pending.drain());
                 let limit = self.summaries.len().max(PAGE_SIZE);
                 self.send_search(limit, true);
             }
@@ -749,5 +757,24 @@ pub mod tests {
             detail: Err("gone".into()),
         });
         assert_eq!(app.detail().unwrap().as_ref().unwrap_err(), "gone");
+    }
+
+    #[test]
+    fn an_idea_reply_from_before_a_change_is_not_cached() {
+        let (mut app, _, _) = searching_app();
+        let name = app.selected().unwrap().name.clone();
+        app.ensure_detail();
+        app.apply_event(Event::Changed(SystemTime::now()));
+        app.apply_event(Event::Idea {
+            name: name.clone(),
+            detail: Err("old".into()),
+        });
+        assert!(app.detail().is_none(), "the old reply is dropped");
+        app.ensure_detail();
+        app.apply_event(Event::Idea {
+            name,
+            detail: Err("new".into()),
+        });
+        assert_eq!(app.detail().unwrap().as_ref().unwrap_err(), "new");
     }
 }
