@@ -54,6 +54,17 @@
   assert(course-filter(section)(row), message: "filter misses slugged row")
 }
 
+// Terms that slug alike share one section, shown with the first spelling.
+#course((..sample, name: "merge-a", tags: (..facts("course-school", "course-term"), "course-school": "MergeU", "course-term": "2027 F")))
+#course((..sample, name: "merge-b", tags: (..facts("course-school", "course-term"), "course-school": "MergeU", "course-term": "2027-f")))
+
+#context {
+  let merged = course-sections().filter(s => s.school == "MergeU")
+  assert.eq(merged.len(), 1)
+  assert.eq(merged.first().count, 2)
+  assert.eq(merged.first().path, "courses/mergeu/2027-f.xml")
+}
+
 #let CREATED = datetime(year: 2026, month: 1, day: 2)
 #assert.eq(
   course-updated((created: CREATED, tags-dict: (:), data: sample.data)),

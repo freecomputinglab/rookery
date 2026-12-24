@@ -6,7 +6,8 @@
 #import "kind.typ": COURSE-KIND
 #import "slug.typ": _slug
 
-// Every distinct (`course-school`, `course-term`) among course notes, sorted by school then
+// Every distinct (`course-school`, `course-term`) among course notes, merging
+// spellings that slug alike (the first spelling is displayed), sorted by school then
 // term code descending (a section without a term last). Call inside `context`.
 #let course-sections() = {
   let seen = (:)
@@ -15,7 +16,7 @@
     let school = tags.at("course-school", default: none)
     if type(school) != str { continue }
     let term = tags.at("course-term", default: none)
-    let key = school + "/" + if term == none { "" } else { term }
+    let key = _slug(school) + "/" + if term == none { "" } else { _slug(term) }
     if key in seen {
       seen.at(key).count += 1
       continue
