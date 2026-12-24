@@ -63,6 +63,28 @@ A dictionary field holding a function cannot be called directly under Typst
 0.15.1 — `cannot directly call dictionary keys as functions` — so call through
 parenthesized field access instead: `#(refs.citation)(..)`, `#(refs.all)()`.
 
+## The `citation` kind and its tags
+
+With the default `tag: "citation"`, every note carries the kind `CITATION-KIND`
+(exported; schema in `schema.json`), so it serializes with `kinds` set. A custom
+`mint` must forward `kind:` to core's `idea`; a different `tag:` mints no kind.
+The entry's facts become string-valued tags, written only when the entry has the
+field and the caller's `tags:` lack the key. Values are the raw BibTeX strings.
+
+| Tag | From |
+| --- | --- |
+| `citation-key` | the key (always) |
+| `citation-type` | the entry type, e.g. `article` (always) |
+| `citation-author` | `author` |
+| `citation-editor` | `editor` |
+| `citation-year` | `year` |
+| `citation-container` | `journal`, else `booktitle` |
+| `citation-publisher` | `publisher` |
+| `citation-volume` | `volume` |
+| `citation-pages` | `pages` |
+| `citation-doi` | `doi` |
+| `citation-url` | `url` |
+
 ## `all()` — minting the rest of the bibliography
 
 A bibliography is a list of things worth a note. `citation(..)` mints one

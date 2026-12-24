@@ -147,3 +147,21 @@
 
 // No `keywords` field at all: an empty array, not an error.
 #assert.eq(keyword-tags(none), ())
+
+// ---- citation tags and the kind ---------------------------------------------
+#import "@rookery/core:0.2.1": rookery, ideas
+#show: rookery
+
+#let KB = "@article{smith2020,\n  title = {A Paper},\n  journal = {Journal of Things},\n}\n\n@book{doe2019,\n  title = {A Book},\n}\n"
+#(bibtex(KB).citation)("smith2020")[]
+#(bibtex(KB, tag: "ref").citation)("doe2019")[]
+
+#context {
+  let rows = ideas(values: true)
+  let cit = rows.filter(r => "citation" in r.tags).first()
+  assert.eq(cit.tags-dict.at("citation-container"), "Journal of Things")
+  assert.eq(cit.tags-dict.at("citation-type"), "article")
+  assert.eq(cit.kinds, (CITATION-KIND.id,))
+  let ref = rows.filter(r => "ref" in r.tags).first()
+  assert.eq(ref.kinds, ())
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tangled.org/fcl.ohrg.org/rookery/bibtex/0.2.1/schema.json",
+  "title": "Rookery citation",
+  "allOf": [
+    { "$ref": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json" },
+    { "$ref": "#/$defs/citation" }
+  ],
+  "x-rookery": {
+    "kinds": {
+      "citation": {
+        "tag": "citation",
+        "standard": {
+          "name": "CSL-JSON",
+          "uri": "https://citeproc-js.readthedocs.io/en/latest/csl-json/markup.html"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "citation": {
+      "properties": {
+        "tags": {
+          "properties": {
+            "citation": { "type": "null" },
+            "citation-key": { "type": "string" },
+            "citation-type": { "type": "string" },
+            "citation-author": { "type": "string" },
+            "citation-editor": { "type": "string" },
+            "citation-year": { "type": "string" },
+            "citation-container": { "type": "string" },
+            "citation-publisher": { "type": "string" },
+            "citation-volume": { "type": "string" },
+            "citation-pages": { "type": "string" },
+            "citation-doi": { "type": "string" },
+            "citation-url": { "type": "string" }
+          },
+          "required": ["citation", "citation-key", "citation-type"]
+        }
+      }
+    }
+  }
+}

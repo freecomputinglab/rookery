@@ -36,8 +36,31 @@
 #import "view.typ": *
 #import "claim.typ": *
 #import "keywords.typ": *
+#import "kind.typ": *
 
 #let _KEYWORDS-MODES = (none, "all", "existing")
+
+// The bibliographic facts of one entry as `citation-*` tags. Values are the
+// raw BibTeX strings; a field the entry lacks writes no tag.
+#let citation-tags(key, e) = {
+  let out = (citation-key: key, citation-type: e.at("entry-type"))
+  let container = e.at("journal", default: e.at("booktitle", default: none))
+  let fields = (
+    author: e.at("author", default: none),
+    editor: e.at("editor", default: none),
+    year: e.at("year", default: none),
+    container: container,
+    publisher: e.at("publisher", default: none),
+    volume: e.at("volume", default: none),
+    pages: e.at("pages", default: none),
+    doi: e.at("doi", default: none),
+    url: e.at("url", default: none),
+  )
+  for (k, v) in fields {
+    if v != none { out.insert("citation-" + k, v) }
+  }
+  out
+}
 
 // `mint:` defaults to core's own `idea`, which covers a project on plain
 // rookery. IT STAYS A PARAMETER because a project on `@rookery/timeline` or
@@ -131,13 +154,25 @@
   // one derived from `keywords`. The package's own `tag` then merges under
   // BOTH of those, through `_merge-base-tags`, so neither the keyword tags nor
   // a caller's own `tags:` can displace it.
-  let note = (key, title: auto, tags: none, display-tags: true, known: none, ..args) => mint(
-    key,
-    title: if title == auto { bib-title(entry(key)) } else { title },
-    tags: _merge-base-tags(tag, kw-tags-for(key, known: known) + _norm-tags(tags)),
-    display-tags: display-tags,
-    ..args,
-  )
+  //
+  // The `citation-*` tags sit at the same level as the keyword tags, under the
+  // caller's. `kind:` is passed only for the default base tag, since core
+  // checks that a kind's tag is among the note's tags. A custom `mint` must
+  // forward `kind:` to core's `idea`.
+  let note = (key, title: auto, tags: none, display-tags: true, known: none, ..args) => {
+    let kind-args = if tag == "citation" { (kind: CITATION-KIND) } else { (:) }
+    mint(
+      key,
+      title: if title == auto { bib-title(entry(key)) } else { title },
+      tags: _merge-base-tags(
+        tag,
+        citation-tags(key, entry(key)) + kw-tags-for(key, known: known) + _norm-tags(tags),
+      ),
+      display-tags: display-tags,
+      ..kind-args,
+      ..args,
+    )
+  }
   (
     bib: bib,
     entry: entry,

@@ -108,15 +108,15 @@ existing = rows(sys.argv[1])
 all_mode = rows(sys.argv[2])
 
 want_existing = {
-    "idea:aaa": "citation,liminal",
-    "idea:bbb": "citation",
-    "idea:ccc": "citation",
+    "idea:aaa": "citation,citation-key,citation-type,liminal",
+    "idea:bbb": "citation,citation-key,citation-type",
+    "idea:ccc": "citation,citation-key,citation-type",
     "idea:seed": "liminal",
 }
 want_all = {
-    "idea:aaa": "brandnew,citation,liminal",
-    "idea:bbb": "brandnew,citation",
-    "idea:ccc": "citation,digital-humanities",
+    "idea:aaa": "brandnew,citation,citation-key,citation-type,liminal",
+    "idea:bbb": "brandnew,citation,citation-key,citation-type",
+    "idea:ccc": "citation,citation-key,citation-type,digital-humanities",
     "idea:seed": "liminal",
 }
 
