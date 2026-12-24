@@ -1,5 +1,5 @@
 //! Reads and writes course files under a root directory:
-//! `<root>/<school>/<termCode>/<slug>.json`, or `<root>/<school>/_uncategorized/<slug>.json`
+//! `<root>/<school>/<course-term>/<slug>.json`, or `<root>/<school>/_uncategorized/<slug>.json`
 //! for a record with no term. Only `.json` files are written.
 
 use std::io::Write;
@@ -38,11 +38,12 @@ impl Store {
 
     pub fn path_for(&self, file: &CourseFile) -> PathBuf {
         self.root
-            .join(path_component(&file.data.school))
-            .join(term_dir_name(file.data.term_code.as_deref()))
+            .join(path_component(file.school().unwrap_or_default()))
+            .join(term_dir_name(file.term_code()))
             .join(format!("{}.json", path_component(&file.name)))
     }
 
+    /// Reads the file at `path`; a version-1 file comes back upgraded, its facts in tags.
     pub fn load(&self, path: impl AsRef<Path>) -> Result<CourseFile, StoreError> {
         let path = path.as_ref();
         let text = std::fs::read_to_string(path)?;
@@ -94,7 +95,7 @@ impl Store {
     /// path. A corrupt occupant is an error, so `save` never overwrites what it cannot read.
     fn resolve(&self, file: &CourseFile) -> Result<(PathBuf, Option<CourseFile>), StoreError> {
         let base = self.path_for(file);
-        let key = file.data.registrar_key.as_deref().filter(|k| !k.is_empty());
+        let key = file.registrar_key().filter(|k| !k.is_empty());
         let stem = base.file_stem().map(|s| s.to_string_lossy().into_owned());
         let mut path = base.clone();
         let mut n = 1;
@@ -107,11 +108,7 @@ impl Store {
                 }
                 Err(e) => return Err(e),
             };
-            let owner = occupant
-                .data
-                .registrar_key
-                .as_deref()
-                .filter(|k| !k.is_empty());
+            let owner = occupant.registrar_key().filter(|k| !k.is_empty());
             if key.is_none() || owner.is_none_or(|o| Some(o) == key) {
                 return Ok((path, Some(occupant)));
             }
@@ -122,7 +119,7 @@ impl Store {
 
     /// Writes `new`, merging with the file already at its path: registrar-owned fields are
     /// replaced, `weeks`, `assignments` and `created` are kept from disk, `updatedAt` moves
-    /// only when registrar content changed, and `withdrawnAt` is cleared.
+    /// only when registrar content changed, and `course-withdrawn` is cleared.
     pub fn save(&self, new: CourseFile) -> Result<PathBuf, StoreError> {
         let (path, on_disk) = self.resolve(&new)?;
         let old = on_disk.clone();
@@ -144,7 +141,7 @@ impl Store {
     }
 }
 
-/// The term directory for an optional `termCode`: `_uncategorized` for none, and
+/// The term directory for an optional `course-term`: `_uncategorized` for none, and
 /// `_uncategorized-term` for a real code that would otherwise collide with it.
 pub fn term_dir_name(term_code: Option<&str>) -> String {
     match term_code {

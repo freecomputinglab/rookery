@@ -245,7 +245,7 @@ async fn run(
     for s in &listing {
         if existing
             .get(&(s.term.clone(), s.key.clone()))
-            .is_some_and(|(_, f)| f.data.withdrawn_at.is_some())
+            .is_some_and(|(_, f)| f.withdrawn_at().is_some())
         {
             summary.restored += 1;
         }
@@ -263,14 +263,14 @@ async fn run(
             })
     };
     for ((term, key), (path, file)) in &existing {
-        if file.data.withdrawn_at.is_some()
+        if file.withdrawn_at().is_some()
             || seen.contains(&(term.clone(), key.clone()))
-            || !in_subject(file.data.course_code.as_deref())
+            || !in_subject(file.course_code())
         {
             continue;
         }
         let mut file = file.clone();
-        file.data.withdrawn_at = Some(now);
+        file.set_withdrawn_at(Some(now));
         store.write_to(path, &file)?;
         summary.withdrawn += 1;
     }
@@ -323,11 +323,11 @@ async fn run(
     Ok(())
 }
 
-/// Stored records keyed by `(termCode, registrarKey)`, with their paths.
+/// Stored records keyed by `(course-term, course-registrar-key)`, with their paths.
 type Existing = HashMap<(String, String), (PathBuf, CourseFile)>;
 
-/// Stored records of `school` in `terms` that carry a registrar key, by `(termCode, key)`.
-/// Unreadable files and records without a `termCode` are left alone, so they are never
+/// Stored records of `school` in `terms` that carry a registrar key, by `(term, key)`.
+/// Unreadable files and records without a `course-term` are left alone, so they are never
 /// withdrawn.
 fn existing_records(
     store: &Store,
@@ -337,13 +337,17 @@ fn existing_records(
     let mut out = HashMap::new();
     for path in store.school_files(school)? {
         let Ok(f) = store.load(&path) else { continue };
-        let Some(term) = f.data.term_code.clone() else {
+        let Some(term) = f.term_code().map(str::to_owned) else {
             continue;
         };
-        if f.data.school != school || !terms.contains(&term) {
+        if f.school() != Some(school) || !terms.contains(&term) {
             continue;
         }
-        let Some(key) = f.data.registrar_key.clone().filter(|k| !k.is_empty()) else {
+        let Some(key) = f
+            .registrar_key()
+            .filter(|k| !k.is_empty())
+            .map(str::to_owned)
+        else {
             continue;
         };
         out.insert((term, key), (path, f));

@@ -5,29 +5,30 @@
 #import "@rookery/core:0.2.1": ideas
 #import "kind.typ": COURSE-KIND
 
-// Every distinct (school, termCode) among course notes, sorted by school then
+// Every distinct (`course-school`, `course-term`) among course notes, sorted by school then
 // term code descending (a section without a term last). Call inside `context`.
 #let course-sections() = {
   let seen = (:)
   for row in ideas(tagged: "course", values: true) {
-    let data = row.at("data", default: none)
-    if type(data) != dictionary or type(data.at("school", default: none)) != str { continue }
-    let term = data.at("termCode", default: none)
-    let key = data.school + "/" + if term == none { "" } else { term }
+    let tags = row.tags-dict
+    let school = tags.at("course-school", default: none)
+    if type(school) != str { continue }
+    let term = tags.at("course-term", default: none)
+    let key = school + "/" + if term == none { "" } else { term }
     if key in seen {
       seen.at(key).count += 1
       continue
     }
-    let label = data.at("termLabel", default: none)
+    let label = tags.at("course-term-label", default: none)
     let shown = if term == none { "uncategorized" } else if label != none { label } else { term }
     seen.insert(key, (
-      school: data.school,
+      school: school,
       term: term,
       term-label: if term == none { none } else if label != none { label } else { term },
       tag: if term == none { none } else { "term-" + term },
-      school-tag: "school-" + data.school,
-      path: "courses/" + data.school + "/" + if term == none { "uncategorized" } else { term } + ".xml",
-      title: data.school + " — " + shown,
+      school-tag: "school-" + school,
+      path: "courses/" + school + "/" + if term == none { "uncategorized" } else { term } + ".xml",
+      title: school + " — " + shown,
       count: 1,
     ))
   }

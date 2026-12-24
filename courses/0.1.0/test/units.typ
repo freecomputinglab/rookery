@@ -9,9 +9,17 @@
 #show: rookery
 
 #let sample = json("/test/fixtures/sample.json")
+// The sample's `course-*` tags without the presence tags derived from them.
+#let facts(..drop) = {
+  let out = (:)
+  for (k, v) in sample.tags {
+    if k.starts-with("course-") and k not in drop.pos() { out.insert(k, v) }
+  }
+  out
+}
 
-// A record without the tags still gains all three.
-#let bare = (..sample, tags: (:), name: "bare")
+// A record without the presence tags still gains all three.
+#let bare = (..sample, tags: facts(), name: "bare")
 #course(bare)
 
 #context {
@@ -19,17 +27,17 @@
   let tags = row.tags-dict
   assert("course" in tags and "school-nyu" in tags and "term-1268" in tags, message: "course tags missing")
   assert.eq(row.kinds, (COURSE-KIND.id,), message: "course kind missing")
+  assert.eq(tags.at("course-code", default: none), "ECON-UB 2", message: "course-code tag missing")
+  assert("courseCode" not in row.data, message: "courseCode left in data")
 }
 
-// No termCode: no term tag.
-#let rest = (:)
-#for (k, v) in sample.data { if k != "termCode" { rest.insert(k, v) } }
-#let no-term = (..sample, name: "no-term", tags: (:), data: rest)
+// No `course-term`: no term tag.
+#let no-term = (..sample, name: "no-term", tags: facts("course-term"))
 #course(no-term)
 
 #context {
   let row = ideas(values: true).find(r => r.name == "no-term")
-  assert(row.tags-dict.keys().filter(k => k.starts-with("term-")) == (), message: "term tag without termCode")
+  assert(row.tags-dict.keys().filter(k => k.starts-with("term-")) == (), message: "term tag without course-term")
   assert("school-nyu" in row.tags-dict)
 }
 
@@ -39,8 +47,8 @@
   datetime(year: 2026, month: 12, day: 21),
   message: "updatedAt not used",
 )
-#assert.eq(course-updated((created: CREATED, tags-dict: (:), data: (school: "nyu", name: "x"))), CREATED)
+#assert.eq(course-updated((created: CREATED, tags-dict: (:), data: (name: "x"))), CREATED)
 #assert.eq(course-updated((created: CREATED, tags-dict: (:), data: none)), CREATED)
 
 // A course with no instructors and no meetings renders its block without error.
-#course-block((..sample.data, instructors: (), meetings: ()))
+#course-block(facts("course-instructors"), (..sample.data, meetings: ()))

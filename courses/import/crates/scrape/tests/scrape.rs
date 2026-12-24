@@ -169,7 +169,7 @@ fn records(store: &Store) -> Vec<(PathBuf, CourseFile)> {
 fn by_key(store: &Store, key: &str) -> (PathBuf, CourseFile) {
     records(store)
         .into_iter()
-        .find(|(_, r)| r.data.registrar_key.as_deref() == Some(key))
+        .find(|(_, r)| r.registrar_key() == Some(key))
         .unwrap_or_else(|| panic!("no record for {key}"))
 }
 
@@ -189,7 +189,7 @@ async fn listing_only_saves_minimal_records_without_details() {
         assert!(rec.data.description.is_none());
         assert!(rec.data.details_fetched_at.is_none());
         assert!(rec.data.fetched_at.is_some());
-        assert_eq!(rec.data.term_label.as_deref(), Some("Spring 2027"));
+        assert_eq!(rec.term_label(), Some("Spring 2027"));
     }
 }
 
@@ -271,14 +271,15 @@ async fn dropped_key_is_withdrawn_and_restored() {
     let (s, e) = go(&r, &store, &opts(Depth::Listing)).await;
     assert!(e.is_none());
     assert_eq!(s.withdrawn, 1);
-    assert!(by_key(&store, &dropped.key).1.data.withdrawn_at.is_some());
+    let withdrawn = by_key(&store, &dropped.key).1;
+    assert!(withdrawn.withdrawn_at().is_some());
     assert!(
-        by_key(&store, "MCC-GE 2100-001")
-            .1
-            .data
-            .withdrawn_at
-            .is_none()
+        withdrawn.tags["course-withdrawn"]
+            .as_ref()
+            .and_then(|v| v.as_str())
+            .is_some()
     );
+    assert!(by_key(&store, "MCC-GE 2100-001").1.withdrawn_at().is_none());
 
     // already withdrawn: not counted twice
     let (s, _) = go(&r, &store, &opts(Depth::Listing)).await;
@@ -287,7 +288,12 @@ async fn dropped_key_is_withdrawn_and_restored() {
     r.listing.lock().unwrap().push(dropped.clone());
     let (s, _) = go(&r, &store, &opts(Depth::Listing)).await;
     assert_eq!(s.restored, 1);
-    assert!(by_key(&store, &dropped.key).1.data.withdrawn_at.is_none());
+    assert!(
+        !by_key(&store, &dropped.key)
+            .1
+            .tags
+            .contains_key("course-withdrawn")
+    );
 }
 
 #[tokio::test]
@@ -303,7 +309,7 @@ async fn empty_listing_changes_nothing() {
     assert!(
         records(&store)
             .iter()
-            .all(|(_, r)| r.data.withdrawn_at.is_none())
+            .all(|(_, r)| r.withdrawn_at().is_none())
     );
 }
 
@@ -356,18 +362,11 @@ async fn subject_filter_withdraws_only_within_subject() {
     assert!(e.is_none(), "{e:?}");
     assert_eq!(s.listed, 2);
     assert_eq!(s.withdrawn, 1);
-    assert!(
-        by_key(&store, "MCC-GE 3000-001")
-            .1
-            .data
-            .withdrawn_at
-            .is_some()
-    );
+    assert!(by_key(&store, "MCC-GE 3000-001").1.withdrawn_at().is_some());
     assert!(
         by_key(&store, "HIST-GA 1000-001")
             .1
-            .data
-            .withdrawn_at
+            .withdrawn_at()
             .is_none()
     );
 }
@@ -378,12 +377,12 @@ async fn hand_entered_record_is_never_withdrawn() {
     let store = t.store();
     let mut rec =
         CourseFile::from_summary(&summary("MCC-GE 9999", "001"), None, chrono::Utc::now());
-    rec.data.registrar_key = None;
+    rec.set_str("course-registrar-key", None);
     let path = store.save(rec).unwrap();
     let r = Double::standard();
     let (s, _) = go(&r, &store, &opts(Depth::Listing)).await;
     assert_eq!(s.withdrawn, 0);
-    assert!(store.load(&path).unwrap().data.withdrawn_at.is_none());
+    assert!(store.load(&path).unwrap().withdrawn_at().is_none());
 }
 
 #[tokio::test]
@@ -455,12 +454,12 @@ async fn termless_record_is_never_withdrawn() {
     let store = t.store();
     let mut rec =
         CourseFile::from_summary(&summary("MCC-GE 9998", "001"), None, chrono::Utc::now());
-    rec.data.term_code = None;
+    rec.set_term_code(None);
     let path = store.save(rec).unwrap();
     assert!(path.to_string_lossy().contains("_uncategorized"));
     let r = Double::standard();
     let (s, e) = go(&r, &store, &opts(Depth::Listing)).await;
     assert!(e.is_none(), "{e:?}");
     assert_eq!(s.withdrawn, 0);
-    assert!(store.load(&path).unwrap().data.withdrawn_at.is_none());
+    assert!(store.load(&path).unwrap().withdrawn_at().is_none());
 }

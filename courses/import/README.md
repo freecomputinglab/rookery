@@ -5,12 +5,34 @@ A Rust workspace that scrapes university registrars and writes records for
 unversioned and has no `typst.toml`, so `just bump` and `just check-versions`
 ignore it.
 
+- `crates/record` is the course file and the store that reads and writes it.
 - `crates/registrar` is the school-agnostic model, the `Registrar` trait and an
   in-memory `MockRegistrar`.
 - `crates/scrape` walks a school's term into course files, gated by robots.txt.
 - `crates/cli` is the `rookery-courses-import` binary: `schools`, `terms`,
   `search`, `save`, `catalog` and `scrape`, with `--mock` to register the
   offline mock school.
+
+## Course files
+
+A course file keeps its scalar facts in tags and the nested registrar material
+(`meetings`, `registrarExtra`, plus the owner's `weeks` and `assignments`)
+under `data`, at `data.schemaVersion` 2:
+
+| tag | value |
+| --- | --- |
+| `course-school` | string (required) |
+| `course-term` | string, the registrar's term code |
+| `course-term-label` | string |
+| `course-code` | string |
+| `course-section` | string |
+| `course-instructors` | array of strings, absent when there are none |
+| `course-url` | string |
+| `course-registrar-key` | string |
+| `course-withdrawn` | date-time, present only while withdrawn |
+
+A version-1 file, which kept these as `data` keys, is read as version 2 with
+each value moved into its tag, and written back as version 2.
 
 ## Recipes
 

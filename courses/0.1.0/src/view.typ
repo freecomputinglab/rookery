@@ -1,5 +1,5 @@
-// How a course record is drawn. `course-block` takes the `data` dictionary of a
-// course record and omits every block whose data is empty.
+// How a course record is drawn. `course-block` takes a course record's `tags`
+// and `data` dictionaries and omits every block whose value is empty.
 
 #import "el.typ": _el
 
@@ -53,25 +53,26 @@
   if weight != none { [, #calc.round(weight * 100, digits: 1)%] }
 })
 
-#let course-block(data) = {
+#let course-block(tags, data) = {
+  let tag(k) = tags.at("course-" + k, default: none)
   let get(k) = data.at(k, default: none)
   _div("block", {
-    let head = (get("courseCode"), get("section"), get("termLabel")).filter(_has)
+    let head = (tag("code"), tag("section"), tag("term-label")).filter(_has)
     if head.len() > 0 {
       _el("p", attrs: (class: "rookery-course-header"), head.join(" · ", default: ""))
     }
-    if get("withdrawnAt") != none {
+    if tag("withdrawn") != none {
       _el("p", attrs: (class: "rookery-course-withdrawn"), "withdrawn")
     }
-    if _has(get("instructors")) {
-      _el("p", attrs: (class: "rookery-course-instructors"), get("instructors").join(", ", default: ""))
+    if _has(tag("instructors")) {
+      _el("p", attrs: (class: "rookery-course-instructors"), tag("instructors").join(", ", default: ""))
     }
     if _has(get("meetings")) { _meetings(get("meetings")) }
     if _has(get("description")) {
       _el("p", attrs: (class: "rookery-course-description"), get("description"))
     }
-    if _has(get("url")) {
-      _el("p", attrs: (class: "rookery-course-url"), link(get("url")))
+    if _has(tag("url")) {
+      _el("p", attrs: (class: "rookery-course-url"), link(tag("url")))
     }
     if _has(get("registrarExtra")) {
       _el("dl", attrs: (class: "rookery-course-extra"), {

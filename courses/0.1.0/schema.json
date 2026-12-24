@@ -12,9 +12,20 @@
       "properties": {
         "data": { "$ref": "#/$defs/record" },
         "tags": {
-          "properties": { "course": { "type": "null" } },
+          "properties": {
+            "course": { "type": "null" },
+            "course-school": { "type": "string", "description": "Short school identifier, e.g. nyu." },
+            "course-term": { "type": "string", "description": "Registrar-native term code, e.g. 1268." },
+            "course-term-label": { "type": "string", "description": "Human term label, e.g. Fall 2026." },
+            "course-code": { "type": "string", "description": "Course code as the source gives it, e.g. ECON-UB 2." },
+            "course-section": { "type": "string" },
+            "course-instructors": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "course-url": { "type": "string" },
+            "course-registrar-key": { "type": "string", "description": "Opaque registrar handle for re-fetching details." },
+            "course-withdrawn": { "$ref": "#/$defs/datetime", "description": "When the registrar stopped listing the section; absent while it is listed." }
+          },
           "patternProperties": { "^school-": { "type": "null" }, "^term-": { "type": "null" } },
-          "required": ["course"]
+          "required": ["course", "course-school"]
         }
       },
       "required": ["data"]
@@ -80,22 +91,13 @@
     "record": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schemaVersion", "school", "name"],
+      "required": ["schemaVersion", "name"],
       "properties": {
-        "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 1 },
-        "school": { "type": "string", "description": "Short school identifier, e.g. nyu." },
-        "termCode": { "type": ["string", "null"], "description": "Registrar-native term code, e.g. 1268." },
-        "termLabel": { "type": ["string", "null"], "description": "Human term label, e.g. Fall 2026." },
-        "registrarKey": { "type": ["string", "null"], "description": "Opaque registrar handle for re-fetching details." },
-        "courseCode": { "type": ["string", "null"], "description": "Course code as the source gives it, e.g. ECON-UB 2." },
+        "schemaVersion": { "type": "integer", "minimum": 2, "maximum": 2 },
         "name": { "type": "string", "description": "Course title." },
-        "section": { "type": ["string", "null"] },
-        "instructors": { "type": "array", "items": { "type": "string" } },
         "description": { "type": ["string", "null"] },
-        "url": { "type": ["string", "null"] },
         "fetchedAt": { "oneOf": [{ "$ref": "#/$defs/datetime" }, { "type": "null" }] },
         "detailsFetchedAt": { "oneOf": [{ "$ref": "#/$defs/datetime" }, { "type": "null" }] },
-        "withdrawnAt": { "oneOf": [{ "$ref": "#/$defs/datetime" }, { "type": "null" }] },
         "updatedAt": { "oneOf": [{ "$ref": "#/$defs/datetime" }, { "type": "null" }] },
         "meetings": { "type": "array", "items": { "$ref": "#/$defs/meeting" } },
         "registrarExtra": { "type": "object", "additionalProperties": { "type": "string" } },

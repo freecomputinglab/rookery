@@ -21,20 +21,20 @@
 }
 
 #let _row(row) = {
-  let d = row.data
-  let withdrawn = d.at("withdrawnAt", default: none) != none
+  let t = row.tags-dict
+  let withdrawn = t.at("course-withdrawn", default: none) != none
   _el("tr", attrs: (class: "rookery-courses-row" + if withdrawn { " rookery-courses-withdrawn" } else { "" }), {
     _el("td", {
       if row.href == none { row.title } else { link(row.href, row.title) }
       if withdrawn { [ (withdrawn)] }
     })
-    _el("td", d.at("section", default: ""))
-    _el("td", d.at("instructors", default: ()).join(", ", default: ""))
-    _el("td", _meeting-summary(d.at("meetings", default: ())))
+    _el("td", t.at("course-section", default: ""))
+    _el("td", t.at("course-instructors", default: ()).join(", ", default: ""))
+    _el("td", _meeting-summary(row.data.at("meetings", default: ())))
   })
 }
 
-// A heading per school, a sub-heading per term (`termLabel`) and a row per
+// A heading per school, a sub-heading per term (`course-term-label`) and a row per
 // course: linked title, section, instructors, meeting summary. `school` and
 // `term` (a term code) narrow the listing. Call inside `context`.
 #let courses-table(school: none, term: none) = {
@@ -48,8 +48,8 @@
     }
     _el("h3", if s.term == none { "Uncategorized" } else { s.term-label })
     let mine = rows.filter(r => {
-      let d = r.data
-      d.at("school", default: none) == s.school and d.at("termCode", default: none) == s.term
+      let t = r.tags-dict
+      t.at("course-school", default: none) == s.school and t.at("course-term", default: none) == s.term
     })
     _el("table", attrs: (class: "rookery-courses-table"), {
       _el("tr", for h in ("Course", "Section", "Instructors", "Meets") { _el("th", h) })

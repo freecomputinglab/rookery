@@ -9,19 +9,33 @@ use serde::{Deserialize, Serialize};
 use crate::store::slugify;
 
 /// The `$id` of the course schema, written as each file's `$schema`.
-pub const SCHEMA_URI: &str =
-    "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json";
+pub const SCHEMA_URI: &str = "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json";
 
 /// The kind id of a course, written as each file's `kinds`.
 pub const KIND_URI: &str =
     "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json#/$defs/course";
 
-/// The format version `data.schemaVersion` carries.
-pub const SCHEMA_VERSION: u32 = 1;
+/// The format version `data.schemaVersion` carries. Version 1 kept the scalar facts in
+/// `data`; reading one moves them into their `course-*` tags.
+pub const SCHEMA_VERSION: u32 = 2;
 
-/// A course section as an idea: core's top-level keys, the course under `data`.
+/// The tags holding a course's scalar facts. Strings unless noted.
+pub const TAG_SCHOOL: &str = "course-school";
+pub const TAG_TERM: &str = "course-term";
+pub const TAG_TERM_LABEL: &str = "course-term-label";
+pub const TAG_CODE: &str = "course-code";
+pub const TAG_SECTION: &str = "course-section";
+/// An array of strings, absent when there are none.
+pub const TAG_INSTRUCTORS: &str = "course-instructors";
+pub const TAG_URL: &str = "course-url";
+pub const TAG_REGISTRAR_KEY: &str = "course-registrar-key";
+/// A date-time, present only while the section is withdrawn.
+pub const TAG_WITHDRAWN: &str = "course-withdrawn";
+
+/// A course section as an idea: core's top-level keys, its scalar facts as `course-*` tags,
+/// and the nested registrar material under `data`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(from = "RawCourseFile")]
 pub struct CourseFile {
     #[serde(rename = "$schema")]
     pub schema: String,
@@ -39,30 +53,13 @@ pub struct CourseFile {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CourseRecord {
     pub schema_version: u32,
-    pub school: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub term_code: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub term_label: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub registrar_key: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub course_code: Option<String>,
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub section: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub instructors: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fetched_at: Option<DateTime<Utc>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub details_fetched_at: Option<DateTime<Utc>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub withdrawn_at: Option<DateTime<Utc>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<DateTime<Utc>>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -73,6 +70,136 @@ pub struct CourseRecord {
     pub weeks: Vec<Week>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub assignments: Vec<Assignment>,
+}
+
+impl CourseRecord {
+    /// A record with only its name and format version set.
+    pub fn new(name: impl Into<String>) -> Self {
+        CourseRecord {
+            schema_version: SCHEMA_VERSION,
+            name: name.into(),
+            description: None,
+            fetched_at: None,
+            details_fetched_at: None,
+            updated_at: None,
+            meetings: Vec::new(),
+            registrar_extra: BTreeMap::new(),
+            weeks: Vec::new(),
+            assignments: Vec::new(),
+        }
+    }
+}
+
+/// A course file as read from disk, of any format version. Every read goes through it, so a
+/// `CourseFile` in memory is always the current version.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawCourseFile {
+    #[serde(rename = "$schema")]
+    schema: String,
+    #[serde(default)]
+    kinds: Vec<String>,
+    name: String,
+    title: String,
+    tags: BTreeMap<String, Option<serde_json::Value>>,
+    #[serde(default)]
+    created: Option<String>,
+    data: RawRecord,
+}
+
+/// `CourseRecord` plus the scalar facts version 1 kept in `data`.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RawRecord {
+    /// Read only to require it; the in-memory file is always `SCHEMA_VERSION`.
+    #[serde(rename = "schemaVersion")]
+    _schema_version: u32,
+    name: String,
+    #[serde(default)]
+    description: Option<String>,
+    #[serde(default)]
+    fetched_at: Option<DateTime<Utc>>,
+    #[serde(default)]
+    details_fetched_at: Option<DateTime<Utc>>,
+    #[serde(default)]
+    updated_at: Option<DateTime<Utc>>,
+    #[serde(default)]
+    meetings: Vec<Meeting>,
+    #[serde(default)]
+    registrar_extra: BTreeMap<String, String>,
+    #[serde(default)]
+    weeks: Vec<Week>,
+    #[serde(default)]
+    assignments: Vec<Assignment>,
+    #[serde(default)]
+    school: Option<String>,
+    #[serde(default)]
+    term_code: Option<String>,
+    #[serde(default)]
+    term_label: Option<String>,
+    #[serde(default)]
+    course_code: Option<String>,
+    #[serde(default)]
+    section: Option<String>,
+    #[serde(default)]
+    instructors: Vec<String>,
+    #[serde(default)]
+    url: Option<String>,
+    #[serde(default)]
+    registrar_key: Option<String>,
+    #[serde(default)]
+    withdrawn_at: Option<DateTime<Utc>>,
+}
+
+impl From<RawCourseFile> for CourseFile {
+    /// Moves each version-1 fact into its tag, unless the tag is already set.
+    fn from(raw: RawCourseFile) -> Self {
+        let d = raw.data;
+        let mut tags = raw.tags;
+        let legacy = [
+            (TAG_SCHOOL, d.school.map(Into::into)),
+            (TAG_TERM, d.term_code.map(Into::into)),
+            (TAG_TERM_LABEL, d.term_label.map(Into::into)),
+            (TAG_CODE, d.course_code.map(Into::into)),
+            (TAG_SECTION, d.section.map(Into::into)),
+            (
+                TAG_INSTRUCTORS,
+                (!d.instructors.is_empty()).then(|| d.instructors.into()),
+            ),
+            (TAG_URL, d.url.map(Into::into)),
+            (TAG_REGISTRAR_KEY, d.registrar_key.map(Into::into)),
+            (TAG_WITHDRAWN, d.withdrawn_at.map(date_time_value)),
+        ];
+        for (tag, value) in legacy {
+            if let Some(v) = value {
+                tags.entry(tag.to_owned()).or_insert(Some(v));
+            }
+        }
+        CourseFile {
+            schema: raw.schema,
+            kinds: raw.kinds,
+            name: raw.name,
+            title: raw.title,
+            tags,
+            created: raw.created,
+            data: CourseRecord {
+                schema_version: SCHEMA_VERSION,
+                name: d.name,
+                description: d.description,
+                fetched_at: d.fetched_at,
+                details_fetched_at: d.details_fetched_at,
+                updated_at: d.updated_at,
+                meetings: d.meetings,
+                registrar_extra: d.registrar_extra,
+                weeks: d.weeks,
+                assignments: d.assignments,
+            },
+        }
+    }
+}
+
+fn date_time_value(t: DateTime<Utc>) -> serde_json::Value {
+    serde_json::to_value(t).expect("a date-time serializes")
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -166,43 +293,47 @@ impl CourseFile {
             Some(sec) => format!("{}-{}-{}-{}", s.school, s.term, s.code, sec),
             None => format!("{}-{}-{}", s.school, s.term, s.code),
         });
-        let tags = [
-            "course".to_owned(),
-            format!("school-{}", slugify(&s.school.0)),
-            format!("term-{}", slugify(&s.term)),
-        ]
-        .into_iter()
-        .map(|t| (t, None))
-        .collect();
-        CourseFile {
+        let mut file = CourseFile::new(
+            &s.school.0,
+            name,
+            format!("{} {}", s.code, s.title),
+            CourseRecord::new(s.title.clone()),
+            now,
+        );
+        file.set_term_code(Some(&s.term));
+        file.set_str(TAG_TERM_LABEL, term_label);
+        file.set_str(TAG_REGISTRAR_KEY, Some(&s.key));
+        file.set_str(TAG_CODE, Some(&s.code));
+        file.set_str(TAG_SECTION, s.section.as_deref());
+        file.set_instructors(&s.instructors);
+        file.data.fetched_at = Some(now);
+        file
+    }
+
+    /// A file of `school` carrying `course` and `school-<school>`, stamped `created` at `now`.
+    pub fn new(
+        school: &str,
+        name: String,
+        title: String,
+        data: CourseRecord,
+        now: DateTime<Utc>,
+    ) -> Self {
+        let mut file = CourseFile {
             schema: SCHEMA_URI.to_owned(),
             kinds: vec![KIND_URI.to_owned()],
             name,
-            title: format!("{} {}", s.code, s.title),
-            tags,
-            created: Some(now.format("%Y-%m-%dT%H:%M:%SZ").to_string()),
-            data: CourseRecord {
-                schema_version: SCHEMA_VERSION,
-                school: s.school.0.clone(),
-                term_code: Some(s.term.clone()),
-                term_label: term_label.map(str::to_owned),
-                registrar_key: Some(s.key.clone()),
-                course_code: Some(s.code.clone()),
-                name: s.title.clone(),
-                section: s.section.clone(),
-                instructors: s.instructors.clone(),
-                description: None,
-                url: None,
-                fetched_at: Some(now),
-                details_fetched_at: None,
-                withdrawn_at: None,
-                updated_at: None,
-                meetings: Vec::new(),
-                registrar_extra: BTreeMap::new(),
-                weeks: Vec::new(),
-                assignments: Vec::new(),
-            },
-        }
+            title,
+            tags: [
+                ("course".to_owned(), None),
+                (format!("school-{}", slugify(school)), None),
+            ]
+            .into_iter()
+            .collect(),
+            created: Some(now.format("%Y-%m-%dT%H:%M:%S").to_string()),
+            data,
+        };
+        file.set_str(TAG_SCHOOL, Some(school));
+        file
     }
 
     /// Builds a file from freshly fetched registrar data.
@@ -212,9 +343,9 @@ impl CourseFile {
         now: DateTime<Utc>,
     ) -> Self {
         let mut file = Self::from_summary(&detail.summary, term_label, now);
+        file.set_str(TAG_URL, detail.url.as_deref());
         let d = &mut file.data;
         d.description = detail.description.clone();
-        d.url = detail.url.clone();
         d.details_fetched_at = Some(now);
         d.meetings = detail
             .meetings
@@ -230,33 +361,117 @@ impl CourseFile {
         file
     }
 
+    fn str_tag(&self, tag: &str) -> Option<&str> {
+        self.tags.get(tag)?.as_ref()?.as_str()
+    }
+
+    /// Sets a string tag, or removes it for `None`.
+    pub fn set_str(&mut self, tag: &str, value: Option<&str>) {
+        match value {
+            Some(v) => self.tags.insert(tag.to_owned(), Some(v.into())),
+            None => self.tags.remove(tag),
+        };
+    }
+
+    pub fn school(&self) -> Option<&str> {
+        self.str_tag(TAG_SCHOOL)
+    }
+
+    pub fn term_code(&self) -> Option<&str> {
+        self.str_tag(TAG_TERM)
+    }
+
+    /// Sets `course-term` and the `term-<term>` presence tag that follows it.
+    pub fn set_term_code(&mut self, term: Option<&str>) {
+        if let Some(old) = self.term_code().map(|t| format!("term-{}", slugify(t))) {
+            self.tags.remove(&old);
+        }
+        if let Some(t) = term {
+            self.tags.insert(format!("term-{}", slugify(t)), None);
+        }
+        self.set_str(TAG_TERM, term);
+    }
+
+    pub fn term_label(&self) -> Option<&str> {
+        self.str_tag(TAG_TERM_LABEL)
+    }
+
+    pub fn course_code(&self) -> Option<&str> {
+        self.str_tag(TAG_CODE)
+    }
+
+    pub fn section(&self) -> Option<&str> {
+        self.str_tag(TAG_SECTION)
+    }
+
+    pub fn url(&self) -> Option<&str> {
+        self.str_tag(TAG_URL)
+    }
+
+    pub fn registrar_key(&self) -> Option<&str> {
+        self.str_tag(TAG_REGISTRAR_KEY)
+    }
+
+    pub fn instructors(&self) -> Vec<String> {
+        self.tags
+            .get(TAG_INSTRUCTORS)
+            .cloned()
+            .flatten()
+            .and_then(|v| serde_json::from_value(v).ok())
+            .unwrap_or_default()
+    }
+
+    /// Sets `course-instructors`, removing it when `names` is empty.
+    pub fn set_instructors(&mut self, names: &[String]) {
+        if names.is_empty() {
+            self.tags.remove(TAG_INSTRUCTORS);
+        } else {
+            self.tags
+                .insert(TAG_INSTRUCTORS.to_owned(), Some(names.to_vec().into()));
+        }
+    }
+
+    pub fn withdrawn_at(&self) -> Option<DateTime<Utc>> {
+        let v = self.tags.get(TAG_WITHDRAWN)?.clone()?;
+        serde_json::from_value(v).ok()
+    }
+
+    /// Adds `course-withdrawn` at `at`, or removes it for `None`.
+    pub fn set_withdrawn_at(&mut self, at: Option<DateTime<Utc>>) {
+        match at {
+            Some(t) => self
+                .tags
+                .insert(TAG_WITHDRAWN.to_owned(), Some(date_time_value(t))),
+            None => self.tags.remove(TAG_WITHDRAWN),
+        };
+    }
+
     /// Refreshes the registrar-owned fields from `fresh`, keeping this file's `created`,
-    /// `weeks` and `assignments`. Fresh fields that are empty or absent leave the old value.
-    pub(crate) fn merge_from_registrar(&mut self, fresh: CourseFile) {
+    /// `weeks` and `assignments`. Fresh fields that are empty or absent leave the old value;
+    /// `course-withdrawn` always takes the fresh value.
+    pub(crate) fn merge_from_registrar(&mut self, mut fresh: CourseFile) {
+        let withdrawn = fresh.withdrawn_at();
+        for tag in [TAG_REGISTRAR_KEY, TAG_CODE] {
+            if fresh.str_tag(tag) == Some("") {
+                fresh.tags.remove(tag);
+            }
+        }
+        if fresh.tags.get(TAG_INSTRUCTORS).is_some_and(|v| {
+            v.as_ref()
+                .and_then(|v| v.as_array())
+                .is_none_or(|a| a.is_empty())
+        }) {
+            fresh.tags.remove(TAG_INSTRUCTORS);
+        }
         self.title = fresh.title;
         self.tags.extend(fresh.tags);
+        self.set_withdrawn_at(withdrawn);
         let (d, f) = (&mut self.data, fresh.data);
         if !f.name.is_empty() {
             d.name = f.name;
         }
-        if f.registrar_key.as_deref().is_some_and(|k| !k.is_empty()) {
-            d.registrar_key = f.registrar_key;
-        }
-        if f.course_code.as_deref().is_some_and(|c| !c.is_empty()) {
-            d.course_code = f.course_code;
-        }
-        d.withdrawn_at = f.withdrawn_at;
-        if f.term_label.is_some() {
-            d.term_label = f.term_label;
-        }
-        if f.section.is_some() {
-            d.section = f.section;
-        }
         if f.description.is_some() {
             d.description = f.description;
-        }
-        if f.url.is_some() {
-            d.url = f.url;
         }
         if f.fetched_at.is_some() {
             d.fetched_at = f.fetched_at;
@@ -266,9 +481,6 @@ impl CourseFile {
         }
         if !f.meetings.is_empty() {
             d.meetings = f.meetings;
-        }
-        if !f.instructors.is_empty() {
-            d.instructors = f.instructors;
         }
         if !f.registrar_extra.is_empty() {
             d.registrar_extra = f.registrar_extra;

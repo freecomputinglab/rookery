@@ -7,19 +7,25 @@
 #show: rookery
 
 #let sample = json("/test/fixtures/sample.json")
+// The sample's `course-*` tags without the presence tags derived from them.
+#let facts(..drop) = {
+  let out = (:)
+  for (k, v) in sample.tags {
+    if k.starts-with("course-") and k not in drop.pos() { out.insert(k, v) }
+  }
+  out
+}
 
 // The nyu/1268 section counts this course, as does any other one in the file.
-#course((..sample, name: "bare", tags: (:)))
+#course((..sample, name: "bare", tags: facts()))
 
-// No termCode: a term-less nyu section.
-#let rest = (:)
-#for (k, v) in sample.data { if k != "termCode" { rest.insert(k, v) } }
-#course((..sample, name: "no-term", tags: (:), data: rest))
+// No `course-term`: a term-less nyu section.
+#course((..sample, name: "no-term", tags: facts("course-term")))
 
 // Sections: two terms at nyu, one at another school.
 #let mk(name, school, term, label) = {
-  let d = (..sample.data, school: school, termCode: term, termLabel: label)
-  course((..sample, name: name, tags: (:), data: d))
+  let t = (..facts(), course-school: school, course-term: term, course-term-label: label)
+  course((..sample, name: name, tags: t))
 }
 #mk("sec-a", "nyu", "1264", "Spring 2026")
 #mk("sec-b", "nyu", "1268", "Fall 2026")

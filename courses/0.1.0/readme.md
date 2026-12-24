@@ -2,15 +2,28 @@
 
 One university course section as a [`@rookery/core`](../../core/0.2.1) note.
 
-A course is an idea in core's JSON form (`core/0.2.1/schema.json`)
-whose `data` is the course record: code, term, instructors, meetings, weekly
-readings, assignments. The record is a JSON file that matches
-`schema.json`; an importer can refresh its registrar-owned fields
-without touching anything else. The owner's prose lives in the Typst file that
-loads it, so a refresh never touches the writing.
+A course is an idea in core's JSON form (`core/0.2.1/schema.json`). Its
+scalar facts are `course-*` tags, and its `data` holds the nested material:
+meetings, weekly readings, assignments, registrar extras. The record is a JSON
+file that matches `schema.json`; an importer can refresh its registrar-owned
+fields without touching anything else. The owner's prose lives in the Typst
+file that loads it, so a refresh never touches the writing.
 
-The record keeps camelCase keys; only `schemaVersion`, `school` and `name` are
-required in `data`. `just validate-schemas` at the repo root checks every fixture in
+| tag | value |
+| --- | --- |
+| `course-school` | string (required) |
+| `course-term` | string, the registrar's term code |
+| `course-term-label` | string |
+| `course-code` | string |
+| `course-section` | string |
+| `course-instructors` | array of strings, absent when there are none |
+| `course-url` | string |
+| `course-registrar-key` | string |
+| `course-withdrawn` | date-time, present only while withdrawn |
+
+`data` keeps camelCase keys: `schemaVersion` (2) and `name` are required,
+beside `description`, `fetchedAt`, `detailsFetchedAt`, `updatedAt`, `meetings`,
+`registrarExtra`, `weeks` and `assignments`. `just validate-schemas` at the repo root checks every fixture in
 `test/fixtures/` against the schema, offline once nix has fetched nixpkgs.
 
 ## `course(record, body)`
@@ -22,7 +35,7 @@ required in `data`. `just validate-schemas` at the repo root checks every fixtur
 ```
 
 It mints the note through core's `idea-from-json`, adds the flat tags `course`,
-`school-<school>` and, when `termCode` is set, `term-<termCode>`, and renders
+`school-<course-school>` and, when `course-term` is set, `term-<course-term>`, and renders
 the course block (header, instructors, meetings table, description, link,
 registrar extras, weeks with readings, assignments) followed by the body.
 Empty blocks are omitted; a withdrawn course carries a marker. Flat tag names
@@ -46,7 +59,7 @@ course: linked title, section, instructors and a meeting summary such as
 `course-sections()` (inside `context`) names every school/term section of the
 catalog, sorted by school then term code descending, as
 `(school, term, term-label, tag, school-tag, path, title, count)`. A section
-without a `termCode` has `term: none` and the path
+without a `course-term` has `term: none` and the path
 `courses/<school>/uncategorized.xml`; `course-filter(section)` is a predicate over an `ideas()` row that matches it by
 course kind, school tag and the absence of any `term-` tag. The package imports no feeds
 package; a project spreads the data into `@rheo/feeds`:

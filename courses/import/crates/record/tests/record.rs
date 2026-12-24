@@ -70,10 +70,20 @@ async fn from_detail_maps_the_registrar_fields() {
     assert_eq!(f.name, "mock-2026f-econ-101-001");
     assert_eq!(f.title, "ECON 101 Principles of Economics");
     assert_eq!(
-        f.tags.keys().cloned().collect::<Vec<_>>(),
+        f.tags
+            .iter()
+            .filter(|(_, v)| v.is_none())
+            .map(|(k, _)| k.as_str())
+            .collect::<Vec<_>>(),
         ["course", "school-mock", "term-2026f"]
     );
-    assert_eq!(f.created.as_deref(), Some("2026-09-01T12:00:00Z"));
+    assert_eq!(f.school(), Some("mock"));
+    assert_eq!(f.term_code(), Some("2026F"));
+    assert_eq!(f.term_label(), Some("Fall 2026"));
+    assert_eq!(f.course_code(), Some("ECON 101"));
+    assert_eq!(f.registrar_key(), Some(d.summary.key.as_str()));
+    assert_eq!(f.instructors(), d.summary.instructors);
+    assert_eq!(f.created.as_deref(), Some("2026-09-01T12:00:00"));
     assert_eq!(f.data.meetings[0].start, "09:00");
 }
 
@@ -112,7 +122,7 @@ async fn resave_keeps_owner_fields_and_created() {
         weight: Some(0.2),
         description: None,
     });
-    edited.data.withdrawn_at = Some(now());
+    edited.set_withdrawn_at(Some(now()));
     std::fs::write(&path, serde_json::to_string(&edited).unwrap()).unwrap();
 
     let mut changed = d.clone();
@@ -123,12 +133,13 @@ async fn resave_keeps_owner_fields_and_created() {
         .unwrap();
 
     let got = store.load(&path).unwrap();
-    assert_eq!(got.created.as_deref(), Some("2026-09-01T12:00:00Z"));
+    assert_eq!(got.created.as_deref(), Some("2026-09-01T12:00:00"));
     assert_eq!(got.data.name, "Economics, Revised");
     assert_eq!(got.title, "ECON 101 Economics, Revised");
     assert_eq!(got.data.weeks, edited.data.weeks);
     assert_eq!(got.data.assignments, edited.data.assignments);
-    assert_eq!(got.data.withdrawn_at, None);
+    assert_eq!(got.withdrawn_at(), None);
+    assert!(!got.tags.contains_key("course-withdrawn"));
     assert!(got.data.updated_at.is_some_and(|t| t > now()));
 }
 
@@ -159,8 +170,8 @@ async fn colliding_sections_get_separate_files() {
     let d = &sample_details().await[0];
     let a = CourseFile::from_detail(d, None, now());
     let mut b = a.clone();
-    b.data.registrar_key = Some("other-key".into());
-    let key_a = a.data.registrar_key.clone();
+    b.set_str("course-registrar-key", Some("other-key"));
+    let key_a = a.registrar_key().map(str::to_owned);
 
     let pa = store.save(a.clone()).unwrap();
     let pb = store.save(b).unwrap();
@@ -171,11 +182,11 @@ async fn colliding_sections_get_separate_files() {
             .to_string_lossy()
             .ends_with("-2.json")
     );
-    assert_eq!(store.load(&pa).unwrap().data.registrar_key, key_a);
     assert_eq!(
-        store.load(&pb).unwrap().data.registrar_key.as_deref(),
-        Some("other-key")
+        store.load(&pa).unwrap().registrar_key().map(str::to_owned),
+        key_a
     );
+    assert_eq!(store.load(&pb).unwrap().registrar_key(), Some("other-key"));
 
     assert_eq!(store.save(a).unwrap(), pa);
     let n = std::fs::read_dir(pa.parent().unwrap()).unwrap().count();
@@ -233,4 +244,96 @@ async fn concurrent_writes_to_one_path_leave_one_whole_file() {
             got.data.name
         );
     }
+}
+
+const VERSION_1: &str = r#"{
+  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json",
+  "kinds": ["https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json#/$defs/course"],
+  "name": "mock-2026f-econ-101-001",
+  "title": "ECON 101 Principles of Economics",
+  "tags": {"course": null, "school-mock": null, "term-2026f": null},
+  "created": "2026-09-01T12:00:00",
+  "data": {
+    "schemaVersion": 1,
+    "school": "mock",
+    "termCode": "2026F",
+    "termLabel": "Fall 2026",
+    "registrarKey": "econ-101-001",
+    "courseCode": "ECON 101",
+    "name": "Principles of Economics",
+    "section": "001",
+    "instructors": ["A. Smith"],
+    "url": "https://example.edu/econ-101",
+    "withdrawnAt": "2026-10-01T00:00:00Z",
+    "updatedAt": "2026-09-02T00:00:00Z"
+  }
+}"#;
+
+#[test]
+fn a_version_1_file_reads_as_version_2_with_its_facts_in_tags() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let path = dir.path().join("mock/2026F/mock-2026f-econ-101-001.json");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, VERSION_1).unwrap();
+
+    let file = store.load(&path).unwrap();
+    assert_eq!(file.data.schema_version, 2);
+    let tags = serde_json::to_value(&file.tags).unwrap();
+    assert_eq!(tags["course-school"], "mock");
+    assert_eq!(tags["course-term"], "2026F");
+    assert_eq!(tags["course-term-label"], "Fall 2026");
+    assert_eq!(tags["course-registrar-key"], "econ-101-001");
+    assert_eq!(tags["course-code"], "ECON 101");
+    assert_eq!(tags["course-section"], "001");
+    assert_eq!(tags["course-instructors"], serde_json::json!(["A. Smith"]));
+    assert_eq!(tags["course-url"], "https://example.edu/econ-101");
+    assert_eq!(tags["course-withdrawn"], "2026-10-01T00:00:00Z");
+    assert!(tags.get("term-2026f").is_some());
+
+    let data = serde_json::to_value(&file.data).unwrap();
+    let keys: Vec<&str> = data
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(keys, ["name", "schemaVersion", "updatedAt"]);
+
+    store.write_to(&path, &file).unwrap();
+    let written: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    assert_eq!(written["data"]["schemaVersion"], 2);
+    assert!(written["data"].get("courseCode").is_none());
+}
+
+#[tokio::test]
+async fn resaving_a_version_1_file_writes_version_2() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let d = &sample_details().await[0];
+    let fresh = CourseFile::from_detail(d, None, now());
+    let path = store.path_for(&fresh);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(
+        &path,
+        VERSION_1.replace("econ-101-001\"", &format!("{}\"", d.summary.key)),
+    )
+    .unwrap();
+
+    assert_eq!(store.save(fresh).unwrap(), path);
+    let written: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    assert_eq!(written["data"]["schemaVersion"], 2);
+    for k in [
+        "school",
+        "termCode",
+        "registrarKey",
+        "courseCode",
+        "withdrawnAt",
+    ] {
+        assert!(written["data"].get(k).is_none(), "{k} left in data");
+    }
+    assert!(written["tags"].get("course-withdrawn").is_none());
+    assert_eq!(written["tags"]["course-school"], "mock");
 }

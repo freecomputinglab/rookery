@@ -8,7 +8,7 @@ use std::path::Path;
 
 use chrono::{DateTime, Utc};
 use rookery_courses_fose::http;
-use rookery_courses_record::{CourseFile, CourseRecord, KIND_URI, SCHEMA_URI, SCHEMA_VERSION, slugify};
+use rookery_courses_record::{CourseFile, CourseRecord, TAG_CODE, TAG_URL, slugify};
 use rookery_courses_registrar::{BulkAccess, RegistrarError, Result, School, SchoolId, USER_AGENT};
 
 /// Everything school-specific about a CourseLeaf catalog.
@@ -38,45 +38,22 @@ pub struct CatalogCourse {
 
 impl CatalogCourse {
     /// Builds a term-less course file from this catalog entry: code, name, description and
-    /// page url. `registrarKey` stays unset, so the file is found by its code-derived path and
+    /// page url. `course-registrar-key` stays unset, so the file is found by its code-derived path and
     /// re-saves merge into the same `_uncategorized` file.
     pub fn to_file(&self, school: &SchoolId, now: DateTime<Utc>) -> CourseFile {
-        let tags = [
-            "course".to_owned(),
-            format!("school-{}", slugify(&school.0)),
-        ]
-        .into_iter()
-        .map(|t| (t, None))
-        .collect();
-        CourseFile {
-            schema: SCHEMA_URI.to_owned(),
-            kinds: vec![KIND_URI.to_owned()],
-            name: slugify(&format!("{}-{}", school.0, self.code)),
-            title: format!("{} {}", self.code, self.title),
-            tags,
-            created: Some(now.format("%Y-%m-%dT%H:%M:%SZ").to_string()),
-            data: CourseRecord {
-                schema_version: SCHEMA_VERSION,
-                school: school.0.clone(),
-                term_code: None,
-                term_label: None,
-                registrar_key: None,
-                course_code: Some(self.code.clone()),
-                name: self.title.clone(),
-                section: None,
-                instructors: Vec::new(),
-                description: self.description.clone(),
-                url: Some(self.url.clone()),
-                fetched_at: Some(now),
-                details_fetched_at: None,
-                withdrawn_at: None,
-                updated_at: None,
-                meetings: Vec::new(),
-                registrar_extra: Default::default(),
-                weeks: Vec::new(),
-                assignments: Vec::new(),
-            },
-        }
+        let mut data = CourseRecord::new(self.title.clone());
+        data.description = self.description.clone();
+        data.fetched_at = Some(now);
+        let mut file = CourseFile::new(
+            &school.0,
+            slugify(&format!("{}-{}", school.0, self.code)),
+            format!("{} {}", self.code, self.title),
+            data,
+            now,
+        );
+        file.set_str(TAG_CODE, Some(&self.code));
+        file.set_str(TAG_URL, Some(&self.url));
+        file
     }
 }
 

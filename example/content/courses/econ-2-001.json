@@ -6,27 +6,23 @@
   "tags": {
     "course": null,
     "school-nyu": null,
-    "term-1268": null
+    "term-1268": null,
+    "course-school": "nyu",
+    "course-term": "1268",
+    "course-term-label": "Fall 2026",
+    "course-code": "ECON-UB 2",
+    "course-section": "001",
+    "course-instructors": ["Ada Lovelace", "Alan Turing"],
+    "course-url": "https://example.edu/econ-ub-2",
+    "course-registrar-key": "reg-48213"
   },
   "created": "2026-12-23",
   "data": {
-    "schemaVersion": 1,
-    "school": "nyu",
-    "termCode": "1268",
-    "termLabel": "Fall 2026",
-    "registrarKey": "reg-48213",
-    "courseCode": "ECON-UB 2",
+    "schemaVersion": 2,
     "name": "Intro to Macroeconomics",
-    "section": "001",
-    "instructors": [
-      "Ada Lovelace",
-      "Alan Turing"
-    ],
     "description": "Output, inflation and unemployment.",
-    "url": "https://example.edu/econ-ub-2",
     "fetchedAt": "2026-12-20T08:00:00Z",
     "detailsFetchedAt": "2026-12-20T08:05:00Z",
-    "withdrawnAt": null,
     "updatedAt": "2026-12-21",
     "meetings": [
       {

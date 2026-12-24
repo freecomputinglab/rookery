@@ -8,7 +8,7 @@
 #let sample = json("/test/fixtures/sample.json")
 
 #course(sample)[Owner's notes.]
-#course((..sample, name: "withdrawn-one", data: (..sample.data, withdrawnAt: "2026-11-01T00:00:00Z")))
-#course((name: "sparse", data: (schemaVersion: 1, school: "nyu", name: "Sparse")))
+#course((..sample, name: "withdrawn-one", tags: (..sample.tags, course-withdrawn: "2026-11-01T00:00:00Z")))
+#course((name: "sparse", tags: (course-school: "nyu"), data: (schemaVersion: 2, name: "Sparse")))
 
 #context courses-table()

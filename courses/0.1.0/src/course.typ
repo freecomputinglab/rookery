@@ -1,7 +1,8 @@
 // The `course` note constructor and the `updated` hook that feeds its Atom
-// entries. A course is an idea JSON (core's schema) whose `data` is the course
-// record; the registrar-owned record is loaded from JSON and the owner's prose
-// is the body, so a refresh of the JSON never touches the writing.
+// entries. A course is an idea JSON (core's schema) whose scalar facts are
+// `course-*` tags and whose `data` holds the nested registrar material; the
+// record is loaded from JSON and the owner's prose is the body, so a refresh of
+// the JSON never touches the writing.
 
 #import "@rookery/core:0.2.1": idea-from-json, _date-from-json, _day
 #import "kind.typ": COURSE-KIND
@@ -15,24 +16,24 @@
   if pos.len() == 1 { body = pos.first() }
   let args = args.named()
   assert("kind" not in args, message: "@rookery/courses: course sets its own kind; do not pass `kind:`")
+  let tags = if type(record) == dictionary { record.at("tags", default: (:)) } else { none }
   assert(
-    type(record) == dictionary
+    type(tags) == dictionary
+      and type(tags.at("course-school", default: none)) == str
       and type(record.at("data", default: none)) == dictionary
-      and type(record.data.at("school", default: none)) == str
       and type(record.data.at("name", default: none)) == str,
-    message: "@rookery/courses: a course record needs a `data` object with a string `school` and `name`",
+    message: "@rookery/courses: a course record needs a string `course-school` tag and a `data` object with a string `name`",
   )
   let data = record.data
-  let tags = record.at("tags", default: (:))
-  let added = (course: none, "school-" + data.school: none)
-  if data.at("termCode", default: none) != none {
-    added.insert("term-" + data.termCode, none)
+  let added = (course: none, "school-" + tags.course-school: none)
+  if tags.at("course-term", default: none) != none {
+    added.insert("term-" + tags.course-term, none)
   }
   for (k, v) in added {
     if k not in tags { tags.insert(k, v) }
   }
   let rendered = {
-    course-block(data)
+    course-block(tags, data)
     if type(body) == content { body }
   }
   idea-from-json((..record, tags: tags), body: rendered, kind: COURSE-KIND, ..args)

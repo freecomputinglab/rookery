@@ -30,7 +30,7 @@ fn catalog_file_is_termless_and_idea_shaped() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::new(dir.path());
     let file = course("MCC-UE 1", "Intro").to_file(&SchoolId::from("nyu"), Utc::now());
-    assert!(file.data.term_code.is_none() && file.data.registrar_key.is_none());
+    assert!(file.term_code().is_none() && file.registrar_key().is_none());
     let path = store.save(file).unwrap();
     assert!(
         path.starts_with(dir.path().join("nyu").join("_uncategorized")),
@@ -41,8 +41,9 @@ fn catalog_file_is_termless_and_idea_shaped() {
     assert_eq!(json["name"], "nyu-mcc-ue-1");
     assert_eq!(json["title"], "MCC-UE 1 Intro");
     assert!(json["tags"].get("course").is_some());
-    assert_eq!(json["data"]["courseCode"], "MCC-UE 1");
-    assert_eq!(json["data"]["school"], "nyu");
+    assert_eq!(json["tags"]["course-code"], "MCC-UE 1");
+    assert_eq!(json["tags"]["course-school"], "nyu");
+    assert!(json["data"].get("courseCode").is_none());
 }
 
 #[test]

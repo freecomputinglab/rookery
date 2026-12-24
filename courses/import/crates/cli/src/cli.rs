@@ -402,7 +402,7 @@ mod tests {
         );
         let json: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(&path).expect("file")).expect("json");
-        assert_eq!(json["data"]["school"], "mock");
+        assert_eq!(json["tags"]["course-school"], "mock");
     }
 
     #[tokio::test]
