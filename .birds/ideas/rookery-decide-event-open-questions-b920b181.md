@@ -8,7 +8,8 @@ labels:
 - feat-events
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T10:29:55+01:00
 ---
 Three questions block parts of the events and kinds work (birds labelled `feat-events` and `feat-idea-kinds`), and each is a design call rather than implementation.
 
