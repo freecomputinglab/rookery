@@ -36,6 +36,25 @@ pub const TAG_END: &str = "course-end";
 /// A date-time, present only while the section is withdrawn.
 pub const TAG_WITHDRAWN: &str = "course-withdrawn";
 
+/// The scalar tags the registrar owns, replaced wholesale on every import.
+const REGISTRAR_TAGS: [&str; 11] = [
+    TAG_SCHOOL,
+    TAG_TERM,
+    TAG_TERM_LABEL,
+    TAG_CODE,
+    TAG_SECTION,
+    TAG_INSTRUCTORS,
+    TAG_URL,
+    TAG_REGISTRAR_KEY,
+    TAG_START,
+    TAG_END,
+    TAG_WITHDRAWN,
+];
+
+fn is_empty_fact(v: &serde_json::Value) -> bool {
+    v.as_str().is_some_and(str::is_empty) || v.as_array().is_some_and(Vec::is_empty)
+}
+
 /// A course section as an idea: core's top-level keys, its scalar facts as `course-*` tags,
 /// and the nested registrar material under `data`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -473,25 +492,41 @@ impl CourseFile {
     }
 
     /// Refreshes the registrar-owned fields from `fresh`, keeping this file's `created`,
-    /// `weeks` and `assignments`. Fresh fields that are empty or absent leave the old value;
-    /// `course-withdrawn` always takes the fresh value.
+    /// `weeks` and `assignments`.
+    ///
+    /// The registrar owns [`REGISTRAR_TAGS`] and the `term-<term>` presence tag: each import
+    /// replaces them wholesale, so a fact the registrar stops sending is removed. An empty
+    /// string or empty list counts as not sent. A summary-only import carries no URL, so
+    /// `course-url` is cleared only by an import that fetched details or sent a URL. The term
+    /// label is absent only when the label lookup failed, so `course-term-label` keeps its old
+    /// value when the fresh file has none. Every
+    /// other tag, hand-added ones included, is kept. `course-withdrawn` always takes the fresh
+    /// value. Name, description, meetings and the other `data` fields keep their old value
+    /// when the fresh one is empty or absent.
     pub(crate) fn merge_from_registrar(&mut self, mut fresh: CourseFile) {
-        let withdrawn = fresh.withdrawn_at();
-        for tag in [TAG_REGISTRAR_KEY, TAG_CODE] {
-            if fresh.str_tag(tag) == Some("") {
-                fresh.tags.remove(tag);
+        let sent_url = fresh.str_tag(TAG_URL).is_some_and(|u| !u.is_empty());
+        let keep_url = !sent_url && fresh.data.details_fetched_at.is_none();
+        let keep_label = fresh.str_tag(TAG_TERM_LABEL).is_none_or(str::is_empty);
+        if let Some(old) = self.term_code().map(|t| format!("term-{}", slugify(t))) {
+            self.tags.remove(&old);
+        }
+        for tag in REGISTRAR_TAGS {
+            if (tag == TAG_URL && keep_url) || (tag == TAG_TERM_LABEL && keep_label) {
+                continue;
+            }
+            self.tags.remove(tag);
+            if let Some(v) = fresh.tags.remove(tag)
+                && !v.as_ref().is_some_and(is_empty_fact)
+            {
+                self.tags.insert(tag.to_owned(), v);
             }
         }
-        if fresh.tags.get(TAG_INSTRUCTORS).is_some_and(|v| {
-            v.as_ref()
-                .and_then(|v| v.as_array())
-                .is_none_or(|a| a.is_empty())
-        }) {
-            fresh.tags.remove(TAG_INSTRUCTORS);
+        for (tag, v) in std::mem::take(&mut fresh.tags) {
+            if tag.starts_with("term-") {
+                self.tags.insert(tag, v);
+            }
         }
         self.title = fresh.title;
-        self.tags.extend(fresh.tags);
-        self.set_withdrawn_at(withdrawn);
         let (d, f) = (&mut self.data, fresh.data);
         if !f.name.is_empty() {
             d.name = f.name;

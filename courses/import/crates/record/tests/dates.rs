@@ -47,34 +47,37 @@ fn a_malformed_date_tag_reads_as_none() {
 }
 
 #[test]
-fn a_fresh_import_replaces_dates_and_missing_ones_keep_the_old() {
+fn a_fresh_import_replaces_registrar_tags_and_clears_what_it_stops_sending() {
     let dir = std::env::temp_dir().join(format!("dates-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let store = Store::new(&dir);
+    let mut first = summary(day(2026, 9, 2), day(2026, 12, 14));
+    first.instructors = vec!["Ada Lovelace".into()];
     let path = store
-        .save(CourseFile::from_summary(
-            &summary(day(2026, 9, 2), day(2026, 12, 14)),
-            None,
-            now(),
-        ))
+        .save(CourseFile::from_summary(&first, Some("Fall 2026"), now()))
         .unwrap();
+    let mut hand = store.load(&path).unwrap();
+    hand.tags.insert("my-note".into(), None);
+    std::fs::write(&path, serde_json::to_string(&hand).unwrap()).unwrap();
 
     store
         .save(CourseFile::from_summary(&summary(None, None), None, now()))
         .unwrap();
-    let kept = store.load(&path).unwrap();
-    assert_eq!(kept.start_date(), day(2026, 9, 2));
-    assert_eq!(kept.end_date(), day(2026, 12, 14));
+    let cleared = store.load(&path).unwrap();
+    assert_eq!(cleared.start_date(), None);
+    assert_eq!(cleared.end_date(), None);
+    assert!(cleared.instructors().is_empty());
+    assert_eq!(cleared.term_label(), Some("Fall 2026"));
+    assert!(cleared.tags.contains_key("my-note"));
+    assert!(cleared.tags.contains_key("term-1268"));
 
+    let mut empty = summary(day(2026, 9, 9), None);
+    empty.section = Some(String::new());
     store
-        .save(CourseFile::from_summary(
-            &summary(day(2026, 9, 9), day(2026, 12, 21)),
-            None,
-            now(),
-        ))
+        .save(CourseFile::from_summary(&empty, None, now()))
         .unwrap();
     let moved = store.load(&path).unwrap();
     assert_eq!(moved.start_date(), day(2026, 9, 9));
-    assert_eq!(moved.end_date(), day(2026, 12, 21));
+    assert_eq!(moved.section(), None);
     let _ = std::fs::remove_dir_all(&dir);
 }
