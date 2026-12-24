@@ -41,6 +41,19 @@
   assert("school-nyu" in row.tags-dict)
 }
 
+// Presence tags and section paths slug school and term like the importer.
+#let spaced = (..sample, name: "spaced", tags: (..facts("course-school", "course-term"), "course-school": "NYU", "course-term": "2026 F"))
+#course(spaced)
+
+#context {
+  let row = ideas(values: true).find(r => r.name == "spaced")
+  assert("school-nyu" in row.tags-dict and "term-2026-f" in row.tags-dict, message: "presence tags not slugged")
+  let section = course-sections().find(s => s.term == "2026 F")
+  assert.eq(section.path, "courses/nyu/2026-f.xml")
+  assert.eq((section.school-tag, section.tag), ("school-nyu", "term-2026-f"))
+  assert(course-filter(section)(row), message: "filter misses slugged row")
+}
+
 #let CREATED = datetime(year: 2026, month: 1, day: 2)
 #assert.eq(
   course-updated((created: CREATED, tags-dict: (:), data: sample.data)),

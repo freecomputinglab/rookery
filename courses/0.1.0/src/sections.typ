@@ -4,6 +4,7 @@
 
 #import "@rookery/core:0.2.1": ideas
 #import "kind.typ": COURSE-KIND
+#import "slug.typ": _slug
 
 // Every distinct (`course-school`, `course-term`) among course notes, sorted by school then
 // term code descending (a section without a term last). Call inside `context`.
@@ -25,9 +26,9 @@
       school: school,
       term: term,
       term-label: if term == none { none } else if label != none { label } else { term },
-      tag: if term == none { none } else { "term-" + term },
-      school-tag: "school-" + school,
-      path: "courses/" + school + "/" + if term == none { "uncategorized" } else { term } + ".xml",
+      tag: if term == none { none } else { "term-" + _slug(term) },
+      school-tag: "school-" + _slug(school),
+      path: "courses/" + _slug(school) + "/" + if term == none { "uncategorized" } else { _slug(term) } + ".xml",
       title: school + " — " + shown,
       count: 1,
     ))

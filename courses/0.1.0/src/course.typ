@@ -6,6 +6,7 @@
 
 #import "@rookery/core:0.2.1": idea-from-json, _date-from-json, _day
 #import "kind.typ": COURSE-KIND
+#import "slug.typ": _slug
 #import "view.typ": course-block
 
 // Mints a course note from `json(..)`-loaded `record`. The owner's prose, given
@@ -25,9 +26,9 @@
     message: "@rookery/courses: a course record needs a string `course-school` tag and a `data` object with a string `name`",
   )
   let data = record.data
-  let added = (course: none, "school-" + tags.course-school: none)
+  let added = (course: none, "school-" + _slug(tags.course-school): none)
   if tags.at("course-term", default: none) != none {
-    added.insert("term-" + tags.course-term, none)
+    added.insert("term-" + _slug(tags.course-term), none)
   }
   for (k, v) in added {
     if k not in tags { tags.insert(k, v) }
