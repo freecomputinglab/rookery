@@ -7,7 +7,8 @@ priority: 0
 labels:
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T14:37:34+01:00
 ---
 `scripts/scratch-cache.sh` keeps one directory per checkout under `${TMPDIR:-/tmp}/rookery-cache/<cksum>`, whose `typst/packages/rookery` links that checkout. A flight's checkout is deleted when it alights, so those directories accumulate with dangling links.
 

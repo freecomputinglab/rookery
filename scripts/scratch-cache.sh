@@ -20,6 +20,14 @@ esac
 real="${XDG_CACHE_HOME:-$HOME/.cache}/typst/packages"
 key="$(printf '%s' "$root" | cksum | cut -d' ' -f1)"
 scratch="$base/$key"
+
+# A deleted checkout (an alighted flight) leaves its directory behind with a
+# dangling `rookery` link; drop those, never the current checkout's.
+for l in "$base"/*/typst/packages/rookery; do
+    [ -L "$l" ] && [ ! -e "$l" ] || continue
+    d="${l%/typst/packages/rookery}"
+    [ "$d" = "$base/$key" ] || rm -rf "$d"
+done
 pkgs="$scratch/typst/packages"
 mkdir -p "$pkgs"
 
