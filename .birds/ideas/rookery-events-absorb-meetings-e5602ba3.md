@@ -9,7 +9,8 @@ labels:
 - human
 deps:
 - blocked-by:rookery-events-package-and-kind-7b2b02cb
-closed: false
+closed: true
+closed-at: 2026-12-24T12:38:01+01:00
 ---
 A meeting is an event with people attached, yet it lives in a package of its own, `@rookery/meetings`, with its own way of saying when (an `occurred` timeline entry written by `on:`) and who (a `meeting-with` tag). Once `@rookery/events` exists, that is a second, weaker encoding of the same facts: no duration, no place, no recurrence, and a date stored in a log rather than as the event's start. This bird folds meetings into events and retires `@rookery/meetings`.
 
@@ -32,3 +33,4 @@ A meeting is an event with people attached, yet it lives in a package of its own
 - **Tests.** Port `meetings/0.2.1/test/units.typ` (20 asserts; 15 lines mention `occurred`/`meeting-with`, which now assert `event.start` and `event.who`) and `test/view.typ` into `events/0.1.0/test/`, plus: `on:` with a time and `duration:` gives `event.duration`; a meeting's row has `kinds == (EVENT-KIND.id,)` and the `meeting` tag; `occurred-of` returns the start.
 - **Waterline** imports `@rookery/meetings:0.2.0`'s `MEETING-KEY, MEETING-WITH-KEY, OCCURRED-STAGE, meeting-with-of, meetings` (`rookery/_lib/rookery.typ:8`, `template.typ:15`) and has 78 `#meeting(` calls. Its migration is the bird "Waterline migrates its cfps and todos to the kind contract".
 - **Done when.** `cd events/0.1.0 && just test` passes with the ported tests; `cd example && just build` passes with both meetings in `tags/meeting.xml`; `just check-versions` passes; `rg -n '@rookery/meetings' example site/content -g '!**/build/**'` prints nothing.
+The operator confirmed this bird for an agent and asked that open choices follow the decisions already recorded this session (floating times; meetings fold into events with `on:` as start and `with:` as `who`; cfps does not import events; undated weeks are dropped).

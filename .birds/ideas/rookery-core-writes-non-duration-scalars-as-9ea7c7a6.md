@@ -7,7 +7,8 @@ priority: 0
 labels:
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T12:33:35+01:00
 ---
 `_json-value` in `core/0.2.1/src/serial.typ` (the `t == symbol or t == label ...` line) turns `length`, `angle`, `ratio`, `fraction`, `color`, `symbol`, `label` and `version` into `repr(v)` — Typst syntax, not a stable JSON shape. Durations are already ISO 8601.
 

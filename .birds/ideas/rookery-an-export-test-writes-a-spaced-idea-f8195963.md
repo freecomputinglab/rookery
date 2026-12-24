@@ -8,7 +8,8 @@ labels:
 - austringer
 deps:
 - blocked-by:rookery-json-api-paths-survive-a-plain-static-46276b10
-closed: false
+closed: true
+closed-at: 2026-12-24T12:33:40+01:00
 ---
 The JSON API now writes `ideas/<name>.json` with plain names (unsafe characters as `~XX`, rule in `_api-segment`, `core/0.2.1/src/serial.typ`). Only the string function is unit-tested; nothing checks that a real rheo export writes `cafe notes.json` or `a~2Fb.json` through `asset()` (`core/0.2.1/.marrow.typ`, the `api + "ideas/"` call).
 

@@ -9,7 +9,8 @@ labels:
 deps:
 - blocked-by:rookery-rookery-server-json-api-936e971d
 - blocked-by:rookery-json-api-paths-survive-a-plain-static-46276b10
-closed: false
+closed: true
+closed-at: 2026-12-24T12:40:34+01:00
 ---
 ## Goal
 

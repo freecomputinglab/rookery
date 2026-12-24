@@ -6,6 +6,7 @@ created-at: 2026-12-24T09:52:22+01:00
 priority: 1
 labels:
 - feat-idea-kinds
+- parked
 deps:
 - blocked-by:rookery-courses-unpack-record-into-tags-09100a4a
 - blocked-by:rookery-todos-kind-d884c820
@@ -62,3 +63,7 @@ Touches: example/content/index.typ, example/content/_lib/rookery.typ, example/re
 3. `example/build/html/calendars/todo.ics` starts with `BEGIN:VCALENDAR` and has one `BEGIN:VTODO` per todo with a deadline or schedule in `example/content`.
 4. The meetings feed still contains every meeting entry it had before (2).
 5. `grep -c 'rel="alternate"' example/build/html/index.html` is unchanged from before this bird (the new feeds are unadvertised).
+
+## Blocked on a release
+
+Needs `@rheo/feeds` 0.1.2 published (`https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo-packages/feeds-0.1.2/feeds-0.1.2.tar.gz` returned 404 on 2026-12-24; only 0.1.0 and 0.1.1 are released). Release it from the rheo repo after its open feeds birds settle, then unpark. Drift found on a dry run: `_lib/rookery.typ` already imports `COURSE-KIND`; check bibtex and events `lib.typ` re-export `CITATION-KIND` and `EVENT-KIND`.

@@ -12,7 +12,8 @@ deps:
 - blocked-by:rookery-event-jscalendar-export-ed5936d0
 - blocked-by:rookery-courses-unpack-record-into-tags-09100a4a
 - blocked-by:rookery-courses-adopt-the-kind-contract-d8c86740
-closed: false
+closed: true
+closed-at: 2026-12-24T12:41:34+01:00
 ---
 A course is an event with a schedule, but `@rookery/courses` keeps its meeting slots, weeks and assignments as registrar-shaped data that no calendar can read, and the course kind has no open-standard form. This bird gives the course kind a JSCalendar converter, without storing anything new.
 
@@ -42,3 +43,5 @@ Facts with no JSCalendar property go under `fcl.ohrg.org:courses`: on the Group,
 - **Source of truth.** The record shape is `$defs/record` in `courses/0.1.0/schema.json` after the bird "Courses adopt the kind contract". The fixture `courses/0.1.0/test/fixtures/sample.json` has weekly meeting slots and dated weeks.
 - **Decided.** An undated week (no `date`) is dropped from the export; it cannot be an Event without `start`.
 - **Done when.** `cd courses/0.1.0 && just test` passes, with units asserting the Group's entry count and types for `sample.json`, a two-slot course giving two meeting Events, a withdrawn course's cancelled status, and the unanchored fallback. The converter's output for the fixture validates against `just validate-schemas`.
+
+The operator confirmed this bird for an agent (by extension of their instruction to take open decisions from answers already given this session and keep flying).

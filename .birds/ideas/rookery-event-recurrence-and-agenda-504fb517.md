@@ -10,7 +10,9 @@ labels:
 deps:
 - blocked-by:rookery-event-jscalendar-export-ed5936d0
 - blocked-by:rookery-core-idea-events-on-the-wire-7522a279
-closed: false
+- blocked-by:rookery-meeting-feed-titles-name-the-48426176
+closed: true
+closed-at: 2026-12-24T12:44:55+01:00
 ---
 An event can say that it repeats weekly until December, but nothing turns that into dated occurrences. So no view can list what happens on a given day, and the deadlines of todos and cfps never appear beside the events happening around them.
 
@@ -27,3 +29,5 @@ An event can say that it repeats weekly until December, but nothing turns that i
 - **Context.** Comparisons are wall-clock in each object's own `timeZone`, because Typst has no zones. Month arithmetic (monthly on the 31st) follows RFC 5545: a month with no such day has no occurrence.
 - **Decided.** `#agenda` groups rows by day: a heading per date, that day's occurrences under it.
 - **Done when.** `cd events/0.1.0 && just test` passes, with units for: a weekly rule with two `byDay`s over four weeks, `count`, `until`, an excluded override, a Group whose entries are one Event and one Task, and the panic for `bySetPosition`. A view test draws an agenda over a fixture with an event, a todo with a deadline, and a meeting.
+
+The operator confirmed this bird for an agent (by extension of their instruction to take open decisions from answers already given this session and keep flying).

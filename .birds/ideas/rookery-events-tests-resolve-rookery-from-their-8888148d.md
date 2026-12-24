@@ -9,7 +9,8 @@ labels:
 deps:
 - blocked-by:rookery-flights-test-their-own-rookery-not-the-3ac988a5
 - blocked-by:rookery-events-package-and-kind-7b2b02cb
-closed: false
+closed: true
+closed-at: 2026-12-24T12:32:55+01:00
 ---
 The package Justfiles that run `typst compile`/`typst query` start with
 `export XDG_CACHE_HOME := \`../../scripts/scratch-cache.sh\`` so `@rookery/*` resolves to the checkout the recipe runs in. `events/0.1.0/Justfile` was written in parallel and lacks it.

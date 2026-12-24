@@ -10,7 +10,8 @@ labels:
 deps:
 - blocked-by:rookery-events-package-and-kind-7b2b02cb
 - blocked-by:rookery-cfps-kinds-f19db50e
-closed: false
+closed: true
+closed-at: 2026-12-24T12:33:20+01:00
 ---
 A cfp records its deadline but has nowhere to say which event it calls for: the conference's three days in Lisbon, or the start of a post. Its JSCalendar `Task` (from the bird "Cfps kinds") therefore stands alone, and the agenda cannot show a call next to the event it leads to.
 
@@ -29,3 +30,5 @@ The called-for event is its own note rather than event arguments on the cfp. A c
 - **Watch the name clash.** `cfp` already has a parameter called `kind`, the venue kind.
 - **Decided: no `events` import.** `cfps` does not import `@rookery/events`. The "Held" row is a reference to the event note, so it shows the event's title (and earns the backlink); it does not read or show the event's dates. `cfp-event` is a plain tag and the Relation needs only the name.
 - **Done when.** `cd cfps/0.2.2 && just test` passes, with a unit asserting the `cfp-event` tag and the `relatedTo` key, and a view check that the "Held" row links to the event note.
+
+The operator confirmed this bird for an agent and asked that open choices follow the decisions already recorded this session (floating times; meetings fold into events with `on:` as start and `with:` as `who`; cfps does not import events; undated weeks are dropped).
