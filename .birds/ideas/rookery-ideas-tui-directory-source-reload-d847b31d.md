@@ -8,7 +8,8 @@ labels:
 - feat-tui
 deps:
 - blocked-by:rookery-ideas-tui-2a331316
-closed: false
+closed: true
+closed-at: 2026-12-24T10:51:49+01:00
 ---
 ## Goal
 
@@ -17,7 +18,7 @@ Let the rookery idea tools (`tools/` workspace) read a directory of LOOSE serial
 Repo: `/home/lox/code/_tangled/fcl.ohrg.org/rookery`. Precondition: `tools/crates/api` and `tools/crates/tui` exist, and the tui has a `Source` trait with a `Local` implementation (`rg -n 'trait Source' tools/crates`). If not, stop and report.
 
 Facts:
-- A serialized idea (core schema `core/0.2.1/schema/idea.schema.json`) is an object with a string `name` and an object `tags`. Course files also carry `"$schema"` and `data`. The API contract (core readme "JSON API") is the other local shape: a dir containing `rookery/api/index.json`.
+- A serialized idea (core schema `core/0.2.1/schema.json`) is an object with a string `name` and an object `tags`. Course files also carry `"$schema"` and `data`. The API contract (core readme "JSON API") is the other local shape: a dir containing `rookery/api/index.json`.
 - The importer writes non-idea JSON next to records: `robots-overrides.json`, `lastmod.json`, `subscriptions.json`. Skip them silently.
 - Live reload in birds is polling, not file watching: `/home/lox/code/_tangled/fcl.ohrg.org/birds/src/watch/refresh.rs` (`spawn`, `load_views`, `REFRESH_INTERVAL` = 1 s) runs a background thread that reloads and sends the result to the UI loop. Copy that shape. No `notify` crate.
 

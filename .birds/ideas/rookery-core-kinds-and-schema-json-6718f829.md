@@ -7,7 +7,8 @@ priority: 4
 labels:
 - feat-idea-kinds
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T10:34:29+01:00
 ---
 ## Goal
 

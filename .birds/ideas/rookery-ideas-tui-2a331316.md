@@ -9,7 +9,8 @@ labels:
 deps:
 - blocked-by:rookery-export-ideas-json-asset-16fd5881
 - blocked-by:rookery-courses-importer-scaffold-071e6573
-closed: false
+closed: true
+closed-at: 2026-12-24T10:45:53+01:00
 ---
 ## Goal
 

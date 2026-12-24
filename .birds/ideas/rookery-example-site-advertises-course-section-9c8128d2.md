@@ -10,7 +10,8 @@ deps:
 - blocked-by:rookery-example-site-uses-feeds-0-1-1-fe2299de
 - blocked-by:rookery-core-idea-source-for-feeds-51983414
 - blocked-by:rookery-courses-adopt-the-kind-contract-d8c86740
-closed: false
+closed: true
+closed-at: 2026-12-24T10:41:07+01:00
 ---
 ## Goal
 
@@ -43,5 +44,5 @@ Touches: example/content/index.typ, example/content/_lib/rookery.typ
 
 `cd example && just build` exits 0, and:
 - each section path that `course-sections()` yields exists under `build/html/courses/`, and its entry count matches that section's `count`;
-- `build/html/feed.xml` and `build/html/tags/meeting.xml` keep their entry counts (3 and 2). Count with `grep -o '<entry>' FILE | wc -l`, because the XML is a single line;
+- `build/html/feed.xml` and `build/html/tags/meeting.xml` keep their entry counts (5 and 2 at filing; compare against a build taken before this bird rather than trusting the numbers). Count with `grep -o '<entry>' FILE | wc -l`, because the XML is a single line;
 - a course entry's `<updated>` equals its JSON `data.updatedAt` day (check `example/content/courses/econ-2-001.json`).

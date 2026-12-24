@@ -8,7 +8,8 @@ labels:
 - feat-tui
 deps:
 - blocked-by:rookery-ideas-tui-directory-source-reload-d847b31d
-closed: false
+closed: true
+closed-at: 2026-12-24T10:56:23+01:00
 ---
 ## Goal
 
@@ -59,3 +60,6 @@ nix develop "path:$PWD" -c bash -c 'cd tools && just check'
 exits 0 with the router tests run.
 
 Touches: tools/Cargo.toml, tools/crates/server/, tools/Justfile, tools/README.md
+## Note on sources
+
+`/home/lox/code/_other/fledgling` is not checked out on every machine. If it is absent, treat the fledgling reference as a description only, and take dependency versions from `tools/Cargo.toml` (the workspace the ideas TUI created) or `courses/import/Cargo.toml`.

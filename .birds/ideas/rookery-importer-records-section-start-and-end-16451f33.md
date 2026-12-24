@@ -9,7 +9,9 @@ labels:
 deps:
 - blocked-by:rookery-courses-adopt-the-kind-contract-d8c86740
 - blocked-by:rookery-courses-unpack-record-into-tags-09100a4a
-closed: false
+- blocked-by:rookery-importer-finds-a-course-by-registrar-key-f5492645
+closed: true
+closed-at: 2026-12-24T10:55:27+01:00
 ---
 ## Goal
 

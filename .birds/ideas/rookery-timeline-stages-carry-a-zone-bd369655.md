@@ -8,7 +8,9 @@ labels:
 - feat-idea-kinds
 deps:
 - blocked-by:rookery-timeline-schema-and-dated-kind-b305ecd1
-closed: false
+- blocked-by:rookery-todos-kind-d884c820
+closed: true
+closed-at: 2026-12-24T10:45:55+01:00
 ---
 ## Goal
 

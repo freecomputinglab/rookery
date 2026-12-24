@@ -8,7 +8,8 @@ labels:
 - feat-idea-kinds
 deps:
 - blocked-by:rookery-core-idea-events-on-the-wire-7522a279
-closed: false
+closed: true
+closed-at: 2026-12-24T10:37:19+01:00
 ---
 ## Goal
 

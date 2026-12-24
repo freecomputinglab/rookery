@@ -8,7 +8,8 @@ labels:
 - feat-courses-import
 deps:
 - blocked-by:rookery-courses-unpack-record-into-tags-09100a4a
-closed: false
+closed: true
+closed-at: 2026-12-24T10:54:08+01:00
 ---
 ## Goal
 
@@ -46,3 +47,6 @@ Touches: crates/record/src/store.rs, crates/record/tests/record.rs, crates/scrap
 
 1. `cd courses/import && just check` passes (fmt, clippy `-D warnings`, all tests).
 2. `cd courses/0.1.0 && just test` still passes.
+## Note on sources
+
+`/home/lox/code/_other/fledgling` is not checked out on every machine. If it is absent, treat the fledgling reference as a description only, and take dependency versions from `tools/Cargo.toml` (the workspace the ideas TUI created) or `courses/import/Cargo.toml`.

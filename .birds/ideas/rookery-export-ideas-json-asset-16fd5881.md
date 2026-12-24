@@ -9,7 +9,8 @@ labels:
 deps:
 - blocked-by:rookery-json-to-idea-bd19e6af
 - blocked-by:rookery-core-idea-events-on-the-wire-7522a279
-closed: false
+closed: true
+closed-at: 2026-12-24T10:38:51+01:00
 ---
 ## Goal
 

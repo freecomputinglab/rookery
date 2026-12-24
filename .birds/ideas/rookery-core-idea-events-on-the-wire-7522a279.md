@@ -8,7 +8,8 @@ labels:
 - feat-idea-kinds
 deps:
 - blocked-by:rookery-core-kinds-and-schema-json-6718f829
-closed: false
+closed: true
+closed-at: 2026-12-24T10:35:24+01:00
 ---
 ## Goal
 

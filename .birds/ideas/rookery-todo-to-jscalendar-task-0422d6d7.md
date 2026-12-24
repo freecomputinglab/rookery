@@ -9,13 +9,14 @@ labels:
 deps:
 - blocked-by:rookery-todos-kind-d884c820
 - blocked-by:rookery-timeline-stages-carry-a-zone-bd369655
-closed: false
+closed: true
+closed-at: 2026-12-24T10:47:31+01:00
 ---
 ## Goal
 
-A todo converts to the open standard for tasks: a JSCalendar `Task` (RFC 8984 §2.2, the JSON form of iCalendar's VTODO). `TODO-KIND` gets that converter as its `standard`, so `events(kind: TODO-KIND, as: "standard")` returns JSCalendar objects any calendar tool can read, and `@rheo/feeds`'s `format: "ics"` can write them as a calendar. Dates are formatted with core's `jscal-local`/`jscal-utc`.
+A todo converts to the open standard for tasks: a JSCalendar `Task` (RFC 8984 §2.2, the JSON form of iCalendar's VTODO). `TODO-KIND` gets that converter as its `standard`, so `events(kind: TODO-KIND, format: "standard")` returns JSCalendar objects any calendar tool can read, and `@rheo/feeds`'s `format: "ics"` can write them as a calendar. Dates are formatted with core's `jscal-local`/`jscal-utc`.
 
-Paths are relative to the project root. The package directory named below has no release tag, so edit it in place (no version bump). Read `CLAUDE.md` "Comment style" before writing any comment. Run `just link-cache` at the root first so `@rookery/*` imports resolve to this checkout. Precondition: the bird "Validate every schema.json" has landed; check that `rg -nF 'validate-schemas:' Justfile` and `rg -nF '#let kind(schema, name' core/0.2.1/src` each give one hit. If either is missing, stop and report.
+Paths are relative to the project root. The package directory named below has no release tag, so edit it in place (no version bump). Read `CLAUDE.md` "Comment style" before writing any comment. Run `just link-cache` at the root first so `@rookery/*` imports resolve to this checkout. Precondition: the bird "Validate every schema.json" has landed; check that `rg -nF 'validate-schemas' Justfile` and `rg -nF '#let kind(schema, name' core/0.2.1/src` each give one hit. If either is missing, stop and report.
 
 ## The kind contract (shared by every bird labelled `feat-idea-kinds`)
 
@@ -28,7 +29,7 @@ This is the design the whole batch implements. It is restated in every bird so e
 - **Loading a schema.** A Typst package can only read files inside itself, so each package loads its own: `src/kind.typ` holds `#let _SCHEMA = json("../schema.json")` and `#let <NAME>-KIND = kind(_SCHEMA, "<kind-name>")`, using core's `kind`. The constant is exported from the package's `lib.typ`, and the package's constructor passes it to core's `idea(kind: ..)`.
 - **`kind(schema, name, standard: none)`** (core) returns `(id: schema.at("$id") + "#/$defs/" + name, tag: <the declared tag>, standard: standard)`. `standard` is `none` or a function `row => dictionary`, the converter to the kind's open standard.
 - **`#idea(kind: none)`** (core) takes a kind or an array of kinds. It asserts that the merged tags contain each kind's tag, then records `kinds: (<ids>)` (always an array, possibly empty) on the registry record and on every `ideas()` row.
-- **The wire** (core). `idea-event(row)` is `idea-to-json(row)` plus `"$schema": <core's $id>` and `"kinds": row.kinds`. `events(kind: none, as: "rookery", ..)` returns a plain array of those, optionally only ideas having `kind`; with `as: "standard"` it returns that kind's `standard` converter output instead. `jscal-local(dt)` and `jscal-utc(dt)` (core) format datetimes the way JSCalendar wants them, for every converter.
+- **The wire** (core). `idea-event(row)` is `idea-to-json(row)` plus `"$schema": <core's $id>` and `"kinds": row.kinds`. `events(kind: none, format: "rookery", ..)` returns a plain array of those, optionally only ideas having `kind`; with `format: "standard"` it returns that kind's `standard` converter output instead. `jscal-local(dt)` and `jscal-utc(dt)` (core) format datetimes the way JSCalendar wants them, for every converter.
 - **Feeds** (core). `idea-source(kind: none, tagged: none, where: none, updated: none, calendar: false)` returns a `@rheo/feeds` source (`cfg => entries`) built on `ideas()`, so a project advertises one feed per kind with `sources: (idea-source(kind: TODO-KIND),)`. Core never imports feeds; the source is only the shape feeds calls. With `calendar: true` each entry also carries the kind's `standard` output as `calendar`, which `@rheo/feeds`'s `format: "ics"` writes as iCalendar text. The `<feeds:item>` beacon is not part of the contract.
 - **Open standards where one exists.** A kind maps to an existing open standard through its `standard` converter, never by renaming its tags; the tags stay the rookery-native, filterable form. The standards chosen are: todo (and so cfp) to JSCalendar `Task` (RFC 8984, the JSON form of iCalendar VTODO); event to JSCalendar `Event` (meetings are events: `@rookery/events` absorbs `@rookery/meetings`); citation to CSL-JSON; course to a JSCalendar `Group`. Events and courses are the birds labelled `feat-events`. Rookery-only facts in a JSCalendar object go under the vendor prefix `fcl.ohrg.org:<name>`, as RFC 8984 §3.3 names an extension.
 
@@ -55,7 +56,7 @@ Further precondition: the bird "Todos kind" has landed (`rg -nF 'TODO-KIND' todo
    - `timeZone: jscal-zone(zone-of(row.tags-dict))` when that is not `none` (`zone-of` from `@rookery/timeline:0.2.1`, `jscal-zone` from core).
    - Vendor properties: `"fcl.ohrg.org:priority": N` (raw, when present), `"fcl.ohrg.org:type"` and `"fcl.ohrg.org:status"` (deferred or draft, when present), `"fcl.ohrg.org:href": row.href` when not `none`.
 2. In `todos/0.2.2/src/kind.typ`, pass `standard: todo-to-jscalendar` to `kind(..)`. Export `todo-to-jscalendar` from `src/lib.typ`.
-3. Tests in `todos/0.2.2/test/units.typ`, inside `context` over minted todos: a p3 bug with deadline 2027-03-04 gives `priority: 7`, `progress: "needs-action"`, `due: "2027-03-04T00:00:00"`, `showWithoutTime: true`, and `keywords` containing `todo-bug`; a closed todo gives `progress: "completed"`; `events(kind: TODO-KIND, as: "standard")` returns one object per todo.
+3. Tests in `todos/0.2.2/test/units.typ`, inside `context` over minted todos: a p3 bug with deadline 2027-03-04 gives `priority: 7`, `progress: "needs-action"`, `due: "2027-03-04T00:00:00"`, `showWithoutTime: true`, and `keywords` containing `todo-bug`; a closed todo gives `progress: "completed"`; `events(kind: TODO-KIND, format: "standard")` returns one object per todo.
 4. Document the mapping (a short table) in `todos/0.2.2/readme.md`.
 
 ## Non-goals

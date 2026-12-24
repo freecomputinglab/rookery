@@ -8,6 +8,7 @@ labels:
 - feat-tui
 deps:
 - blocked-by:rookery-rookery-server-json-api-936e971d
+- blocked-by:rookery-json-api-paths-survive-a-plain-static-46276b10
 closed: false
 ---
 ## Goal
@@ -45,3 +46,6 @@ nix develop "path:$PWD" -c bash -c 'cd tools && just check'
 exits 0 with the new client tests run, and any external live test reported as ignored.
 
 Touches: tools/Cargo.toml, tools/crates/tui/, tools/Justfile, tools/README.md
+## Note on sources
+
+`/home/lox/code/_other/fledgling` is not checked out on every machine. If it is absent, treat the fledgling reference as a description only, and take dependency versions from `tools/Cargo.toml` (the workspace the ideas TUI created) or `courses/import/Cargo.toml`.
