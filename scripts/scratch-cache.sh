@@ -22,13 +22,29 @@ key="$(printf '%s' "$root" | cksum | cut -d' ' -f1)"
 scratch="$base/$key"
 pkgs="$scratch/typst/packages"
 mkdir -p "$pkgs"
-find "$pkgs" -mindepth 1 -maxdepth 1 -type l -delete
+
+# Each link is made under a temp name and renamed over the old one, so a
+# concurrent call never sees a missing link or fails on an existing one.
+link() {   # $1 = target, $2 = link name
+    tmp="$pkgs/.$2.$$"
+    ln -sfn "$1" "$tmp"
+    mv -T "$tmp" "$pkgs/$2"
+}
+
 if [ -d "$real" ]; then
     for ns in "$real"/*; do
         [ -e "$ns" ] || continue
         [ "$(basename "$ns")" = rookery ] && continue
-        ln -s "$ns" "$pkgs/$(basename "$ns")"
+        link "$ns" "$(basename "$ns")"
     done
 fi
-ln -s "$root" "$pkgs/rookery"
+link "$root" rookery
+
+# Drop links whose namespace has left the real cache.
+for l in "$pkgs"/*; do
+    [ -L "$l" ] || continue
+    n="$(basename "$l")"
+    [ "$n" = rookery ] && continue
+    [ -e "$real/$n" ] || rm -f "$l"
+done
 echo "$scratch"

@@ -1,5 +1,7 @@
-# Resolves `@rookery/*` imports against this checkout, not the shared package cache.
-export XDG_CACHE_HOME := `../../scripts/scratch-cache.sh`
+# `@rookery/*` imports in typst and rheo recipes resolve against this checkout,
+# not the shared package cache. Only those recipes see it; pnpm and vite keep
+# the real cache dir.
+cache := `../../scripts/scratch-cache.sh`
 
 default:
     @just --list
@@ -17,8 +19,8 @@ build:
 # fails the compile with a line number, and a passing compile is the green
 # light, the same shape @rookery/core uses.
 test:
-    typst compile --features html --root . --format pdf test/units.typ /dev/null
-    ./test/panics.sh
+    XDG_CACHE_HOME={{cache}} typst compile --features html --root . --format pdf test/units.typ /dev/null
+    XDG_CACHE_HOME={{cache}} ./test/panics.sh
     @echo "units OK"
 
 # The browser-only half: the graph layout and rendering in `src/*.js`.
@@ -29,5 +31,5 @@ test-js:
 # `.todo-search-row[hidden]` rule: without it `#todos-search` hides nothing and
 # the filter merely reorders, which compiles clean and looks fine in the markup.
 check: build
-    rheo compile demo/rheo
+    XDG_CACHE_HOME={{cache}} rheo compile demo/rheo
     ./demo/rheo/check.sh

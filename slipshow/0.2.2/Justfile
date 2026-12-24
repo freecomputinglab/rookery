@@ -1,5 +1,7 @@
-# Resolves `@rookery/*` imports against this checkout, not the shared package cache.
-export XDG_CACHE_HOME := `../../scripts/scratch-cache.sh`
+# `@rookery/*` imports in typst and rheo recipes resolve against this checkout,
+# not the shared package cache. Only those recipes see it; pnpm and vite keep
+# the real cache dir.
+cache := `../../scripts/scratch-cache.sh`
 
 build:
     pnpm install
@@ -11,8 +13,8 @@ build:
 # `--format pdf` into `/dev/null` because typst cannot infer a format from
 # that path and nothing is rendered, only asserted.
 test:
-    typst compile --features html --root . --format pdf test/units.typ /dev/null
-    ./test/panics.sh
+    XDG_CACHE_HOME={{cache}} typst compile --features html --root . --format pdf test/units.typ /dev/null
+    XDG_CACHE_HOME={{cache}} ./test/panics.sh
     @echo "units OK"
 
 # Node's own `--test` glob, not a bare directory: `node --test test/` errors
@@ -26,7 +28,7 @@ test-js:
 # `resolve-slips` return the right VALUES, but neither it nor `test-js` can
 # see the markup a real rheo build produces.
 check: build
-    rheo compile demo/rheo
+    XDG_CACHE_HOME={{cache}} rheo compile demo/rheo
     ./demo/rheo/check.sh
 
 # Every example compiles. One recipe rather than a Justfile per example: the
@@ -39,6 +41,6 @@ examples: build
     for d in examples/*/; do
         case "$(basename "$d")" in _*) continue;; esac
         echo "==> $d"
-        rheo compile "$d"
+        XDG_CACHE_HOME={{cache}} rheo compile "$d"
         if [ -x "$d/check.sh" ]; then "$d/check.sh"; fi
     done
