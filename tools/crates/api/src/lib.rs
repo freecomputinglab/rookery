@@ -31,6 +31,10 @@ pub struct Manifest {
     pub kinds: Vec<String>,
     #[serde(default)]
     pub capabilities: Vec<String>,
+    /// A hash over every idea file, set by a server; a static export omits
+    /// it. It changes whenever any idea's content does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stamp: Option<String>,
 }
 
 /// `rookery/api/index.json`: every idea's summary, sorted by name.

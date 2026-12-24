@@ -87,7 +87,7 @@ impl Snapshot {
                 let manifest = files
                     .get(&manifest_path())
                     .context("the export has no manifest.json")?;
-                let manifest = with_search(manifest)?;
+                let manifest = with_search(manifest, &stamp_of(&files))?;
                 files.insert(manifest_path(), manifest);
                 Ok(Self { corpus, files })
             }
@@ -329,8 +329,24 @@ fn read_tree(base: &Path, dir: &Path, out: &mut HashMap<String, Bytes>) -> Resul
     Ok(())
 }
 
-/// A site's manifest with `"search"` added to its capabilities.
-fn with_search(manifest: &[u8]) -> Result<Bytes> {
+/// FNV-1a over every `ideas/` file, in key order, each as its name, a NUL,
+/// its bytes and a NUL: it changes whenever any idea's content or name does.
+fn stamp_of(files: &HashMap<String, Bytes>) -> String {
+    let mut keys: Vec<&String> = files.keys().filter(|k| k.starts_with("ideas/")).collect();
+    keys.sort();
+    let mut all = Vec::new();
+    for key in keys {
+        all.extend_from_slice(key.as_bytes());
+        all.push(0);
+        all.extend_from_slice(&files[key]);
+        all.push(0);
+    }
+    format!("{:016x}", fnv1a(&all))
+}
+
+/// A site's manifest with `"search"` added to its capabilities and a `stamp`
+/// over the idea files it serves.
+fn with_search(manifest: &[u8], stamp: &str) -> Result<Bytes> {
     let mut value: serde_json::Value =
         serde_json::from_slice(manifest).context("parsing manifest.json")?;
     let object = value
@@ -345,6 +361,7 @@ fn with_search(manifest: &[u8]) -> Result<Bytes> {
     if !caps.iter().any(|c| c == "search") {
         caps.push("search".into());
     }
+    object.insert("stamp".into(), stamp.into());
     Ok(Bytes::from(serde_json::to_vec_pretty(&value)?))
 }
 
@@ -375,6 +392,7 @@ fn synthesize(corpus: &Corpus) -> Result<HashMap<String, Bytes>> {
         count: corpus.len(),
         kinds: kinds.into_iter().collect(),
         capabilities: CAPABILITIES.iter().map(|c| c.to_string()).collect(),
+        stamp: Some(stamp_of(&files)),
     };
     files.insert(manifest_path(), pretty(&manifest)?);
     files.insert(
@@ -529,6 +547,40 @@ mod tests {
             assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}");
             assert!(value(&body)["error"].is_string(), "{uri}");
         }
+    }
+
+    #[tokio::test]
+    async fn editing_an_idea_body_changes_the_manifest_etag() {
+        let dir = std::env::temp_dir().join(format!("rookery-stamp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let target = dir.join("note.json");
+        let write = |body: &str| {
+            let idea =
+                serde_json::json!({"name": "note", "title": "Note", "body": body, "tags": {}});
+            std::fs::write(&target, idea.to_string()).unwrap();
+        };
+        write("first");
+        let state = AppState::new(Root::detect(&dir).unwrap()).unwrap();
+        let etag = |state: &Arc<AppState>| {
+            let app = router(state.clone());
+            async move {
+                let (_, h, body) = get(app, "/rookery/api/manifest.json").await;
+                (
+                    h.get(header::ETAG).unwrap().clone(),
+                    value(&body)["stamp"].clone(),
+                )
+            }
+        };
+        let (before, stamp) = etag(&state).await;
+        assert!(stamp.is_string());
+        let (again, _) = etag(&state).await;
+        assert_eq!(before, again);
+        write("second");
+        state.reload().unwrap();
+        let (after, _) = etag(&state).await;
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_ne!(before, after);
     }
 
     #[tokio::test]

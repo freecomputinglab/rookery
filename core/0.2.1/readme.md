@@ -111,7 +111,7 @@ that name (`cafe notes` is `ideas/cafe notes.json`), and a client builds the URL
 by percent-encoding the segment once, so a plain static host finds it
 (`ideas/cafe%20notes.json`, `ideas/a~2Fb.json`). Rust and Typst must agree.
 
-- `rookery/api/manifest.json`: `{"api": 1, "schema": "<core idea schema $id>", "count": N, "kinds": [<every distinct kind URI among the ideas, sorted>], "capabilities": ["index", "idea", "tag"]}`. A server adds `"search"`.
+- `rookery/api/manifest.json`: `{"api": 1, "schema": "<core idea schema $id>", "count": N, "kinds": [<every distinct kind URI among the ideas, sorted>], "capabilities": ["index", "idea", "tag"]}`. A server adds `"search"` and `"stamp"`: the 16-hex-digit FNV-1a hash (64-bit) over every `ideas/` file in name order, each as its path, a NUL byte, its bytes and a NUL byte, so any edit to an idea changes the manifest and its `ETag`. The static export omits `stamp`: Typst has no cheap content hash, so a static host's viewer sees body edits only through `index.json`.
 - `rookery/api/index.json`: `{"api": 1, "count": N, "ideas": [Summary, ..]}`, sorted by `name`.
 - `rookery/api/ideas/<name>.json`: one full idea, exactly `idea-event(row)`: core's schema (`schema.json`) plus a `kinds` array of the kinds it also conforms to. A client renders the kinds it knows and treats the rest as plain ideas; every kind constrains only its own namespaced tags, so kinds compose on one idea.
 - `rookery/api/tags/<tag>.json`: `{"api": 1, "tag": "<tag>", "count": n, "ideas": [Summary, ..]}`, one file per distinct tag name.
