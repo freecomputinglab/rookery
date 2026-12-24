@@ -14,13 +14,10 @@ got = []
 for cls, date, body in days:
     for rcls, row in re.findall(r'<li class="agenda-row ([^"]*)">(.*?)</li>', body, re.S):
         cells = [strip(c) for c in re.findall(r'<span class="agenda-[a-z]+">(.*?)</span>', row, re.S)]
-        # A meeting's title is whatever the event converter makes of it; the
-        # agenda only has to show it, so the row is matched on its first word.
-        if cells[1].startswith("Meeting"): cells[1] = "Meeting"
         got.append((date, "agenda-past" in rcls, *cells))
 want = [
     ("Monday 1 March 2027", True, "09:30–10:45", "Lecture", "Room 201"),
-    ("Tuesday 2 March 2027", False, "16:00–17:00", "Meeting"),
+    ("Tuesday 2 March 2027", False, "16:00–17:00", "Meeting with Ada on 2.3.27"),
     ("Monday 8 March 2027", False, "09:30–10:45", "Lecture", "Room 201"),
     ("Monday 8 March 2027", False, "due 17:00", "Essay"),
 ]

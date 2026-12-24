@@ -139,3 +139,13 @@
 // The builders.
 #assert.eq(jscal-group("g", "Course", (jscal-task("t", "Essay", due: d(2027, 5, 1)),)).entries.at(0).showWithoutTime, true)
 #assert.eq(jscal-group("g", "Course", ()).at("@type"), "Group")
+
+// A meeting's derived title resolves its `with:` ref to the participant's name.
+#let meet = meetings("std", today: d(2027, 3, 1))
+#idea("std-ada", title: [Ada])[A person.]
+#meet("std-meet", with: <std-ada>, on: d(2027, 3, 2))[Notes.]
+#context {
+  let m = std("std-meet")
+  assert.eq(m.title, "Meeting with Ada on 2.3.27", message: m.title)
+  assert.eq(m.participants.at("std-ada").name, "Ada")
+}

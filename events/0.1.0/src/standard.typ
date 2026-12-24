@@ -120,6 +120,12 @@
   out
 }
 
+// A note's authored title as plain text, its refs resolved to their targets'
+// names as `ideas()` labels do (`idea-to-json` drops them), else `fallback`.
+#let _titled(row, fallback: none) = {
+  if core.idea-to-json(row).title == none { fallback } else { row.label }
+}
+
 #let event-to-jscalendar(row) = {
   let tags = row.tags-dict
   let e = event-of(tags)
@@ -128,16 +134,15 @@
     created != none,
     message: "@rookery/events: note " + repr(row.name) + " has no `created`, which JSCalendar requires as `updated`",
   )
-  let title = core.idea-to-json(row).title
   let who = e.at("who", default: ())
   let titles = if who.len() == 0 { (:) } else {
-    core.ideas(values: true).map(r => (r.name, core.idea-to-json(r).title)).to-dict()
+    core.ideas(values: true).map(r => (r.name, _titled(r))).to-dict()
   }
   let where = e.at("where", default: ())
   let start = e.start
   jscal-event(
     row.name,
-    if title == none { row.name } else { title },
+    _titled(row, fallback: row.name),
     start,
     updated: created,
     duration: event-duration-of(tags),
