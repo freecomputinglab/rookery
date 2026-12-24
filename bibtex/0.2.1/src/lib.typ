@@ -49,6 +49,7 @@
   let fields = (
     author: e.at("author", default: none),
     editor: e.at("editor", default: none),
+    translator: e.at("translator", default: none),
     year: e.at("year", default: none),
     container: container,
     publisher: e.at("publisher", default: none),

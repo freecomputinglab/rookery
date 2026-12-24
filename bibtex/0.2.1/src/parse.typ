@@ -12,9 +12,9 @@
 // Fields whose interior braces are kept. A brace in a title only protects
 // capitalization from the style, so `{{An}} Essay` is the words `An Essay`. A
 // brace in a name says where one name ends — `{World Health Organization}` is a
-// single corporate name, not a family and a given — so `author` and `editor` keep
+// single corporate name, not a family and a given — so `author`, `editor` and `translator` keep
 // theirs and the consumers that read names (`citation-to-csl`, `bib-title`) decide.
-#let _NAME-FIELDS = ("author", "editor")
+#let _NAME-FIELDS = ("author", "editor", "translator")
 
 #let _HEAD = regex("^@([A-Za-z]+)\\s*\\{\\s*([^,\\s]+)\\s*,")
 #let _FIELD = regex("^[\\s,]*([A-Za-z][A-Za-z0-9_\\-]*)\\s*=\\s*")

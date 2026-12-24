@@ -27,6 +27,7 @@
             "citation-type": { "type": "string" },
             "citation-author": { "type": "string" },
             "citation-editor": { "type": "string" },
+            "citation-translator": { "type": "string" },
             "citation-year": { "type": "string" },
             "citation-container": { "type": "string" },
             "citation-publisher": { "type": "string" },

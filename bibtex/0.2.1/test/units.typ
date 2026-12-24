@@ -25,6 +25,8 @@
   "{World Health Organization} and Lind, Anna",
 )
 #assert.eq(parse-bib("@misc{k, editor = {{von} Neumann, J},}").at("k").editor, "{von} Neumann, J")
+#assert.eq(parse-bib("@misc{k, translator = {{von} Neumann, J},}").at("k").translator, "{von} Neumann, J")
+#assert.eq(citation-tags("k", parse-bib("@misc{k, translator = {{WHO}},}").at("k")).at("citation-translator"), "{WHO}")
 
 // A value split across source lines squashes to single spaces — the
 // indentation belongs to the file, not to the title.
@@ -195,6 +197,14 @@
 #assert.eq(_csl.at("container-title"), "Journal of Things")
 #assert.eq(_csl.page, "1--9")
 #assert("editor" not in _csl and "DOI" not in _csl)
+
+#assert.eq(
+  citation-to-csl(_row((
+    citation-key: "t",
+    citation-translator: "{World Health Organization} and Lind, Anna",
+  ))).translator,
+  ((literal: "World Health Organization"), (family: "Lind", given: "Anna")),
+)
 
 #let _lit = citation-to-csl(_row((
   citation-key: "who",

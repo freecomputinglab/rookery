@@ -49,7 +49,11 @@
     type: _TYPES.at(t.at("citation-type", default: "misc"), default: "document"),
   )
   if j.title != none { out.insert("title", j.title) }
-  for (tag, key) in (("citation-author", "author"), ("citation-editor", "editor")) {
+  for (tag, key) in (
+    ("citation-author", "author"),
+    ("citation-editor", "editor"),
+    ("citation-translator", "translator"),
+  ) {
     if tag in t { out.insert(key, _names(t.at(tag))) }
   }
   if "citation-year" in t {
