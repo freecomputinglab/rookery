@@ -102,8 +102,11 @@ The first Tangled release put every package at 0.2.0; search, slipshow, pinboard
   `main`; there is no `dev`. To release a package version:
   1. Land the version on `main` (`just check-versions` passes; the `check`
      workflow is green).
-  2. Tag the commit `<name>-<version>` (e.g. `core-0.2.0`) and push the tag.
-     One tag releases one package version.
+  2. Run `just tag-release <name>-<version> [...]` (e.g. `core-0.2.0`). It tags
+     `main@origin`, checks the manifest, existing tags, existing releases and
+     unreleased rookery imports, then asks before pushing; `--dry-run` runs the
+     checks and stops. One tag releases one package version. Several tags go in
+     dependency order.
   3. The `publish-packages` workflow runs `.tangled/scripts/release-package.sh`.
      It fails if `packages/<name>/<version>/typst.toml` is missing or does not declare
      that version, skips a version already in the bucket, and otherwise builds

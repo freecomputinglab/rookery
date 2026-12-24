@@ -163,6 +163,14 @@ bump PKG OLD NEW *FLAGS:
     python3 scripts/versions.py bump {{PKG}} {{OLD}} {{NEW}} {{FLAGS}}
     @case " {{FLAGS}} " in *" --dry-run "*) ;; *) just check-versions ;; esac
 
+# Tags each `<name>-<version>` on main@origin, in the order given, after
+# checking its manifest, existing tags and releases, and that every
+# `@rookery/` import is already released or tagged earlier in the same run;
+# then asks before pushing. `--dry-run` prints the plan and tags nothing.
+# List a dependency before its dependent.
+tag-release *args:
+    scripts/tag-release.sh {{args}}
+
 # Checks every package's newest schema.json, test/fixtures/*.json and the
 # events emitted by test/events.typ, plus any extra instance PATHS (a .json
 # file or a directory of them, e.g. a site's api/ideas/). Needs nix on first
