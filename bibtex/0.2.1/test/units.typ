@@ -211,5 +211,7 @@
   ((family: "von Neumann", given: "John"), (literal: "A"), (family: "Smith", given: "B")),
 )
 #assert.eq(bib-title((title: "T", author: "{World Health Organization} and Lind, Anna")), _expect("World Health Organization and Lind", "T", none))
+#assert.eq(bib-title((title: "T", author: "Ursula {Le Guin}")), _expect("Le Guin", "T", none))
+#assert.eq(bib-title((title: "T", author: "{von} Neumann")), _expect("von Neumann", "T", none))
 #assert.eq(_lit.author, ((literal: "World Health Organization"), (family: "Lind", given: "Anna")))
 #assert.eq(_lit.issued, (literal: "n.d."))

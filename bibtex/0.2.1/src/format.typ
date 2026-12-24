@@ -48,6 +48,32 @@
   out
 }
 
+// Splits on whitespace outside brace groups, so `{Le Guin}` is one word.
+#let _words(s) = {
+  let out = ()
+  let cur = ""
+  let depth = 0
+  for c in s.clusters() {
+    if c == "{" { depth += 1 } else if c == "}" { depth -= 1 }
+    if depth == 0 and c.match(regex("^\\s$")) != none {
+      if cur != "" { out.push(cur) }
+      cur = ""
+    } else { cur += c }
+  }
+  if cur != "" { out.push(cur) }
+  out
+}
+
+// The last word of an unsplit name, plus a braced word just before it:
+// `{von} Neumann` is one surname.
+#let _last-word(s) = {
+  let ws = _words(s)
+  if ws.len() == 0 { return "" }
+  let tail = ws.pop()
+  if ws.len() > 0 and _whole-braced(ws.last()) { tail = ws.last() + " " + tail }
+  _strip-braces(tail)
+}
+
 // Surnames, in the order the entry lists them. BibTeX writes an author list as
 // `Last, First and Last, First`, but a Zotero export can also emit `First Last`
 // where the record has no split name — hence the two branches. The unsplit one
@@ -59,8 +85,7 @@
     .map(a => {
       let a = a.trim()
       if _whole-braced(a) { return _strip-braces(a).trim() }
-      let a = _strip-braces(a)
-      if a.contains(",") { a.split(",").first().trim() } else { a.split(" ").last() }
+      if a.contains(",") { _strip-braces(a).split(",").first().trim() } else { _last-word(a) }
     })
     .filter(s => s != "")
 }
