@@ -1083,6 +1083,13 @@ third]
   assert.eq(j.data, (k: 1))
 }
 
+#idea(<idea-units-ref-target>, title: [Target name])
+#idea(<idea-units-ref-holder>, title: [See #ref(<idea:idea-units-ref-target>) now])
+#context {
+  let row(n) = ideas(values: true).filter(r => r.name == n).at(0)
+  assert.eq(idea-to-json(row("idea-units-ref-holder")).title, "See Target name now")
+}
+
 #let _kind-schema = (
   "$id": "https://example.org/units/schema.json",
   "$defs": (thing: (:), other: (:)),

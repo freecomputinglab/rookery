@@ -120,10 +120,10 @@
   out
 }
 
-// A note's authored title as plain text, its refs resolved to their targets'
-// names as `ideas()` labels do (`idea-to-json` drops them), else `fallback`.
+// A note's authored title as plain text, refs resolved, else `fallback`.
 #let _titled(row, fallback: none) = {
-  if core.idea-to-json(row).title == none { fallback } else { row.label }
+  let t = core.idea-to-json(row).title
+  if t == none { fallback } else { t }
 }
 
 #let event-to-jscalendar(row) = {

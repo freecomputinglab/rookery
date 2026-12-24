@@ -7,7 +7,8 @@ priority: 1
 labels:
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T14:36:04+01:00
 ---
 `idea-to-json` in `core/0.2.1/src/serial.typ` builds `title` from the stored label, which flattens `ref`s in a derived title to nothing ("Meeting with on 2.3.27"). `ideas()` rows (`row.label`) and the feed beacon (`core/0.2.1/.marrow.typ`, `_rec-label(rec, _ref-text-live, fallback: slug)`) resolve them live. Events works around it with `_titled` in `events/0.1.0/src/standard.typ`; todos' `todo-to-jscalendar` and cfps' `cfp-to-jscalendar` still go through `idea-to-json` and the JSON API export may too.
 

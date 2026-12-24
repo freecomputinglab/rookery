@@ -57,9 +57,15 @@
   else { v }
 }
 
+// A content title reads as the row's `label`, which `ideas()` resolves with
+// refs flattened to their targets' names; `_plain` alone drops them. A row
+// without a label (hand-built) falls back to `_plain`.
 #let idea-to-json(row) = {
   let title = row.at("title", default: none)
-  let title = if type(title) == content { _plain(title) } else { title }
+  let label = row.at("label", default: none)
+  let title = if type(title) == content {
+    if type(label) == str and label != "" { label } else { _plain(title) }
+  } else { title }
   let tags = (:)
   for (k, v) in row.at("tags-dict", default: (:)) {
     if type(v) != function { tags.insert(k, _json-value(v)) }
