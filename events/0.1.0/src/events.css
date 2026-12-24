@@ -1,0 +1,44 @@
+/* @rookery/events — the when/where/who block an `#event` opens with.
+
+   Every colour and size is `var(--x, <default>)`, and everything sits in a
+   cascade layer so any unlayered rule in a project's own CSS wins.
+
+     --event-fg      a field's value
+     --event-muted   the label above the block, and a field's name
+     --event-line    the rules between fields
+     --event-gutter  width of the name column */
+@layer events {
+  .event-fields-head {
+    margin: 0.25em 0 0;
+    color: var(--event-muted, gray);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-size: 0.85em;
+  }
+
+  .event-fields {
+    display: grid;
+    grid-template-columns: var(--event-gutter, var(--timeline-gutter, 7.5em)) 1fr;
+    column-gap: 0.9rem;
+    margin: 0.6rem 0 1.2rem;
+    border-top: 1px solid var(--event-line, currentColor);
+  }
+
+  .event-fields dt,
+  .event-fields dd {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--event-line, currentColor);
+  }
+
+  .event-fields dt {
+    color: var(--event-muted, gray);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-size: 0.85em;
+  }
+
+  .event-fields dd {
+    margin: 0;
+    color: var(--event-fg, inherit);
+  }
+}

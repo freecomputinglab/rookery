@@ -6,14 +6,15 @@ a dated lifecycle log (`timeline`), todos/epics/a dependency DAG (`todos`),
 dated meeting notes (`meetings`), a BibTeX reader and `#citation` note
 constructor (`bibtex`), an endlessly scrolling presentation over notes
 (`slipshow`), a board of draggable cards for arranging notes by hand
-(`pinboard`), venues with their calls and deadlines (`cfps`), and university
-course sections, imported from registrars (`courses`). Each package
+(`pinboard`), venues with their calls and deadlines (`cfps`), university
+course sections, imported from registrars (`courses`), and dated, placed
+events (`events`). Each package
 lives in `<name>/<version>/` (e.g. `search/0.2.0/`)
 and mirrors the same layout: `typst.toml`, `src/`, and a `Justfile`, plus a
 `flake.nix` where the package pins a toolchain of its own (`search` for
 node/pnpm, `slipshow` likewise). Four of them (`search`, `todos`, `slipshow`,
 `pinboard`) also ship JS via `package.json`/vite — see "Pure-Typst packages"
-below for the six that don't.
+below for the seven that don't.
 
 This repo was split out of `rheo-packages` (`freecomputinglab/rheo-packages`)
 on 2026-08-30, once `@rookery` needed a repository URL of its own to resolve
@@ -50,6 +51,7 @@ todos     -> core, timeline, search, slipshow
 pinboard  -> core
 cfps      -> core, timeline, todos
 courses   -> core
+events    -> core
 ```
 
 `timeline` is `todos`'s heaviest edge — six files import it:
@@ -186,7 +188,7 @@ entry first rather than trying to overwrite it, then confirm with `jj status`
 that nothing landed in the tree.
 
 Then `just build` the package (skip this for `core`/`timeline`/`meetings`/
-`bibtex`/`cfps`/`courses`, the six dist-less pure-Typst packages — see "Pure-Typst
+`bibtex`/`cfps`/`courses`/`events`, the seven dist-less pure-Typst packages — see "Pure-Typst
 packages" below) and `rheo
 compile` a test project that imports it. No per-package devShell needed
 either for most work: this repo's own root `flake.nix`/`.envrc` provide
@@ -288,7 +290,7 @@ rheo" (A) or "works standalone, rheo optionally enhances it" (B).
 
 ## Pure-Typst packages
 
-`core`, `timeline`, `meetings`, `bibtex`, `cfps` and `courses` are pure Typst
+`core`, `timeline`, `meetings`, `bibtex`, `cfps`, `courses` and `events` are pure Typst
 (+ CSS) — no `package.json`, no `pnpm-lock.yaml`, no build step at all:
 `typst.toml`'s `entrypoint` and `css_stylesheet` point straight at `src/` — editing `src/`
 takes effect immediately, nothing to rebuild or forget to re-run.
@@ -315,7 +317,7 @@ own; only the optimized bundle is genuinely missing outside a release.
 handles two cases per package: a `package.json` present means
 `pnpm install && pnpm run build`; its absence means no build step at all. The
 release archive step tars `src/` always, and ADDS `dist/` on top of it when the
-build produced one — so `core`/`timeline`/`meetings`/`bibtex`/`cfps`/`courses` ship their
+build produced one — so `core`/`timeline`/`meetings`/`bibtex`/`cfps`/`courses`/`events` ship their
 `src/` directly, and `search`/`todos`/`slipshow`/`pinboard` ship both `src/`
 (entrypoint, stylesheet, source-mode scripts) and `dist/` (the optimized JS
 bundle).

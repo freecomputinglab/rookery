@@ -19,6 +19,24 @@
   }
 }
 
+// A duration as ISO 8601: whole weeks alone (`P1W`), otherwise days then a time
+// part (`P3D`, `PT1H15M`, `P1DT2H`). Sub-second precision is rounded away and
+// zero is `PT0S`.
+#let _duration-to-json(d) = {
+  let total = calc.round(d.seconds())
+  let sign = if total < 0 { "-" } else { "" }
+  let n = calc.abs(total)
+  if n == 0 { return "PT0S" }
+  if calc.rem(n, 604800) == 0 { return sign + "P" + str(calc.quo(n, 604800)) + "W" }
+  let days = calc.quo(n, 86400)
+  let rest = calc.rem(n, 86400)
+  let h = calc.quo(rest, 3600)
+  let m = calc.quo(calc.rem(rest, 3600), 60)
+  let s = calc.rem(rest, 60)
+  let time = (if h > 0 { str(h) + "H" } else { "" }) + (if m > 0 { str(m) + "M" } else { "" }) + (if s > 0 { str(s) + "S" } else { "" })
+  sign + "P" + (if days > 0 { str(days) + "D" } else { "" }) + (if time != "" { "T" + time } else { "" })
+}
+
 // A tag value reduced to what JSON can hold. Functions have no JSON form and
 // yield `none`; `_tag-to-json` callers drop them before the key is kept.
 #let _json-value(v) = {
@@ -31,7 +49,8 @@
     for (k, x) in v { if type(x) != function { out.insert(k, _json-value(x)) } }
     out
   }
-  else if t == symbol or t == label or t == version or t == duration or t == length or t == angle or t == ratio or t == fraction or t == color { repr(v) }
+  else if t == duration { _duration-to-json(v) }
+  else if t == symbol or t == label or t == version or t == length or t == angle or t == ratio or t == fraction or t == color { repr(v) }
   else { v }
 }
 

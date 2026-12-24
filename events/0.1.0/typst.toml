@@ -1,0 +1,21 @@
+[package]
+name = "events"
+version = "0.1.0"
+compiler = "0.15.0"
+entrypoint = "src/lib.typ"
+authors = ["The Free Computing Lab <https://freecomputinglab.ohrg.org>"]
+license = "MIT"
+description = "Notes that say when and where something takes place: one `event` tag, its kind and a #event constructor"
+repository = "https://tangled.org/fcl.ohrg.org/rookery"
+
+# `min_version` sits directly under `[tool.rheo]` and every subtable follows it.
+[tool.rheo]
+min_version = "0.6.2"
+
+[tool.rheo.html]
+css_stylesheet = "src/events.css"
+
+# Supported range of each rookery package this one imports (CLAUDE.md, Versioning).
+# Typst imports are exact; `just check-versions` holds the pins in src/ to these.
+[tool.rookery.requires]
+core = ">=0.2.1, <0.3.0"

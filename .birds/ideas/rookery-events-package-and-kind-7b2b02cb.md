@@ -9,7 +9,8 @@ labels:
 - human
 deps:
 - blocked-by:rookery-timeline-schema-and-dated-kind-b305ecd1
-closed: false
+closed: true
+closed-at: 2026-12-24T12:30:18+01:00
 ---
 A rookery has three kinds of note that say when something takes place, and each says it differently. A `#meeting` writes one `occurred` entry into its timeline log. A `#cfp` has a deadline and nothing about the event it calls for. A `#course` carries weekday-and-clock-time meeting slots anchored to no date. Nothing lets a hand-written note say "this happens on 4 March, 16:00 to 17:00, in Room 201", so nothing can answer "what is on next Tuesday". This bird adds `@rookery/events`: the package, its one tag, and its kind.
 
