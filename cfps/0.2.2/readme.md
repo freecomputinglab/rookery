@@ -222,7 +222,9 @@ site this package was ported from:
   `#cfp`'s own tags rather than through an `idea(..)` call, since
   `#cfp` mints through `@rookery/todos`' `todo(..)`, which already claims the
   `todo` tag for itself.
-- `cfp-venue` (the venue's name, valued, optional), `cfp-id` (the call's own
+- `cfp-venue` (the venue's name, valued, optional), `cfp-event` (the name of the
+  event note the call is for, valued, optional; cfps does not import
+  `@rookery/events`), `cfp-id` (the call's own
   name, so a tag-only filter can identify its row), `submission-apply` (this
   round's own portal, distinct from a venue's standing `venue-call`),
   `submission-work` (the matched application's own path or URL), and
@@ -260,7 +262,8 @@ opportunity table's position relative to it, the venue backlink, and
 `schema.json` declares two kinds: `cfp` (tag `cfp`) and `venue` (tag `venue`).
 A cfp is minted through `#todo`, so its row carries the todo, cfp and, with a
 deadline, dated kinds at once; a venue carries only `venue`. A cfp's open
-standard is its todo's JSCalendar `Task` plus `fcl.ohrg.org:cfp-venue`,
+standard is its todo's JSCalendar `Task` with `relatedTo` naming the event
+(no `relation`, an unspecified relationship), plus `fcl.ohrg.org:cfp-venue`,
 `fcl.ohrg.org:submission-apply` and `fcl.ohrg.org:submission-work`
 (`CFP-KIND`, `VENUE-KIND` and `cfp-to-jscalendar` are exported).
 

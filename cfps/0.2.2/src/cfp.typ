@@ -28,7 +28,7 @@
 // its flat marker FROM the same log entry `done:` writes, so the two can never
 // disagree.
 
-#import "@rookery/core:0.2.1": idea, _merge-base-tags, _norm
+#import "@rookery/core:0.2.1": idea, ideas, _merge-base-tags, _norm
 #import "@rookery/todos:0.2.2": todo
 #import "kind.typ": CFP-KIND, VENUE-KIND
 #import "@rookery/timeline:0.2.1": (
@@ -49,6 +49,9 @@
 // The venue a call comes from, as a venue idea NAME. Optional: a call can be
 // recorded before anything is written about the place it came from.
 #let CFP-VENUE-KEY = "cfp-venue"
+// The event a call is for, as an event idea NAME. A plain tag: cfps does not
+// import @rookery/events, and the converter needs only the name.
+#let CFP-EVENT-KEY = "cfp-event"
 // A call's own name, carried as a valued tag purely so a tag-only filter can
 // identify the row it is looking at.
 #let CFP-ID-KEY = "cfp-id"
@@ -75,6 +78,8 @@
         link(value, value)
       } else if how == "path" {
         raw(value)
+      } else if how == "ref" {
+        value
       } else {
         value.replace("-", " ")
       })
@@ -242,6 +247,7 @@
     deadline: none,
     scheduled: none,
     apply: none,
+    event: none,
     priority: none,
     timeline: none,
     work: none,
@@ -287,7 +293,10 @@
     // business (a caller builds its own cycle-aware wrapper on top of this).
     let title = if title != auto { title } else if venue == none { none } else { raw(venue) }
 
+    let event = if event == none { none } else { _norm(event) }
+
     own.insert(CFP-ID-KEY, name)
+    if event != none { own.insert(CFP-EVENT-KEY, event) }
     if venue != none { own.insert(CFP-VENUE-KEY, venue) }
     if apply != none { own.insert(APPLY-KEY, apply) }
     if work != none { own.insert(WORK-KEY, work) }
@@ -339,8 +348,12 @@
       // ORDER: the table, then the rail, then the prose, then the venue
       // backlink — the fixed facts first, the story of what happened next,
       // then the commentary on both.
+      // "Held" is a reference to the event note, drawn only once that note exists.
+      let held = if event != none and ideas().any(r => r.name == event) {
+        ref(label("idea:" + event))
+      } else { none }
       let full = {
-        _opportunity-table((("Work", work, "path"),))
+        _opportunity-table((("Work", work, "path"), ("Held", held, "ref")))
         rail
         parbreak()
         body

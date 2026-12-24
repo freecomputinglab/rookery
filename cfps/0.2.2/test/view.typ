@@ -7,7 +7,7 @@
 // `test/check.sh` against the built HTML, because document order and CSS class
 // are facts about the markup, not about a value.
 #import "/src/lib.typ": *
-#import "@rookery/core:0.2.1": rookery
+#import "@rookery/core:0.2.1": rookery, idea
 
 #show: rookery
 
@@ -51,6 +51,13 @@
 // announced yet, and no backlink to draw since there is no venue.
 #cfp("no-venue-watching", kind: "postdoc", today: TODAY)[
   Nobody named, nothing heard.
+]
+
+// HELD: names an event note that exists, so the table carries a "Held" row
+// referencing it. The note is a plain idea: cfps never reads event data.
+#idea("lisbon-conf", title: [Lisbon Conference])[Three days in Lisbon.]
+#cfp("acme-held", kind: "postdoc", event: <lisbon-conf>, today: TODAY)[
+  Calls for the Lisbon conference.
 ]
 
 #panel(state: "settled", today: TODAY)

@@ -57,6 +57,13 @@ if "Acme University" not in deadline_only or "Acme University" not in settled:
 if "Acme University" in watching or "idea-ref" in watching:
     note("a cfp naming no venue drew a backlink anyway")
 
+# 3b. A cfp naming an existing event note draws a "Held" row referencing it.
+held = card("acme-held")
+if "<dt>Held</dt>" not in held or "Lisbon Conference" not in held or 'idea:lisbon-conf' not in held:
+    note("held: no Held row referencing the event note")
+if "<dt>Held</dt>" in watching:
+    note("a cfp naming no event drew a Held row")
+
 # 4. `panel:`'s rows carry the right classes for settled / open / watching.
 def round_list(state):
     m = re.search(r'<ul class="round-list round-list-%s">(.*?)</ul>' % state, h, re.S)

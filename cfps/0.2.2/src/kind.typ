@@ -13,6 +13,11 @@
   for key in ("cfp-venue", "submission-apply", "submission-work") {
     if key in tags { out.insert("fcl.ohrg.org:" + key, tags.at(key)) }
   }
+  if "cfp-event" in tags {
+    let related = out.at("relatedTo", default: (:))
+    related.insert(tags.at("cfp-event"), ("@type": "Relation"))
+    out.insert("relatedTo", related)
+  }
   out
 }
 

@@ -19,6 +19,7 @@
             "cfp": { "type": "null" },
             "cfp-id": { "type": "string" },
             "cfp-venue": { "type": "string" },
+            "cfp-event": { "type": "string" },
             "submission-apply": { "type": "string" },
             "submission-work": { "type": "string" },
             "submission-estimated": { "type": "null" }

@@ -145,3 +145,19 @@
   let venue-row = rows.find(r => r.name == "units-venue-auto")
   assert.eq(venue-row.kinds, (VENUE-KIND.id,))
 }
+
+// 9. `event:` stamps a `cfp-event` tag holding the event note's name, and the
+//    JSCalendar Task relates to it with an unspecified Relation. A cfp without
+//    `event:` stamps and exports neither.
+#cfp("units-held", kind: "job", event: <units-conf>, today: TODAY)[Calls for a conference.]
+#cfp("units-unheld", kind: "job", today: TODAY)[Calls for nothing.]
+#context {
+  let tags = tag-data()
+  assert.eq(tags.at("idea:units-held").at("cfp-event"), "units-conf")
+  assert("cfp-event" not in tags.at("idea:units-unheld"))
+  let row(name) = (name: name, tags-dict: tags.at("idea:" + name))
+  let held = cfp-to-jscalendar(row("units-held"))
+  assert.eq(held.relatedTo, ("units-conf": ("@type": "Relation")))
+  let unheld = cfp-to-jscalendar(row("units-unheld"))
+  assert("relatedTo" not in unheld)
+}
