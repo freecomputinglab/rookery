@@ -41,6 +41,15 @@ leave the note out). `@rookery/timeline` derives it from the lifecycle log:
 matching it; call it inside `#context`. `body` is `null`, since a row does not
 keep the markup source.
 
+`idea-event(row)` is `idea-to-json(row)` plus `"$schema"` (core's schema id) and
+`kinds`, the form a static API or any other consumer reads. Inside `#context`,
+`events(kind: none, format: "rookery", ..args)` returns those events as a plain
+array, only the ideas having `kind` when it is given; `format: "standard"` returns
+that kind's `standard` converter output instead. Datetimes with a time are
+written as floating `YYYY-MM-DDTHH:MM:SS`, never with a `Z`. `jscal-local(dt)`
+and `jscal-utc(dt)` format datetimes for JSCalendar, and `jscal-zone(z)` maps a
+rookery zone to JSCalendar's `timeZone`.
+
 `#idea(.., data: (..))` stores a kind-owned dictionary, surfaced as `row.data`
 and passed to a syndicate `updated` function. Core places no constraint on it.
 A kind extends the schema by composing it:

@@ -20,7 +20,7 @@
   _bib, _bib-keys, _blocks, _body-plain, _body-plain-with, _body-text, _cite-scan, _dedup-tag,
   _is-inline, _join, _merge-base-tags, _nest-outline, _norm, _norm-tags, _note-file, _outbound,
   _derived-title, _derived-title-with, _own-cited-keys, _plain, _plain-with, _rec-label, _ref-text, _resolve-excluded, _resolve-tags-color, _sort-ids,
-  _syndicate-on, _syndicate-updated, _date-to-json, _date-from-json, _day, idea-to-json, idea-from-json,
+  _syndicate-on, _syndicate-updated, _date-to-json, _date-from-json, _day, idea-to-json, idea-from-json, idea-event, events, jscal-local, jscal-utc, jscal-zone, IDEA-SCHEMA-ID,
   _project, _split-tag-list, _tag-pred, _truncate, _truncate-split, _blank, _heading-only, _level-of, _sel-level, _inert, _no-content, _slug, _id-slug, _name-slug, _h3, _b36, _ideate-tag-value, _ideate-name-value,
   _resolve-display, _assert-no-descends-cycle, _DISPLAY-KEYS, _rechild, _rebody, _strip-labelled, _footnotes, _number-footnotes, _spread,
   footnote, idea, idea-href, idea-path, ideas, slug,
@@ -1056,10 +1056,10 @@ third]
 
 // ---- _date-to-json / idea-to-json — the serial form ------------------------
 #assert.eq(_date-to-json(datetime(year: 2026, month: 3, day: 4)), "2026-03-04")
-#assert.eq(_date-to-json(datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7)), "2026-03-04T05:06:07Z")
+#assert.eq(_date-to-json(datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7)), "2026-03-04T05:06:07")
 #assert.eq(
   idea-to-json((id: "idea:x", name: "x", title: "X", tags-dict: (a: none, b: 2), created: none, from: (), descends: (), href: "ideas/x.html", data: (k: 1))),
-  (name: "x", title: "X", tags: (a: none, b: 2), created: none, from: (), descends: (), href: "ideas/x.html", body: none, data: (k: 1)),
+  (name: "x", title: "X", tags: (a: none, b: 2), created: none, from: (), descends: (), href: "ideas/x.html", body: none, data: (k: 1), kinds: ()),
 )
 
 // ---- _date-from-json / idea-from-json — the inverse ------------------------
@@ -1104,3 +1104,26 @@ third]
   assert.eq(row("idea-units-kind-two").kinds, (_K1.id, _K2.id))
   assert.eq(row("idea-units-kind-none").kinds, ())
 }
+
+#let _K3 = kind(_kind-schema, "thing", standard: row => (x: row.name))
+#idea(<idea-units-kind-std>, title: [K std], tags: ("thing",), kind: _K3)
+#idea(<idea-units-wire-data>, title: [Wire], data: (when: datetime(year: 2027, month: 3, day: 4, hour: 9, minute: 5, second: 0)))
+#context {
+  let row(n) = ideas(values: true).filter(r => r.name == n).at(0)
+  let e = idea-event(row("idea-units-kind-one"))
+  assert.eq(e.at("$schema"), IDEA-SCHEMA-ID)
+  assert.eq(e.kinds, (_K1.id,))
+  assert.eq(idea-event(row("idea-units-kind-none")).kinds, ())
+  assert.eq(idea-to-json(row("idea-units-wire-data")).data, (when: "2027-03-04T09:05:00"))
+  let names(es) = es.map(e => e.name).sorted()
+  assert.eq(names(events(kind: _K1)), ("idea-units-kind-one", "idea-units-kind-std", "idea-units-kind-two"))
+  assert.eq(events(kind: _K3, format: "standard").map(e => e.x).sorted(), ("idea-units-kind-one", "idea-units-kind-std", "idea-units-kind-two"))
+  assert.eq(events(kind: _K2).map(e => e.name), ("idea-units-kind-two",))
+}
+#assert.eq(jscal-local(datetime(year: 2027, month: 3, day: 4)), (value: "2027-03-04T00:00:00", date-only: true))
+#assert.eq(jscal-local(datetime(year: 2027, month: 3, day: 4, hour: 9, minute: 5, second: 0)), (value: "2027-03-04T09:05:00", date-only: false))
+#assert.eq(jscal-utc(datetime(year: 2027, month: 3, day: 4, hour: 9, minute: 5, second: 0)), "2027-03-04T09:05:00Z")
+#assert.eq(jscal-zone(none), none)
+#assert.eq(jscal-zone("AoE"), "Etc/GMT+12")
+#assert.eq(jscal-zone("Europe/London"), "Europe/London")
+#assert.eq(_date-from-json("2026-03-04T05:06:07"), datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7))

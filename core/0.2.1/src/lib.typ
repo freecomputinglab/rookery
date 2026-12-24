@@ -52,6 +52,8 @@
 #import "idea.typ": *
 #import "serial.typ": *
 #import "kind.typ": *
+#import "jscal.typ": *
+#import "wire.typ": *
 // AFTER `idea.typ`, necessarily: `#ideate` calls `idea`, and a `#let` closure
 // captures the scope visible at definition time.
 #import "ideate.typ": *

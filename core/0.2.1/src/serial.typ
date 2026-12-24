@@ -6,14 +6,16 @@
 
 #import "pure.typ": _norm, _plain
 #import "idea.typ": idea
+#import "kind.typ": IDEA-SCHEMA-ID
 
 // `none` stays `none`; a date-only datetime is `YYYY-MM-DD`, one with a time
-// is RFC 3339 in UTC.
+// is floating local time, `YYYY-MM-DDTHH:MM:SS`: a Typst datetime has no zone,
+// so a trailing `Z` would claim UTC falsely. A zone travels as its own key.
 #let _date-to-json(d) = {
   if d == none { none } else if d.hour() == none {
     d.display("[year]-[month]-[day]")
   } else {
-    d.display("[year]-[month]-[day]T[hour]:[minute]:[second]Z")
+    d.display("[year]-[month]-[day]T[hour]:[minute]:[second]")
   }
 }
 
@@ -49,25 +51,29 @@
     descends: row.at("descends", default: ()).map(_norm),
     href: row.at("href", default: none),
     body: none,
-    data: row.at("data", default: none),
+    data: _json-value(row.at("data", default: none)),
+    kinds: row.at("kinds", default: ()),
   )
 }
 
-// Inverse of `_date-to-json`. Only UTC is accepted: shifting a zone silently
-// would change the day a note is filed under.
+// The wire form of one row: `idea-to-json` plus the schema it conforms to.
+#let idea-event(row) = ("$schema": IDEA-SCHEMA-ID, ..idea-to-json(row))
+
+// Inverse of `_date-to-json`. A time with no zone, `Z` or `+00:00` is taken
+// as written: shifting a zone silently would change the day a note is filed under.
 #let _date-from-json(s) = {
   if s == none { return none }
-  let bad = () => panic("@rookery/core: cannot parse date " + repr(s) + "; expected YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS with Z or +00:00")
+  let bad = () => panic("@rookery/core: cannot parse date " + repr(s) + "; expected YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS, optionally with Z or +00:00")
   if type(s) != str { bad() }
   let m = s.match(regex("^(\d{4})-(\d{2})-(\d{2})$"))
   if m != none {
     let c = m.captures
     return datetime(year: int(c.at(0)), month: int(c.at(1)), day: int(c.at(2)))
   }
-  let m = s.match(regex("^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})$"))
+  let m = s.match(regex("^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})?$"))
   if m == none { bad() }
   let c = m.captures
-  if c.at(6) not in ("Z", "+00:00") { bad() }
+  if c.at(6) not in (none, "Z", "+00:00") { bad() }
   datetime(
     year: int(c.at(0)), month: int(c.at(1)), day: int(c.at(2)),
     hour: int(c.at(3)), minute: int(c.at(4)), second: int(c.at(5)),
@@ -78,7 +84,7 @@
 // Mixed precisions do not compare, so a feed sorting notes by date needs one.
 #let _day(d) = if d == none { none } else { datetime(year: d.year(), month: d.month(), day: d.day()) }
 
-#let _idea-json-keys = ("$schema", "name", "title", "tags", "created", "from", "descends", "href", "body", "data")
+#let _idea-json-keys = ("$schema", "name", "title", "tags", "created", "from", "descends", "href", "body", "data", "kinds")
 
 // Mints a note from a dictionary shaped like `schema.json`. `mint`
 // lets a kind package supply its own minting function in place of `idea`.
