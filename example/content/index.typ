@@ -2,7 +2,7 @@
 // panel over the notes. `core` and `search` are named here because a project
 // using `search` imports both in its own files.
 #import "@rookery/core:0.2.1": idea, idea-source
-#import "@rookery/courses:0.1.0": COURSE-KIND, course-sections, course-filter, course-updated
+#import "/content/_lib/rookery.typ": COURSE-KIND, course-sections, course-filter, course-updated
 #import "@rookery/search:0.2.2": filter-panel
 #import "@rheo/feeds:0.1.1": feed, configure, items
 
