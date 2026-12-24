@@ -5,6 +5,6 @@
 
 #show: rookery.with(export: true)
 
-#idea("cafe notes", title: [Cafe notes])[A name with a space.]
+#idea("cafe notes", title: [Cafe notes], tags: ("open bug",))[A name with a space.]
 
 #idea("a/b", title: [A slash B])[A name with a slash.]

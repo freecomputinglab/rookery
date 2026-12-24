@@ -71,3 +71,4 @@ rendered:
     rheo compile test/api-names --build-dir "$tmp"/api-names
     test -f "$tmp/api-names/html/rookery/api/ideas/cafe notes.json"
     test -f "$tmp/api-names/html/rookery/api/ideas/a~2Fb.json"
+    test -f "$tmp/api-names/html/rookery/api/tags/open bug.json"

@@ -7,7 +7,8 @@ priority: 0
 labels:
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T14:37:02+01:00
 ---
 `core/0.2.1/test/api-names/` (the rheo fixture checked in `core/0.2.1/Justfile`'s `test` recipe) has ideas `cafe notes` and `a/b` but no tags, so `rookery/api/tags/<segment>.json` naming through `_api-segment` is never exercised on disk.
 
