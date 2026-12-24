@@ -33,6 +33,8 @@ fn summary(code: &str, section: &str) -> CourseSummary {
         section: Some(section.into()),
         instructors: vec![],
         meets: Some("MW 9a".into()),
+        start_date: None,
+        end_date: None,
     }
 }
 

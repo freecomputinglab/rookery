@@ -29,6 +29,10 @@ pub const TAG_SECTION: &str = "course-section";
 pub const TAG_INSTRUCTORS: &str = "course-instructors";
 pub const TAG_URL: &str = "course-url";
 pub const TAG_REGISTRAR_KEY: &str = "course-registrar-key";
+/// A `YYYY-MM-DD` date, absent when the registrar does not publish it.
+pub const TAG_START: &str = "course-start";
+/// A `YYYY-MM-DD` date, absent when the registrar does not publish it.
+pub const TAG_END: &str = "course-end";
 /// A date-time, present only while the section is withdrawn.
 pub const TAG_WITHDRAWN: &str = "course-withdrawn";
 
@@ -306,6 +310,8 @@ impl CourseFile {
         file.set_str(TAG_CODE, Some(&s.code));
         file.set_str(TAG_SECTION, s.section.as_deref());
         file.set_instructors(&s.instructors);
+        file.set_start_date(s.start_date);
+        file.set_end_date(s.end_date);
         file.data.fetched_at = Some(now);
         file
     }
@@ -429,6 +435,26 @@ impl CourseFile {
             self.tags
                 .insert(TAG_INSTRUCTORS.to_owned(), Some(names.to_vec().into()));
         }
+    }
+
+    pub fn start_date(&self) -> Option<NaiveDate> {
+        self.date_tag(TAG_START)
+    }
+
+    pub fn end_date(&self) -> Option<NaiveDate> {
+        self.date_tag(TAG_END)
+    }
+
+    pub fn set_start_date(&mut self, date: Option<NaiveDate>) {
+        self.set_str(TAG_START, date.map(|d| d.to_string()).as_deref());
+    }
+
+    pub fn set_end_date(&mut self, date: Option<NaiveDate>) {
+        self.set_str(TAG_END, date.map(|d| d.to_string()).as_deref());
+    }
+
+    fn date_tag(&self, tag: &str) -> Option<NaiveDate> {
+        NaiveDate::parse_from_str(self.str_tag(tag)?, "%Y-%m-%d").ok()
     }
 
     pub fn withdrawn_at(&self) -> Option<DateTime<Utc>> {

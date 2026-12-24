@@ -38,6 +38,8 @@ impl MockRegistrar {
                 section: Some("001".to_owned()),
                 instructors: instructors.iter().map(|s| (*s).to_owned()).collect(),
                 meets: Some(meets.to_owned()),
+                start_date: None,
+                end_date: None,
             },
             description: Some(description.to_owned()),
             meetings: vec![Meeting {

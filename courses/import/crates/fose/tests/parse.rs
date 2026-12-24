@@ -41,6 +41,8 @@ fn search_parses_econ_ub_2_section_001() {
     assert_eq!(s.title, "Microeconomics with Calculus");
     assert_eq!(s.section.as_deref(), Some("001"));
     assert_eq!(s.meets.as_deref(), Some("TR 11a-12:15p"));
+    assert_eq!(s.start_date, chrono::NaiveDate::from_ymd_opt(2026, 9, 2));
+    assert_eq!(s.end_date, chrono::NaiveDate::from_ymd_opt(2026, 12, 14));
 
     // "TR" with meet_day 1 and 3: FOSE counts 0 = Monday.
     let m = &meetings[&meetings_key("1268", "crn:2912")];

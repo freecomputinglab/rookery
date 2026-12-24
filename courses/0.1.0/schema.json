@@ -22,6 +22,8 @@
             "course-instructors": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
             "course-url": { "type": "string" },
             "course-registrar-key": { "type": "string", "description": "Opaque registrar handle for re-fetching details." },
+            "course-start": { "$ref": "#/$defs/date", "description": "First day the section meets." },
+            "course-end": { "$ref": "#/$defs/date", "description": "Last day the section meets." },
             "course-withdrawn": { "$ref": "#/$defs/datetime", "description": "When the registrar stopped listing the section; absent while it is listed." }
           },
           "patternProperties": { "^school-": { "type": "null" }, "^term-": { "type": "null" } },

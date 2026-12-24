@@ -8,7 +8,7 @@ mod store;
 
 pub use file::{
     Assignment, CourseFile, CourseRecord, KIND_URI, Meeting, Reading, SCHEMA_URI, SCHEMA_VERSION,
-    TAG_CODE, TAG_INSTRUCTORS, TAG_REGISTRAR_KEY, TAG_SCHOOL, TAG_SECTION, TAG_TERM,
-    TAG_TERM_LABEL, TAG_URL, TAG_WITHDRAWN, Week, Weekday,
+    TAG_CODE, TAG_END, TAG_INSTRUCTORS, TAG_REGISTRAR_KEY, TAG_SCHOOL, TAG_SECTION, TAG_START,
+    TAG_TERM, TAG_TERM_LABEL, TAG_URL, TAG_WITHDRAWN, Week, Weekday,
 };
 pub use store::{Store, StoreError, path_component, slugify, term_dir_name};

@@ -40,6 +40,10 @@ struct SearchResult {
     no: String,
     #[serde(default)]
     meets: String,
+    #[serde(default)]
+    start_date: String,
+    #[serde(default)]
+    end_date: String,
     #[serde(default, rename = "meetingTimes")]
     meeting_times: String,
     #[serde(default)]
@@ -66,6 +70,10 @@ pub fn meetings_key(term: &str, key: &str) -> String {
 
 fn parse_err(e: impl std::fmt::Display) -> RegistrarError {
     RegistrarError::Parse(e.to_string())
+}
+
+fn parse_date(s: &str) -> Option<chrono::NaiveDate> {
+    chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").ok()
 }
 
 fn non_empty(s: &str) -> Option<String> {
@@ -109,6 +117,8 @@ pub fn parse_search(
                 .map(str::to_owned)
                 .collect(),
             meets: non_empty(&r.meets),
+            start_date: parse_date(&r.start_date),
+            end_date: parse_date(&r.end_date),
         });
     }
     Ok((summaries, meetings))

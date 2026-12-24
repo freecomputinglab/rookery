@@ -23,6 +23,8 @@ async fn details_fetches_meetings_without_a_prior_search() {
         section: None,
         instructors: vec![],
         meets: None,
+        start_date: None,
+        end_date: None,
     };
     let detail = registrar.details(&course).await.expect("details");
     assert!(!detail.meetings.is_empty());

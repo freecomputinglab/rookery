@@ -57,6 +57,9 @@ pub struct CourseSummary {
     pub instructors: Vec<String>,
     /// Registrar's own human string, e.g. "TR 11a-12:15p".
     pub meets: Option<String>,
+    /// First and last day the section meets, when the registrar publishes them.
+    pub start_date: Option<chrono::NaiveDate>,
+    pub end_date: Option<chrono::NaiveDate>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
