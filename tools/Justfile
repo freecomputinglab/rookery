@@ -1,0 +1,13 @@
+default:
+    @echo "rookery tools: 'just check' to build and test, 'just tui PATH' to view an export"
+
+check:
+    cargo fmt --all -- --check
+    cargo clippy --workspace --all-targets -- -D warnings
+    cargo test --workspace
+
+fmt:
+    cargo fmt --all
+
+tui *ARGS:
+    cargo run -p rookery-tui -- {{ARGS}}

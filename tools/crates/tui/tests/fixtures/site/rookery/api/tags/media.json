@@ -1,0 +1,29 @@
+{
+  "api": 1,
+  "tag": "media",
+  "count": 2,
+  "ideas": [
+    {
+      "name": "attention-economy",
+      "title": "The attention economy",
+      "tags": [
+        "media",
+        "reading"
+      ],
+      "kinds": [],
+      "created": "2026-03-04",
+      "href": "rookery/attention-economy.html"
+    },
+    {
+      "name": "media-archaeology",
+      "title": "Media archaeology",
+      "tags": [
+        "media",
+        "school-brown"
+      ],
+      "kinds": [],
+      "created": "2025-11-12",
+      "href": "rookery/media-archaeology.html"
+    }
+  ]
+}

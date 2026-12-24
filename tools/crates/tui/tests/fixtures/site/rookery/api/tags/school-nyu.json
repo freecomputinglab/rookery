@@ -1,0 +1,31 @@
+{
+  "api": 1,
+  "tag": "school-nyu",
+  "count": 2,
+  "ideas": [
+    {
+      "name": "computing-histories",
+      "title": "Computing histories seminar",
+      "tags": [
+        "course-term",
+        "school-nyu"
+      ],
+      "kinds": [
+        "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json#/$defs/course"
+      ],
+      "created": "2026-08-20",
+      "href": "rookery/computing-histories.html"
+    },
+    {
+      "name": "platform-studies",
+      "title": "Platform studies reading group",
+      "tags": [
+        "reading",
+        "school-nyu"
+      ],
+      "kinds": [],
+      "created": "2026-01-15",
+      "href": "rookery/platform-studies.html"
+    }
+  ]
+}

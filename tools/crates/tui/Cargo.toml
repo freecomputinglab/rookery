@@ -1,0 +1,17 @@
+[package]
+name = "rookery-tui"
+description = "Read-only terminal viewer for a rookery JSON API export"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rookery-tui"
+path = "src/main.rs"
+
+[dependencies]
+rookery-api.workspace = true
+ratatui.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+anyhow.workspace = true

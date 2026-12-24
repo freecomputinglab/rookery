@@ -1,0 +1,70 @@
+{
+  "api": 1,
+  "count": 6,
+  "ideas": [
+    {
+      "name": "attention-economy",
+      "title": "The attention economy",
+      "tags": [
+        "media",
+        "reading"
+      ],
+      "kinds": [],
+      "created": "2026-03-04",
+      "href": "rookery/attention-economy.html"
+    },
+    {
+      "name": "cafe notes",
+      "title": "Notes from the café",
+      "tags": [
+        "meeting"
+      ],
+      "kinds": [],
+      "created": "2026-05-01T14:30:00",
+      "href": "rookery/cafe notes.html"
+    },
+    {
+      "name": "computing-histories",
+      "title": "Computing histories seminar",
+      "tags": [
+        "course-term",
+        "school-nyu"
+      ],
+      "kinds": [
+        "https://tangled.org/fcl.ohrg.org/rookery/courses/0.1.0/schema.json#/$defs/course"
+      ],
+      "created": "2026-08-20",
+      "href": "rookery/computing-histories.html"
+    },
+    {
+      "name": "media-archaeology",
+      "title": "Media archaeology",
+      "tags": [
+        "media",
+        "school-brown"
+      ],
+      "kinds": [],
+      "created": "2025-11-12",
+      "href": "rookery/media-archaeology.html"
+    },
+    {
+      "name": "platform-studies",
+      "title": "Platform studies reading group",
+      "tags": [
+        "reading",
+        "school-nyu"
+      ],
+      "kinds": [],
+      "created": "2026-01-15",
+      "href": "rookery/platform-studies.html"
+    },
+    {
+      "name": "untitled-draft",
+      "title": null,
+      "tags": [],
+      "kinds": [],
+      "created": null,
+      "href": "rookery/untitled-draft.html"
+    }
+  ]
+}

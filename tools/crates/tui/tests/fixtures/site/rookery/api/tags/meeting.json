@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "tag": "meeting",
+  "count": 1,
+  "ideas": [
+    {
+      "name": "cafe notes",
+      "title": "Notes from the café",
+      "tags": [
+        "meeting"
+      ],
+      "kinds": [],
+      "created": "2026-05-01T14:30:00",
+      "href": "rookery/cafe notes.html"
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+//! The rookery JSON API, version 1: the files `#show: rookery.with(export:
+//! true)` writes under a site's `rookery/api/`, their path encoding, and the
+//! `bd watch` search grammar over them. `core/0.2.1/readme.md`, section "JSON
+//! API", is the contract; these types follow it.
+//!
+//! Every type ignores fields it does not know, so a newer export still reads.
+
+mod search;
+
+pub use search::SearchQuery;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::collections::BTreeMap;
+
+/// The API version these types read.
+pub const API_VERSION: u32 = 1;
+
+/// `rookery/api/manifest.json`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Manifest {
+    pub api: u32,
+    pub schema: String,
+    pub count: usize,
+    #[serde(default)]
+    pub kinds: Vec<String>,
+    #[serde(default)]
+    pub capabilities: Vec<String>,
+}
+
+/// `rookery/api/index.json`: every idea's summary, sorted by name.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Index {
+    pub api: u32,
+    pub count: usize,
+    pub ideas: Vec<Summary>,
+}
+
+/// `rookery/api/tags/<tag>.json`: the summaries of every idea carrying `tag`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TagFile {
+    pub api: u32,
+    pub tag: String,
+    pub count: usize,
+    pub ideas: Vec<Summary>,
+}
+
+/// A server's search response. `T` is [`Summary`], or [`Idea`] with `full=true`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Page<T = Summary> {
+    pub api: u32,
+    pub total: usize,
+    pub offset: usize,
+    pub limit: usize,
+    pub ideas: Vec<T>,
+}
+
+/// The listing form of an idea: no tag values, relations, body or data.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Summary {
+    pub name: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    /// Tag names, sorted.
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub kinds: Vec<String>,
+    #[serde(default)]
+    pub created: Option<String>,
+    /// Relative to the site root.
+    #[serde(default)]
+    pub href: Option<String>,
+}
+
+/// `rookery/api/ideas/<name>.json`: one full idea, as core's `idea-event`
+/// writes it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Idea {
+    #[serde(rename = "$schema", default, skip_serializing_if = "Option::is_none")]
+    pub schema: Option<String>,
+    pub name: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    /// Tag name to value; `null` for a plain tag.
+    #[serde(default)]
+    pub tags: BTreeMap<String, Value>,
+    #[serde(default)]
+    pub created: Option<String>,
+    #[serde(default)]
+    pub from: Vec<String>,
+    #[serde(default)]
+    pub descends: Vec<String>,
+    /// Relative to the site root.
+    #[serde(default)]
+    pub href: Option<String>,
+    #[serde(default)]
+    pub body: Option<String>,
+    #[serde(default)]
+    pub data: Option<Value>,
+    #[serde(default)]
+    pub kinds: Vec<String>,
+}
+
+impl Idea {
+    /// The idea as `index.json` lists it.
+    pub fn summary(&self) -> Summary {
+        Summary {
+            name: self.name.clone(),
+            title: self.title.clone(),
+            tags: self.tags.keys().cloned().collect(),
+            kinds: self.kinds.clone(),
+            created: self.created.clone(),
+            href: self.href.clone(),
+        }
+    }
+}
+
+/// One path segment made from an idea or tag name: bytes in `[A-Za-z0-9._-]`
+/// stay, every other UTF-8 byte becomes `%XX` in uppercase hex. Core's
+/// `_api-segment` in `src/serial.typ` applies the same rule.
+pub fn segment(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-') {
+            out.push(char::from(b));
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// The API directory relative to the site root.
+pub const API_DIR: &str = "rookery/api";
+
+/// `manifest.json`, relative to [`API_DIR`].
+pub fn manifest_path() -> String {
+    "manifest.json".to_string()
+}
+
+/// `index.json`, relative to [`API_DIR`].
+pub fn index_path() -> String {
+    "index.json".to_string()
+}
+
+/// `ideas/<segment>.json`, relative to [`API_DIR`].
+pub fn idea_path(name: &str) -> String {
+    format!("ideas/{}.json", segment(name))
+}
+
+/// `tags/<segment>.json`, relative to [`API_DIR`].
+pub fn tag_path(tag: &str) -> String {
+    format!("tags/{}.json", segment(tag))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn segment_keeps_the_safe_set() {
+        assert_eq!(segment("Az09._-"), "Az09._-");
+    }
+
+    #[test]
+    fn segment_escapes_space_and_slash() {
+        assert_eq!(segment("a b/c"), "a%20b%2Fc");
+    }
+
+    #[test]
+    fn segment_escapes_each_utf8_byte_in_uppercase() {
+        assert_eq!(segment("é"), "%C3%A9");
+    }
+
+    #[test]
+    fn paths_encode_their_segment() {
+        assert_eq!(index_path(), "index.json");
+        assert_eq!(idea_path("a b"), "ideas/a%20b.json");
+        assert_eq!(tag_path("school-nyu"), "tags/school-nyu.json");
+    }
+
+    #[test]
+    fn an_idea_reads_with_unknown_fields_and_summarises() {
+        let idea: Idea = serde_json::from_str(
+            r#"{"$schema": "s", "name": "n", "title": "T", "tags": {"b": null, "a": 1},
+                "created": "2026-01-02", "from": [], "descends": [], "href": "n.html",
+                "body": null, "data": null, "kinds": ["k"], "future": true}"#,
+        )
+        .unwrap();
+        let s = idea.summary();
+        assert_eq!(s.tags, ["a", "b"]);
+        assert_eq!(s.kinds, ["k"]);
+        assert_eq!(s.href.as_deref(), Some("n.html"));
+    }
+}

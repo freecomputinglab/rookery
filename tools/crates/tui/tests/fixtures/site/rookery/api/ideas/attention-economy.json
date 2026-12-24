@@ -1,0 +1,16 @@
+{
+  "$schema": "https://tangled.org/fcl.ohrg.org/rookery/core/0.2.1/schema.json",
+  "name": "attention-economy",
+  "title": "The attention economy",
+  "tags": {
+    "reading": null,
+    "media": null
+  },
+  "created": "2026-03-04",
+  "from": [],
+  "descends": [],
+  "href": "rookery/attention-economy.html",
+  "body": null,
+  "data": null,
+  "kinds": []
+}
