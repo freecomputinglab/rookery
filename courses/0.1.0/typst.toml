@@ -18,3 +18,4 @@ css_stylesheet = "src/courses.css"
 # Typst imports are exact; `just check-versions` holds the pins in src/ to these.
 [tool.rookery.requires]
 core = ">=0.2.1, <0.3.0"
+events = ">=0.1.0, <0.2.0"

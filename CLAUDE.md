@@ -51,7 +51,7 @@ timeline  -> core
 todos     -> core, timeline, search, slipshow
 pinboard  -> core
 cfps      -> core, timeline, todos
-courses   -> core
+courses   -> core, events
 events    -> core
 ```
 
