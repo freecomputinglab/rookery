@@ -71,6 +71,8 @@ a package cannot read project files:
 #idea-from-json(json("notes/x.json"))
 ```
 
+`date-from-json(s)` is the date parser behind it, exported for packages that read dates from JSON: `none` stays `none`, `YYYY-MM-DD` gives a date and a time gives a floating datetime. `day-of(d)` truncates a datetime to its day, the precision `created` is stored at.
+
 `mint:` swaps in another minting function, such as one a kind package wraps
 with `dated`: `#idea-from-json(json("notes/x.json"), mint: my-kind-idea)`.
 

@@ -20,7 +20,7 @@
   _bib, _bib-keys, _blocks, _body-plain, _body-plain-with, _body-text, _cite-scan, _dedup-tag,
   _is-inline, _join, _merge-base-tags, _nest-outline, _norm, _norm-tags, _note-file, _outbound,
   _derived-title, _derived-title-with, _own-cited-keys, _plain, _plain-with, _rec-label, _ref-text, _resolve-excluded, _resolve-tags-color, _sort-ids,
-  _syndicate-on, _syndicate-updated, _date-to-json, _date-from-json, _json-value, _day, idea-to-json, idea-from-json, idea-event, _api-segment, idea-summary, events, jscal-local, jscal-utc, jscal-zone, IDEA-SCHEMA-ID,
+  _syndicate-on, _syndicate-updated, _date-to-json, date-from-json, _json-value, day-of, idea-to-json, idea-from-json, idea-event, _api-segment, idea-summary, events, jscal-local, jscal-utc, jscal-zone, IDEA-SCHEMA-ID,
   _project, _split-tag-list, _tag-pred, _truncate, _truncate-split, _blank, _heading-only, _level-of, _sel-level, _inert, _no-content, _slug, _id-slug, _name-slug, _h3, _b36, _ideate-tag-value, _ideate-name-value,
   _resolve-display, _assert-no-descends-cycle, _DISPLAY-KEYS, _rechild, _rebody, _strip-labelled, _footnotes, _number-footnotes, _spread,
   footnote, idea, idea-href, idea-path, ideas, slug,
@@ -1060,13 +1060,13 @@ third]
   (name: "x", title: "X", tags: (a: none, b: 2), created: none, from: (), descends: (), href: "ideas/x.html", body: none, data: (k: 1), kinds: ()),
 )
 
-// ---- _date-from-json / idea-from-json — the inverse ------------------------
-#assert.eq(_date-from-json(none), none)
-#assert.eq(_date-from-json("2026-03-04"), datetime(year: 2026, month: 3, day: 4))
-#assert.eq(_date-from-json("2026-03-04T05:06:07Z"), datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7))
-#assert.eq(_date-from-json("2026-03-04T05:06:07.123+00:00"), datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7))
-#assert.eq(_day(none), none)
-#assert.eq(_day(_date-from-json("2026-03-04T05:06:07Z")), datetime(year: 2026, month: 3, day: 4))
+// ---- date-from-json / idea-from-json — the inverse ------------------------
+#assert.eq(date-from-json(none), none)
+#assert.eq(date-from-json("2026-03-04"), datetime(year: 2026, month: 3, day: 4))
+#assert.eq(date-from-json("2026-03-04T05:06:07Z"), datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7))
+#assert.eq(date-from-json("2026-03-04T05:06:07.123+00:00"), datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7))
+#assert.eq(day-of(none), none)
+#assert.eq(day-of(date-from-json("2026-03-04T05:06:07Z")), datetime(year: 2026, month: 3, day: 4))
 #idea-from-json((name: "serial-ts", title: "TS", created: "2026-03-04T10:00:00Z"))
 #context {
   let r = ideas(values: true).filter(r => r.name == "serial-ts").at(0)
@@ -1124,7 +1124,7 @@ third]
 #assert.eq(jscal-zone(none), none)
 #assert.eq(jscal-zone("AoE"), "Etc/GMT+12")
 #assert.eq(jscal-zone("Europe/London"), "Europe/London")
-#assert.eq(_date-from-json("2026-03-04T05:06:07"), datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7))
+#assert.eq(date-from-json("2026-03-04T05:06:07"), datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7))
 
 #import "/src/source.typ": _idea-entries
 #let _row(name, page: "ideas/x.html", kinds: (), tags: ()) = (name: name, label: none, tags: tags, page: page, created: datetime(year: 2027, month: 1, day: 1), kinds: kinds, tags-dict: (:), data: (:))

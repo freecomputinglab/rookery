@@ -114,7 +114,7 @@
 
 // Inverse of `_date-to-json`. A time with no zone, `Z` or `+00:00` is taken
 // as written: shifting a zone silently would change the day a note is filed under.
-#let _date-from-json(s) = {
+#let date-from-json(s) = {
   if s == none { return none }
   let bad = () => panic("@rookery/core: cannot parse date " + repr(s) + "; expected YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS, optionally with Z or +00:00")
   if type(s) != str { bad() }
@@ -135,7 +135,7 @@
 
 // A date truncated to its day, the precision `created` has everywhere else.
 // Mixed precisions do not compare, so a feed sorting notes by date needs one.
-#let _day(d) = if d == none { none } else { datetime(year: d.year(), month: d.month(), day: d.day()) }
+#let day-of(d) = if d == none { none } else { datetime(year: d.year(), month: d.month(), day: d.day()) }
 
 #let _idea-json-keys = ("$schema", "name", "title", "tags", "created", "from", "descends", "href", "body", "data", "kinds")
 
@@ -161,7 +161,7 @@
     d.name,
     title: d.at("title", default: none),
     tags: d.at("tags", default: (:)),
-    created: _day(_date-from-json(d.at("created", default: none))),
+    created: day-of(date-from-json(d.at("created", default: none))),
     from: d.at("from", default: ()),
     descends: d.at("descends", default: ()),
     data: d.at("data", default: none),

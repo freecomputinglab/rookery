@@ -9,7 +9,7 @@
 // and no meeting Events are emitted. Facts JSCalendar has no property for go
 // under `fcl.ohrg.org:courses`.
 
-#import "@rookery/core:0.2.1": jscal-utc, _date-from-json, _day
+#import "@rookery/core:0.2.1": jscal-utc, date-from-json, day-of
 #import "@rookery/events:0.1.0": jscal-event, jscal-task, jscal-group, jscal-rule
 
 #let _VENDOR = "fcl.ohrg.org:courses"
@@ -19,7 +19,7 @@
 #let _present(v) = v != none and v != "" and v != () and v != (:)
 
 // A tag or data date, written as a string or already a datetime, as a bare date.
-#let _date(v) = if v == none { none } else if type(v) == str { _day(_date-from-json(v)) } else { _day(v) }
+#let _date(v) = if v == none { none } else if type(v) == str { day-of(date-from-json(v)) } else { day-of(v) }
 
 #let _clock(s, on) = datetime(
   year: on.year(), month: on.month(), day: on.day(),
@@ -43,7 +43,7 @@
   )
   let name = row.name
   let created = row.at("created", default: none)
-  let updated-at = _date-from-json(data.at("updatedAt", default: none))
+  let updated-at = date-from-json(data.at("updatedAt", default: none))
   let updated = if updated-at != none { updated-at } else { created }
   let title = data.name
 

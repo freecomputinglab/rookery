@@ -4,7 +4,7 @@
 // record is loaded from JSON and the owner's prose is the body, so a refresh of
 // the JSON never touches the writing.
 
-#import "@rookery/core:0.2.1": idea-from-json, _date-from-json, _day
+#import "@rookery/core:0.2.1": idea-from-json, date-from-json, day-of
 #import "kind.typ": COURSE-KIND
 #import "slug.typ": _slug
 #import "view.typ": course-block
@@ -45,5 +45,5 @@
 #let course-updated(row) = {
   let data = row.at("data", default: none)
   let at = if type(data) == dictionary { data.at("updatedAt", default: none) } else { none }
-  if at != none { _day(_date-from-json(at)) } else { row.created }
+  if at != none { day-of(date-from-json(at)) } else { row.created }
 }
