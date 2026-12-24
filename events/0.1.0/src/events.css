@@ -6,7 +6,10 @@
      --event-fg      a field's value
      --event-muted   the label above the block, and a field's name
      --event-line    the rules between fields
-     --event-gutter  width of the name column */
+     --event-gutter  width of the name column
+
+   `#agenda` uses the same variables: a heading per day, a row per occurrence,
+   and `.agenda-past` on rows before `today:`. */
 @layer events {
   .event-fields-head {
     margin: 0.25em 0 0;
@@ -40,5 +43,38 @@
   .event-fields dd {
     margin: 0;
     color: var(--event-fg, inherit);
+  }
+
+  .agenda-date {
+    margin: 1.2rem 0 0.3rem;
+    color: var(--event-muted, gray);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-size: 0.85em;
+  }
+
+  .agenda-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--event-line, currentColor);
+  }
+
+  .agenda-row {
+    display: grid;
+    grid-template-columns: var(--event-gutter, var(--timeline-gutter, 7.5em)) 1fr auto;
+    column-gap: 0.9rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--event-line, currentColor);
+    color: var(--event-fg, inherit);
+  }
+
+  .agenda-time,
+  .agenda-where {
+    color: var(--event-muted, gray);
+  }
+
+  .agenda-past {
+    opacity: 0.55;
   }
 }

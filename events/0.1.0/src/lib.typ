@@ -10,6 +10,9 @@
 // nothing else: it never writes a timeline log, because when a thing happens is
 // not what happened to it.
 //
+// `occurrences` expands any JSCalendar object into dated instances, and
+// `#agenda` draws those of every kind it is handed, a heading per day.
+//
 // Both imports are aliased in the source files, so this module exports only the
 // names below.
 
@@ -18,3 +21,5 @@
 #import "event.typ": timed, event
 #import "meeting.typ": MEETING-KEY, meetings, meeting, meeting-with-of, occurred-of
 #import "standard.typ": event-to-jscalendar, jscal-event, jscal-task, jscal-group, jscal-rule
+#import "occur.typ": occurrences
+#import "agenda.typ": agenda, agenda-rows

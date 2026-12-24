@@ -134,3 +134,82 @@ dictionaries. They take Typst values, not notes, and put nothing under
   every date it has is a bare date.
 - `jscal-group(uid, title, entries, updated: none, description: none,
   keywords: none, extra: (:))` returns a `Group` of event and task objects.
+
+## Occurrences and the agenda
+
+`occurrences(obj, from:, to:)` turns one JSCalendar object into dated
+instances. It takes objects, not notes, so any kind whose `standard` converter
+yields an `Event`, a `Task` or a `Group` of them is expanded by the same code.
+
+```typst
+#import "@rookery/events:0.1.0": occurrences, event-to-jscalendar
+
+#occurrences(obj, from: datetime(year: 2027, month: 3, day: 1),
+  to: datetime(year: 2027, month: 3, day: 31))
+```
+
+- Each instance is `(uid, type, title, start, end, all-day, zone, locations)`:
+  `uid` is the object's, `type` is `"Event"` or `"Task"`, `locations` an array
+  of names. `start` and `end` are full datetimes, midnight for an all-day
+  instance, so instances of any kind compare and sort. They come back sorted.
+- `from` and `to` are inclusive. A bare date `from` is that day's start, a bare
+  date `to` its end. An instance is in the window when its start is.
+- A `Task` yields one instance at its `due`, with `end` equal to `start`, and
+  none without a `due`. A `Group` yields its entries' instances.
+- Times are wall-clock in the object's own `timeZone`. Typst has no zones, so
+  nothing is converted and `zone` only travels beside the instance.
+
+The recurrence subset expanded is the one `repeat` can say, read as the
+JSCalendar export writes it:
+
+- `frequency` daily, weekly, monthly or yearly; `interval`; `byDay` without
+  `nthOfPeriod`; `byHour` and `byMinute` (not on an all-day object); `until` or
+  `count`. Several rules are unioned.
+- The object's `start` is always the first occurrence and counts toward
+  `count`, whether or not it matches the rule. A bare-date `until` is exported
+  as 23:59:59 of that day, so that day's occurrence is kept.
+- Weeks start on Monday. A weekly rule with `byDay` yields those days of each
+  week; a monthly or yearly one with `byDay` yields every such weekday of the
+  month or year.
+- Monthly on the 31st, or yearly on 29 February, follows RFC 5545: a month or
+  year with no such day has no occurrence.
+- `recurrenceOverrides` keyed at an occurrence's start exclude it
+  (`excluded: true`) or patch its `start`, `duration`, `title` or `locations`.
+  An override at no generated start adds an occurrence. An `except` date is
+  exported as such an override at the start's time, so it removes exactly the
+  occurrence it names.
+
+Anything else panics, naming the property: `bySetPosition`, `byMonth`,
+`nthOfPeriod`, `excludedRecurrenceRules`, a patch path like `locations/1/name`,
+recurrence on a `Task`. The object stays valid and still exports; only the
+agenda cannot draw it. Widening the subset is a patch release.
+
+`#agenda(kinds:, from:, to:, today:)` draws every occurrence and due date in
+the range, a heading per day and that day's rows under it:
+
+```typst
+#import "@rookery/events:0.1.0": agenda, EVENT-KIND
+#import "@rookery/todos:0.2.2": TODO-KIND
+
+#agenda(kinds: (EVENT-KIND, TODO-KIND),
+  from: datetime(year: 2027, month: 3, day: 1), to: datetime(year: 2027, month: 3, day: 31),
+  today: datetime(year: 2027, month: 3, day: 4))
+```
+
+- For each kind in `kinds:` (default `(EVENT-KIND,)`) it calls core's
+  `events(kind: K, format: "standard")` and expands what comes back, so
+  events, meetings, todos, cfps and courses all appear through their own
+  converters. A kind whose standard is not JSCalendar panics.
+- A note several kinds cover (a cfp is also a todo) appears once, in the form
+  of the first kind in `kinds:` that lists it.
+- `today:` is required, as Typst has no clock. Rows on days before it carry
+  `.agenda-past`. A row sits under the day it starts on.
+- A row links to its note when its `uid` names one. `empty:` is shown when the
+  range holds nothing. HTML only, like the record block.
+- `agenda-rows(kinds:, from:, to:)` returns the rows unrendered, each an
+  instance plus `kind`, the kind's tag. It must run inside `context`.
+
+Core also exports a function called `events`. It does not collide with this
+package's name, but a file importing core's `events` beside this package's
+names reads better with one of them aliased:
+`#import "@rookery/core:0.2.1": events as core-events`.

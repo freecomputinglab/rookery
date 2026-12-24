@@ -20,3 +20,5 @@ expect_panic test/panic-bad-zone.typ "zone"
 expect_panic test/panic-no-created.typ 'no `created`'
 expect_panic test/panic-meeting-with-no-on.typ 'needs `on:`'
 expect_panic test/panic-meeting-timeline.typ 'dated(meeting)'
+expect_panic test/panic-by-set-position.typ '`bySetPosition` in a recurrence rule'
+expect_panic test/panic-nth-day.typ '`nthOfPeriod` in `byDay`'
