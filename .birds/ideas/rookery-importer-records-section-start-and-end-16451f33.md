@@ -1,0 +1,60 @@
+---
+id: rookery-importer-records-section-start-and-end-16451f33
+short-id: '164'
+title: Importer records section start and end dates
+created-at: 2026-12-24T09:58:29+01:00
+priority: 2
+labels:
+- feat-events
+deps:
+- blocked-by:rookery-courses-adopt-the-kind-contract-d8c86740
+closed: false
+---
+## Goal
+
+The course importer drops each section's first and last day of instruction, although the registrar sends them. FOSE search results (NYU) carry `start_date` and `end_date` on every result, e.g. CRN 2912 (ECON-UB 2, section 001, term 1268) has `"start_date":"2026-09-02","end_date":"2026-12-14"`. Without them a course's weekly meeting slots cannot be anchored to real dates, so its JSCalendar export (the bird "Courses on events") cannot turn them into calendar events. Carry the two dates from the FOSE search result through `CourseSummary` into the course record as `startDate` and `endDate`.
+
+All paths are relative to the project root. The importer is the Rust workspace `courses/import/`. Run its commands from that directory.
+
+## Decisions already made — do not re-derive
+
+- Field names: `start_date`/`end_date` in Rust, `startDate`/`endDate` in the JSON record (the record already uses `#[serde(rename_all = "camelCase")]`). Type `Option<chrono::NaiveDate>`, serialized as `YYYY-MM-DD` (chrono's default `NaiveDate` serde format).
+- An empty or malformed date in the FOSE response becomes `None`. It is never a parse error, because a bad date must not fail a whole scrape.
+- These are registrar-owned fields: a fresh import replaces them, exactly as it replaces `courseCode`.
+
+## Locate
+
+- `rg -n 'pub struct CourseSummary' courses/import/crates` gives one hit, `crates/registrar/src/model.rs` (~line 46). Its last field is `pub meets: Option<String>,`.
+- `rg -n 'struct SearchResult' courses/import/crates` gives one hit, `crates/fose/src/parse.rs` (~line 32), a serde struct whose fields are all `#[serde(default)] String`. The last is `srcdb`.
+- `rg -n 'summaries.push\(CourseSummary' courses/import/crates` gives one hit in `crates/fose/src/parse.rs` (~line 97), inside the search-parsing function. It sets `meets: non_empty(&r.meets),` last.
+- `rg -n 'CourseSummary \{' courses/import` lists every other constructor that must gain the two fields: `crates/registrar/src/mock.rs`, `crates/fose/tests/live.rs`, and `crates/scrape/tests/scrape.rs` (inside `fn summary(code: &str, section: &str)`). The struct definition is also a hit; skip it.
+- `rg -n 'pub struct CourseRecord' courses/import/crates` gives one hit in `crates/record/src/file.rs` (~line 33). Field `pub updated_at: Option<DateTime<Utc>>,` sits in it, with `#[serde(default, skip_serializing_if = "Option::is_none")]` above.
+- `rg -n 'pub fn from_summary' courses/import/crates` gives one hit in `file.rs` (~line 158). It builds `data: CourseRecord { .. }` with `term_label: term_label.map(str::to_owned),`.
+- `rg -n 'fn merge_from_registrar' courses/import/crates` gives one hit in `file.rs` (~line 228). It copies fresh fields with `if f.course_code.as_deref().is_some_and(..)`.
+- Schema: after the bird "Courses adopt the kind contract", the record is `$defs/record` in `courses/0.1.0/schema.json`. It has a `$defs/date` (pattern `^\d{4}-\d{2}-\d{2}$`), and `updatedAt` is written as `{ "oneOf": [{ "$ref": "#/$defs/datetime" }, { "type": "null" }] }`. Find it with `rg -n '"updatedAt"' courses/0.1.0`. If `courses/0.1.0/schema.json` does not exist yet, stop and report: this bird depends on that one.
+- Tests: `crates/fose/tests/parse.rs` has `fn search_parses_econ_ub_2_section_001()`, which looks up `crn:2912` in the `SEARCH` fixture. `crates/record/tests/record.rs` holds the record tests.
+
+## Steps
+
+1. In `CourseSummary`, after `meets`, add `pub start_date: Option<chrono::NaiveDate>,` and `pub end_date: Option<chrono::NaiveDate>,`, with one doc comment: "First and last day the section meets, when the registrar publishes them."
+2. In every other `CourseSummary { .. }` constructor found above, add `start_date: None, end_date: None,`.
+3. In `SearchResult`, add `#[serde(default)] start_date: String,` and `#[serde(default)] end_date: String,`. In the `summaries.push(CourseSummary {` literal, set each to `non_empty(&r.start_date).and_then(|s| chrono::NaiveDate::parse_from_str(&s, "%Y-%m-%d").ok())` (and the same for `end_date`). Adjust if `non_empty` returns `&str` rather than `String`. Check its signature in the same file.
+4. In `CourseRecord`, after `updated_at`, add `start_date` and `end_date` as `Option<chrono::NaiveDate>`, each with `#[serde(default, skip_serializing_if = "Option::is_none")]`. Set them in `from_summary` from `s.start_date` and `s.end_date`. In `merge_from_registrar`, replace each when the fresh value is `Some`.
+5. In `$defs/record` of `courses/0.1.0/schema.json`, add `"startDate"` and `"endDate"`, each `{ "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }], "description": "First (last) day the section meets." }`.
+6. Tests: in `search_parses_econ_ub_2_section_001`, assert `s.start_date == NaiveDate::from_ymd_opt(2026, 9, 2)` and `s.end_date == NaiveDate::from_ymd_opt(2026, 12, 14)`. In `crates/record/tests/record.rs`, add a test that a record built from a summary with both dates serializes `"startDate":"2026-09-02"` and round-trips, and that merging a fresh file with `None` dates keeps the old ones.
+
+## Non-goals
+
+- Do not touch `courses/0.1.0/src/` or any Typst file. Using the dates is the bird "Courses on events".
+- Do not add term-level dates or change the store's paths or file names.
+- Do not edit the fixtures.
+
+## Touches
+
+Touches: courses/import/crates/registrar/src/model.rs, courses/import/crates/registrar/src/mock.rs, courses/import/crates/fose/src/parse.rs, courses/import/crates/fose/tests/parse.rs, courses/import/crates/fose/tests/live.rs, courses/import/crates/scrape/tests/scrape.rs, courses/import/crates/record/src/file.rs, courses/import/crates/record/tests/record.rs, courses/0.1.0/schema.json
+
+## Verify
+
+- `cd courses/import && just check` passes (fmt, clippy with `-D warnings`, all tests).
+- `cd courses/0.1.0 && just test` still passes.
+- The schema check that the bird "Validate every schema.json" adds (`just validate-schemas` at the root) passes. If that recipe does not exist yet, `cd courses/0.1.0 && just validate-schema` passes instead.
