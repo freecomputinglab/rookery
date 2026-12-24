@@ -1,6 +1,6 @@
 use chrono::{NaiveDate, TimeZone, Utc};
 use rookery_courses_record::{CourseFile, Store};
-use rookery_courses_registrar::{CourseSummary, SchoolId};
+use rookery_courses_registrar::{CourseDetail, CourseSummary, Meeting, SchoolId};
 
 fn summary(start: Option<NaiveDate>, end: Option<NaiveDate>) -> CourseSummary {
     CourseSummary {
@@ -79,5 +79,52 @@ fn a_fresh_import_replaces_registrar_tags_and_clears_what_it_stops_sending() {
     let moved = store.load(&path).unwrap();
     assert_eq!(moved.start_date(), day(2026, 9, 9));
     assert_eq!(moved.section(), None);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_detailed_refresh_clears_meetings_and_description_but_a_summary_keeps_them() {
+    let dir = std::env::temp_dir().join(format!("dates-detail-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = Store::new(&dir);
+    let full = CourseDetail {
+        summary: summary(day(2026, 9, 2), day(2026, 12, 14)),
+        description: Some("Consumer theory.".into()),
+        meetings: vec![Meeting {
+            weekday: chrono::Weekday::Tue,
+            start: chrono::NaiveTime::from_hms_opt(9, 30, 0).unwrap(),
+            end: chrono::NaiveTime::from_hms_opt(10, 45, 0).unwrap(),
+            location: None,
+        }],
+        url: None,
+        extra: Default::default(),
+    };
+    let path = store
+        .save(CourseFile::from_detail(&full, None, now()))
+        .unwrap();
+    assert_eq!(store.load(&path).unwrap().data.meetings.len(), 1);
+
+    store
+        .save(CourseFile::from_summary(
+            &summary(day(2026, 9, 2), None),
+            None,
+            now(),
+        ))
+        .unwrap();
+    let kept = store.load(&path).unwrap();
+    assert_eq!(kept.data.meetings.len(), 1);
+    assert_eq!(kept.data.description.as_deref(), Some("Consumer theory."));
+
+    let bare = CourseDetail {
+        description: None,
+        meetings: vec![],
+        ..full
+    };
+    store
+        .save(CourseFile::from_detail(&bare, None, now()))
+        .unwrap();
+    let cleared = store.load(&path).unwrap();
+    assert!(cleared.data.meetings.is_empty());
+    assert_eq!(cleared.data.description, None);
     let _ = std::fs::remove_dir_all(&dir);
 }

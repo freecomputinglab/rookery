@@ -501,8 +501,10 @@ impl CourseFile {
     /// label is absent only when the label lookup failed, so `course-term-label` keeps its old
     /// value when the fresh file has none. Every
     /// other tag, hand-added ones included, is kept. `course-withdrawn` always takes the fresh
-    /// value. Name, description, meetings and the other `data` fields keep their old value
-    /// when the fresh one is empty or absent.
+    /// value. Description and meetings follow the `course-url` rule: an import that fetched
+    /// details replaces them wholesale, clearing what the registrar no longer sends, and a
+    /// summary-only import keeps the old values. Name and the other `data` fields keep their
+    /// old value when the fresh one is empty or absent.
     pub(crate) fn merge_from_registrar(&mut self, mut fresh: CourseFile) {
         let sent_url = fresh.str_tag(TAG_URL).is_some_and(|u| !u.is_empty());
         let keep_url = !sent_url && fresh.data.details_fetched_at.is_none();
@@ -531,17 +533,16 @@ impl CourseFile {
         if !f.name.is_empty() {
             d.name = f.name;
         }
-        if f.description.is_some() {
-            d.description = f.description;
+        let detailed = f.details_fetched_at.is_some();
+        if detailed {
+            d.description = f.description.filter(|t| !t.is_empty());
+            d.meetings = f.meetings;
         }
         if f.fetched_at.is_some() {
             d.fetched_at = f.fetched_at;
         }
         if f.details_fetched_at.is_some() {
             d.details_fetched_at = f.details_fetched_at;
-        }
-        if !f.meetings.is_empty() {
-            d.meetings = f.meetings;
         }
         if !f.registrar_extra.is_empty() {
             d.registrar_extra = f.registrar_extra;
