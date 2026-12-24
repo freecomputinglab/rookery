@@ -7,7 +7,8 @@ priority: 2
 labels:
 - feat-timeline-view-of
 - austringer
-deps: []
+deps:
+- blocked-by:rookery-calendar-sources-keep-undated-todos-via-94c5dbe5
 closed: false
 ---
 ## Problem
@@ -22,17 +23,17 @@ Drawing one note's timeline rail takes boilerplate that reaches into core's tag 
 
 ## Version constraint (read first)
 
-`timeline/0.2.1` is released and is never edited. A new function is a patch, so this needs `timeline/0.2.2`. `just bump timeline 0.2.1 0.2.2` cascades to `todos` (0.2.3) and `cfps` (0.2.3), both of which import timeline; every directory it starts from is released, so each cut is a fresh patch.
+`timeline/0.2.1` is released and is never edited. A new function is a patch, so it goes in `packages/timeline/0.2.2`. That directory is cut, unreleased, by the bird "Calendar sources keep undated todos via stamp" (`rookery-calendar-sources-keep-undated-todos-via-94c5dbe5`), which runs `just bump core 0.2.1 0.2.2` and so also cuts `todos` and `cfps` 0.2.3 with their timeline import already at 0.2.2. This bird depends on that one, so `packages/timeline/0.2.2` exists when it flies: do NOT run `just bump` here. If `packages/timeline/0.2.2` is missing, stop and report it.
 
 ## Steps
 
-1. `just bump timeline 0.2.1 0.2.2` (it runs `just check-versions` itself).
-2. Create `packages/timeline/0.2.2/src/view-of.typ`. Do NOT put the helper in `view.typ`: `packages/timeline/0.2.1/src/lib.typ`'s header says this package's own core (`fragment.typ`, `read.typ`, `view.typ`) imports `@rookery/core` "not at all", and only surface files such as `upcoming.typ` do (`#import "@rookery/core:0.2.1": idea-row, ideas, _ideas-binds`). The new file's contents:
+1. Confirm `packages/timeline/0.2.2/typst.toml` exists and declares `version = "0.2.2"`. Do not bump.
+2. Create `packages/timeline/0.2.2/src/view-of.typ`. Do NOT put the helper in `view.typ`: `packages/timeline/0.2.1/src/lib.typ`'s header says this package's own core (`fragment.typ`, `read.typ`, `view.typ`) imports `@rookery/core` "not at all", and only surface files such as `upcoming.typ` do (`#import "@rookery/core:0.2.2": idea-row, ideas, _ideas-binds`). The new file's contents:
 
    ```typst
    // One note's rail by name: `timeline-view` over that note's tags from core's
    // registry. A name with no note draws nothing.
-   #import "@rookery/core:0.2.1": tag-data, idea-key
+   #import "@rookery/core:0.2.2": tag-data, idea-key
    #import "view.typ": timeline-view
 
    #let timeline-view-of(name, today: none, ladder: none) = context {
@@ -40,15 +41,15 @@ Drawing one note's timeline rail takes boilerplate that reaches into core's tag 
    }
    ```
 
-   Check that core exports `idea-key` from its entrypoint (`rg -n 'idea-key' packages/core/0.2.1/src/lib.typ`). If it does not, build the key inline as `"idea:" + name`, and say so in your report.
+   Check that core exports `idea-key` from its entrypoint (`rg -n 'idea-key' packages/core/0.2.2/src/lib.typ`). If it does not, build the key inline as `"idea:" + name`, and say so in your report.
 3. In `packages/timeline/0.2.2/src/lib.typ`, import `view-of.typ` the same way that file imports `upcoming.typ`, so `timeline-view-of` is exported next to `timeline-view`.
 4. Add one case to `packages/timeline/0.2.2/test/units.typ` that calls `timeline-view-of` on an idea defined in that file, plus one on a missing name, both inside the existing test harness's shape.
-5. In `example/content/history.typ`, replace the line-6 boilerplate with `#timeline-view-of("water-butts", today: TODAY)`. Repin `example/`'s `@rookery/timeline` imports to 0.2.2, and its todos/cfps imports to the 0.2.3 the cascade cut.
+5. In `example/content/history.typ`, replace the line-6 boilerplate with `#timeline-view-of("water-butts", today: TODAY)`. `example/`'s `@rookery/timeline` import must be at 0.2.2; repin it if it is not.
 6. Document `timeline-view-of` in `packages/timeline/0.2.2/readme.md` next to `timeline-view`, in a few lines.
 
 ## Non-goals
 
-- Do not change `timeline-view` itself or any released dir (`timeline/0.2.1`, `todos/0.2.2`, `cfps/0.2.2` and older).
+- Do not change `timeline-view` itself or any released dir (`timeline/0.2.1`, `todos/0.2.2`, `cfps/0.2.2` and older). Do not touch `packages/todos` or `packages/cfps` at all.
 
 ## VERIFY
 
@@ -58,4 +59,4 @@ just check-versions
 (cd example && just build) && rm -rf example/build
 ```
 
-Touches: packages/timeline/0.2.2/**, packages/todos/0.2.3/**, packages/cfps/0.2.3/**, example/content/**
+Touches: packages/timeline/0.2.2/**, example/content/**

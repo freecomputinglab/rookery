@@ -17,6 +17,7 @@ deps:
 - blocked-by:rookery-todo-to-jscalendar-task-0422d6d7
 - blocked-by:rookery-events-absorb-meetings-e5602ba3
 - blocked-by:rookery-event-jscalendar-export-ed5936d0
+- blocked-by:rookery-calendar-sources-keep-undated-todos-via-94c5dbe5
 closed: false
 ---
 ## Goal
