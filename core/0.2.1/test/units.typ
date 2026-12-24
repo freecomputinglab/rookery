@@ -1127,3 +1127,12 @@ third]
 #assert.eq(jscal-zone("AoE"), "Etc/GMT+12")
 #assert.eq(jscal-zone("Europe/London"), "Europe/London")
 #assert.eq(_date-from-json("2026-03-04T05:06:07"), datetime(year: 2026, month: 3, day: 4, hour: 5, minute: 6, second: 7))
+
+#import "/src/source.typ": _idea-entries
+#let _row(name, page: "ideas/x.html", kinds: (), tags: ()) = (name: name, label: none, tags: tags, page: page, created: datetime(year: 2027, month: 1, day: 1), kinds: kinds, tags-dict: (:), data: (:))
+#let _k = (id: "k", tag: "k", standard: row => (uid: row.name))
+#context assert.eq(_idea-entries((_row("a", page: none),)).len(), 0)
+#context assert.eq(_idea-entries((_row("a", kinds: ("k",)), _row("b")), kind: _k).map(e => e.title), ("a",))
+#context assert.eq(_idea-entries((_row("a"), _row("b")), where: r => r.name == "b").map(e => e.title), ("b",))
+#context assert.eq(_idea-entries((_row("a"),), updated: r => datetime(year: 2028, month: 2, day: 2)).first().updated, datetime(year: 2028, month: 2, day: 2))
+#context assert.eq(_idea-entries((_row("a", kinds: ("k",)),), kind: _k, calendar: true).first().calendar, (uid: "a"))

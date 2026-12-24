@@ -123,3 +123,21 @@ Each beacon's `categories` are the note's tag names, so `items(filter: ..)` on
 `categories` makes a feed per tag. A kind package (a future `@rookery/courses`,
 say) advertises its sections the same way. A note with no `updated` is left out
 of every feed.
+
+### Idea sources
+
+`idea-source(..)` is the recommended source: it reads `ideas()` directly, so it
+needs no `syndicate:` and no beacon. Filter by `kind:`, `tagged:`/`match:` or a
+`where:` row predicate; `updated:` takes the same functions as
+`syndicate: (updated: ..)`. A per-kind feed and a calendar feed:
+
+```typ
+feed(path: "todos.xml", title: "Todos", base-url: "https://example.com",
+  sources: (idea-source(kind: TODO-KIND, updated: updated-of),))
+feed(path: "todos.ics", title: "Todos", base-url: "https://example.com", format: "ics", content: none,
+  sources: (idea-source(kind: TODO-KIND, calendar: true),))
+```
+
+`items()` over the `syndicate:` beacon still works and is for pages without an
+accessor. `format: "ics"` needs `@rheo/feeds` 0.1.2.
+
