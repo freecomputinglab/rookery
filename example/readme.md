@@ -1,12 +1,12 @@
 # Elderfield Community Garden
 
-One small, invented rookery that uses all nine `@rookery` packages together.
+One small, invented rookery that uses all ten `@rookery` packages together.
 `just build` compiles it; `just watch` serves it. The packages' `dist/` must
 exist first, so build `search`, `todos`, `slipshow` and `pinboard` before it.
 
 | page | exercises |
 | --- | --- |
-| `_lib/` | the hub importing all nine, the per-page prelude, the `rookery` show rule |
+| `_lib/` | the hub importing all ten, the per-page prelude, the `rookery` show rule |
 | `index.typ` | `core` notes, `search` (`filter-panel`, the header `search-modal`), `todos` (`todo-table`) |
 | `beds.typ`, `soil.typ` | dated notes (`timeline`), citations (`bibtex`), tags |
 | `work.typ` | `todos`: todos, dependencies, a `todo-slipshow` deck |

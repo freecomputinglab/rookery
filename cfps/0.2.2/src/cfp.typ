@@ -18,7 +18,7 @@
 // package cannot know that, the same reason @rookery/timeline's own
 // `is-settled`/`rung`/`next-stage` take a ladder as a parameter rather than a
 // constant. So `cfps(kinds:)` is a FACTORY, bound to a caller's vocabulary once,
-// the same shape @rookery/meetings' `meetings(..)` and @rookery/bibtex's
+// the same shape @rookery/events' `meetings(..)` and @rookery/bibtex's
 // `bibtex(..)` already take.
 //
 // `#cfp` IS A SKIN ON @rookery/todos' `#todo`, not a hand-rolled closing flag.
@@ -66,7 +66,7 @@
 // ---- The two-column metadata table -------------------------------------------
 //
 // Both `venue`/`cfp` open their body with this — a venue's `call:`, a cfp's
-// `work:` — styled the same as @rookery/meetings' own `.meeting-fields`.
+// `work:` — styled the same as @rookery/events' own `.event-fields`.
 // `none`-valued rows drop out; an empty table draws nothing.
 #let _opportunity-table(pairs) = {
   let pairs = pairs.filter(p => p.at(1) != none)

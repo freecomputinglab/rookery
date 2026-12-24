@@ -6,7 +6,7 @@ default:
 
 # Two fixtures. `test/units.typ` asserts every VALUE the package's constructors
 # derive, and `test/view.typ` plus `test/check.sh` assert the MARKUP and the
-# order of a cfp's own blocks — the same split @rookery/meetings' Justfile uses.
+# order of a cfp's own blocks — the same split @rookery/events' Justfile uses.
 #
 # `--root .` so a fixture's `#import "/src/lib.typ"` resolves against THIS
 # package. `--features html` for parity with this repo's other Justfiles.
