@@ -1,36 +1,32 @@
 // The tag fragment: turning a note's dates into ONE tag-dictionary key.
 //
-// This is the package's whole write surface, and as of 0.6.0 it writes a LOG
-// rather than two independent slots. It still builds a plain dictionary for the
+// This is the package's whole write surface, and it writes a LOG rather than two
+// independent slots. It still builds a plain dictionary for the
 // caller to merge into a rookery `tags:` argument, and `dated()` at the bottom
 // wraps any minting function for callers who would rather pass dates as named
 // arguments.
 
 #import "kind.typ": DATED-KIND
 
-// ---- The one key, and the stage names this package reserves ---------------
+// The one key, and the stage names this package reserves
 //
 // NAMESPACED with a `timeline-` prefix, per the rookery key convention: a tag key
 // becomes a CSS class fragment (`.idea-tag-timeline-log`), and a bare `log` would be
 // a generic name two packages could both reach for and silently collide over.
 #let LOG-KEY = "timeline-log"
 
-// WHAT A LOG IS, and why it replaced the two slots this package used to own.
-//
-// `date-scheduled` and `date-deadline` were both PLANS — the org-mode pair, as
-// this package's `src/lib.typ` header calls them. A log is the third thing: an
+// WHAT A LOG IS. The scheduled and deadline dates are PLANS — the org-mode pair,
+// as this package's `src/lib.typ` header calls them. A log is the third thing: an
 // ordered record of dated events, org-mode's LOGBOOK to those two. One mechanism
-// then carries arbitrarily complex lifecycles — a todo's
-// scheduled/activated/closed, a submission's deadline/submitted/review/accepted —
-// without this package naming any of those states itself.
+// carries arbitrarily complex lifecycles — a todo's scheduled/activated/closed, a
+// submission's deadline/submitted/review/accepted — without this package naming
+// any of those states itself.
 //
-// THE LOG IS THE ONLY STORE. `date-scheduled` and `date-deadline` are gone as tag
-// KEYS and are reserved STAGE NAMES inside the log instead. `timeline-tags(deadline: d)`
-// writes an entry named "deadline"; `deadline-of(tags)` in `read.typ` reads that
-// entry back. Every existing consumer therefore keeps working unchanged —
-// @rookery/todos' readiness check, `is-overdue`, `is-upcoming`,
-// `todos-stale` — because the READERS kept their signatures while the storage
-// underneath them changed.
+// THE LOG IS THE ONLY STORE. The two plans are reserved STAGE NAMES inside the
+// log, not tag keys of their own. `timeline-tags(deadline: d)` writes an entry
+// named "deadline"; `deadline-of(tags)` in `read.typ` reads that entry back. The
+// readers keep their signatures, so consumers such as @rookery/todos' readiness
+// check, `is-overdue`, `is-upcoming` and `todos-stale` read the log unchanged.
 //
 // THREE RESERVED NAMES, and only three. Everything else in a log is the
 // consumer's own vocabulary: @rookery/todos owns `activated`, a submission
@@ -79,7 +75,7 @@
   if d.hour() == none { day + "000000" } else { day + d.display("[hour][minute][second]") }
 }
 
-// ---- _timeline-entries — the normalized, sorted array --------------------------
+// _timeline-entries — the normalized, sorted array
 //
 //   _timeline-entries((submitted: d1, longlisted: d2, "first-interview": d3))
 //     -> ((stage: "submitted", timestamp: d1), (stage: "longlisted", timestamp: d2), ..)
@@ -94,7 +90,7 @@
 // the sequence the author wrote them in. `array.sorted` is NOT documented as
 // stable, so that tie is held by decorating each row with its written index and
 // sorting on the pair, rather than by trusting the sort to preserve it.
-// ---- An entry, and what it may carry --------------------------------------
+// An entry, and what it may carry
 //
 // TWO WRITE FORMS, and the shorthand is the common one:
 //
@@ -183,7 +179,7 @@
   })
 }
 
-// ---- timeline-tags(..) — the tag fragment ----------------------------------------
+// timeline-tags(..) — the tag fragment
 //
 //   #idea("ship", tags: timeline-tags(deadline: datetime(year: 2026, month: 9, day: 1)))[..]
 //   #idea("wolf", tags: timeline-tags(deadline: d, timeline: (submitted: d2, rejected: d3)))[..]
@@ -193,10 +189,9 @@
 //
 //   tags: (phd: none) + timeline-tags(deadline: d)
 //
-// `scheduled:` and `deadline:` stay named arguments even though they are now log
-// stages, because they are the two a note most often has and because every
-// existing call site writes them that way. They fold into the same log the `timeline:`
-// argument builds, so all three arguments have ONE destination.
+// `scheduled:` and `deadline:` are named arguments even though they are log
+// stages, because they are the two a note most often has. They fold into the same
+// log the `timeline:` argument builds, so all three arguments have ONE destination.
 //
 // AN OMITTED DATE EMITS NO KEY AT ALL rather than a key with value `none`. That
 // distinction is load-bearing: a key whose value is `none` is a FLAT tag — it
@@ -258,7 +253,7 @@
   ((LOG-KEY): _timeline-entries(entries))
 }
 
-// ---- dated(mint) — the decorator -----------------------------------------
+// dated(mint) — the decorator
 //
 //   #let dated-note = dated(idea).with(base-tags: "note")
 //   #dated-note("ship", deadline: d, timeline: (submitted: d2))[..]
@@ -269,11 +264,14 @@
 // own tag family, and both @rookery/todos' `#todo` and a project's own
 // `#submission` need to put a family of their own on top.
 //
-// It also keeps this package's core free of any import of @rookery/core — the
-// decorator receives its constructor as an argument, so there is nothing to
-// import. Only the one-line `idea` binding in `lib.typ` needs it.
+// The decorator receives its constructor as an argument, so it names nothing from
+// @rookery/core. The package's only imports of core are the one-line `idea`
+// binding in `lib.typ` and the `kind` declaration in `kind.typ`.
 //
 // The caller's own `tags:` is kept whole and the date fragment folded in on top.
+// `kind:` is normalized to an array and handed to the minting function, with this
+// package's `DATED-KIND` appended whenever the dates produced a log. `zone:` is
+// forwarded to `timeline-tags` and stamped on the scheduled and deadline entries.
 // All four shapes rookery accepts for `tags:` are normalized here (none, a bare
 // string, an array, a dictionary), because a decorator that handled only a
 // dictionary would break `#dated-note("x", tags: "phd", deadline: d)`.

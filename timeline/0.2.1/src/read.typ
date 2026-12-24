@@ -9,7 +9,7 @@
 
 #import "fragment.typ": *
 
-// ---- The log, read back ----------------------------------------------------
+// The log, read back
 //
 // Every reader here is a pure function of a tag DICTIONARY — the thing
 // `#tag-data()` hands back per note, or a row's own `tags-dict`. A caller walking
@@ -25,7 +25,7 @@
 // can map over it without a guard: an empty log and no log are the same question.
 #let timeline-of(tags) = tags.at(LOG-KEY, default: ())
 
-// ---- How this package writes a date ----------------------------------------
+// How this package writes a date
 //
 // SHORT FORM, because a date here is a COLUMN rather than text beside a stage:
 // `27.8.26` is unpadded and numeric, so a run of them reads as a column at a
@@ -61,12 +61,11 @@
 // `none` when the stage is absent, which is also what a note that never named a
 // date gives — an absent plan is not an error.
 //
-// RE-SOURCED OVER THE LOG in 0.6.0, signatures unchanged. `date-scheduled` and
-// `date-deadline` are no longer tag keys; they are reserved STAGE NAMES inside
-// the single `timeline-log` key (see `fragment.typ`). Keeping these two readers
-// exactly as they were is what let the storage change underneath every consumer
-// without one of them editing a line: @rookery/todos' readiness check,
-// `is-overdue`, `is-upcoming` and `todos-stale` all still call these.
+// These read the reserved STAGE NAMES `scheduled` and `deadline` inside the single
+// `timeline-log` key (see `fragment.typ`), not tag keys of their own. Keeping
+// the readers' signatures stable means consumers never edit a line to follow the
+// storage: @rookery/todos' readiness check, `is-overdue`, `is-upcoming` and
+// `todos-stale` all call these.
 #let scheduled-of(tags) = stage-date(tags, SCHEDULED-STAGE)
 #let deadline-of(tags) = stage-date(tags, DEADLINE-STAGE)
 
@@ -80,7 +79,7 @@
   none
 }
 
-// ---- created / updated — one from core, one derived -----------------------
+// created / updated — one from core, one derived
 //
 // `created` IS NOT STORED BY THIS PACKAGE, deliberately. `#idea(created:)`
 // resolves it from the explicit argument, then the document's own
@@ -96,13 +95,11 @@
 // reads as undated instead of hard-failing.
 #let created-of(entry) = entry.at("created", default: none)
 
-// `updated` NO LONGER EXISTS IN CORE, and this is what replaced it. Rookery 0.6.0
-// removed `#idea(updated:)` and the row field, on the grounds that a
-// hand-maintained "last touched" is a second date the author has to remember and
-// one that can contradict what actually happened to the note.
+// `updated` is not a core field. Core has no hand-maintained "last touched" date,
+// because one is a second date the author has to remember and one that can
+// contradict what actually happened to the note.
 //
-// So it is DERIVED: the last log entry where there is one, else `created`. For the
-// first time this function means something the note itself knows. Reads its own
+// So it is DERIVED: the last log entry where there is one, else `created`. Reads its own
 // `tags-dict` off the row, which only `ideas(values: true)` supplies — a row
 // fetched without it reads as an empty log rather than failing on a missing field.
 #let updated-of(row) = {

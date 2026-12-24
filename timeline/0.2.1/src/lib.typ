@@ -7,9 +7,9 @@
 //   #import "@rookery/timeline:0.2.1": timeline-tags
 //   #idea("ship", tags: timeline-tags(deadline: datetime(year: 2026, month: 9, day: 1)))[..]
 //
-// THAT SHAPE IS THE POINT. The CORE of this package imports @rookery/core not
-// at all, and @rookery/core knows nothing of it — a tag fragment is a plain
-// dictionary, so composition needs no import relationship in either direction.
+// THAT SHAPE IS THE POINT. A tag fragment is a plain dictionary, so composing one
+// needs no import relationship in either direction, and @rookery/core knows
+// nothing of timeline.
 // Any package, and any hand-written `#idea`, can use it. `dated(mint)` keeps
 // that true for the decorator too, by taking the minting function as an
 // ARGUMENT.

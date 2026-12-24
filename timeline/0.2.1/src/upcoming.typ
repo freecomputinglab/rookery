@@ -51,7 +51,7 @@
 // that says nothing about which file asked for it.
 #import "@rookery/core:0.2.1": idea-row, ideas, _ideas-binds
 
-// ---- when-of — which entry dates a row -------------------------------------
+// when-of — which entry dates a row
 //
 // PURE, and separate from the view for that reason: the view returns content and
 // branches on `target()`, so nothing about it can be asserted on directly, while
@@ -110,7 +110,7 @@
 // naming convention in a ladder, not something a reader should have to see.
 #let _words(s) = s.replace("-", " ")
 
-// ---- #timeline-upcoming --------------------------------------------------------------
+// #timeline-upcoming
 //
 // `tags:`/`match:`/`filter:` are rookery's OWN selection vocabulary — the same
 // pair `ideas()` takes as `tagged:`/`match:` — passed straight through: `ideas()`
@@ -155,7 +155,7 @@
 // row's rightmost element. That is also why this needs no new column in
 // `#idea-row` and no change to @rookery/core at all.
 //
-// ---- #timeline-upcoming-rows — the queue as DATA -------------------------------------
+// #timeline-upcoming-rows — the queue as DATA
 //
 // SPLIT OUT AND PUBLIC, and not merely as tidiness: it is what lets a project put an
 // upcoming queue INSIDE a filter widget —
@@ -263,7 +263,7 @@
   rows
 }
 
-// ---- #timeline-upcoming — the queue as a LIST ----------------------------------------
+// #timeline-upcoming — the queue as a LIST
 //
 // `#timeline-upcoming-rows` above plus the drawing, and nothing else — plus `show-countdown:`,
 // which is a drawing argument and so lives only here. `#timeline-upcoming-rows` computes

@@ -61,7 +61,7 @@
   _day-of(d) <= _day-of(_today(today))
 }
 
-// ---- The log's own reference-date questions -------------------------------
+// The log's own reference-date questions
 //
 // THESE NEED A `today:` BECAUSE LOG ENTRIES MAY BE FUTURE-DATED, and that is not
 // an edge case — it is the ordinary shape of a plan. A `deadline` is by definition
@@ -123,7 +123,7 @@
   int(calc.round((_today(today) - on).days()))
 }
 
-// ---- How long you have, as a number and as words --------------------------
+// How long you have, as a number and as words
 //
 // THESE TWO ARE PUBLIC AND LIVE HERE rather than beside the view that draws them.
 // `#timeline-upcoming` (`upcoming.typ`) held them as privates until @rookery/todos'
@@ -183,7 +183,7 @@
   (text: text, level: level, tag: "due-" + level)
 }
 
-// ---- Ladder-free by design ------------------------------------------------
+// Ladder-free by design
 //
 // There is no `is-settled` here, and no `next-stage`. Whether `accepted` ENDS a
 // process or is the middle of it depends on a vocabulary this package must not

@@ -8,12 +8,12 @@
 #let d(y, m, dd) = datetime(year: y, month: m, day: dd)
 #let NOW = d(2026, 8, 25)
 
-// ---- timeline-tags() — ONE key, and an omitted date emits none of it --------------
+// timeline-tags() — ONE key, and an omitted date emits none of it
 // Not a key with value `none`: a `none`-valued key is a FLAT tag and renders as a
 // pill, so a silent `timeline-tags()` must stay silent.
 #assert.eq(timeline-tags(), (:))
-// As of 0.6.0 `scheduled:`/`deadline:` are STAGES in the single `timeline-log` key
-// rather than two keys of their own. One destination for all three arguments.
+// `scheduled:`/`deadline:` are STAGES in the single `timeline-log` key rather
+// than two keys of their own. One destination for all three arguments.
 #assert.eq(
   timeline-tags(deadline: d(2026, 9, 1)),
   ("timeline-log": ((stage: "deadline", timestamp: d(2026, 9, 1)),)),
@@ -39,7 +39,7 @@
   (phd: none, "timeline-log": ((stage: "deadline", timestamp: d(2026, 9, 1)),)),
 )
 
-// ---- the log — SORTED BY DATE, written order only breaking ties ------------
+// the log — SORTED BY DATE, written order only breaking ties
 // Sorted at write time so the stored value is unambiguous and no reader has to
 // sort. The order it was WRITTEN in cannot lie about the timeline.
 #assert.eq(
@@ -68,7 +68,7 @@
   "first-interview",
 )
 
-// ---- dated(mint) — the decorator ------------------------------------------
+// dated(mint) — the decorator
 // Takes a minting FUNCTION and returns one that also accepts the date arguments,
 // forwarding everything else untouched. A decorator rather than a finished
 // constructor, so a consumer can put its own tag family on top.
@@ -97,15 +97,15 @@
 // No dates at all adds no key.
 #assert.eq(_dated-spy(tags: (phd: none)).tags, (phd: none))
 
-// ---- normalize-tags — the four shapes rookery's own `tags:` accepts -------
+// normalize-tags — the four shapes rookery's own `tags:` accepts
 #assert.eq(normalize-tags(none), (:))
 #assert.eq(normalize-tags(("a", "b")), (a: none, b: none))
 
-// ---- readers ---------------------------------------------------------------
+// readers
 #assert.eq(deadline-of(timeline-tags(deadline: d(2026, 9, 1))), d(2026, 9, 1))
 #assert.eq(deadline-of((:)), none)
 
-// ---- zone: ----------------------------------------------------------------
+// zone:
 // `zone: 3` panics (`zone` must be none or a non-empty string); no panic fixture
 // exists, so the case is listed here.
 #let _zoned = _dated-spy(deadline: d(2026, 9, 1), zone: "AoE").tags.at("timeline-log")
@@ -127,7 +127,7 @@
   d(2026, 6, 1),
 )
 
-// ---- is-overdue — strictly before, so "due today" is not overdue ----------
+// is-overdue — strictly before, so "due today" is not overdue
 #assert.eq(is-overdue(timeline-tags(deadline: d(2026, 8, 24)), today: NOW), true)
 #assert.eq(is-overdue(timeline-tags(deadline: NOW), today: NOW), false)
 #assert.eq(is-overdue(timeline-tags(deadline: d(2026, 8, 26)), today: NOW), false)
@@ -138,7 +138,7 @@
 #assert.eq(is-overdue(timeline-tags(deadline: d(2025, 12, 31)), today: NOW), true)
 #assert.eq(is-overdue(timeline-tags(deadline: d(2027, 1, 1)), today: NOW), false)
 
-// ---- is-upcoming — inclusive both ends, and never also overdue ------------
+// is-upcoming — inclusive both ends, and never also overdue
 #assert.eq(is-upcoming(timeline-tags(deadline: NOW), today: NOW), true)
 #assert.eq(is-upcoming(timeline-tags(deadline: d(2026, 9, 1)), today: NOW, within: 7), true)
 #assert.eq(is-upcoming(timeline-tags(deadline: d(2026, 9, 2)), today: NOW, within: 7), false)
@@ -147,7 +147,7 @@
 #assert.eq(is-upcoming(timeline-tags(deadline: d(2026, 8, 24)), today: NOW), false)
 #assert.eq(is-upcoming((:), today: NOW), false)
 
-// ---- is-scheduled-now — on or before, and absent means NOT scheduled ------
+// is-scheduled-now — on or before, and absent means NOT scheduled
 #assert.eq(is-scheduled-now(timeline-tags(scheduled: d(2026, 8, 24)), today: NOW), true)
 #assert.eq(is-scheduled-now(timeline-tags(scheduled: NOW), today: NOW), true)
 #assert.eq(is-scheduled-now(timeline-tags(scheduled: d(2026, 8, 26)), today: NOW), false)
@@ -155,7 +155,7 @@
 // wanting "nothing defers this" asks `scheduled-of(t) == none or is-scheduled-now(t)`.
 #assert.eq(is-scheduled-now((:), today: NOW), false)
 
-// ---- the log readers -------------------------------------------------------
+// the log readers
 // The worked case from the design: submitted, longlisted, and a first interview
 // BOOKED but not yet held, read against a `today:` that falls between the last
 // two. Future-dated entries are the ordinary shape of a plan, not an edge case.
@@ -192,15 +192,15 @@
 // submission reports a negative number rather than none.
 #assert.eq(days-in-flight(timeline-tags(deadline: d(2027, 1, 20)), today: _JAN5), -15)
 
-// ---- deadline-of over the log — is-overdue and friends unchanged -----------
+// deadline-of over the log — is-overdue and friends unchanged
 // The four-line payoff: these readers kept their signatures, so the predicates
 // built on them needed no edit at all when the storage changed underneath.
 #assert.eq(deadline-of(timeline-tags(deadline: d(2026, 9, 1))), d(2026, 9, 1))
 #assert.eq(deadline-of(_flight), none)
 
-// ---- updated-of — derived, no longer a core field --------------------------
-// The last log entry where there is one, else `created` off the row. Core removed
-// its `updated` field in 0.6.0. Both readers take a single row carrying
+// updated-of — derived, not a core field
+// The last log entry where there is one, else `created` off the row. Core ships
+// no `updated` field. Both readers take a single row carrying
 // `tags-dict`, which is what `ideas(values: true)` supplies.
 #assert.eq(updated-of((created: d(2026, 1, 1), tags-dict: _flight)), d(2027, 1, 20))
 #assert.eq(updated-of((created: d(2026, 1, 1), tags-dict: (:))), d(2026, 1, 1))
@@ -208,7 +208,7 @@
 #assert.eq(created-of((created: d(2026, 1, 1))), d(2026, 1, 1))
 #assert.eq(created-of((:)), none)
 
-// ---- history-of — one view over two stores ---------------------------------
+// history-of — one view over two stores
 // `created` LEADS and is not written into the log: one store per fact.
 #assert.eq(
   history-of((created: d(2026, 10, 1), tags-dict: _flight)).map(e => e.stage),
@@ -218,7 +218,7 @@
 #assert.eq(history-of((tags-dict: _flight)).map(e => e.stage), ("submitted", "longlisted", "first-interview"))
 #assert.eq(history-of((created: d(2026, 10, 1))).map(e => e.stage), ("created",))
 
-// ---- ladders — the derivations, with the vocabulary passed in --------------
+// ladders — the derivations, with the vocabulary passed in
 // `accepted` is TRANSIT for a journal and TERMINAL for a conference. That single
 // difference is why this package takes a ladder rather than owning the words.
 #let JOB = (
@@ -263,7 +263,7 @@
 #assert.eq(is-settled(timeline-tags(deadline: d(2027, 1, 1)), ladder: JOB, today: _T), false)
 #assert.eq(rung(timeline-tags(deadline: d(2027, 1, 1)), ladder: JOB, today: _T), none)
 
-// ---- log order honours the clock, where there is one ----------------------
+// log order honours the clock, where there is one
 // Two events on ONE DAY, written closed-first. Sorted by time they come back in
 // the order they happened, which is the case a date-only key could not answer: it
 // tied them and fell back to the written sequence.
@@ -288,7 +288,7 @@
 // The stored value keeps its time; only the sort key reads it.
 #assert.eq(timeline-tags(timeline: (activated: _t15)).at("timeline-log").first().timestamp.hour(), 15)
 
-// ---- timeline-view — the past/booked/expected split -----------------------------
+// timeline-view — the past/booked/expected split
 // The rendering is HTML and this fixture is a paged compile, so what is asserted
 // here is the SPLIT the view computes, through the same readers it uses. The
 // markup itself is covered by the demo.
@@ -325,7 +325,7 @@
 // result cannot be compared. Its markup is covered by the demo instead, which is
 // where a rendered rail can actually be inspected.
 
-// ---- an entry carrying its own content -------------------------------------
+// an entry carrying its own content
 // The motivating case: prose ABOUT one event, which used to end up on the note and
 // read as a claim about the whole thing.
 #let _rich = timeline-tags(timeline: (
@@ -365,7 +365,7 @@
 // bodies.
 #assert.eq(timeline-of(timeline-tags(timeline: (closed: (timestamp: d(2026, 8, 27), note: "plain")))).first().note, "plain")
 
-// ---- the skin over rookery -------------------------------------------------
+// the skin over rookery
 // This package re-exports rookery's whole surface and overrides one name. The
 // pass-through half matters as much as the override: a consumer importing from here
 // should not have to know which name is decorated.
@@ -377,7 +377,7 @@
 #assert.eq(type(idea), function)
 #assert.eq(type(idea.with(base-tags: "venue")), function)
 
-// ---- family rungs — a stage that repeats -----------------------------------
+// family rungs — a stage that repeats
 // A dict cannot carry `review` twice (MEASURED: "duplicate key: review"), so a
 // repeated stage is written numbered and the ladder says "any review".
 #let JRN = (
@@ -408,7 +408,7 @@
 #assert.eq(next-stage(_at2("accepted"), ladder: JRN, today: _T2), "revision")
 #assert.eq(next-stage(_at2("revision-1"), ladder: JRN, today: _T2), none)
 
-// ---- stage-ladder() / assert-ladder() / stage-matches() --------------------
+// stage-ladder() / assert-ladder() / stage-matches()
 // `stage-ladder` is a validated constructor, not a second way to write the
 // dictionary: it hands back exactly what it was given.
 #assert.eq(stage-ladder(transit: ("a",), terminal: ("b",)), (transit: ("a",), terminal: ("b",)))
@@ -433,7 +433,7 @@
   true,
 )
 
-// ---- when-of — WHICH ENTRY DATES A ROW, for `#timeline-upcoming` --------------------
+// when-of — WHICH ENTRY DATES A ROW, for `#timeline-upcoming`
 //
 // The whole of that view's date policy, kept as a pure function precisely so it can
 // be pinned here: the view returns content and branches on `target()`, so nothing
@@ -470,7 +470,7 @@
   (date: none, stage: none, firm: false),
 )
 
-// ---- countdown — HOW LONG YOU HAVE, as words ------------------------------
+// countdown — HOW LONG YOU HAVE, as words
 //
 // Public, and living in `when.typ` rather than in the view that draws it, because
 // @rookery/todos' `#todo-table` draws the same chip. Asserted directly rather
@@ -493,7 +493,7 @@
 #assert.eq(countdown(-7), (text: "7 days ago", level: "urgent", tag: "due-urgent"))
 #assert.eq(countdown(-400), (text: "400 days ago", level: "urgent", tag: "due-urgent"))
 
-// ---- days-until — signed, and rounded to whole days -----------------------
+// days-until — signed, and rounded to whole days
 #assert.eq(days-until(d(2026, 9, 1), d(2026, 8, 27)), 5)
 #assert.eq(days-until(d(2026, 8, 27), d(2026, 8, 27)), 0)
 #assert.eq(days-until(d(2026, 8, 20), d(2026, 8, 27)), -7)

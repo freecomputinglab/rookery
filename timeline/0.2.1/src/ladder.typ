@@ -25,7 +25,7 @@
 // ladder is still a plain dictionary a caller may write inline — the
 // constructor below is an option, not a gate. The checks are cheap and each
 // catches something that fails SILENTLY otherwise.
-// ---- A rung may name a FAMILY of stages ----------------------------------
+// A rung may name a FAMILY of stages
 //
 // A rung ending in `-*` matches any stage sharing that prefix:
 //
