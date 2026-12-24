@@ -1,6 +1,7 @@
 #import "cfp.typ": *
 #import "cfp.typ" as _cfp
 #import "panel.typ": *
+#import "kind.typ": CFP-KIND, VENUE-KIND, cfp-to-jscalendar
 
 // `cfps(kinds:)` STILL RESOLVES TO ONE FACTORY, not two. `cfp.typ`'s own
 // `cfps(kinds:)` cannot build `panel:` itself: doing so needs `panel.typ`,

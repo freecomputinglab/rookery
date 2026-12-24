@@ -12,8 +12,9 @@
 // `test/check.sh` covers it instead, as a second `typst compile` invocation this
 // package EXPECTS to fail, with its stderr checked for the valid-kinds message.
 #import "/src/lib.typ": *
-#import "@rookery/core:0.2.1": rookery, tag-data, idea-tag-names
-#import "@rookery/timeline:0.2.1": CLOSED-STAGE, timeline-tags, has-stage, zone-of
+#import "@rookery/core:0.2.1": rookery, tag-data, idea-tag-names, ideas
+#import "@rookery/todos:0.2.2": TODO-KIND
+#import "@rookery/timeline:0.2.1": CLOSED-STAGE, timeline-tags, has-stage, zone-of, DATED-KIND
 
 #show: rookery
 
@@ -131,4 +132,16 @@
 #venue("units-venue-auto")[A venue with no authored title.]
 #context {
   assert.eq(idea-tag-names("units-venue-auto"), ("venue",))
+}
+
+// 8. A cfp is a todo, a cfp and (with a deadline) a dated note; a venue is
+//    only a venue.
+#context {
+  let rows = ideas()
+  let cfp-row = rows.find(r => r.name == "closing-lapsed")
+  for k in (TODO-KIND, CFP-KIND, DATED-KIND) {
+    assert(k.id in cfp-row.kinds, message: "cfp row lacks kind " + k.id)
+  }
+  let venue-row = rows.find(r => r.name == "units-venue-auto")
+  assert.eq(venue-row.kinds, (VENUE-KIND.id,))
 }

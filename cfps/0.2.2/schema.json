@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tangled.org/fcl.ohrg.org/rookery/cfps/0.2.2/schema.json",
+  "title": "Rookery cfp and venue",
+  "x-rookery": {
+    "kinds": {
+      "cfp": {
+        "tag": "cfp",
+        "standard": { "name": "JSCalendar Task", "uri": "https://www.rfc-editor.org/rfc/rfc8984#section-2.2" }
+      },
+      "venue": { "tag": "venue" }
+    }
+  },
+  "$defs": {
+    "cfp": {
+      "properties": {
+        "tags": {
+          "properties": {
+            "cfp": { "type": "null" },
+            "cfp-id": { "type": "string" },
+            "cfp-venue": { "type": "string" },
+            "submission-apply": { "type": "string" },
+            "submission-work": { "type": "string" },
+            "submission-estimated": { "type": "null" }
+          },
+          "patternProperties": { "^venue-(?!call$|school$)": { "type": "null" } },
+          "required": ["cfp", "cfp-id"]
+        }
+      }
+    },
+    "venue": {
+      "properties": {
+        "tags": {
+          "properties": {
+            "venue": { "type": "null" },
+            "venue-call": { "type": "string" },
+            "venue-school": { "type": "array", "items": { "type": "string" } }
+          },
+          "required": ["venue"]
+        }
+      }
+    }
+  }
+}

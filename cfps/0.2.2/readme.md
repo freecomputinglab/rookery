@@ -255,6 +255,15 @@ opportunity table's position relative to it, the venue backlink, and
 `panel:`'s row classes. `typst.toml`'s `entrypoint` points straight at
 `src/lib.typ`, so `src/` is what ships and an edit takes effect immediately.
 
+## Kinds
+
+`schema.json` declares two kinds: `cfp` (tag `cfp`) and `venue` (tag `venue`).
+A cfp is minted through `#todo`, so its row carries the todo, cfp and, with a
+deadline, dated kinds at once; a venue carries only `venue`. A cfp's open
+standard is its todo's JSCalendar `Task` plus `fcl.ohrg.org:cfp-venue`,
+`fcl.ohrg.org:submission-apply` and `fcl.ohrg.org:submission-work`
+(`CFP-KIND`, `VENUE-KIND` and `cfp-to-jscalendar` are exported).
+
 ## Future work
 
 No `demo/` project ships with this package yet — a worked `rheo compile`

@@ -30,6 +30,7 @@
 
 #import "@rookery/core:0.2.1": idea, _merge-base-tags, _norm
 #import "@rookery/todos:0.2.2": todo
+#import "kind.typ": CFP-KIND, VENUE-KIND
 #import "@rookery/timeline:0.2.1": (
   CLOSED-STAGE, DEADLINE-STAGE, SCHEDULED-STAGE, assert-ladder, timeline-tags, is-settled, normalize-tags, stage-matches,
   stage-of, timeline-of, timeline-view,
@@ -160,6 +161,7 @@
     // `tags:` cannot displace the package's key.
     tags: _merge-base-tags(VENUE-KEY, own + normalize-tags(tags)),
     display-tags: display-tags,
+    kind: VENUE-KIND,
     ..args.named(),
     full,
   )
@@ -358,6 +360,7 @@
         priority: priority,
         tags: own + normalize-tags(tags),
         display-tags: display-tags,
+        kind: CFP-KIND,
         ..args.named(),
         full,
       )
