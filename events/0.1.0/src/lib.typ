@@ -15,3 +15,4 @@
 #import "tag.typ": EVENT-KEY, event-tags, event-of, event-start-of, event-end-of, event-duration-of, event-all-day
 #import "kind.typ": EVENT-KIND
 #import "event.typ": timed, event
+#import "standard.typ": event-to-jscalendar, jscal-event, jscal-task, jscal-group, jscal-rule

@@ -17,3 +17,4 @@ expect_panic test/panic-date-hours.typ "whole days"
 expect_panic test/panic-no-start.typ 'needs a `start`'
 expect_panic test/panic-bad-status.typ "status"
 expect_panic test/panic-bad-zone.typ "zone"
+expect_panic test/panic-no-created.typ 'no `created`'

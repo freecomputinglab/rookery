@@ -2,7 +2,7 @@
 // An `assert` that fails fails the compile with a line number.
 
 #import "/src/lib.typ": *
-#import "@rookery/core:0.2.1": idea, ideas, rookery
+#import "@rookery/core:0.2.1": idea, ideas, events, rookery
 
 #show: rookery
 
@@ -71,9 +71,9 @@
 
 // `timed` merges the fragment into the caller's tags and declares the kind.
 #let timed-note = timed(idea)
-#timed-note("units-timed", start: t(16, 0), duration: duration(hours: 1), tags: "talks")[Body.]
+#timed-note("units-timed", created: d(2027, 1, 2), start: t(16, 0), duration: duration(hours: 1), tags: "talks")[Body.]
 #timed-note("units-untimed", tags: "talks")[Body.]
-#event("units-event", t(16, 0), duration: duration(hours: 1), where: "Room 201", who: <units-timed>)[Body.]
+#event("units-event", t(16, 0), duration: duration(hours: 1), where: "Room 201", who: <units-timed>, created: d(2027, 1, 2))[Body.]
 #context {
   let rows = ideas(values: true)
   let row(n) = rows.filter(r => r.name == n).at(0)
@@ -93,3 +93,49 @@
 
 #assert.eq(EVENT-KIND.tag, "event")
 #assert.eq(EVENT-KIND.id, "https://tangled.org/fcl.ohrg.org/rookery/events/0.1.0/schema.json#/$defs/event")
+
+// The JSCalendar form: floating LocalDateTimes, `timeZone` from `zone`.
+#let std(name) = event-to-jscalendar(ideas(values: true).filter(r => r.name == name).at(0))
+#event("std-pin", t(16, 0), duration: duration(hours: 1), where: "Room 201", who: <units-timed>, status: "tentative", created: d(2027, 1, 2))[Pin.]
+#event("std-span", d(2027, 6, 10), duration: duration(days: 3), where: ("Lisbon", "online"), zone: "AoE", created: d(2027, 1, 2))[Span.]
+#event("std-weekly", t(9, 30), duration: duration(minutes: 75), zone: "Europe/Lisbon",
+  repeat: (every: "week", on: ("mo", "we"), until: d(2027, 12, 10)),
+  except: (d(2027, 11, 25),), created: d(2027, 1, 2))[Weekly.]
+#event("std-daily", t(9, 0), repeat: "daily", created: d(2027, 1, 2))[Daily.]
+#context {
+  let pin = std("std-pin")
+  assert.eq(pin, (
+    "@type": "Event", uid: "std-pin", title: "std-pin", start: "2027-03-04T16:00:00",
+    updated: "2027-01-02T00:00:00Z", duration: "PT1H",
+    locations: ("1": ("@type": "Location", name: "Room 201")),
+    participants: ("units-timed": ("@type": "Participant", name: "units-timed", roles: (attendee: true))),
+    status: "tentative",
+  ))
+  // `uid` is the note name, the id other kinds' `relatedTo` entries point at.
+  assert.eq(pin.uid, "std-pin")
+  let span = std("std-span")
+  assert.eq(span.start, "2027-06-10T00:00:00")
+  assert.eq(span.showWithoutTime, true)
+  assert.eq(span.duration, "P3D")
+  assert.eq(span.timeZone, "Etc/GMT+12")
+  assert.eq(span.locations.keys(), ("1", "2"))
+  assert("status" not in span)
+  let weekly = std("std-weekly")
+  assert.eq(weekly.timeZone, "Europe/Lisbon")
+  assert.eq(weekly.duration, "PT1H15M")
+  assert.eq(weekly.recurrenceRules, (("@type": "RecurrenceRule", frequency: "weekly", byDay: (("@type": "NDay", day: "mo"), ("@type": "NDay", day: "we")), until: "2027-12-10T23:59:59"),))
+  assert.eq(weekly.recurrenceOverrides, ("2027-11-25T09:30:00": (excluded: true)))
+  let daily = std("std-daily")
+  assert.eq(daily.recurrenceRules, (("@type": "RecurrenceRule", frequency: "daily"),))
+  assert("duration" not in daily)
+  assert("showWithoutTime" not in daily)
+  // The converter is the kind's standard, so `events(format: "standard")` yields one object per event note.
+  assert.eq(EVENT-KIND.standard, event-to-jscalendar)
+  let out = events(kind: EVENT-KIND, format: "standard")
+  assert(out.all(o => o.at("@type") == "Event"))
+  assert(out.map(o => o.uid).contains("std-weekly"))
+}
+
+// The builders.
+#assert.eq(jscal-group("g", "Course", (jscal-task("t", "Essay", due: d(2027, 5, 1)),)).entries.at(0).showWithoutTime, true)
+#assert.eq(jscal-group("g", "Course", ()).at("@type"), "Group")
