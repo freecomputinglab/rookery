@@ -315,6 +315,9 @@ impl App {
         let was = self.list.selected();
         for name in &load.changed {
             self.cache.remove(name);
+            if let Some(pending) = self.pending.take(name) {
+                self.stale.insert(pending);
+            }
         }
         self.source.apply(&load);
         self.summaries = load.summaries;
@@ -765,6 +768,26 @@ pub mod tests {
         let name = app.selected().unwrap().name.clone();
         app.ensure_detail();
         app.apply_event(Event::Changed(SystemTime::now()));
+        app.apply_event(Event::Idea {
+            name: name.clone(),
+            detail: Err("old".into()),
+        });
+        assert!(app.detail().is_none(), "the old reply is dropped");
+        app.ensure_detail();
+        app.apply_event(Event::Idea {
+            name,
+            detail: Err("new".into()),
+        });
+        assert_eq!(app.detail().unwrap().as_ref().unwrap_err(), "new");
+    }
+
+    #[test]
+    fn an_idea_reply_from_before_a_reload_that_changed_it_is_not_cached() {
+        let (mut app, _, _) = searching_app();
+        let name = app.selected().unwrap().name.clone();
+        app.ensure_detail();
+        let summaries = app.summaries.clone();
+        app.apply_load(load_of(summaries, &[name.as_str()]));
         app.apply_event(Event::Idea {
             name: name.clone(),
             detail: Err("old".into()),

@@ -7,7 +7,8 @@ priority: 0
 labels:
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-24T14:36:18+01:00
 ---
 `App::apply_load` in `tools/crates/tui/src/app.rs` evicts cached details for changed ideas, but a request for one of those names already in `pending` can return old content and be cached. `Event::Changed` already handles this by moving pending names into `stale`.
 
