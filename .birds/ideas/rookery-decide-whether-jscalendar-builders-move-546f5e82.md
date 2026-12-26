@@ -8,7 +8,8 @@ labels:
 - austringer
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-26T15:46:31+01:00
 ---
 `packages/events/0.1.0/src/standard.typ` defines the JSCalendar builders `jscal-rule`, `jscal-event`, `jscal-task` and `jscal-group` (`rg -n '#let jscal-' packages/events/0.1.0/src/standard.typ`). Who uses them today:
 
