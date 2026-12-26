@@ -583,7 +583,7 @@ fi
 #     STEM is a project's configurable prefix (see core.css's own theme
 #     header), the attribute name is not, so this is the assertion that
 #     survives a project renaming its stem.
-grep -q 'data-rookery="window" data-rookery-tags="note"' "$H/sub/page.html" ||
+grep -Eq '<[^>]*data-rookery="window"[^>]*data-rookery-tags="note"|<[^>]*data-rookery-tags="note"[^>]*data-rookery="window"' "$H/sub/page.html" ||
   note "sub/page.html's window of plain-note carries no data-rookery-tags — a window should wear its note's visible tags"
 
 # 21. A CONSTRUCTOR NAMING SEVERAL TAGS in `base-tags:` prepends all of them,
