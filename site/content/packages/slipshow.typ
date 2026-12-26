@@ -9,8 +9,8 @@
   A slip is an idea, so a deck is a query over ideas.
 
   ```typ
-  #import "@rookery/core:0.2.0": rookery
-  #import "@rookery/slipshow:0.2.1": slip, slipshow
+  #import "@rookery/core:0.2.2": rookery
+  #import "@rookery/slipshow:0.2.3": slip, slipshow
   #show: rookery
 
   #slip("opening")[Welcome. This deck has three slips and no options.]
@@ -161,8 +161,8 @@
   Bind both constructors to the same list.
 
   ```typ
-  #import "@rookery/core:0.2.0": idea as _idea
-  #import "@rookery/slipshow:0.2.1": slip as _slip
+  #import "@rookery/core:0.2.2": idea as _idea
+  #import "@rookery/slipshow:0.2.3": slip as _slip
 
   #let EX = ("protected",)
   #let idea = _idea.with(exclude-tags: EX)
@@ -295,7 +295,7 @@
   The grammar lives in `@rookery/search`; `@rookery/slipshow` needs only the function shape and does not import it.
 
   ```typ
-  #import "@rookery/search:0.2.1": parse-tag-query, eval-tag-query
+  #import "@rookery/search:0.2.3": parse-tag-query, eval-tag-query
   #slipshow(tags: t => eval-tag-query(parse-tag-query("a&b").rpn, t.keys()))
   ```
 

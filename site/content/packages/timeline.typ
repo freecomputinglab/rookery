@@ -9,8 +9,8 @@
   A lifecycle is a dictionary of stage names to dates, folded into the note's own tags, so it travels with the note and any view that can read tags can read it.
 
   ```typ
-  #import "@rookery/core:0.2.0": idea, rookery
-  #import "@rookery/timeline:0.2.0": timeline-tags, timeline-view
+  #import "@rookery/core:0.2.2": idea, rookery
+  #import "@rookery/timeline:0.2.2": timeline-tags, timeline-view
   #show: rookery
 
   #let NOW = datetime(year: 2027, month: 1, day: 5)
@@ -37,7 +37,7 @@
   The package also ships a skin, so the stages can be arguments instead of a fragment you merge yourself.
 
   ```typ
-  #import "@rookery/timeline:0.2.0": idea, rookery, window
+  #import "@rookery/timeline:0.2.2": idea, rookery, window
 
   /* Writing the same stage twice, once as an argument and again inside
      timeline:, is an error rather than a last-one-wins. Number a stage that
@@ -166,7 +166,7 @@
   A reader can be projected onto an `#ideas()` row through `tag-index`, whose `from:` takes a function of the tag dictionary, which is the readers' own signature.
 
   ```typ
-  #import "@rookery/core:0.2.0": tag-index
+  #import "@rookery/core:0.2.2": tag-index
 
   #let INDEX = tag-index((
     stage:    (from: t => stage-of(t, today: NOW)),
@@ -211,7 +211,7 @@
   Where `#timeline-view` reads one log, this reads rookery's registry through `ideas()`, which is the one place the package widens what it touches.
 
   ```typ
-  #import "@rookery/timeline:0.2.0": (
+  #import "@rookery/timeline:0.2.2": (
     timeline-upcoming, DEADLINE-STAGE, SCHEDULED-STAGE,
   )
 
@@ -262,7 +262,7 @@
   A project that hands those rows to `filter-panel` must import `@rookery/search` in its own files, because rheo scans only a project's own imports and the panel's stylesheet and script would otherwise never arrive.
 
   ```typ
-  #import "@rookery/search:0.2.1": filter-panel
+  #import "@rookery/search:0.2.3": filter-panel
 
   #filter-panel(
     rows: timeline-upcoming-rows(tags: "submission", within: 90, today: NOW),

@@ -9,8 +9,8 @@
   A board with no arguments is every note in the rookery, as cards.
 
   ```typ
-  #import "@rookery/core:0.2.0": idea, rookery
-  #import "@rookery/pinboard:0.2.1": pinboard
+  #import "@rookery/core:0.2.2": idea, rookery
+  #import "@rookery/pinboard:0.2.3": pinboard
   #show: rookery
 
   #idea("outline", title: [Outline])[..]
@@ -28,7 +28,7 @@
   A caller that narrows this way should query through `#ideas-view` rather than `#ideas()`, for the same incremental-rebuild reason explained on the @idea:ideas-view-reference[`#ideas-view`] reference page.
 
   ```typ
-  #import "@rookery/core:0.2.0": ideas-view
+  #import "@rookery/core:0.2.2": ideas-view
 
   /* Naming a board gives it a memory. Positions live in the reader's own
      browser under rookery-pinboard:<id>, keyed on each note's registry name, so

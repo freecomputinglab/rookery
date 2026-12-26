@@ -9,8 +9,8 @@
   Write a citation by hand where you have something to say about the work, and sweep the rest of the bibliography with `all()`.
 
   ```typ
-  #import "@rookery/core:0.2.0": rookery
-  #import "@rookery/bibtex:0.2.0": bibtex
+  #import "@rookery/core:0.2.2": rookery
+  #import "@rookery/bibtex:0.2.2": bibtex
   #show: rookery
 
   /* Typst cannot call a dictionary key directly, so bind the factory's
@@ -78,7 +78,7 @@
   A project on `@rookery/timeline` or `@rookery/todos` passes that package's constructor instead, because a citation minted through core's undecorated one would not carry the dates or todo arguments.
 
   ```typ
-  #import "@rookery/timeline:0.2.0": idea
+  #import "@rookery/timeline:0.2.2": idea
   #let refs = bibtex(read("references.bib"), mint: idea)
   ```
 

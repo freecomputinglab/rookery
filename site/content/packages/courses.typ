@@ -8,8 +8,8 @@
   The record is a JSON file checked against a schema, so a registrar importer can refresh its fields without touching the prose you wrote beside it.
 
   ```typ
-  #import "@rookery/core:0.2.1": rookery
-  #import "@rookery/courses:0.1.0": course, courses-table
+  #import "@rookery/core:0.2.2": rookery
+  #import "@rookery/courses:0.1.1": course, courses-table
   #show: rookery
 
   #course(json("courses/nyu/1268/econ-ub-2-001.json"))[Owner's notes.]

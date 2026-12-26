@@ -10,8 +10,8 @@
   This index can power a search modal or an inline filter panel.
 
   ```typ
-  #import "@rookery/core:0.2.0": rookery
-  #import "@rookery/search:0.2.1": search-bar, filter-panel
+  #import "@rookery/core:0.2.2": rookery
+  #import "@rookery/search:0.2.3": search-bar, filter-panel
   #show: rookery
 
   /* Modal-based search bar with a limited number of ideas in the base view. */
@@ -46,7 +46,7 @@
   Both read one island and rank by one rule, so a site can offer both without them disagreeing about the best match.
 
   ```typ
-  #import "@rookery/search:0.2.1": search-modal
+  #import "@rookery/search:0.2.3": search-modal
 
   #search-modal()
   #search-modal(placeholder: "Search ideas", limit: 30, trigger-label: "Search")
@@ -169,8 +169,8 @@
   It takes the projected rows and never builds the projection itself, so a page with four widgets walks the registry once.
 
   ```typ
-  #import "@rookery/core:0.2.0": ideas, tag-index
-  #import "@rookery/search:0.2.1": panel
+  #import "@rookery/core:0.2.2": ideas, tag-index
+  #import "@rookery/search:0.2.3": panel
 
   #let INDEX = tag-index((
     sort: (family: "sort-"),
@@ -329,7 +329,7 @@
   It must be called inside `#context`, because it reads the registry, and it returns data you can filter and count rather than content.
 
   ```typ
-  #import "@rookery/search:0.2.1": search-ideas
+  #import "@rookery/search:0.2.3": search-ideas
 
   #context {
     for e in search-ideas("") {

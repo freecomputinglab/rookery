@@ -10,8 +10,8 @@
   A meeting names the people it was with by pointing at the ideas that already stand for them, so the record and the person are the same kind of thing.
 
   ```typ
-  #import "@rookery/core:0.2.1": idea, rookery
-  #import "@rookery/events:0.1.0": meeting
+  #import "@rookery/core:0.2.2": idea, rookery
+  #import "@rookery/events:0.1.1": meeting
   #show: rookery
 
   #idea("doshi-velez-finale", title: [Finale Doshi-Velez])[A person.]
@@ -48,7 +48,7 @@
   Where a whole site's meetings share a page tag, bind the constructor once and write the tag nowhere else.
 
   ```typ
-  #import "@rookery/events:0.1.0": meetings
+  #import "@rookery/events:0.1.1": meetings
 
   #let meeting = meetings("digital-theory-lab")
   #meeting(<blix-27-8-26>, with: <hagen-blix>, on: d)[..]
@@ -70,8 +70,8 @@
   `meeting-with-of` and `occurred-of` take a tag dictionary, as `tag-data().at(..)` returns it.
 
   ```typ
-  #import "@rookery/core:0.2.1": tag-data
-  #import "@rookery/events:0.1.0": meeting-with-of, occurred-of
+  #import "@rookery/core:0.2.2": tag-data
+  #import "@rookery/events:0.1.1": meeting-with-of, occurred-of
 
   #context {
     let t = tag-data().at("idea:doshi-velez-26-9-10")

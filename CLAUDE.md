@@ -10,7 +10,7 @@ constructor (`bibtex`), an endlessly scrolling presentation over notes
 course sections, imported from registrars (`courses`), and dated, placed
 events and meetings (`events`, whose `#meeting` replaces the released
 `@rookery/meetings` 0.2.x). Each package lives in `packages/<name>/<version>/`
-(e.g. `packages/search/0.2.0/`), so `packages/` is the namespace root: a
+(e.g. `packages/search/0.2.3/`), so `packages/` is the namespace root: a
 project resolving `@rookery` from a git ref sets `subdir = "packages"` in its
 `[packages.rookery]` table, and one reading a checkout sets
 `path = "<checkout>/packages"`. Each package
@@ -119,7 +119,7 @@ The first Tangled release put every package at 0.2.0. The newest release of each
   A manual run of `publish-packages` builds the newest version of every package
   and publishes nothing. A push to `main` publishes nothing.
 - **`@rheo/rehydrate` is an external exact pin** (`0.1.0`), outside this policy.
-- `core/0.1.0` is frozen history; leave it alone.
+- `packages/core/0.1.0` is frozen history; leave it alone.
 
 ## Build
 
@@ -286,7 +286,7 @@ rheo present at all.
   on this machine) — readable from package scope without any `ctx:`
   parameter.
 - `@rookery/core` uses this pattern throughout and takes NO `ctx` parameter at
-  all: see `core/0.2.0/src/lib.typ`'s `_rheo-ctx()`/`_target()` helpers.
+  all: see `_rheo-ctx()` and `_target()` helpers in `packages/core/0.2.2/src/base.typ`.
 
 DO NOT assert or panic when rheo is absent under this pattern — that's
 Pattern A's job for packages that genuinely can't function without rheo.
