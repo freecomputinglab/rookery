@@ -7,7 +7,8 @@ priority: 1
 labels:
 - feat-search-pagefind
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-26T23:19:49+01:00
 ---
 ## Goal
 

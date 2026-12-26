@@ -806,6 +806,9 @@ browser loads Pagefind's own `pagefind/pagefind.js` from the site root and
 merges its hits in after the name and term results. Core marks each minted
 note page with `data-pagefind-body`, which is what lets Pagefind index it and
 report the note's id.
+The provider relies on the `data-pagefind-body` and `data-pagefind-meta`
+attributes that `@rookery/core` 0.2.2 adds to minted pages, so an older core
+yields no full-text hits.
 
 - Without an index, search falls back to the built-in 48-term index.
 - Only plain word queries use Pagefind; queries with `|`, `-`, OR or NOT use
