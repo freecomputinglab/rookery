@@ -9,7 +9,7 @@
 // surface behaves as its synchronous ranking alone.
 
 import { fold } from "./text.js";
-import { evalClauses } from "./tagquery.js";
+import { evalClauses, tagMatches } from "./tagquery.js";
 
 let provider = null;
 export const setBodyProvider = (p) => {
@@ -34,7 +34,7 @@ export const gateRow = (rpn, row) => {
   const res = evalClauses(rpn, (field, value) => {
     if (field === "tags") {
       return {
-        matched: value === "" || tags.some((tg) => tg === value || tg.startsWith(value)),
+        matched: tagMatches(tags, value),
         score: 0,
         tier: "none",
       };

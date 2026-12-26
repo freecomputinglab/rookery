@@ -234,17 +234,21 @@ export const evalClauses = (rpn, resolve) => {
   }
   return st.length === 0 ? { matched: true, score: 0 } : st[st.length - 1];
 };
-// Port of `eval-tag-query`. `tags` must already be folded. A thin call to
-// `evalClauses` above: tags gate and never score, so `resolve` always
-// returns `score: 0` and only `matched` is read.
+// Whether a folded tag list satisfies one `tags:` atom. Every caller reads it
+// through this helper so the scorer, the body gate and the boolean gate agree.
 //
 // AN EMPTY VALUE IS NO CONSTRAINT rather than a membership test against an
 // empty string: `tags.some(tg => tg.startsWith(""))` is true for a TAGGED
 // note but false for an untagged one, and a half-typed `tags:` (a field with
 // nothing after its colon) is meant to filter nothing at all, tagged or not.
+export const tagMatches = (tags, value) =>
+  value === "" || tags.some((tg) => tg === value || tg.startsWith(value));
+// Port of `eval-tag-query`. `tags` must already be folded. A thin call to
+// `evalClauses` above: tags gate and never score, so `resolve` always
+// returns `score: 0` and only `matched` is read.
 export const evalTagQuery = (rpn, tags) =>
   evalClauses(rpn, (field, value) => ({
-    matched: value === "" || tags.some((tg) => tg === value || tg.startsWith(value)),
+    matched: tagMatches(tags, value),
     score: 0,
   })).matched;
 // The atoms whose PRESENCE on a note is evidence for the query, walked over

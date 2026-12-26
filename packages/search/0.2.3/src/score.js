@@ -5,7 +5,7 @@
 
 import { clusters, clustersCached, fold } from "./text.js";
 // The query language belongs to `tagquery.js`; this file only uses it.
-import { evalClauses, splitQuery } from "./tagquery.js";
+import { evalClauses, splitQuery, tagMatches } from "./tagquery.js";
 // The row-side caches below key on row strings, which are fixed for a page's
 // lifetime, so they are bounded by the corpus and never evicted.
 const FOLD_CACHE = new Map();
@@ -172,10 +172,9 @@ const _best = (scores) => scores.reduce((best, s) => (s == null ? best : best ==
 // `evalClauses`'s own comment in `tagquery.js` for the reduction rule.
 const _resolve = (nameScore, bodyScore, tags) => (field, value) => {
   if (field === "tags") {
-    // AN EMPTY VALUE IS NO CONSTRAINT: see `evalTagQuery`'s own comment for
-    // why a bare `tags:` must not read as "tagged with the empty string".
+    // An empty value is no constraint: see `tagMatches` for why.
     return {
-      matched: value === "" || tags.some((tg) => tg === value || tg.startsWith(value)),
+      matched: tagMatches(tags, value),
       score: 0,
       tier: "none",
     };
