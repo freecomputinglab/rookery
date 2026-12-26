@@ -1,0 +1,6 @@
+version = "0.7.0"
+content_dir = "content"
+formats = ["html"]
+
+[packages.rookery]
+path = "../../../.."

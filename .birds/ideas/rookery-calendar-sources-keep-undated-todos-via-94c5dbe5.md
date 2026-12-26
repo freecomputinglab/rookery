@@ -7,7 +7,8 @@ priority: 3
 labels:
 - fix-idea-source-stamp
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-26T15:52:09+01:00
 ---
 ## Problem
 

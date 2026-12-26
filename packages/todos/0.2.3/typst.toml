@@ -1,0 +1,63 @@
+[package]
+name = "todos"
+version = "0.2.3"
+compiler = "0.15.0"
+entrypoint = "src/lib.typ"
+authors = ["The Free Computing Lab <https://freecomputinglab.ohrg.org>"]
+license = "MIT"
+description = "Todos, epics and a dependency DAG over @rookery/core notes"
+repository = "https://tangled.org/fcl.ohrg.org/rookery"
+
+# Matches the floor `@rookery/core` declares: this package hard-imports rookery
+# (and @rookery/timeline), so a project using it is already on a rheo that can
+# build rookery. The floor is inherited rather than independently owned.
+[tool.rheo]
+# 0.6.1 is the first rheo that resolves a namespace it does not ship (the
+# `[packages.<ns>]` table a project uses to say where `@rookery` comes from). It
+# is also the release that reads `[tool.rheo.source.html]` below; an older rheo
+# reads straight past that key.
+#
+# 0.6.2 locates a package fetched from a git ref at the path keyed by its
+# resolved commit. 0.6.1 probes Typst's directory layout instead, so every page
+# minted from `.marrow.typ` would go missing on a build that warns about nothing.
+# The floor turns that silence into an error naming the version.
+min_version = "0.6.2"
+
+# BUILT: this package ships JavaScript for the dependency graph view, so a
+# release still bundles it into `dist/lib.js`. `entrypoint` and
+# `css_stylesheet` point at `src/` regardless — vite only copies those files
+# into `dist/` byte-identically — and `[tool.rheo.source.html]` above lists
+# the unbundled scripts a git-ref build serves instead. `@rookery/core` and
+# `@rookery/timeline` are buildless outright, and only because they ship no
+# JS at all.
+[tool.rheo.html]
+js_scripts = "dist/lib.js"
+css_stylesheet = "src/todos.css"
+# DECLARES THAT THIS BUNDLE CAN REBUILD ITS OWN STATE ON DEMAND: `todo-search.js`
+# and `todos.js` each push a callback onto `window.__rheoRehydrate`, so rheo's
+# dev server calls those instead of reloading when it morphs a content edit into
+# the live DOM. Renders the script tag with `data-rheo-rehydrate`, which is what
+# admits the page to the morph path at all — the survey runs over EVERY
+# `script[src]` on the page, and one undeclared script disqualifies the lot.
+# Leaving this unset is not a defect; it is only the safe reading, where a morph
+# falls back to a full reload rather than leave a widget half-wired.
+js_rehydrate = true
+
+[tool.rheo.source.html]
+# Dependency-first: `src/todos.js` imports both, and rheo's asset copy acts
+# on exactly this list rather than scanning import statements.
+js_scripts = ["src/layout.js", "src/todo-search.js", "src/todos.js"]
+js_module = true
+# Same declaration as `[tool.rheo.html]` above, needed a second time because
+# rheo merges source over release rather than falling one back to the other —
+# a git-ref build reading only this table would otherwise take the full-reload
+# path a bundled release build does not.
+js_rehydrate = true
+
+# Supported range of each rookery package this one imports (CLAUDE.md, Versioning).
+# Typst imports are exact; `just check-versions` holds the pins in src/ to these.
+[tool.rookery.requires]
+core = ">=0.2.1, <0.3.0"
+search = ">=0.2.0, <0.3.0"
+slipshow = ">=0.2.0, <0.3.0"
+timeline = ">=0.2.0, <0.3.0"
