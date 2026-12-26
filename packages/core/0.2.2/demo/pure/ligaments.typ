@@ -164,6 +164,10 @@
 // from another's.
 #idea("io-tagged", tags: ("io-filter-tag",))[IO outline body.]
 #idea("ib-body")[IB body note.]
+// A page showing `wb-outer` owes binds for what the outer note's body refs,
+// since those binds otherwise sit on the outer note's own page.
+#idea("wb-ref")[WB ref target.]
+#idea("wb-outer")[WB outer body names @idea:wb-ref.]
 
 // Each scenario emits its own content as its own top-level `#context` call,
 // same shape as `#_idea-ligaments(..)` above — NOT computed inside the one
@@ -190,6 +194,7 @@
 // top-level-call discipline: emission and query in one `#context` is one
 // pass behind.
 #context idea-body("ib-body")
+#context window("wb-outer")
 #context ideas-outline(tagged: "io-filter-tag")
 
 #context {
@@ -217,6 +222,10 @@
   assert(
     binds.any(b => b.key == "idea-body:idea:ib-body"),
     message: "#idea-body must bind the note's own idea-body: key",
+  )
+  assert(
+    binds.any(b => b.key == "idea:idea:wb-ref"),
+    message: "#window must bind the notes its transcluded body refs",
   )
   assert(
     binds.any(b => b.key == "tag:io-filter-tag"),

@@ -13,6 +13,30 @@
 #import "links.typ": *
 #import "idea.typ": *
 
+// LIGAMENTS: the binds a page owes the notes a transcluded body reaches. The
+// page's own outbound links already bind the note it transcludes; the refs
+// inside that note's body sit on the note's own page, not the caller's. So a
+// narrowed rebuild would leave the caller showing a stale title for them.
+// Binds `idea:<x>` for every link target `x` of the note, and, while the
+// budget `depth` still lets a nested window transclude `x`'s body
+// (`depth > 1`), `idea-body:<x>` plus the same walk over `x`'s own links with
+// one less level. `seen` cuts cycles.
+#let _transcluded-binds(rec, reg, depth, seen: ()) = {
+  let out = ()
+  let seen = seen
+  for x in rec.at("links", default: ()) {
+    out.push(_bind(_LIG-IDEA + x))
+    if depth > 1 and x not in seen {
+      seen.push(x)
+      out.push(_bind(_LIG-IDEA-BODY + x))
+      if x in reg {
+        out += _transcluded-binds(reg.at(x), reg, depth - 1, seen: seen)
+      }
+    }
+  }
+  out
+}
+
 // `#window("etal")` transcludes the target note: its title, its permalink, and
 // its stored (flattened) body, as one foldable block. `names` accepts a
 // string, a label, or an array of either — bare (`"etal"`, `<etal>`) or full
@@ -460,6 +484,10 @@
       continue
     }
 
+    if type(state("rheo-handle").get()) == str {
+      _transcluded-binds(rec, reg, d, seen: (id,)).join()
+    }
+
     let body = _body-at(id, rec, depth: unfurl)
     let split = _truncate-split(body, limit)
 
@@ -633,11 +661,13 @@
   // LIGAMENTS: binds this note's own record AND its raw body, so a narrowed
   // rebuild recompiles whichever page calls `idea-body` on it when either
   // changes. Not `_ideas-binds` — with no `tagged` that helper would also
-  // bind the `ideas` aggregate, recompiling this page on every note's
-  // change; a body that transcludes further windows needs nothing more,
-  // since those are bound through the transcluded note's own `rec.links`.
+  // bind the `ideas` aggregate. The refs inside the body bind on THIS page too
+  // (`_transcluded-binds`): the note's own `rec.links` binds sit on the note's
+  // page, not the caller's.
+  let d = if unfurl == auto { _window-depth.final() } else { unfurl }
   let binds = if type(state("rheo-handle").get()) == str {
-    _bind(_LIG-IDEA + id) + _bind(_LIG-IDEA-BODY + id)
+    let nested = _transcluded-binds(rec, reg, d, seen: (id,)).join(default: [])
+    _bind(_LIG-IDEA + id) + _bind(_LIG-IDEA-BODY + id) + nested
   } else { [] }
   if _target() == "html" or _target() == "epub" {
     // `idea-window-plain`: this render has no chrome by design (no summary,
