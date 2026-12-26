@@ -9,7 +9,8 @@ labels:
 - silos
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-26T23:10:48+01:00
 ---
 ## Problem
 
@@ -26,3 +27,7 @@ How should `@rookery/core` let a body carry its own labels?
 
 - Transclusion is in `packages/core/0.2.2/src/window.typ` and `src/transclusion.typ` (`rg -n 'data-rookery: "window"' packages/core/0.2.2/src`).
 - The importer's workaround is in `example-rfd/scripts/import.py` (`rg -n 'def strip_anchors' example-rfd/scripts`).
+
+## Decision
+
+(a) Scope labels per rendering. Transclusion renames or suppresses a body's labels in every rendering except its canonical one, the minted page, so a body may define labels freely. Once core supports this, the RFD importer can keep in-page anchors.

@@ -9,7 +9,8 @@ labels:
 - silos
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-26T23:10:48+01:00
 ---
 ## Goal
 
@@ -23,3 +24,7 @@ This is a design call for the operator: whether the rheo demo should carry a sec
 - `demo/pure/Justfile` compiles `excluded.typ` twice, one `--input` apart. That is the pattern to mirror with `rheo compile . --html --input rookery-exclude=<tag> --build-dir <dir>`.
 
 Touches: packages/core/0.2.2/demo/rheo/Justfile, packages/core/0.2.2/demo/rheo/check.sh
+
+## Decision
+
+Add the compile. `demo/rheo` gains a second `rheo compile` with `--input rookery-exclude=<tag>`, and `check.sh` asserts on its output. Item 11's "not covered here" note goes away. The slower `just check` is accepted.
