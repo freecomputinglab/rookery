@@ -675,7 +675,10 @@
         // sections would then be saying the same thing about the same page,
         // and Context says it more precisely: it links to the note's own
         // anchor there, where a backlink row links to the top of the page.
-        let back-pages = page-backlinks.at(id, default: ()).filter(h => h != origin)
+        // Sorted by handle: the loop above appends in `_page-links()` key
+        // order, which depends on which pages compiled this pass, so a
+        // narrowed rebuild would otherwise list the same pages differently.
+        let back-pages = page-backlinks.at(id, default: ()).filter(h => h != origin).sorted()
 
         // PER-NOTE OVERRIDE. `rec.display.context`/`rec.display.backlinks` are
         // `auto` unless `#idea(display: (context: .., backlinks: ..))` (or the
