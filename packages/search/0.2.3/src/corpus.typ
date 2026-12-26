@@ -279,7 +279,7 @@
     let rows = pre.map(r => {
       let row = (id: r.id, name: r.name, text: r.text)
       if r.tags.len() > 0 { row.insert("tags", r.tags) }
-      if body-search { row.insert("body", r.body) }
+      if body-search and not _body-off() { row.insert("body", r.body) }
       if r.created != none { row.insert("created", r.created) }
       row.insert("href", prefix + r.page)
       row
@@ -359,7 +359,7 @@
     // contract a site may build its own UI on.
     let row = (id: e.id, name: e.name, text: e.label)
     if e.tags.len() > 0 { row.insert("tags", e.tags) }
-    if body-search { row.insert("body", bodies.at(i)) }
+    if body-search and not _body-off() { row.insert("body", bodies.at(i)) }
     // The same `_date-stamp` `_rank` sorts the browse listing by, and the same key
     // name — `score.js`'s `dateCmp` reads `created`, and `just parity` keeps the
     // two honest. Omitted for an undated note rather than written as `""` or

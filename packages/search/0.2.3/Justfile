@@ -27,6 +27,7 @@ parity:
 # `test:`. `--root .` so `/src/lib.typ` resolves against this package.
 test:
     XDG_CACHE_HOME={{cache}} typst compile --features html --root . --format pdf test/units.typ /dev/null
+    XDG_CACHE_HOME={{cache}} typst compile --features html --root . --format pdf --input rookery-search-body=off test/body-off.typ /dev/null
     node --test test/*.test.mjs
 
 # Guarantees `pnpm install` before verification runs, unlike `test` above,
@@ -35,5 +36,6 @@ test:
 # verification rather than a build step.
 check: build
     XDG_CACHE_HOME={{cache}} typst compile --features html --root . --format pdf test/units.typ /dev/null
+    XDG_CACHE_HOME={{cache}} typst compile --features html --root . --format pdf --input rookery-search-body=off test/body-off.typ /dev/null
     node --test test/*.test.mjs
     node test/parity.mjs

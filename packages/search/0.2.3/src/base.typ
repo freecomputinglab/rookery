@@ -166,3 +166,12 @@
     + "fetched index, needs http(s)://) or \"inline\" (the index in every "
     + "page, works from file://) — got " + repr(v),
 )
+
+// True under `--input rookery-search-body=off`: the build skips every body
+// tokenize and term-compression pass and writes no `body` field to any row.
+#let _body-off() = {
+  let v = sys.inputs.at("rookery-search-body", default: "on")
+  if v == "off" { true } else if v == "on" { false } else {
+    panic("@rookery/search: rookery-search-body must be \"on\" or \"off\"")
+  }
+}

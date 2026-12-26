@@ -23,7 +23,7 @@
 // compresses inline as it always did. A miss there is only slower, never
 // different; a missing asset is why `mode: "asset"` needs rheo at all.
 #import "@rookery/search:0.2.3": (
-  _cached-tokens, _compress-ranked, _corpus-cache, _corpus-key, _date-stamp,
+  _body-off, _cached-tokens, _compress-ranked, _corpus-cache, _corpus-key, _date-stamp,
   _index-asset-path, _row-path, _rows-cache,
 )
 #import "@rookery/core:0.2.2": (ideas, _attach, _join-content, _lig-get, _standalone-pages)
@@ -82,17 +82,24 @@
     // supplied at all) or `()` on a narrowed compile where this id was never
     // attached before (a brand-new note) — both fall through to a fresh
     // `_tokenize`, exactly a full build's own behaviour.
-    let toks = rows.map(row => _cached-tokens(row.body, _lig-get(_LIG-SEARCH-ROW + row.id)))
-    let terms = _compress-ranked(toks, body-terms: body-terms, df-ceiling: df-ceiling)
+    let body-off = _body-off()
+    let toks = if body-off { rows.map(_ => ()) } else {
+      rows.map(row => _cached-tokens(row.body, _lig-get(_LIG-SEARCH-ROW + row.id)))
+    }
+    let terms = if body-off { rows.map(_ => "") } else {
+      _compress-ranked(toks, body-terms: body-terms, df-ceiling: df-ceiling)
+    }
 
     // Re-attach every row's body and tokens under its own id, for the NEXT
     // compile to read back. A row with no `origin` (no rheo compile, or a
     // minted artifact with no owning vertebra) is skipped — there is no page
     // to attribute the attach to, same guard `_idea-ligaments` applies.
-    _join-content(rows.enumerate().map(((i, row)) => {
-      if row.origin == none { return [] }
-      _attach(_LIG-SEARCH-ROW + row.id, (body: row.body, tokens: toks.at(i)), page: row.origin)
-    }))
+    if not body-off {
+      _join-content(rows.enumerate().map(((i, row)) => {
+        if row.origin == none { return [] }
+        _attach(_LIG-SEARCH-ROW + row.id, (body: row.body, tokens: toks.at(i)), page: row.origin)
+      }))
+    }
 
     let by-id = (:)
     for (i, e) in rows.enumerate() { by-id.insert(e.id, terms.at(i)) }
@@ -144,7 +151,7 @@
     let final-rows = (ordered + undated).map(r => {
       let row = (id: r.id, name: r.name, text: r.text)
       if r.tags.len() > 0 { row.insert("tags", r.tags) }
-      row.insert("body", r.body)
+      if not body-off { row.insert("body", r.body) }
       if r.created != none { row.insert("created", r.created) }
       row.insert("href", r.page)
       row

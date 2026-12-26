@@ -738,6 +738,10 @@ merely tolerated:
   selected. Same for a non-default `body-terms`/`df-ceiling`, which the marrow
   does not know to precompute.
 
+### Skipping the body pass: `rookery-search-body=off`
+
+`rheo compile --input rookery-search-body=off` skips the body pass for the whole build; `on`, the default, changes nothing, and any other value is an error. No note body is tokenized or compressed into terms, and no index row carries a `body` field. The per-call `body-search: false` cannot do this in the default asset mode, because the shared index is built once at the bundle root whatever any one modal asks for. On a 1,604-row index the pass costs about 1.4s of a cold build. Use the input in a development loop that wants the fastest rebuild, or on a site whose full-text search is served by Pagefind from the built HTML and needs none of these terms. Ids, titles and tags stay searchable.
+
 ### Ids and titles only: `body-search: false`
 
 `body-search: false` leaves the `body` field OUT of every row, so the island
