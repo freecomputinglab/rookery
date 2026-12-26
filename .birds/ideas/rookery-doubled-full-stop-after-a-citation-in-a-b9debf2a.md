@@ -12,6 +12,8 @@ labels:
 deps: []
 closed: false
 ---
+**Paths (updated 2026-12-26).** Packages now live under `packages/`. Paths below name `packages/core/0.2.2`, the unreleased core that bird 94 ("Calendar sources keep undated todos via stamp") cuts. Core 0.2.0 and 0.2.1 are published and never edited. If 0.2.2 has been released by the time this flies, cut the next patch with `just bump core 0.2.2 <next>` and use that directory.
+
 Under `citations: "notes"`, a citation written inside an author's own `#footnote[..]` renders with its note-style trailing full stop, and the author's own punctuation after it then doubles it. On a paper in a large consuming site the built HTML (and so the site and any DOCX made from it) carried four of these, e.g. `Jameson, The Political Unconscious, 32.. Jameson's analysis â€¦` and `Geoghegan, Code.. In anthropology`. The source is ordinary: `@jamesonPoliticalUnconsciousNarrative1981[32]. Jameson's â€¦` inside a `#footnote[..]`. It surfaced while measuring rheo's DOCX route (rheo `docs/spikes/docx-route.md`), but it is a web bug too.
 
 ## Solution
@@ -20,7 +22,7 @@ A citation inside a hand-written footnote reads as the author punctuated it: `â€
 
 ## Method
 
-**Where.** `core/0.2.0/src/bib.typ`. `#let _margin-cite(it)` is the safety net for exactly this case: under notes mode a normal-form citation that `_promote-cites` could not reach (because it sits inside an author's `#footnote`, which `_promote-cites` deliberately skips) is rendered via `_full-cite(it.key, supplement)`. `#let _full-cite(key, supplement)` (same file, ~line 173) renders `cite(key, supplement: sup, style: style)` with the note-class CSL (`chicago-notes` by default), and that CSL's note layout ends in a `.` suffix. Rendering it mid-sentence is where the stray stop comes from.
+**Where.** `packages/core/0.2.2/src/bib.typ`. `#let _margin-cite(it)` is the safety net for exactly this case: under notes mode a normal-form citation that `_promote-cites` could not reach (because it sits inside an author's `#footnote`, which `_promote-cites` deliberately skips) is rendered via `_full-cite(it.key, supplement)`. `#let _full-cite(key, supplement)` (same file, ~line 173) renders `cite(key, supplement: sup, style: style)` with the note-class CSL (`chicago-notes` by default), and that CSL's note layout ends in a `.` suffix. Rendering it mid-sentence is where the stray stop comes from.
 
 **Reproduce.** Build a page holding such footnotes to HTML with rheo (`@rookery` from this checkout by `path`), then `grep -c '</a>\.\.'` over the built page counts the doubled stops.
 
@@ -30,7 +32,7 @@ A citation inside a hand-written footnote reads as the author punctuated it: `â€
 
 **Not in scope.** Citations `_promote-cites` turns into their own footnotes: those are whole notes and end correctly.
 
-**Done when.** The reproduce step gives 0, `just test` in `core/0.2.0` passes, and a note ending in a bare citation still ends with one `.`.
+**Done when.** The reproduce step gives 0, `just test` in `packages/core/0.2.2` passes, and a note ending in a bare citation still ends with one `.`.
 
 ## Decision (2026-12-19)
 

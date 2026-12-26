@@ -15,11 +15,11 @@ A course week's readings (`id` a BibTeX key, `text`, `locator`, `label`, `requir
 
 ## Solution
 
-When a second package needs readings, the reading object moves to `bibtex/<version>/schema.json` as a reusable `$defs/reading`, courses' schema refers to it by `$ref`, and the JSCalendar extension key becomes `fcl.ohrg.org:bibtex` with `readings` inside it. Schemas compose by `$ref`, so this adds no Typst import edge.
+When a second package needs readings, the reading object moves to `packages/bibtex/<version>/schema.json` as a reusable `$defs/reading`, courses' schema refers to it by `$ref`, and the JSCalendar extension key becomes `fcl.ohrg.org:bibtex` with `readings` inside it. Schemas compose by `$ref`, so this adds no Typst import edge.
 
 ## Method
 
 - **Parked** until that second consumer exists. Unpark it then.
-- **Where.** `$defs/reading` in the courses schema (see `rg -n '"reading"' courses/0.1.0`), `course-to-jscalendar` (the bird "Courses on events"), and the bibtex kind's schema from the bird "Bibtex kind and citation tags".
-- **Context.** A citation note's name is the BibTeX key verbatim (`cite-key` in `bibtex/0.2.1/src/format.typ`), so a reading's `id` already resolves to a note by name, with no import.
+- **Where.** `$defs/reading` in the courses schema (see `rg -n '"reading"' packages/courses/0.1.0`), `course-to-jscalendar` in `packages/courses/0.1.0/src/standard.typ` (vendor key `_VENDOR = "fcl.ohrg.org:courses"`), and the bibtex kind's schema, `packages/bibtex/<newest>/schema.json`, which already has a `$defs` block.
+- **Context.** A citation note's name is the BibTeX key verbatim (`cite-key` in `packages/bibtex/0.2.1/src/format.typ`), so a reading's `id` already resolves to a note by name, with no import.
 - **Open decision.** Whether readings should then become notes' own relation (a `from:`-like edge to citation notes) rather than an object array.
