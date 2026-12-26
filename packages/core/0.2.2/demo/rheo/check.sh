@@ -1044,6 +1044,17 @@ python3 -c 'import json,sys,urllib.parse as u; a=sys.argv[1]; t=[s for s in json
   note "rookery/api/tags/<tag>.json missing"
 echo "  json api: manifest, index, one idea file and one tag file agree"
 
+# Pagefind markup. A minted page marks its body and carries the note id; a
+# window's contents are ignored.
+if ! grep -q 'data-pagefind-body' "$H/ideas/root-note.html" ||
+  ! grep -q 'data-pagefind-meta="id:idea:root-note"' "$H/ideas/root-note.html"; then
+  note "ideas/root-note.html lacks data-pagefind-body or its id meta"
+fi
+if ! grep -rlq 'data-pagefind-ignore="all"' "$H"; then
+  note "no page marks a window data-pagefind-ignore"
+fi
+echo "  pagefind: root-note body and id meta, windows ignored"
+
 if [ "$fail" -ne 0 ]; then
   echo "demo/rheo: FAILED"
   exit 1

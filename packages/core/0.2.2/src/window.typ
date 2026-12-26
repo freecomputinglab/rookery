@@ -681,7 +681,7 @@
     binds + _bracket(
       html.elem(
         "div",
-        attrs: _themed((class: _c("window") + " " + _c("window-plain"), data-rookery: "window", data-rookery-plain: "plain")),
+        attrs: _themed((class: _c("window") + " " + _c("window-plain"), data-rookery: "window", data-rookery-plain: "plain", "data-pagefind-ignore": "all")),
         html.elem("div", attrs: (class: _c("window-body"), data-rookery: "window-body"), inner),
       ),
       WK,

@@ -607,7 +607,9 @@
           else { (:) }
         html.elem(
           "div",
-          attrs: _themed((class: _c("page-body"), data-rookery: "page-body") + gutter-attrs + bib-attrs),
+          // Pagefind indexes only elements marked `data-pagefind-body`; the
+          // meta carries the note id back to `@rookery/search`.
+          attrs: _themed((class: _c("page-body"), data-rookery: "page-body", "data-pagefind-body": "", "data-pagefind-meta": "id:" + id) + gutter-attrs + bib-attrs),
           {
           // Wrapped in `_footnoted` — the same wrapper `#idea` and `#window` use —
           // so the note's footnote markers are claimed HERE and listed in a block

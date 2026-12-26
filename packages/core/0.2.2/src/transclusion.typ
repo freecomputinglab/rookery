@@ -260,12 +260,15 @@
       // stated above (`reserve-title`): a falsy VALUE still matches the
       // selector. `data-rookery-static` is what core.css keys the pointer
       // cursor off, `data-rookery-no-bg` the tint.
+      // A transclusion is indexed on its own note's page, not the embedding
+      // one, so Pagefind ignores the window's contents.
       attrs: _themed(
         (class: win-cls.join(" "), data-rookery: "window")
           + (if display.frame { (:) } else { ("data-rookery-bare": "bare") })
           + (if foldable { (:) } else { ("data-rookery-static": "static") })
           + (if display.background { (:) } else { ("data-rookery-no-bg": "none") })
-          + _tags-attr(visible),
+          + _tags-attr(visible)
+          + ("data-pagefind-ignore": "all"),
       ),
       // A truncated window nests a SECOND `<details>` inside its body: the
       // shown blocks sit in that inner `<summary>`, so clicking anywhere in

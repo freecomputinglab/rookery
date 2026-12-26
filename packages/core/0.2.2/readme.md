@@ -20,6 +20,16 @@ Descendants (from `descends:`). Each window is toggled with `display-parents`,
 `display-children`, `display-ancestors` and `display-descendants`. Core records
 and draws `descends:`; what blocking means is left to packages built on it.
 
+## Full-text indexing
+
+Minted pages carry [Pagefind](https://pagefind.app) markup as plain HTML
+attributes. `data-pagefind-body` marks each note page's body, so Pagefind
+indexes note bodies and skips vertebra pages, listings and nav.
+`data-pagefind-meta="id:<note id>"` returns the note id with each result, and
+`data-pagefind-ignore="all"` on every window keeps transcluded text out of the
+embedding page. After `rheo compile`, `pagefind --site <build>/html` builds the
+index.
+
 ## Syndication
 
 `syndicate: true` emits an Atom-ready beacon per note, with `updated` equal to
