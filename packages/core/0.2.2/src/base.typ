@@ -118,3 +118,75 @@
   let drop = _input-tags("rookery-include")
   (d + add).dedup().filter(t => t not in drop)
 }
+
+// Whether named silos exclude a note from this build. `silos` maps a silo name
+// to `(tags:, kinds:, fallback:)`, all optional; `--input rookery-silo=` names
+// the silos the build admits. No selection means no filtering. Under a
+// selection the note belongs to the first silo, in dictionary order, sharing a
+// tag with `tag-keys` or naming one of `kinds` (each a kind's full id or its
+// `$defs` name), else to the fallback silo. No silo at all panics, so an
+// untagged note is hidden rather than published. Context-free for the same
+// reason `_resolve-excluded` is. `who` names the note in a panic: a string,
+// or a function returning one, so a title is flattened only when it is needed.
+#let _silo-excluded(silos, tag-keys, kinds, who) = {
+  let selected = _input-tags("rookery-silo")
+  if selected.len() == 0 { return false }
+  assert(
+    silos != none,
+    message: "@rookery/core: silos: rookery-silo is set but this idea was "
+      + "minted without silos: — bind them once with `idea.with(silos: ..)`",
+  )
+  assert(
+    type(silos) == dictionary,
+    message: "@rookery/core: silos must be a dictionary from silo name to "
+      + "(tags:, kinds:, fallback:) — got " + repr(silos),
+  )
+  let fallback = none
+  for (name, entry) in silos {
+    assert(
+      type(entry) == dictionary,
+      message: "@rookery/core: silos: entry `" + name + "` must be a "
+        + "dictionary of tags:, kinds: and fallback: — got " + repr(entry),
+    )
+    let unknown = entry.keys().filter(k => k not in ("tags", "kinds", "fallback"))
+    assert(
+      unknown.len() == 0,
+      message: "@rookery/core: silos: entry `" + name + "` has unknown key(s) "
+        + repr(unknown) + " — only tags:, kinds: and fallback: are read",
+    )
+    for key in ("tags", "kinds") {
+      let v = entry.at(key, default: ())
+      assert(
+        type(v) == array and v.all(x => type(x) == str),
+        message: "@rookery/core: silos: entry `" + name + "`'s " + key
+          + ": must be an array of strings — got " + repr(v),
+      )
+    }
+    let fb = entry.at("fallback", default: false)
+    assert(
+      type(fb) == bool,
+      message: "@rookery/core: silos: entry `" + name + "`'s fallback: must "
+        + "be a bool — got " + repr(fb),
+    )
+    if fb {
+      assert(
+        fallback == none,
+        message: "@rookery/core: silos: more than one silo is marked fallback ("
+          + fallback + ", " + name + ")",
+      )
+      fallback = name
+    }
+  }
+  let kind-names = kinds + kinds.map(k => k.split("#/$defs/").last())
+  let silo = silos.pairs().find(((_, e)) => (
+    tag-keys.any(t => t in e.at("tags", default: ()))
+      or kind-names.any(k => k in e.at("kinds", default: ()))
+  ))
+  let silo = if silo != none { silo.first() } else { fallback }
+  if silo == none {
+    panic("@rookery/core: silos: idea '"
+      + (if type(who) == function { who() } else { who })
+      + "' matches no silo and no silo is marked fallback")
+  }
+  silo not in selected
+}

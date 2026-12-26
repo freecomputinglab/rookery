@@ -30,6 +30,40 @@ indexes note bodies and skips vertebra pages, listings and nav.
 embedding page. After `rheo compile`, `pagefind --site <build>/html` builds the
 index.
 
+## Silos
+
+Silos split a rookery's ideas into named groups and let a build admit only
+some of them. Bind them once in a project's prelude, on `#idea` itself and on
+every constructor built from it:
+
+```typ
+#let idea = idea.with(silos: (
+  public:  (tags: ("public",)),
+  private: (fallback: true),
+))
+```
+
+Each entry takes three optional keys: `tags` (tag names), `kinds` (a kind's
+full id or its `$defs` name) and `fallback` (a bool, on at most one entry).
+Any other key panics.
+
+A build names the silos it admits with `--input rookery-silo=public` (several
+are comma-separated). With no such input nothing is filtered, so a dev build
+sees everything. Under a selection each idea belongs to the first silo, in the
+order written, that shares one of its tags or kinds, and otherwise to the
+fallback silo. An idea that matches none, with no fallback declared, panics,
+and so does any idea minted without `silos:` while a selection is set. The
+list is an allow-list: an idea nobody tagged is hidden, never published.
+
+An idea in a silo the build does not admit is absent, exactly as an excluded
+tag makes it: no card, page, registry entry, search row, feed item or
+backlink. `#hyperlink` to it keeps its text and drops the link, and `#window`
+draws nothing. An `@idea:x` reference in markup cannot degrade that way: Typst
+reports a missing label as an error no package can intercept. Links that may
+cross a silo boundary should use `#hyperlink`, `#window` or `#idea-href`;
+the last builds a URL without checking it, so its link dangles rather than
+fails.
+
 ## Syndication
 
 `syndicate: true` emits an Atom-ready beacon per note, with `updated` equal to

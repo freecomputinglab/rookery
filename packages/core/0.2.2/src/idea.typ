@@ -69,7 +69,7 @@
   (if r.len() > 4096 { r.slice(0, 4096) } else { r }) + "#" + str(r.len())
 }
 
-#let idea(level: 1, title: none, tags: (), tag: none, base-tags: none, exclude-tags: (), created: none, handle: auto, from: (), descends: (), data: none, kind: none, display: (:), display-date: auto, display-tags: auto, display-frame: auto, display-name: auto, display-label: auto, display-background: auto, display-context: auto, display-backlinks: auto, display-parents: auto, display-children: auto, display-ancestors: auto, display-descendants: auto, display-title: auto, display-right-gutter: auto, display-bibliography: auto, references-title: [References], ..args) = {
+#let idea(level: 1, title: none, tags: (), tag: none, base-tags: none, exclude-tags: (), silos: none, created: none, handle: auto, from: (), descends: (), data: none, kind: none, display: (:), display-date: auto, display-tags: auto, display-frame: auto, display-name: auto, display-label: auto, display-background: auto, display-context: auto, display-backlinks: auto, display-parents: auto, display-children: auto, display-ancestors: auto, display-descendants: auto, display-title: auto, display-right-gutter: auto, display-bibliography: auto, references-title: [References], ..args) = {
   // Same leniency as `#window`/`#ideas-outline`/`#ideas`: a single tag needs
   // no array ceremony. Without this, a bare string reached `v.tags.map(...)`
   // below and further down at render time — str has no `.map`, so the error
@@ -217,8 +217,13 @@
   //
   // TAG KEYS, so a VALUED tag excludes exactly as a plain one does — a tag
   // carrying metadata is no less a tag, the same rule `cls` below follows.
+  //
+  // NAMED SILOS ride the same branch, read the same way: `silos:` is a plain
+  // argument a project binds with `idea.with(silos: ..)`, never a state, and
+  // the selection is `sys.inputs` (see `_silo-excluded`, base.typ).
   let excluded = _resolve-excluded(exclude-tags)
-  if tags.keys().any(t => t in excluded) {
+  let who = () => if named { base } else if title != none { _plain(title) } else { "(untitled)" }
+  if tags.keys().any(t => t in excluded) or _silo-excluded(silos, tags.keys(), kinds.map(k => k.id), who) {
     return {
       if named {
         // THE ID GOES ON `_excluded-ids`, named notes only — an unnamed note
