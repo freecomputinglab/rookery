@@ -9,7 +9,8 @@ labels:
 - feat-body-labels
 deps:
 - blocked-by:rookery-copies-of-a-note-body-drop-its-plain-ebeb5f1f
-closed: false
+closed: true
+closed-at: 2026-12-26T23:25:37+01:00
 ---
 ## Goal
 
@@ -34,3 +35,7 @@ Touches: example-rfd/scripts/import.py, example-rfd/check.sh, example-rfd/readme
 ## Done when
 
 `just import` prints `imported 86 of 86, skipped 0`, `just build` exits 0 and its check passes, and `just build-public` passes. `jj status` shows only the Touches files, with no converted content.
+
+## Also: references to headings
+
+Core now drops plain labels from every copy, and a labelled `metadata` keeps its label. In Typst, `@name` on an unnumbered heading fails with "cannot reference heading without numbering", and RFD headings are unnumbered. When a body's `@name` points at a label on a heading, rewrite it to `#link(<r<NNNN>-name>)[<name>]`. If you can't tell what the label sits on, rewrite every prefixed `@name` to that `#link` form. The importer's per-body `typst compile` validation catches anything missed.

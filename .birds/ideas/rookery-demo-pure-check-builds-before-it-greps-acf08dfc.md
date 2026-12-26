@@ -8,7 +8,8 @@ labels:
 - austringer
 - silos
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-26T23:19:58+01:00
 ---
 ## Goal
 
@@ -28,3 +29,7 @@ Touches: packages/core/0.2.2/demo/pure/Justfile
 ## Done when
 
 `just check` passes from a clean `demo/pure`.
+
+## Resolution
+
+Not needed. `build` already ends with `@just check`, so `just build` is the entry point that builds and then checks. `check` on its own is only the grep half. Making `check` depend on `build` would recurse forever.

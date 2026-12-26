@@ -7,7 +7,8 @@ priority: 1
 labels:
 - silos
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-26T23:23:11+01:00
 ---
 ## Goal
 

@@ -8,7 +8,8 @@ labels:
 - silos
 - feat-body-labels
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-26T23:22:08+01:00
 ---
 ## Goal
 
