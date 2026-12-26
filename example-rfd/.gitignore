@@ -1,2 +1,4 @@
 # rheo's output for this project; `just build` regenerates it.
 build/
+content/_lib/rfds/oxide/
+content/_lib/rfds/oxide.typ

@@ -4,6 +4,10 @@ default:
 watch:
     rheo watch . --open --html
 
+import:
+    python3 scripts/import.py
+
 build:
+    [ -f content/_lib/rfds/oxide.typ ] || just import
     rheo compile . --html
     ./check.sh

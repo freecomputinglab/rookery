@@ -23,6 +23,8 @@
             nodejs
             playwright-driver.browsers
             pnpm
+            asciidoctor
+            pandoc
             python3
             typst
           ];
