@@ -7,17 +7,8 @@ priority: 1
 labels:
 - feat-idea-kinds
 deps:
-- blocked-by:rookery-courses-unpack-record-into-tags-09100a4a
-- blocked-by:rookery-todos-kind-d884c820
-- blocked-by:rookery-bibtex-kind-and-citation-tags-a09b780e
-- blocked-by:rookery-cfps-kinds-f19db50e
-- blocked-by:rookery-example-site-advertises-course-section-9c8128d2
-- blocked-by:rookery-example-site-uses-feeds-0-1-1-fe2299de
-- blocked-by:rookery-core-idea-source-for-feeds-51983414
-- blocked-by:rookery-todo-to-jscalendar-task-0422d6d7
-- blocked-by:rookery-events-absorb-meetings-e5602ba3
-- blocked-by:rookery-event-jscalendar-export-ed5936d0
 - blocked-by:rookery-calendar-sources-keep-undated-todos-via-94c5dbe5
+- blocked-by:rookery-timeline-view-of-helper-eb450f6e
 closed: false
 ---
 ## Goal
@@ -30,7 +21,8 @@ Preconditions (check each; if any fails, stop and report):
 - The kind birds for courses, todos, events, bibtex and cfps have landed: `rg -n 'TODO-KIND|EVENT-KIND|CITATION-KIND|CFP-KIND|COURSE-KIND' --glob '*/src/kind.typ' .` finds all five.
 - The converters exist: `rg -nF 'standard: todo-to-jscalendar' todos`, `rg -nF 'standard: event-to-jscalendar' events` and `rg -nF 'cfp-to-jscalendar' cfps` each hit.
 - Meetings live in `@rookery/events` (`rg -nF '#let meetings(' packages/events/0.1.0/src` hits) and carry the `meeting` tag; there is no meeting kind.
-- `@rheo/feeds` 0.1.2 is released with `format: "ics"` and `advertise:` (rheo birds "Feeds writes iCalendar" and "Feeds can skip autodiscovery per feed", in `/home/lox/code/_tangled/fcl.ohrg.org/rheo`): `https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo-packages/feeds-0.1.2/feeds-0.1.2.tar.gz` returns 200.
+- `@rheo/feeds` 0.1.3 (the newest published, with `format: "ics"` and `advertise:`) is released: `https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo-packages/feeds-0.1.3/feeds-0.1.3.tar.gz` returns 200 (it did on 2026-12-26).
+- Bird 94 has landed: `rg -n 'stamp' packages/core/0.2.2/src/source.typ` hits. Bird eb4 has landed: `rg -n 'timeline-view-of' packages/timeline/0.2.2/src` hits.
 
 ## Facts (anchors run at filing; precondition birds may have moved lines)
 
@@ -41,10 +33,11 @@ Preconditions (check each; if any fails, stop and report):
 
 ## Steps
 
-1. Repin `@rheo/feeds` in `example/content/index.typ` to `0.1.2`.
+0. `just bump` does not repin `example/`. In `example/content/_lib/rookery.typ` and `example/content/index.typ`, repin every `@rookery/*` import to the versions bird 94's cascade cut: core, bibtex and timeline 0.2.2; search, slipshow, pinboard, todos and cfps 0.2.3; events and courses 0.1.1 (check the newest directory under `packages/<name>/` for each; timeline may already be at 0.2.2 from eb4). The calendar sources below need core 0.2.2's `stamp:`.
+1. Repin `@rheo/feeds` in `example/content/index.typ` (at 0.1.1 today) to `0.1.3`.
 2. In `example/content/_lib/rookery.typ`, add `EVENT-KIND`, `CITATION-KIND`, `CFP-KIND` and `COURSE-KIND` to the symbol lists of their imports (todos' `TODO-KIND` already arrives through `*`).
-3. In `index.typ`, import `idea-source` from `@rookery/core:0.2.1` and the kind constants from `_lib/rookery.typ`. Replace the meeting feed's source with `idea-source(kind: EVENT-KIND, tagged: "meeting")`, keeping its path. Add Atom feeds `kinds/todo.xml`, `kinds/event.xml`, `kinds/citation.xml`, `kinds/cfp.xml` and `kinds/course.xml` (`updated: course-updated` for courses, `updated-of` for the rest), titled like the existing ones, each with `advertise: false`.
-4. Add calendars `calendars/todo.ics`, `calendars/cfp.ics`, `calendars/event.ics` and `calendars/meeting.ics` (the last with `idea-source(kind: EVENT-KIND, tagged: "meeting", calendar: true)`): `feed(path: .., title: .., base-url: "https://example.invalid", format: "ics", content: none, advertise: false, sources: (idea-source(kind: K, calendar: true),))`.
+3. In `index.typ`, `idea-source` is already imported from core (line 4); import the kind constants from `_lib/rookery.typ`. Replace the meeting feed's source with `idea-source(kind: EVENT-KIND, tagged: "meeting")`, keeping its path. Add Atom feeds `kinds/todo.xml`, `kinds/event.xml`, `kinds/citation.xml`, `kinds/cfp.xml` and `kinds/course.xml` (`updated: course-updated` for courses, `updated-of` for the rest), titled like the existing ones, each with `advertise: false`.
+4. Add calendars `calendars/todo.ics`, `calendars/cfp.ics`, `calendars/event.ics` and `calendars/meeting.ics` (the last with `idea-source(kind: EVENT-KIND, tagged: "meeting", calendar: true)`): `feed(path: .., title: .., base-url: "https://example.invalid", format: "ics", content: none, advertise: false, sources: (idea-source(kind: K, calendar: true, stamp: TODAY),))`. Pass `stamp: TODAY` to every calendar source, the meeting one included: the example's todos and cfps carry no `created:` date, and without a stamp their calendars come out empty. `TODAY` is defined in `example/content/_lib/template.typ`; import it into `index.typ` if it is not in scope.
 5. Add one short list to `example/readme.md` naming each kind's feed and calendar path.
 
 ## Non-goals
@@ -60,10 +53,10 @@ Touches: example/content/index.typ, example/content/_lib/rookery.typ, example/re
 
 1. `cd example && just build` succeeds.
 2. `example/build/html/kinds/todo.xml` exists and contains at least one `<entry>` (count with `grep -o '<entry>' FILE | wc -l`; the XML is one line).
-3. `example/build/html/calendars/todo.ics` starts with `BEGIN:VCALENDAR` and has one `BEGIN:VTODO` per todo with a deadline or schedule in `example/content`.
+3. `example/build/html/calendars/todo.ics` starts with `BEGIN:VCALENDAR` and has at least one `BEGIN:VTODO`, including todos with no `created:` date (the stamp keeps them).
 4. The meetings feed still contains every meeting entry it had before (2).
 5. `grep -c 'rel="alternate"' example/build/html/index.html` is unchanged from before this bird (the new feeds are unadvertised).
 
-## Blocked on a release
+## Note
 
-Needs `@rheo/feeds` 0.1.2 published (`https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo-packages/feeds-0.1.2/feeds-0.1.2.tar.gz`); it is released, so this no longer blocks. Drift found on a dry run: `_lib/rookery.typ` already imports `COURSE-KIND`; check bibtex and events `lib.typ` re-export `CITATION-KIND` and `EVENT-KIND`.
+`_lib/rookery.typ` already imports `COURSE-KIND`. `bibtex`'s `lib.typ` re-exports `CITATION-KIND` (`import "kind.typ": *`) and `events`' `lib.typ` re-exports `EVENT-KIND`.

@@ -19,7 +19,7 @@ Drawing one note's timeline rail takes boilerplate that reaches into core's tag 
 #context timeline-view((:), tag-data().at("idea:water-butts"), today: TODAY)
 ```
 
-`timeline-view(entry, tags, today: none, ladder: none)` in `packages/timeline/0.2.1/src/view.typ` (`rg -n -F '#let timeline-view(entry, tags' packages/timeline/0.2.1`, one hit, ~line 47) takes a row-like `entry` and one note's tag dict. Callers outside a package have to know that `tag-data()` must run inside `context`, and that its keys are `"idea:<name>"`. Inside the packages, `packages/events/0.1.0/src/` and `packages/cfps/0.2.2/src/cfp.typ` already hold the tag dict, so they are fine.
+`timeline-view(entry, tags, today: none, ladder: none)` in `packages/timeline/0.2.1/src/view.typ` (`rg -n -F '#let timeline-view(entry, tags' packages/timeline/0.2.1`, one hit, ~line 45) takes a row-like `entry` and one note's tag dict. Callers outside a package have to know that `tag-data()` must run inside `context`, and that its keys are `"idea:<name>"`. Inside the packages, `packages/events/0.1.0/src/` and `packages/cfps/0.2.2/src/cfp.typ` already hold the tag dict, so they are fine.
 
 ## Version constraint (read first)
 
@@ -41,10 +41,10 @@ Drawing one note's timeline rail takes boilerplate that reaches into core's tag 
    }
    ```
 
-   Check that core exports `idea-key` from its entrypoint (`rg -n 'idea-key' packages/core/0.2.2/src/lib.typ`). If it does not, build the key inline as `"idea:" + name`, and say so in your report.
+   `idea-key` is defined in `packages/core/0.2.2/src/urls.typ` (`rg -n 'let idea-key' packages/core/0.2.2/src/urls.typ`) and exported through `lib.typ`'s `urls.typ: *` import, so it will not show up by name in `lib.typ`. If it is missing from `urls.typ`, build the key inline as `"idea:" + name` and say so in your report.
 3. In `packages/timeline/0.2.2/src/lib.typ`, import `view-of.typ` the same way that file imports `upcoming.typ`, so `timeline-view-of` is exported next to `timeline-view`.
 4. Add one case to `packages/timeline/0.2.2/test/units.typ` that calls `timeline-view-of` on an idea defined in that file, plus one on a missing name, both inside the existing test harness's shape.
-5. In `example/content/history.typ`, replace the line-6 boilerplate with `#timeline-view-of("water-butts", today: TODAY)`. `example/`'s `@rookery/timeline` import must be at 0.2.2; repin it if it is not.
+5. In `example/content/history.typ`, replace the line-6 boilerplate with `#timeline-view-of("water-butts", today: TODAY)`. `example/`'s `@rookery/timeline` import (in `example/content/_lib/rookery.typ`) is at 0.2.1 and `just bump` does not repin `example/`, so repin it to 0.2.2. Bird 71 ("Example per-kind feeds") also edits `_lib/rookery.typ` and depends on this one, so it flies after.
 6. Document `timeline-view-of` in `packages/timeline/0.2.2/readme.md` next to `timeline-view`, in a few lines.
 
 ## Non-goals
