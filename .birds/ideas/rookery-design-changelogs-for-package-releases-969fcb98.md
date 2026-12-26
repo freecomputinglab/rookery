@@ -7,9 +7,13 @@ priority: 2
 labels:
 - design-changelogs
 - human
+- parked
 deps: []
 closed: false
 ---
+
+> Parked 2026-12-26 by the operator: not now.
+
 Rookery keeps no changelog. A release is a tag and a tarball. `.tangled/scripts/release-package.sh` publishes `<tag>.tar.gz` and nothing more, and the docs site (`site/content/`) has no page saying what changed between versions. Twenty tags exist (`jj tag list`), from `core-0.1.0` up to the 0.2.1/0.2.2 cut, and a third round of version dirs is already in-tree but untagged: core, timeline and bibtex at 0.2.2, the rest at 0.2.3, events and courses at 0.1.1. Someone upgrading `[packages.rookery]` today has to read `jj log` over `packages/<name>/` to find out whether a minor bump (breaking, under the 0.x semver rule in CLAUDE.md) affects them.
 
 ## Solution
