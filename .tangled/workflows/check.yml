@@ -102,29 +102,28 @@ steps:
   # `.marrow.typ` for a package fetched from a ref (keyed by its resolved
   # commit) works from 0.6.2. And a namespace resolves from a directory on disk
   # (`path`), which is what every `[packages.rookery] path = "../../../.."` in
-  # this repo's demos and examples asks for, from 0.6.3: so the version
-  # installed here is set by the demos' floor rather than the packages' own.
+  # this repo's demos and examples asks for, from 0.6.3. And the built-in
+  # `@rheo` namespace reads releases.ohrg.org, where rheo-packages publishes
+  # (the `@rheo/feeds` the example imports is released nowhere else), from
+  # 0.7.0: so the version installed here is set by the demos' floor rather than
+  # the packages' own.
   #
   # Pinned URL AND pinned digest, for the same auditability reason the Typst
   # step gives: a re-uploaded asset fails this step rather than silently
   # changing what CI tested.
-  - name: Install rheo 0.6.3 (the floor the demo projects need)
+  - name: Install rheo 0.7.0 (the floor the demo projects need)
     command: |
       set -euo pipefail
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      # Digest of the v0.6.3 rheo-x86_64-unknown-linux-gnu.zip asset, published
-      # 2026-09-15. Read it back with (note the exact asset name: matching on
-      # "linux-gnu.zip" also catches the aarch64 build, and `digest` comes back
-      # "sha256:"-prefixed, which `sha256sum -c` will not accept):
-      #   gh release view v0.6.3 --repo freecomputinglab/rheo --json assets \
-      #     --jq '.assets[] | select(.name == "rheo-x86_64-unknown-linux-gnu.zip") | .digest' \
-      #     | cut -d: -f2
+      # Digest of the v0.7.0 rheo-x86_64-unknown-linux-gnu.zip asset. Read it
+      # back by hashing the asset at the URL below:
+      #   curl -fsSL <url> | sha256sum
       # BUMP THIS IN THE SAME EDIT AS THE URL BELOW: the `sha256sum -c` is what
       # makes a re-uploaded or wrong-version asset fail here rather than silently
       # changing what CI tested.
-      sha256="15c6f8d9b61f37020e252fe97e7ad4fbfb437289b1241f40b56e791bde81d3e0"
+      sha256="e9e10ce5b24bb88fc2e5968b9c0509989335aaf57c43e641b206e2d08ba07385"
       curl -fsSL -o rheo.zip \
-        https://github.com/freecomputinglab/rheo/releases/download/v0.6.3/rheo-x86_64-unknown-linux-gnu.zip
+        https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo/v0.7.0/rheo-x86_64-unknown-linux-gnu.zip
       echo "$sha256  rheo.zip" | sha256sum -c -
       unzip -q rheo.zip -d rheo-bin
       chmod +x rheo-bin/rheo
@@ -139,7 +138,7 @@ steps:
         --set-interpreter "$glibc/lib/ld-linux-x86-64.so.2" \
         --set-rpath "$glibc/lib:$ssl/lib:$gcc/lib" \
         rheo-bin/rheo
-      rheo-bin/rheo --version   # must print: rheo 0.6.3
+      rheo-bin/rheo --version   # must print: rheo 0.7.0
 
   # First, because it is the cheapest failure in the repo and the one that
   # silently ships a broken release: a version directory cut by copying and
