@@ -468,6 +468,10 @@
       [#type-string | #type-array],
       [Tags that drop the idea from this build entirely. An excluded idea is absent rather than hidden: nothing renders where it was written, no page is minted for it, and it appears in no outline, search index or backlink list.],
 
+      [`silos`],
+      [#type-dict],
+      [Named groups, each with `tags`, `kinds` or `fallback`, bound once with `idea.with(silos: ..)`. A build admits some of them with `--input rookery-silo=public` (comma-separated for several) and every idea in another silo is absent, as an excluded one is. Each idea belongs to the first silo it matches, else the fallback; one that matches none panics. With no such input nothing is filtered. The core readme has the detail.],
+
       [`created`],
       [#type-datetime],
       [The date the idea was written. In its absence the containing document's own `#set document(date: ..)` is used; a date is otherwise never invented.],
@@ -591,7 +595,9 @@
       answer across pages.
 
       #type-none wherever no page is minted: a plain `typst compile` with no
-      Rheo, and the combined PDF target.
+      Rheo, and the combined PDF target. It is also #type-none for an
+      @idea:idea-reference[excluded] idea, and fails the build under
+      `--input rookery-boundary=error`.
     ]
 
     #reference(<idea-path-reference>, title: [`#idea-path`])[
@@ -1043,7 +1049,8 @@
     than shipping a dangling link. An idea @idea:idea-reference[excluded] from
     the build is a different matter: the body stays and only the link goes,
     since a hyperlink sits inside a sentence you wrote and deleting it would
-    break the grammar around it.
+    break the grammar around it. With `--input rookery-boundary=error` the
+    build fails instead, naming the function and the id.
   ]
 
   #reference(<footnote-reference>, title: [`#footnote`])[

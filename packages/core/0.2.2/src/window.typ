@@ -375,7 +375,8 @@
   // label minted by the very `#idea` that got removed, a hard `label does
   // not exist` error neither this package nor rheo can intercept, so an
   // author routes links to a note that may be excluded through `#window`,
-  // `#hyperlink` or `#idea-href` instead. Minting a hidden anchor/label to
+  // `#hyperlink` or `#idea-href` instead (under `rookery-boundary=error` such
+  // a reference fails the build). Minting a hidden anchor/label to
   // keep such refs resolving is rejected for the same reason exclusion
   // exists: it would leak the excluded note's id into the public build's
   // HTML.
