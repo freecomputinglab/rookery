@@ -314,13 +314,9 @@ grep -q 'SECRETBODY' "$H/ideas/secret-note.html" ||
 
 # 11. NOT COVERED HERE, deliberately, and recorded so the gap is a decision
 #     rather than an oversight: the `sys.inputs` half of the exclusion
-#     (`--input rookery-exclude=..` / `rookery-include=..`). `rheo compile`
-#     forwards no `--input` at all today — `build_inputs` in rheo core inserts
-#     only `rheo-context` — so there is no way to vary it from here.
-#     `demo/pure` covers that half (it compiles `excluded.typ` twice, one
-#     `--input` apart). It becomes reachable from a rheo build once `rheo
-#     compile` forwards `--input` to the compile it runs; nothing in this
-#     package changes when that happens.
+#     (`--input rookery-exclude=..` / `rookery-include=..`) is not checked
+#     here. `demo/pure` covers that half: it compiles `excluded.typ` twice,
+#     one `--input` apart.
 
 # 12. A DERIVED TITLE ON A MINTED PAGE. `demo/pure` asserts the derivation on a
 #     card; only here is there a minted page, whose `<title>` and `<h1>` come

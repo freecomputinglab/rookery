@@ -15,8 +15,8 @@
 //   build/excluded-dev.html    `--input rookery-include=private` -> kept
 //
 // That pair is the whole feature in one place, and this demo is the only test in
-// the repo that can make it: `rheo compile` forwards no `--input` today (see
-// `_resolve-excluded`'s banner), so `demo/rheo` cannot vary the env half at all.
+// the repo that makes it: `demo/rheo` does not repeat the `--input` half (see
+// `_resolve-excluded`'s banner).
 #import "../../src/lib.typ": hyperlink, idea, idea-body, ideas, rookery, window
 
 #show: rookery

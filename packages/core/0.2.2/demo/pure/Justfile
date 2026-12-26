@@ -24,9 +24,9 @@ watch:
 # that can make its point: the SAME source file, one `--input` apart. The file
 # declares `private` excluded, so the first compile drops those notes and the
 # second (`--input rookery-include=private`) puts them back — exactly the
-# dev-vs-CD split the feature exists for. `rheo compile` forwards no `--input`
-# today (see `_resolve-excluded`, src/base.typ), so `demo/rheo` cannot vary the
-# env half at all and this is where that half is covered.
+# dev-vs-CD split the feature exists for. This recipe is where the `sys.inputs`
+# half of exclusion is covered: `demo/rheo` does not repeat it (see
+# `_resolve-excluded`, src/base.typ).
 #
 # `naming.typ` is HTML ONLY too, for the same reason `excluded.typ` is: it
 # asserts nothing about the paged target, only about ids that show up as text
