@@ -10,9 +10,10 @@
 // `std.target` is gated by the feature rather than the output format, and
 // `/src/lib.typ` reads it at import time (see lib.typ:24-35).
 //
-// SCOPE: helpers that are pure functions of their arguments, plus the two that
+// SCOPE: helpers that are pure functions of their arguments, plus the three that
 // read one document-wide state (`_note-file` via `_pfx`, `_bib-keys` via
-// `_bib`). Anything needing `query`/`context` convergence — `#idea`, `#window`,
+// `_bib`, `_idea-entries` via `idea-key`, which reads `_pfx`; its cases run
+// inside `#context`). Anything needing `query`/`context` convergence — `#idea`, `#window`,
 // `_page-links`, `_ideas-outline-data` — is out of scope here and belongs to the
 // demo-based checks.
 
