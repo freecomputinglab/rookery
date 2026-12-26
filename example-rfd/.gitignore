@@ -4,3 +4,4 @@ content/_lib/rfds/oxide/
 content/_lib/rfds/oxide.typ
 build-public/
 build-error/
+__pycache__/

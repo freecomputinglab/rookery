@@ -8,7 +8,8 @@ labels:
 - austringer
 - silos
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-26T23:26:15+01:00
 ---
 ## Goal
 
