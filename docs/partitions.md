@@ -1,5 +1,12 @@
 # Declared partitions
 
+> **Status: superseded.** Do not implement this design. Named silos in
+> `@rookery/core` replace the partition primitive: an idea is classified into
+> a silo per build with `--input rookery-silo=<names>`, and exclusion happens
+> in `#idea` so nothing downstream can see an excluded idea. See the `## Silos`
+> section of `packages/core/0.2.2/readme.md`. The resolution list at the end of
+> this document records how each open decision settled.
+
 A rookery mixes material of different sensitivities in one compiled document.
 Nothing today stops an idea in one part of a site referencing an idea in
 another: `@idea:<name>` resolves against the whole document, wherever it was
@@ -240,3 +247,27 @@ no second scheme to invent.
 No implementation bird has been filed. It should not be, until the above is
 settled — in particular decision 2, since it is the one choice that would be
 expensive to reverse once vertebrae start relying on it.
+
+### Resolution
+
+Superseded by named silos. Each decision above settled as follows:
+
+- **1. Naming and membership.** A silo is a name bound once with
+  `idea.with(silos: (...))`, not a per-vertebra `partition:`. A build chooses
+  its silos with `--input rookery-silo=<names>`. An idea is classified into the
+  first silo, in declaration order, that shares one of its tags or kinds, so an
+  idea with several tags is never ambiguous.
+- **2. The default.** No selection admits everything, so a dev build sees all
+  ideas. An active selection fails closed: an idea matching no silo panics
+  unless a `fallback` silo is declared, and an idea minted without `silos:`
+  panics while a selection is set.
+- **3. Enforcement scope.** Named references through `#hyperlink`, `#window`
+  and `#idea-body` are handled, and `#idea-href` returns `none` for an excluded
+  idea. `--input rookery-boundary=error` makes those references fail the build
+  instead. An `@idea:x` markup reference is not degraded: it is a hard error in
+  both boundary modes. An excluded idea is absent from the index, search, feeds
+  and backlinks, so those need no separate check.
+- **4. Advisory or structural.** The gate is structural with respect to
+  introspection: an excluded idea is never placed, so no `query()`, package or
+  `#context` block can see it. Path-level exclusion across multiple bundles is
+  not in core and is left to rheo.
