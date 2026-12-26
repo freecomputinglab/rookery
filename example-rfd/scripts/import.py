@@ -68,20 +68,33 @@ def prepare_docbook(xml):
     return xml
 
 
-LINK_REF = re.compile(r'#link\((?:<[^>]+>|label\("[^"]*"\))\)\[')
-LABEL_LINE = re.compile(r"[ \t]*(?<![\\\w(])<[\w][\w:.\-]*>[ \t]*")
+LINK_REF = re.compile(r'#link\((?:<([^>]+)>|label\("([^"]*)"\))\)\[')
+LABEL_DEF = re.compile(r"(?<![\\\w(])<([\w][\w:.\-]*)>")
 AT_REF = re.compile(r"(?<![\\\w@])@([\w][\w:.\-]*)")
 
 
-def strip_anchors(text):
-    # An RFD body is rendered on its own minted page and again inside every
-    # window and listing that transcludes it, so a label defined in it would
-    # occur many times in one document. Labels and the in-page links that
-    # point at them are dropped; a link keeps its text.
+def prefix_anchors(text, number):
+    # Labels are global to the compile and every RFD body is placed on one
+    # host page, so each label, and each reference to one, carries the RFD's
+    # number. Headings are unnumbered, so a reference becomes an explicit
+    # link rather than `@name`. A reference to a label the body never
+    # defines stays as plain text.
+    pre = f"r{number:04d}-"
+    defined = set()
+    outside_raw(text, lambda p: defined.update(LABEL_DEF.findall(p)) or p)
+
+    def link(m):
+        name = m.group(1) or m.group(2)
+        return f"#link(<{pre}{name}>)[" if name in defined else "#["
+
+    def ref(m):
+        name = m.group(1)
+        return f"#link(<{pre}{name}>)[#\"{name}\"]" if name in defined else name
+
     def go(p):
-        p = LINK_REF.sub("#[", p)
-        p = AT_REF.sub(lambda m: m.group(0)[1:], p)
-        return LABEL_LINE.sub("", p)
+        p = LINK_REF.sub(link, p)
+        p = AT_REF.sub(ref, p)
+        return LABEL_DEF.sub(lambda m: f"<{pre}{m.group(1)}>", p)
 
     return outside_raw(text, go)
 
@@ -184,7 +197,7 @@ def convert(number, tmp):
     r = subprocess.run(["pandoc", "-f", "docbook", "-t", "typst", xml], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(first_line(r.stderr))
-    body = omit_images(unwrap_tables(strip_anchors(r.stdout)))
+    body = omit_images(unwrap_tables(prefix_anchors(r.stdout, number)))
     with open(typ, "w") as f:
         f.write(body)
     r = subprocess.run(

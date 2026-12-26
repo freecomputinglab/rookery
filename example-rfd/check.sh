@@ -13,5 +13,8 @@ if [ -f content/_lib/rfds/oxide.typ ]; then
   [ -f "$out/rfd/0001.html" ] || fail "$out/rfd/0001.html missing"
   linked=$(grep -lE 'href="\.\./rfd/0[0-9]{3}\.html"' "$out"/rfd/*.html | wc -l)
   [ "$linked" -ge 10 ] || fail "only $linked RFD pages link to another rfd/0 page, want at least 10"
+  # A body's own labels are prefixed per RFD and live on the host page, so a
+  # link from a minted page points at all.html.
+  grep -lqE 'href="\.\./all\.html#r0[0-9]{3}-' "$out"/rfd/*.html || fail "no rfd page links to a prefixed in-page anchor"
 fi
 echo "example-rfd: index, minted pages and cross-references resolve"
