@@ -92,8 +92,16 @@
 
 //   #context idea-href("etal")   // -> "../ideas/etal.html", or none
 // Public because `@rookery/search` builds links to minted pages. RELATIVE TO
-// WHERE IT IS CALLED — a caller must not cache the result across pages.
-#let idea-href(name) = _note-href(idea-key(name))
+// WHERE IT IS CALLED — a caller must not cache the result across pages. An
+// excluded note has no page: `none`, or a panic under `rookery-boundary=error`.
+#let idea-href(name) = {
+  let id = idea-key(name)
+  if id in _excluded-ids.final() {
+    _cross-boundary("idea-href", id)
+    return none
+  }
+  _note-href(id)
+}
 
 //   #context idea-path("etal")   // -> "ideas/etal.html", or none
 // The same page, from the site root — for a caller with none of its own.

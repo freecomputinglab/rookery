@@ -382,7 +382,10 @@
   let gone = _excluded-ids.final()
   let named = ids.map(n => _pfx() + n).filter(id => {
     if id in reg { return true }
-    if id in gone { return false }
+    if id in gone {
+      _cross-boundary("window", id)
+      return false
+    }
     panic("@rookery/core: #window unknown note '" + id + "'")
   })
 
@@ -651,7 +654,10 @@
   if id not in reg {
     // EXCLUDED IS NOT MISSING, as above: an excluded note renders as nothing;
     // a typo still panics.
-    if id in _excluded-ids.final() { return [] }
+    if id in _excluded-ids.final() {
+      _cross-boundary("idea-body", id)
+      return []
+    }
     panic("@rookery/core: #idea-body unknown note '" + id + "'")
   }
   let rec = reg.at(id)

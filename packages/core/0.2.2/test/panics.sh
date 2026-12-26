@@ -21,3 +21,6 @@ expect_panic test/panic-kind-name.typ "is not listed"
 expect_panic test/panic-idea-source-calendar.typ "idea-source"
 expect_panic test/panic-silos-unmatched.typ "matches no silo" --input rookery-silo=public
 expect_panic test/panic-silos-unbound.typ "minted without silos" --input rookery-silo=public
+expect_panic test/panic-boundary-error.typ "references excluded note" --input rookery-exclude=secret --input rookery-boundary=error
+expect_panic test/panic-boundary-href.typ "#idea-href references excluded note" --input rookery-exclude=secret --input rookery-boundary=error
+expect_panic test/panic-boundary-error.typ "rookery-boundary must be" --input rookery-exclude=secret --input rookery-boundary=warn

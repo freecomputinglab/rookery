@@ -119,6 +119,25 @@
   (d + add).dedup().filter(t => t not in drop)
 }
 
+// What a reference to an excluded note does: `strip` (the default) degrades
+// it in place, `error` fails the build. Read through `_cross-boundary`.
+#let _boundary() = {
+  let v = sys.inputs.at("rookery-boundary", default: "strip")
+  if v not in ("strip", "error") {
+    panic("@rookery/core: rookery-boundary must be \"strip\" or \"error\" — got " + repr(v))
+  }
+  v
+}
+
+// Called where `fn` meets the excluded note `id`, just before it degrades:
+// panics under `rookery-boundary=error`, returns nothing under `strip`.
+#let _cross-boundary(fn, id) = {
+  if _boundary() == "error" {
+    panic("@rookery/core: #" + fn + " references excluded note '" + id
+      + "' (rookery-boundary=error)")
+  }
+}
+
 // Whether named silos exclude a note from this build. `silos` maps a silo name
 // to `(tags:, kinds:, fallback:)`, all optional; `--input rookery-silo=` names
 // the silos the build admits. No selection means no filtering. Under a

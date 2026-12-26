@@ -206,7 +206,10 @@
         //
         // A TYPO STILL PANICS, message unchanged. See `#window`'s own banner for
         // why the `@idea:x` markup form cannot be rescued here at all.
-        if id in _excluded-ids.final() { return body }
+        if id in _excluded-ids.final() {
+          _cross-boundary("hyperlink", id)
+          return body
+        }
         panic("@rookery/core: #hyperlink unknown note '" + id + "'")
       }
       link(_resolve-dest(id, minted), body)

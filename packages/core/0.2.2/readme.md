@@ -57,12 +57,25 @@ list is an allow-list: an idea nobody tagged is hidden, never published.
 
 An idea in a silo the build does not admit is absent, exactly as an excluded
 tag makes it: no card, page, registry entry, search row, feed item or
-backlink. `#hyperlink` to it keeps its text and drops the link, and `#window`
-draws nothing. An `@idea:x` reference in markup cannot degrade that way: Typst
+backlink. `#hyperlink` to it keeps its text and drops the link, `#window` and
+`#idea-body` draw nothing, and `#idea-href` returns `none` (it already needs
+`context`). An `@idea:x` reference in markup cannot degrade that way: Typst
 reports a missing label as an error no package can intercept. Links that may
-cross a silo boundary should use `#hyperlink`, `#window` or `#idea-href`;
-the last builds a URL without checking it, so its link dangles rather than
-fails.
+cross a silo boundary should use `#hyperlink`, `#window` or `#idea-href`.
+
+### Boundary
+
+`--input rookery-boundary=` chooses what a reference to an excluded idea does,
+whether a silo, `exclude-tags` or `--input rookery-exclude=` excluded it:
+
+- `strip`, the default, degrades the reference in place as described above.
+- `error` fails the build at the first such reference from `#hyperlink`,
+  `#window`, `#idea-body` or `#idea-href`, naming the function and the id. Use
+  it for a build where any reference across a privacy boundary is a mistake.
+
+Any other value panics. A misspelt name panics with `unknown note` in both
+modes, and an `@idea:x` markup reference to an excluded idea fails the build
+in both modes.
 
 ## Syndication
 
