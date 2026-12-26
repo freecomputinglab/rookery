@@ -15,6 +15,7 @@ build:
 build-public:
     [ -f content/_lib/rfds/oxide.typ ] || just import
     rheo compile . --html --input rookery-silo=public --build-dir build-public
+    pagefind --site build-public/html
     ./check-silos.sh
 
 # Must fail: public RFDs cite private ones, and error mode refuses that.

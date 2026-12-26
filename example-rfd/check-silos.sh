@@ -12,6 +12,7 @@ fail() { echo "check-silos: $1" >&2; exit 1; }
 [ -d "$public" ] || fail "$public missing; run 'just build-public'"
 [ -f "$public/rfd/0001.html" ] || fail "$public/rfd/0001.html missing: public content is gone"
 skipped=0
+declare -A phrases
 for n in "${PRIVATE[@]}"; do
   p=$(printf '%04d' "$n")
   [ -f "$internal/rfd/$p.html" ] || fail "$internal/rfd/$p.html missing from the internal build"
@@ -28,6 +29,7 @@ for n in "${PRIVATE[@]}"; do
     echo "check-silos: notice: no quotable line in $body; body check skipped for $p"
     skipped=$((skipped + 1))
   else
+    phrases[$p]="$phrase"
     hits=$(grep -rlF -- "$phrase" "$public" || true)
     [ -z "$hits" ] || fail "body of RFD $p leaks ('$phrase') in: $hits"
   fi
@@ -39,4 +41,20 @@ if [ -f "$public/rfd/index.html" ]; then
     ! grep -qE "rfd/$p|rfd:$p([^0-9]|$)|$p\.html" "$public/rfd/index.html" || fail "rfd/index.html lists RFD $p"
   done
 fi
-echo "check-silos: ${#PRIVATE[@]} private RFDs absent from the public build (links, ids, bodies, index; $skipped body checks skipped)"
+# Pagefind's fragments are gzip-compressed, so a plain grep over the index
+# sees nothing. Decompress them once and search the text Pagefind can return.
+shards="$public/pagefind/fragment"
+ls "$shards"/*.pf_fragment >/dev/null 2>&1 || fail "no Pagefind fragments in $shards; run 'just build-public'"
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+for f in "$shards"/*.pf_fragment; do gzip -dc "$f"; echo; done > "$tmp"
+# Positive control: a public note must be indexed, so an empty index cannot pass.
+grep -qE "rfd:0001([^0-9]|$)" "$tmp" || fail "id rfd:0001 absent from the Pagefind index: the leak check would pass vacuously"
+for n in "${PRIVATE[@]}"; do
+  p=$(printf '%04d' "$n")
+  ! grep -qE "rfd:$p([^0-9]|$)" "$tmp" || fail "id rfd:$p appears in the Pagefind index"
+  if [ -n "${phrases[$p]:-}" ]; then
+    ! grep -qF -- "${phrases[$p]}" "$tmp" || fail "body of RFD $p leaks ('${phrases[$p]}') into the Pagefind index"
+  fi
+done
+echo "check-silos: ${#PRIVATE[@]} private RFDs absent from the public build (links, ids, bodies, index, pagefind; $skipped body checks skipped)"

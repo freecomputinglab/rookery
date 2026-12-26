@@ -60,6 +60,12 @@ its `rfd:NNNN` id; and that the first eight words of a plain line of its body
 appear nowhere in the public build. It also checks that `rfd/index.html`, the
 tag-prefix index, lists none of them, and that public RFD 0001 is still there.
 
+The public build also builds a Pagefind index (`pagefind --site
+build-public/html`). Pagefind's fragment files are gzip-compressed, so a plain
+grep cannot see into them; `check-silos.sh` decompresses each fragment and
+asserts that no private RFD's id or body sample appears. A control asserts RFD
+0001's id does appear, so an empty or broken index cannot pass vacuously.
+
 `just check-error` compiles the public build with
 `--input rookery-boundary=error`. That must fail with `references excluded
 note`, because public RFDs cite private ones; the recipe succeeds only then.

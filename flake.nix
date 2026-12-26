@@ -21,6 +21,7 @@
             rustc
             rustfmt
             nodejs
+            pagefind
             playwright-driver.browsers
             pnpm
             asciidoctor
