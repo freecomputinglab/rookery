@@ -327,6 +327,17 @@
     }
   }
 
+  // LIGAMENTS: a note's minted page lists its page backlinks from
+  // `_page-links()`, so the vertebra owning the note (`origin`) depends on the
+  // `page-links` aggregate. One key covers every page's outbound links, so
+  // any page gaining or losing a link recompiles every owner of a note — an
+  // over-bind, accepted because the per-target answer is not a key of its own.
+  for (_, rec) in merged {
+    let origin = rec.at("origin", default: none)
+    if origin == none { continue }
+    _bind(_LIG-PAGE-LINKS, page: origin)
+  }
+
   // A page-level window's tag selector binds the tags it selects, so a note
   // gaining or losing one recompiles the page: `tag:<t>` per selected tag, or
   // the `ideas` aggregate for a `filtered` selector, whose predicate nobody
