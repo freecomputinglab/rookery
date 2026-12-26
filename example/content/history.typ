@@ -3,7 +3,7 @@
 
 = History
 
-#context timeline-view((:), tag-data().at("idea:water-butts"), today: TODAY)
+#timeline-view-of("water-butts", today: TODAY)
 
 == Upcoming
 

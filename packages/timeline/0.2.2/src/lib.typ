@@ -67,6 +67,7 @@
 #import "ladder.typ": *
 #import "view.typ": *
 #import "upcoming.typ": *
+#import "view-of.typ": *
 
 // THE PATTERN. If you use plain rookery you import `idea`, `window` and the rest
 // from rookery. If you use this package you import those SAME names from HERE

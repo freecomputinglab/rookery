@@ -508,3 +508,8 @@
   assert.eq(rows.find(r => r.name == "dated-note").kinds, (DATED-KIND.id,))
   assert.eq(rows.find(r => r.name == "undated-note").kinds, ())
 }
+
+// timeline-view-of — a note's rail by name; a missing name draws nothing
+#dated(_rk.idea)("rail-note", deadline: d(2026, 9, 1))[x]
+#timeline-view-of("rail-note", today: NOW)
+#timeline-view-of("no-such-note", today: NOW)

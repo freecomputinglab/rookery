@@ -553,6 +553,18 @@ An event without a note gets no element at all rather than an empty one, and an
 **expected rung never gets one** — a rung that has not happened cannot have prose
 about it, and the ladder supplies names only.
 
+### `#timeline-view-of` — one note's rail by name
+
+```typst
+#import "@rookery/timeline:0.2.2": timeline-view-of
+
+#timeline-view-of("water-butts", today: NOW)
+```
+
+`timeline-view-of(name, today:, ladder:)` is `timeline-view` over the tags core
+registered for the note called `name`; it wraps `context` and the `tag-data()`
+lookup for you. A name with no note draws nothing.
+
 ### With a ladder it becomes a progress indicator
 
 `ladder:` defaults to `none` and the two registers are visibly different:
