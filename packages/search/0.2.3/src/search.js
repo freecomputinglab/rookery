@@ -46,6 +46,7 @@ import {
 } from "./tagquery.js";
 import { score, bodyScore, search } from "./score.js";
 import { setBodyProvider } from "./body.js";
+import { initPagefind } from "./pagefind.js";
 import { readSync, writeSync, readParam, writeParam, commit, claimKey, resetKeys, debounce } from "./urlstate.js";
 import { initUrlSync, wireRadioGroup } from "./urlsync.js";
 
@@ -102,6 +103,7 @@ const wiring = (key) => {
 
 export const init = async () => {
   const signal = wiring(document);
+  initPagefind();
 
   // Panels are wired FIRST and unconditionally, because they are independent of
   // the search bar: a page may carry panels and no bar at all, and the early

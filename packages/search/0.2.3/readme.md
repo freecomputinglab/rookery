@@ -798,6 +798,25 @@ to nothing and no island is emitted at all — rather than shipping a browser a
 list of `null`s. Under a paged or EPUB target nothing is emitted either: a
 `<script>` is meaningless in a PDF, and EPUB readers may refuse or strip it.
 
+## Full-text search with Pagefind
+
+Running `pagefind --site <build>/html` after `rheo compile` makes the modal
+and the bar search the full text of every note, with no configuration. The
+browser loads Pagefind's own `pagefind/pagefind.js` from the site root and
+merges its hits in after the name and term results. Core marks each minted
+note page with `data-pagefind-body`, which is what lets Pagefind index it and
+report the note's id.
+
+- Without an index, search falls back to the built-in 48-term index.
+- Only plain word queries use Pagefind; queries with `|`, `-`, OR or NOT use
+  the built-in index. Tag clauses still apply.
+- Pagefind needs `http(s)://`, so it does not work from `file://`.
+- A development loop can skip the Pagefind step; search then uses the
+  built-in index, or the last Pagefind run's files if they are still in the
+  build directory.
+- Install Pagefind through Nix (`nixpkgs#pagefind`) and add it to a devShell
+  or CI image.
+
 ## The search bar
 
 `#search-bar()` is the whole UI: the island, an input, and a results list the

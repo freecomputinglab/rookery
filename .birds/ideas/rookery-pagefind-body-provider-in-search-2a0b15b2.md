@@ -8,7 +8,8 @@ labels:
 - feat-search-pagefind
 deps:
 - blocked-by:rookery-body-search-provider-interface-226b0007
-closed: false
+closed: true
+closed-at: 2026-12-26T19:59:12+01:00
 ---
 ## Goal
 

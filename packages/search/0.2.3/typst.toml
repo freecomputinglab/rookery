@@ -79,6 +79,7 @@ js_scripts = [
   "src/limit.js",
   "src/keywords.js",
   "src/body.js",
+  "src/pagefind.js",
   "src/bar.js",
   "src/modal.js",
   "src/panel.js",
