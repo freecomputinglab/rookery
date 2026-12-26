@@ -22,7 +22,8 @@ SHARED_PREFIX = "https://rfd.shared.oxide.computer/rfd/"
 # Raw spans (fenced blocks, then inline code) are literal text; labels and
 # references inside them are not rewritten.
 RAW = re.compile(r"(```.*?```|`[^`\n]*`)", re.S)
-IMAGE = re.compile(r'#?image\(\s*"([^"]*)"[^)]*\)')
+# Arguments are skipped string-aware: an alt text may contain parentheses.
+IMAGE = re.compile(r'#?image\(\s*"([^"]*)"(?:[^)"]|"(?:[^"\\]|\\.)*")*\)')
 RFD_LINK = re.compile(r'#link\("' + re.escape(SHARED_PREFIX) + r'0*(\d+)[^"]*"\)(\[)?')
 
 
@@ -41,6 +42,12 @@ def prepare_docbook(xml):
     # like <<rfd5>> would point at nothing. Anchors become empty id-bearing
     # phrases, cross-references link to their own id, and each bibliography
     # becomes a plain list.
+    # asciidoctor writes an author's address as `&lt;a@b&gt` with the final
+    # semicolon missing, which is not well-formed XML.
+    xml = re.sub(r"&gt(?![;\w])", "&gt;", xml)
+    # Its `<authorinitials>` carries a bare `&` for the same reason, and
+    # pandoc does not use it.
+    xml = re.sub(r"<authorinitials>.*?</authorinitials>", "", xml, flags=re.S)
     xml = re.sub(
         r'<anchor xml:id="([^"]*)"[^>]*/>', r'<phrase xml:id="\1"></phrase>', xml
     )
@@ -76,6 +83,30 @@ def strip_anchors(text):
         return LABEL_LINE.sub("", p)
 
     return outside_raw(text, go)
+
+
+ALIGNED_TABLE = re.compile(r"^([ \t]*)(#?)align\(center\)\[#table\(\n", re.M)
+
+
+def unwrap_tables(text):
+    # Pandoc centres a table with `align(center)[#table(...)]`; HTML export
+    # ignores the alignment and warns once per table. The wrapper opens and
+    # closes on lines of the same indent, with the table's own lines deeper;
+    # a table may nest another in a cell.
+    out, pos = [], 0
+    for m in ALIGNED_TABLE.finditer(text):
+        if m.start() < pos:
+            continue
+        close = re.compile(r"^" + re.escape(m.group(1)) + r"\)\]", re.M).search(text, m.end())
+        if not close:
+            continue
+        out.append(text[pos : m.start()])
+        out.append(f"{m.group(1)}{m.group(2)}table(\n")
+        out.append(unwrap_tables(text[m.end() : close.start()]))
+        out.append(f"{m.group(1)})")
+        pos = close.end()
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def omit_images(text):
@@ -127,10 +158,14 @@ def label_list(labels):
 
 
 def first_line(msg):
-    for line in (msg or "").splitlines():
-        if line.strip():
-            return line.strip()
-    return "unknown error"
+    # A header line ending in a colon ("Invalid XML:") carries no cause; the
+    # detail is on the next non-empty line.
+    lines = [l.strip() for l in (msg or "").splitlines() if l.strip()]
+    if not lines:
+        return "unknown error"
+    if lines[0].endswith(":") and len(lines) > 1:
+        return f"{lines[0]} {lines[1]}"
+    return lines[0]
 
 
 def convert(number, tmp):
@@ -148,7 +183,7 @@ def convert(number, tmp):
     r = subprocess.run(["pandoc", "-f", "docbook", "-t", "typst", xml], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(first_line(r.stderr))
-    body = omit_images(strip_anchors(r.stdout))
+    body = omit_images(unwrap_tables(strip_anchors(r.stdout)))
     with open(typ, "w") as f:
         f.write(body)
     r = subprocess.run(

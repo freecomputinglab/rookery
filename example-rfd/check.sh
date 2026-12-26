@@ -11,7 +11,7 @@ grep -q 'RFD 9001' "$out/index.html" || fail "index.html does not list RFD 9001"
 grep -Eq 'href="[^"]*9001(\.html)?[^"]*"' "$out/rfd/9002.html" || fail "rfd/9002.html has no link to RFD 9001"
 if [ -f content/_lib/rfds/oxide.typ ]; then
   [ -f "$out/rfd/0001.html" ] || fail "$out/rfd/0001.html missing"
-  linked=$(grep -lE 'href="[^"]*rfd/0[^"]*"|href="[^"]*\./0[0-9]{3}(\.html)?"' "$out"/rfd/*.html | wc -l)
+  linked=$(grep -lE 'href="\.\./rfd/0[0-9]{3}\.html"' "$out"/rfd/*.html | wc -l)
   [ "$linked" -ge 10 ] || fail "only $linked RFD pages link to another rfd/0 page, want at least 10"
 fi
 echo "example-rfd: index, minted pages and cross-references resolve"
