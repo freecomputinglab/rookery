@@ -11,3 +11,21 @@ build:
     [ -f content/_lib/rfds/oxide.typ ] || just import
     rheo compile . --html
     ./check.sh
+
+build-public:
+    [ -f content/_lib/rfds/oxide.typ ] || just import
+    rheo compile . --html --input rookery-silo=public --build-dir build-public
+    ./check-silos.sh
+
+# Must fail: public RFDs cite private ones, and error mode refuses that.
+check-error:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    [ -f content/_lib/rfds/oxide.typ ] || just import
+    log=$(mktemp)
+    if rheo compile . --html --input rookery-silo=public --input rookery-boundary=error --build-dir build-error >"$log" 2>&1; then
+        echo "check-error: compile succeeded, expected it to fail" >&2; rm -f "$log"; exit 1
+    fi
+    grep -q 'references excluded note' "$log" || { tail -20 "$log" >&2; rm -f "$log"; echo "check-error: failed without 'references excluded note'" >&2; exit 1; }
+    rm -f "$log"
+    echo "check-error: boundary=error rejects references to private RFDs"

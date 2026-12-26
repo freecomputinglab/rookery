@@ -34,3 +34,32 @@ The import needs network access. The RFD text is copyright Oxide Computer
 Company: it is fetched, not redistributed, so the generated files are
 gitignored. Images live in Oxide's private repository and are omitted; each
 becomes an italic "image omitted" note. Author email addresses are dropped.
+
+## Private RFDs
+
+`PRIVATE` in `content/_lib/rfd.typ` lists ten RFDs treated as private: 21, 48,
+52, 60, 63, 107, 116, 241, 532 and 576. Other public RFDs cite them 45 times
+between them, so the boundary is exercised heavily, and they cover all three
+RFD states in the corpus. Private RFDs render a "Private" badge.
+
+`#rfd` binds named silos on every note: `public: (tags: ("public",))` and
+`private: (fallback: true)`. It tags an RFD `public` unless it is in `PRIVATE`,
+so the binding is an allow-list: anything not tagged `public` falls to
+`private`.
+
+Two builds come from the same source:
+
+- `just build` is the internal site, every RFD, into `build/`.
+- `just build-public` passes `--input rookery-silo=public`, builds into
+  `build-public/` and runs `check-silos.sh`. Private RFDs have no page, and
+  references to them keep their text and lose the link.
+
+`check-silos.sh` proves, for each private RFD, that the internal build has its
+page and the public build does not; that no public file links to it or carries
+its `rfd:NNNN` id; and that the first eight words of a plain line of its body
+appear nowhere in the public build. It also checks that `rfd/index.html`, the
+tag-prefix index, lists none of them, and that public RFD 0001 is still there.
+
+`just check-error` compiles the public build with
+`--input rookery-boundary=error`. That must fail with `references excluded
+note`, because public RFDs cite private ones; the recipe succeeds only then.
