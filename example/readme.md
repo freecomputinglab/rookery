@@ -16,6 +16,14 @@ exist first, so build `search`, `todos`, `slipshow` and `pinboard` before it.
 | `deck.typ` | `slipshow` built from a tag query |
 | `history.typ` | `timeline` (`timeline-view`, `timeline-upcoming`) |
 
+Each kind has an unadvertised Atom feed, and each dated kind a calendar:
+
+- todos: `kinds/todo.xml`, `calendars/todo.ics`
+- events: `kinds/event.xml`, `calendars/event.ics` (meetings: `tags/meeting.xml`, `calendars/meeting.ics`)
+- citations: `kinds/citation.xml`
+- cfps: `kinds/cfp.xml`, `calendars/cfp.ics`
+- courses: `kinds/course.xml`
+
 To copy it out of this repo, replace `[packages.rookery]`'s `path = "../packages"` in
 `rheo.toml` with:
 

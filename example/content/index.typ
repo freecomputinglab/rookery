@@ -2,9 +2,10 @@
 // panel over the notes. `core` and `search` are named here because a project
 // using `search` imports both in its own files.
 #import "@rookery/core:0.2.2": idea, idea-source
-#import "/content/_lib/rookery.typ": COURSE-KIND, course-sections, course-filter, course-updated
+#import "/content/_lib/rookery.typ": TODO-KIND, EVENT-KIND, CITATION-KIND, CFP-KIND, COURSE-KIND, updated-of, course-sections, course-filter, course-updated
 #import "@rookery/search:0.2.3": filter-panel
-#import "@rheo/feeds:0.1.1": feed, configure, items
+#import "@rheo/feeds:0.1.3": feed, configure, items
+#import "/content/_lib/template.typ": TODAY
 
 #context configure(feeds: (
   feed(
@@ -17,7 +18,78 @@
     path: "tags/meeting.xml",
     title: "Rookery example — meetings",
     base-url: "https://example.invalid",
-    sources: (items(filter: it => "meeting" in it.at("categories", default: ())),),
+    sources: (idea-source(kind: EVENT-KIND, tagged: "meeting"),),
+  ),
+  feed(
+    path: "kinds/todo.xml",
+    title: "Rookery example — todos",
+    base-url: "https://example.invalid",
+    advertise: false,
+    sources: (idea-source(kind: TODO-KIND, updated: updated-of),),
+  ),
+  feed(
+    path: "kinds/event.xml",
+    title: "Rookery example — events",
+    base-url: "https://example.invalid",
+    advertise: false,
+    sources: (idea-source(kind: EVENT-KIND, updated: updated-of),),
+  ),
+  feed(
+    path: "kinds/citation.xml",
+    title: "Rookery example — citations",
+    base-url: "https://example.invalid",
+    advertise: false,
+    sources: (idea-source(kind: CITATION-KIND, updated: updated-of, stamp: TODAY),),
+  ),
+  feed(
+    path: "kinds/cfp.xml",
+    title: "Rookery example — cfps",
+    base-url: "https://example.invalid",
+    advertise: false,
+    sources: (idea-source(kind: CFP-KIND, updated: updated-of),),
+  ),
+  feed(
+    path: "kinds/course.xml",
+    title: "Rookery example — courses",
+    base-url: "https://example.invalid",
+    advertise: false,
+    sources: (idea-source(kind: COURSE-KIND, updated: course-updated),),
+  ),
+  feed(
+    path: "calendars/todo.ics",
+    title: "Rookery example — todos",
+    base-url: "https://example.invalid",
+    format: "ics",
+    content: none,
+    advertise: false,
+    sources: (idea-source(kind: TODO-KIND, calendar: true, stamp: TODAY),),
+  ),
+  feed(
+    path: "calendars/cfp.ics",
+    title: "Rookery example — cfps",
+    base-url: "https://example.invalid",
+    format: "ics",
+    content: none,
+    advertise: false,
+    sources: (idea-source(kind: CFP-KIND, calendar: true, stamp: TODAY),),
+  ),
+  feed(
+    path: "calendars/event.ics",
+    title: "Rookery example — events",
+    base-url: "https://example.invalid",
+    format: "ics",
+    content: none,
+    advertise: false,
+    sources: (idea-source(kind: EVENT-KIND, calendar: true, stamp: TODAY),),
+  ),
+  feed(
+    path: "calendars/meeting.ics",
+    title: "Rookery example — meetings",
+    base-url: "https://example.invalid",
+    format: "ics",
+    content: none,
+    advertise: false,
+    sources: (idea-source(kind: EVENT-KIND, tagged: "meeting", calendar: true, stamp: TODAY),),
   ),
   ..course-sections().map(s => feed(
     path: s.path,
