@@ -89,7 +89,7 @@
 // any package) sourcing `ideas(tags:, match:)` straight into feeds's
 // `items()` is the primary one; this exists for what that route cannot
 // reach, e.g. a hand-authored page syndicating itself.
-#import "@rookery/core:0.2.2": _registry-final, _reg-final, _note-page, _pfx, _dir, _c, _index-page, _standalone-pages, ideas, _head, _permalink, _permalink-tab, _themed, _tags-color-rules, _handle-title, _page-links, _page-tag-selectors, _page-href, _body-at, _footnoted, _refs-block, _own-cited-keys, _window-depth, _idea-page-template, _syndicate, _export, IDEA-SCHEMA-ID, idea-event, idea-summary, _api-segment, _syndicate-on, _syndicate-updated, _display-context, _display-backlinks, _display-parents, _display-children, _display-ancestors, _display-descendants, _display-title, _assert-no-descends-cycle, _show-parent-tag, _show-child-tag, _display-final, _page-titles, _plain, _visible-tags, _tags-attr, window, hyperlink, _ref-text, _ref-text-live, _rec-label, _assert-unique-names, _dup-warning-content, _tag-pred, _footnote-mode, _citation-mode, _margin-cite, _bind, _idea-ligaments, _LIG-IDEA, _LIG-IDEA-BODY, _LIG-TAG, _LIG-IDEAS, _LIG-PAGE-LINKS, _LIG-OUTLINE, _outline-live-by-page, _attach, _page-links-live, _norm-tags, _excluded-ids, _fn-block
+#import "@rookery/core:0.2.2": _registry-final, _reg-final, _note-page, _pfx, _dir, _c, _index-page, _standalone-pages, ideas, _head, _permalink, _permalink-tab, _themed, _tags-color-rules, _handle-title, _page-links, _page-tag-selectors, _page-href, _body-at, _footnoted, _refs-block, _own-cited-keys, _window-depth, _idea-page-template, _syndicate, _export, IDEA-SCHEMA-ID, idea-event, idea-summary, _api-segment, _syndicate-on, _syndicate-updated, _display-context, _display-backlinks, _display-parents, _display-children, _display-ancestors, _display-descendants, _display-title, _assert-no-descends-cycle, _show-parent-tag, _show-child-tag, _display-final, _page-titles, _plain, _visible-tags, _tags-attr, window, hyperlink, _ref-text, _ref-text-live, _rec-label, _assert-unique-names, _dup-warning-content, _tag-pred, _footnote-mode, _citation-mode, _margin-cite, _bind, _idea-ligaments, _LIG-IDEA, _LIG-IDEA-BODY, _LIG-TAG, _LIG-IDEAS, _LIG-PAGE-LINKS, _LIG-PAGE-LINK, _LIG-OUTLINE, _outline-live-by-page, _attach, _page-links-live, _norm-tags, _excluded-ids, _fn-block
 
 #context {
   // Two notes sharing a name, checked once here at bundle root rather than
@@ -292,7 +292,11 @@
     if type(v) != dictionary { continue }
     let h = v.at("handle", default: none)
     if type(h) != str { continue }
-    _attach(_LIG-PAGE-LINKS, live-links.at(h, default: ()), page: h)
+    let h-targets = live-links.at(h, default: ())
+    _attach(_LIG-PAGE-LINKS, h-targets, page: h)
+    // One `page-link:<target>` key per outbound target, so a note's owning
+    // page can bind just the pages linking to it (see the bind below).
+    for t in h-targets { _attach(_LIG-PAGE-LINK + t, h, page: h) }
   }
   // LIGAMENTS: likewise this pass's own outline run per compiled vertebra
   // (`outline`), read back by `_ideas-outline-data` for the vertebrae a
@@ -328,14 +332,15 @@
   }
 
   // LIGAMENTS: a note's minted page lists its page backlinks from
-  // `_page-links()`, so the vertebra owning the note (`origin`) depends on the
-  // `page-links` aggregate. One key covers every page's outbound links, so
-  // any page gaining or losing a link recompiles every owner of a note — an
-  // over-bind, accepted because the per-target answer is not a key of its own.
-  for (_, rec) in merged {
+  // `_page-links()`, so the vertebra owning the note (`origin`) binds
+  // `page-link:<id>` for that note's own id. A page gaining or losing a
+  // link to the note attaches or drops that one key, so only the target's
+  // owner recompiles, not every note-owning page. (`page-links` stays the
+  // data channel `_page-links()` reads; it is attached, not bound.)
+  for (id, rec) in merged {
     let origin = rec.at("origin", default: none)
     if origin == none { continue }
-    _bind(_LIG-PAGE-LINKS, page: origin)
+    _bind(_LIG-PAGE-LINK + id, page: origin)
   }
 
   // A page-level window's tag selector binds the tags it selects, so a note

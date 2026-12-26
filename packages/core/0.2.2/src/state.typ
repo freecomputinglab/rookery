@@ -626,6 +626,7 @@
 #let _LIG-BACKLINKS = "backlinks:"
 #let _LIG-IDEAS = "ideas"
 #let _LIG-PAGE-LINKS = "page-links"
+#let _LIG-PAGE-LINK = "page-link:"
 #let _LIG-OUTLINE = "outline"
 // `titleless-bodies` every TITLELESS note's raw body, `(id, raw)`, under one
 // aggregate key beside its own `idea-body:<id>`: `_lig-built` reads all of
