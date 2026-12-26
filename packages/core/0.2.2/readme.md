@@ -20,6 +20,26 @@ Descendants (from `descends:`). Each window is toggled with `display-parents`,
 `display-children`, `display-ancestors` and `display-descendants`. Core records
 and draws `descends:`; what blocking means is left to packages built on it.
 
+## Labels inside a body
+
+A body may carry ordinary Typst labels and references to them:
+
+```typ
+#idea("intro-note")[
+  = Intro <intro>
+  See @intro.
+]
+```
+
+A body is placed several times in one compile: where `#idea` is written, on
+its minted page, and in every `#window`. The labels belong to the first of
+these, and every copy drops them, so a reference from any copy links back to
+the place the note is written. A labelled `metadata` beacon is the exception
+and keeps its label in every copy.
+
+For content with no element to hang a label on, `#labelled(name, it)` places
+`it` with a hidden, labelled marker after it, under the same rule.
+
 ## Full-text indexing
 
 Minted pages carry [Pagefind](https://pagefind.app) markup as plain HTML

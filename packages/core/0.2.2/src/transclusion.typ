@@ -366,84 +366,87 @@
 // and nothing an author placed by any other means.
 #let _LK-labelled = "rheo-labelled"
 
-// The way to put a referenceable label inside an idea body. A plain
-// `<label>` written straight into a body breaks the moment that body is
-// placed twice in one compile (the minted page, a `#window`) — Typst then
-// reports the label as occurring multiple times, because `_flatten` is what
-// places every copy but the canonical one, and a label cannot tell those
-// copies apart on its own.
+// A label for content that has no element of its own to hang one on. A body
+// is placed several times in one compile — in situ, on its minted page, in
+// every `#window` — and only the in-situ placement keeps labels: `_flatten`,
+// which places every copy, rewrites the body with `_strip-labelled` first.
+// So a plain `<label>` on an element inside a body (`= Intro <intro>`,
+// `#figure(..) <fig>`) already works, and `labelled` is for the rest.
 //
-// `labelled` does NOT decide this the way `_window-depth` or the WK/IK show
-// rules do — reading a `context`-held signal at the position the label
-// would attach — because THAT decision feeds straight into whether a
-// referenceable label exists at all, and a reference resolving across a
-// mint boundary already needs several of Typst's own introspection passes
-// to settle; stacking a second introspective decision on top of it is what
-// the demo under `demo/rheo` actually measures does not always converge
-// within Typst's own fixed attempt budget (`MAX_ITERS = 5`,
-// typst-library/src/introspection/convergence.rs — the same ceiling
-// `outline.typ`'s own banner on `_page-outbound` names for the same
-// reason). `_promote-cites`/`_number-footnotes` (bib.typ, pure.typ) sidestep
-// exactly this by rewriting the CONTENT TREE once, at construction time,
-// rather than asking a `context` question at layout time — `labelled`
-// follows that same, already-proven approach instead.
+// The split is a tree rewrite at construction time, never a `context` read
+// at layout time. Whether a referenceable label exists decides how a
+// reference resolves, and a reference across a mint boundary already spends
+// several of Typst's introspection passes settling; a second introspective
+// decision on top of it does not always converge within Typst's fixed budget
+// (`MAX_ITERS = 5`, typst-library/src/introspection/convergence.rs).
+// `_promote-cites`/`_number-footnotes` (bib.typ, pure.typ) take the same
+// approach for the same reason.
 //
-// So `labelled` always emits `it` immediately followed by an invisible
-// marker figure (kind `_LK-labelled`, hidden by a LOCALLY scoped `show`,
-// same trick as `#idea`'s own hidden anchor in `idea.typ`) carrying the
-// real label. That marker survives into whatever `body` `#idea` places
-// directly — the canonical site, which never goes through `_flatten` — so
-// the canonical placement keeps its label with no further work. Every
-// COPY does go through `_flatten`, which now rewrites its `body` with
-// `_strip-labelled` before placing it: a plain, deterministic tree walk
-// (modelled on `_promote-cites`) that finds this exact marker and removes
-// it, so a copy carries `it` with no label at all — never introspection,
-// so no convergence question to fail.
+// `labelled` emits `it` followed by an invisible marker figure (kind
+// `_LK-labelled`, hidden by a locally scoped `show`, as `#idea`'s own anchor
+// is in `idea.typ`) carrying the label. `_strip-labelled` drops the marker
+// from every copy.
 //
-// `name` is a GLOBAL label, exactly like any other Typst label — it is not
-// scoped to the idea `it` sits inside. A body of any length should prefix
-// its names (e.g. with the idea's own id) to keep them from colliding with
-// another idea's.
+// `name` is a global label, like any other Typst label, not scoped to the
+// idea `it` sits inside. Prefix it (e.g. with the idea's id) to keep it from
+// colliding with another idea's.
 //
-// Figure numbers are NOT kept in sync between the canonical body and its
-// copies — a copy's figure claims the next number in the shared counter, so
-// the same figure can read "Figure 1" in situ and "Figure 2" on a minted
-// page. That is existing, out-of-scope behaviour of the one-compile bundle.
+// Figure numbers are not kept in sync between the canonical body and its
+// copies: a copy's figure claims the next number in the shared counter, so
+// the same figure can read "Figure 1" in situ and "Figure 2" on a minted page.
 #let labelled(name, it) = {
   it
   show figure.where(kind: _LK-labelled): none
   [#figure([], kind: _LK-labelled, supplement: none) #label(name)]
 }
 
-// Rebuilds `node`, dropping every `labelled`-marker figure it finds — the
-// same `children`/`body`/`child` cases and `_relabel`/`_rechild` reuse
-// `_promote-cites` (bib.typ) already established for this exact shape of
-// walk. Stops at a nested IK/WK marker, like `_promote-cites` does, for the
-// same reason: that note or window strips its OWN `labelled` markers when
-// ITS OWN `_flatten` call runs, not here — descending into it here would
-// just repeat that work (harmlessly, since the marker would already be
-// intact) but the boundary is kept anyway to mirror the established pattern
-// exactly.
-#let _strip-labelled(node) = {
-  if type(node) != content { return node }
-  if node.func() == figure and node.at("kind", default: none) == _LK-labelled { return [] }
-  if node.func() == figure and node.at("kind", default: none) in (IK, WK) { return node }
+// Rebuilds a leaf `node` without its label. Only the leaves whose
+// constructor takes its one required argument positionally are covered;
+// any other labelled leaf comes back unchanged, label included.
+#let _unlabel-leaf(node) = {
+  let fields = node.fields()
+  let _ = fields.remove("label", default: none)
+  let f = node.func()
+  let lead = if f == text or f == raw { "text" } else if f == image { "source" } else { none }
+  if lead == none or lead not in fields { return node }
+  let first = fields.remove(lead)
+  f(first, ..fields)
+}
+
+// Rebuilds `node` for a copy: every label goes, and every `labelled` marker
+// figure is dropped. Walks the same `children`/`body`/`child` cases as
+// `_promote-cites` (bib.typ), and stops at a nested IK/WK marker, whose own
+// `_flatten` call strips that body. A labelled `metadata` is kept: it cannot
+// be referenced, so a repeat never collides, and beacons such as
+// `<rookery-edge>` and `<rkfn>` are matched by label in every placement.
+//
+// Returns `(node, changed)`. Content equality ignores labels, so comparing a
+// rebuilt child with the original cannot tell whether a label went.
+#let _strip-walk(node) = {
+  if type(node) != content { return (node, false) }
+  if node.func() == figure and node.at("kind", default: none) == _LK-labelled { return ([], true) }
+  if node.func() == figure and node.at("kind", default: none) in (IK, WK) { return (node, false) }
+  let lab = node.has("label") and node.func() != metadata
   if node.has("children") {
-    let kids = node.children.map(_strip-labelled)
-    if kids == node.children { return node }
-    return _rechild(node, kids)
+    let rs = node.children.map(_strip-walk)
+    if not lab and not rs.any(r => r.at(1)) { return (node, false) }
+    return (_rechild(node, rs.map(r => r.at(0))), true)
   }
   if node.has("body") {
-    let r = _strip-labelled(node.body)
-    if r == node.body { return node }
-    return _relabel(_rebody(node, r), node)
+    let (b, changed) = _strip-walk(node.body)
+    if not lab and not changed { return (node, false) }
+    return (_rebody(node, b), true)
   }
   if node.has("child") {
-    let r = _strip-labelled(node.child)
-    return _relabel((node.func())(r, node.styles), node)
+    let (c, changed) = _strip-walk(node.child)
+    if not lab and not changed { return (node, false) }
+    return ((node.func())(c, node.styles), true)
   }
-  node
+  if lab { return (_unlabel-leaf(node), true) }
+  (node, false)
 }
+
+#let _strip-labelled(node) = _strip-walk(node).at(0)
 
 #let _flatten(body, depth: 1) = {
   // `show ref: hyperlink` is installed by `#show: rookery` on the VERTEBRA,

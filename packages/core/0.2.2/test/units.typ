@@ -263,6 +263,22 @@
   align(right)[a], place(top)[a], rotate(5deg)[a], columns(2)[a],
   $underbrace(x, "n")$, link("https://a.b")[a],
 ) { assert.eq(_strip-labelled(c), c) }
+// A copy drops every label, at any depth and on any element; a labelled
+// `metadata` beacon keeps its label.
+#let has-label(c) = {
+  if type(c) != content { return false }
+  if c.has("label") { return true }
+  if c.has("children") { return c.children.any(has-label) }
+  if c.has("body") { return has-label(c.body) }
+  if c.has("child") { return has-label(c.child) }
+  false
+}
+#assert(has-label([= Intro <intro>]))
+#assert(not has-label(_strip-labelled([= Intro <intro>])))
+#assert(not has-label(_strip-labelled([#strong[Hi]<x>])))
+#assert(not has-label(_strip-labelled([#figure([a], caption: [c])<fig> and #text("t")<t>])))
+#assert(not has-label(_strip-labelled(block[#emph[deep]<d>])))
+#assert(has-label(_strip-labelled([#metadata(1)<beacon>])))
 #assert.eq(_rebody(rotate(5deg)[a], [b]), rotate(5deg)[b])
 #assert.eq(_rebody(align(right)[a], [b]), align(right)[b])
 #assert.eq(_rebody(columns(2)[a], [b]), columns(2)[b])

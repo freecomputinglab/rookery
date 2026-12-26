@@ -901,13 +901,10 @@ for p in index.html ideas/plain-note.html; do
     note "$p has no vertical data-rookery=\"mode\" marker"
 done
 
-# 36. `labelled` (`content/labelled.typ`). A label attached straight to a
-#     figure inside an idea body would occur twice once that body is minted
-#     — once here, once on `ideas/labelled-note.html` — and Typst would
-#     refuse the whole build the moment anything referenced it. `labelled`
-#     attaches the label only at this page, the canonical placement, so
-#     the mint and the `#window` copy both carry the figure with no label at
-#     all.
+# 36. `labelled` (`content/labelled.typ`). The marker's label survives only
+#     at the canonical placement, `labelled.html`; the mint
+#     (`ideas/labelled-note.html`) and the `#window` copy carry the figure
+#     with no label, and their references link back to the canonical one.
 grep -q 'id="lbl-eg"' "$H/labelled.html" || note "labelled.html has no id=\"lbl-eg\""
 if [ "$(grep -o 'id="lbl-eg"' "$H/labelled.html" | wc -l)" -ne 1 ]; then
   note "labelled.html carries id=\"lbl-eg\" more than once"
@@ -919,6 +916,22 @@ fi
 grep -q 'href="\.\./labelled\.html#lbl-eg"' "$H/ideas/labelled-note.html" 2>/dev/null ||
   note "ideas/labelled-note.html has no href=\"../labelled.html#lbl-eg\" back to the canonical figure"
 grep -q 'id="lbl-plain"' "$H/labelled.html" || note "labelled.html has no id=\"lbl-plain\""
+
+# 36a. Plain labels inside an idea body (`<plain-eg>` on a heading,
+#     `<plain-fig>` on a figure, in `content/labelled.typ`). The in-situ
+#     placement keeps them and the mint and the `#window` copy drop them, so
+#     the build succeeds, each id appears exactly once in the whole tree, on
+#     `labelled.html`, and the mint links back there.
+for id in plain-eg plain-fig; do
+  if [ "$(grep -o "id=\"$id\"" "$H/labelled.html" | wc -l)" -ne 1 ]; then
+    note "labelled.html does not carry id=\"$id\" exactly once"
+  fi
+  if [ "$(grep -ro "id=\"$id\"" "$H" | wc -l)" -ne 1 ]; then
+    note "id=\"$id\" appears outside labelled.html — a copy kept its label"
+  fi
+  grep -q "href=\"\.\./labelled\.html#$id\"" "$H/ideas/labelled-note.html" 2>/dev/null ||
+    note "ideas/labelled-note.html has no href=\"../labelled.html#$id\" back to the canonical placement"
+done
 
 # 17. GROUP `display-bibliography` ON `#window` (`content/index.typ`'s
 #     `#window((<knuth-note>, <plain-note>), display-bibliography: true)`).

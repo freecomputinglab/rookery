@@ -5,21 +5,24 @@
 
 = Labels inside an idea body
 
-// The regression fixture for `labelled`: a plain `<label>` written straight
-// into this body would place the SAME label twice in one compile — once
-// here, once on `labelled-note`'s own minted page — and a `@lbl-eg`
-// reference would fail the whole build. `labelled` attaches the label only
-// at this canonical placement, so the reference below (and the one on the
-// `#window` copy further down) resolves to this figure and nowhere else.
+// The regression fixture for labels inside a body. The body is placed three
+// times in this compile — here, on `labelled-note`'s minted page, and in the
+// `#window` below — and only this placement keeps its labels: the plain
+// `<plain-eg>` and `<plain-fig>`, and the one `labelled` attaches to the figure.
+// Every reference resolves here, from every copy.
 #idea("labelled-note", title: [Labelled note])[
   #labelled("lbl-eg", figure([Example body content.], caption: [an example]))
 
   See @lbl-eg for details.
+
+  = Plain anchor <plain-eg>
+
+  #figure([Plain figure.], caption: [a plain label]) <plain-fig>
+
+  Plain labels: see @plain-fig, and #link(<plain-eg>)[the plain anchor].
 ]
 
-// A second placement of the SAME body, via `#window` rather than the minted
-// page — proving `labelled` also keeps the label out of a transcluded copy,
-// not just the mint.
+// A second copy of the same body, via `#window` rather than the minted page.
 #window(<labelled-note>)
 
 // A `labelled` figure written OUTSIDE any idea body at all, so the fixture

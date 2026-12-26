@@ -279,7 +279,8 @@
 // record to resolve; `nested-host` is never itself live-registered, only
 // reconstructed by `_reg-merge` from a hand-built `idea-body:` attach, the
 // same way `idea:b` is below.
-#idea("win-nested-target")[Target prose. <nested-target-marker>]
+// The marker is a `metadata` beacon because a copy keeps only those labels.
+#idea("win-nested-target")[Target prose. #metadata(none) <nested-target-marker>]
 
 #let nested-host-ligaments = (
   attaches: (
