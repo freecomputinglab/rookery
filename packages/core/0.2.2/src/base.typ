@@ -95,8 +95,8 @@
 // yet exist. Channels compose as `excluded = (declared UNION rookery-exclude)
 // MINUS rookery-include`: the declared list is the CD baseline,
 // `rookery-include` restores notes for a dev build, `rookery-exclude` carves
-// a further subsection — both reach a plain `typst compile` only, since `rheo
-// compile` forwards no `--input`.
+// a further subsection. Both channels are `sys.inputs` keys, set by `--input`
+// on either `typst compile` or `rheo compile`.
 
 // One `sys.inputs` key as an array of tag names, or `()` when absent. DEFINED
 // AT THE BOTTOM: `_split-tag-list` reaches this file only via the import above.
