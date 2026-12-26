@@ -30,4 +30,4 @@ How should `@rookery/core` let a body carry its own labels?
 
 ## Decision
 
-(a) Scope labels per rendering. Transclusion renames or suppresses a body's labels in every rendering except its canonical one, the minted page, so a body may define labels freely. Once core supports this, the RFD importer can keep in-page anchors.
+(a) Scope labels per rendering. Transclusion renames or suppresses a body's labels in every rendering except its canonical one, the in-situ placement (the minted page is itself a copy, as with `#labelled`), so a body may define labels freely. Once core supports this, the RFD importer can keep in-page anchors.
