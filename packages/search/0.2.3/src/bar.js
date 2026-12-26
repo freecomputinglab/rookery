@@ -6,6 +6,7 @@ import { searchSplit } from "./score.js";
 import { selection } from "./selection.js";
 import { positiveAtoms, positiveTagAtoms, splitQuery } from "./tagquery.js";
 import { readLimit } from "./limit.js";
+import { getBodyProvider, mergeBody, providerText } from "./body.js";
 
 // `signal` COMES FROM `search.js`'s PER-PASS CONTROLLER, not one this file owns:
 // rheo's dev server re-runs `init()` after a morph, and a morph MUTATES A
@@ -34,8 +35,13 @@ export const wire = (root, rows, n, signal) => {
   let dismissed = false;
 
   const sel = selection(list, input);
+  const rowsById = new Map(rows.map((r) => [r.id, r]));
+  // Bumped by every `render`, so a provider answer for an earlier keystroke is
+  // dropped.
+  let bodyGen = 0;
 
   const render = () => {
+    const gen = ++bodyGen;
     const q = input.value.trim();
     list.replaceChildren();
     // BEFORE the early return below, not after the rows are appended: a closed
@@ -60,9 +66,24 @@ export const wire = (root, rows, n, signal) => {
     const split = splitQuery(q);
     const terms = positiveAtoms(split.rpn);
     const atoms = positiveTagAtoms(split.rpn);
-    for (const hit of searchSplit(rows, split, limit)) {
+    const hits = searchSplit(rows, split, limit);
+    for (const hit of hits) {
       list.append(renderRow(hit, terms, atoms));
     }
+    // The provider's rows join after the synchronous ones while this render is
+    // still the latest; a provider that rejects leaves them standing.
+    const provider = getBodyProvider();
+    const text = provider === null ? null : providerText(split.rpn);
+    if (text === null) return;
+    provider.search(text).then((found) => {
+      if (gen !== bodyGen) return;
+      const merged = mergeBody(hits, found, rowsById, split.rpn, limit);
+      for (const hit of merged.slice(hits.length)) {
+        const row = renderRow(hit, terms, atoms);
+        row.setAttribute("aria-selected", "false");
+        list.append(row);
+      }
+    }, () => {});
   };
 
   input.addEventListener("input", () => {

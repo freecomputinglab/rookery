@@ -45,12 +45,14 @@ import {
   positiveTagAtoms,
 } from "./tagquery.js";
 import { score, bodyScore, search } from "./score.js";
+import { setBodyProvider } from "./body.js";
 import { readSync, writeSync, readParam, writeParam, commit, claimKey, resetKeys, debounce } from "./urlstate.js";
 import { initUrlSync, wireRadioGroup } from "./urlsync.js";
 
 export { fold, clusters } from "./text.js";
 export { splitQuery, parseTagQuery, evalTagQuery, evalClauses, positiveAtoms, positiveTagAtoms } from "./tagquery.js";
 export { score, bodyScore, search } from "./score.js";
+export { setBodyProvider } from "./body.js";
 export { readIndex, loadIndex } from "./island.js";
 export { initPanels, wirePanel } from "./panel.js";
 export { initWindowFilters } from "./window-filter.js";
@@ -235,6 +237,7 @@ if (typeof document !== "undefined") {
     score,
     bodyScore,
     search,
+    setBodyProvider,
     readIndex,
     loadIndex,
     initPanels,

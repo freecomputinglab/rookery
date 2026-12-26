@@ -78,6 +78,7 @@ js_scripts = [
   "src/island.js",
   "src/limit.js",
   "src/keywords.js",
+  "src/body.js",
   "src/bar.js",
   "src/modal.js",
   "src/panel.js",

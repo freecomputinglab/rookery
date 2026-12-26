@@ -9,6 +9,7 @@ import { markTermsInNode } from "./marks.js";
 import { positiveAtoms, positiveTagAtoms, splitQuery } from "./tagquery.js";
 import { readLimit } from "./limit.js";
 import { renderKeywords } from "./keywords.js";
+import { getBodyProvider, mergeBody, providerText } from "./body.js";
 
 // `signal` COMES FROM `search.js`'s PER-PASS CONTROLLER, exactly as `wire`'s
 // does: rheo's dev server re-runs `init()` after a morph, and a morph MUTATES
@@ -34,6 +35,7 @@ export const wireModal = (dialog, signal) => {
   // call, since nothing here ever gets them synchronously), rows arrived, or
   // rows are never coming. Pending and loaded-but-empty need different words.
   let corpus = [];
+  let rowsById = new Map();
   let status = "pending";
 
   let hits = [];
@@ -43,6 +45,9 @@ export const wireModal = (dialog, signal) => {
   // resolve in any order — without this, the slowest one wins the pane.
   let previewGen = 0;
   let lastPointer = null;
+  // Bumped by every `render`, so a provider answer for an earlier keystroke is
+  // dropped.
+  let bodyGen = 0;
 
   const renderPreview = () => {
     // `sel` is declared BELOW this function and read only when it runs, which is
@@ -168,7 +173,7 @@ export const wireModal = (dialog, signal) => {
     // this is the surface where they are visible at all.
     const terms = positiveAtoms(split.rpn);
     const atoms = positiveTagAtoms(split.rpn);
-    for (const [i, hit] of hits.entries()) {
+    const appendRow = (hit, i) => {
       const row = renderRow(hit, terms, atoms);
       row.addEventListener("pointermove", (ev) => {
         // A pointer at rest must not select. The list scrolls under a still
@@ -180,6 +185,27 @@ export const wireModal = (dialog, signal) => {
         if (sel.index() !== i) select(i);
       }, { signal });
       list.append(row);
+      return row;
+    };
+    for (const [i, hit] of hits.entries()) appendRow(hit, i);
+    // The provider's rows join after the synchronous ones, and only while this
+    // render is still the latest. A provider that rejects leaves the
+    // synchronous rows standing.
+    const provider = getBodyProvider();
+    const text = provider === null ? null : providerText(split.rpn);
+    const gen = ++bodyGen;
+    if (text !== null) {
+      provider.search(text).then((found) => {
+        if (gen !== bodyGen) return;
+        const before = hits.length;
+        const merged = mergeBody(hits, found, rowsById, split.rpn, limit);
+        if (merged.length === before) return;
+        hits = merged;
+        for (let i = before; i < hits.length; i++) {
+          appendRow(hits[i], i).setAttribute("aria-selected", "false");
+        }
+        if (before === 0) select(0);
+      }, () => {});
     }
     // NO HITS: the pane is emptied HERE, because `select` cannot do it — it
     // returns on `els.length === 0` before reaching its `renderPreview()` call,
@@ -271,6 +297,7 @@ export const wireModal = (dialog, signal) => {
     setRows: (next) => {
       status = Array.isArray(next) ? "loaded" : "failed";
       corpus = status === "loaded" ? next : [];
+      rowsById = new Map(corpus.map((r) => [r.id, r]));
       if (dialog.open) render();
     },
   };
