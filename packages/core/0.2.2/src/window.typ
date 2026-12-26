@@ -484,7 +484,7 @@
       continue
     }
 
-    if type(state("rheo-handle").get()) == str {
+    if _bindable(state("rheo-handle").get()) {
       _transcluded-binds(rec, reg, d, seen: (id,)).join()
     }
 
@@ -665,7 +665,7 @@
   // (`_transcluded-binds`): the note's own `rec.links` binds sit on the note's
   // page, not the caller's.
   let d = if unfurl == auto { _window-depth.final() } else { unfurl }
-  let binds = if type(state("rheo-handle").get()) == str {
+  let binds = if _bindable(state("rheo-handle").get()) {
     let nested = _transcluded-binds(rec, reg, d, seen: (id,)).join(default: [])
     _bind(_LIG-IDEA + id) + _bind(_LIG-IDEA-BODY + id) + nested
   } else { [] }
