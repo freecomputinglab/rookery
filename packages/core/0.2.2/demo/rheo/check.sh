@@ -312,11 +312,21 @@ grep -q 'idea-tag-note' "$H/ideas/secret-note.html" ||
 grep -q 'SECRETBODY' "$H/ideas/secret-note.html" ||
   note "ideas/secret-note.html does not render its body"
 
-# 11. NOT COVERED HERE, deliberately, and recorded so the gap is a decision
-#     rather than an oversight: the `sys.inputs` half of the exclusion
-#     (`--input rookery-exclude=..` / `rookery-include=..`) is not checked
-#     here. `demo/pure` covers that half: it compiles `excluded.typ` twice,
-#     one `--input` apart.
+# 11. EXCLUSION DRIVEN BY `sys.inputs`. `build-inputs/` is the same project
+#     compiled with `--input rookery-include=private --input
+#     rookery-exclude=secret`: the include restores the declared-excluded
+#     `private` tag and the exclude drops `secret`, which the default build
+#     renders. Items 9 and the SECRETBODY check above pin the default build.
+I=build-inputs/html
+[ -f "$I/ideas/private-note.html" ] ||
+  note "rookery-include=private did not restore ideas/private-note.html"
+grep -q 'PRIVATEBODY' "$I/ideas/private-note.html" 2>/dev/null ||
+  note "ideas/private-note.html does not render its body under rookery-include"
+[ ! -e "$I/ideas/secret-note.html" ] ||
+  note "rookery-exclude=secret left ideas/secret-note.html"
+if grep -rq 'SECRETBODY' "$I"; then
+  note "SECRETBODY survives rookery-exclude=secret: $(grep -rl 'SECRETBODY' "$I" | tr '\n' ' ')"
+fi
 
 # 12. A DERIVED TITLE ON A MINTED PAGE. `demo/pure` asserts the derivation on a
 #     card; only here is there a minted page, whose `<title>` and `<h1>` come
