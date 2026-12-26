@@ -9,6 +9,7 @@ temporary files in a directory of your choosing.
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -194,7 +195,14 @@ def convert(number, tmp):
     return body
 
 
+REQUIRED_TOOLS = ("asciidoctor", "pandoc", "typst")
+
+
 def main():
+    for tool in REQUIRED_TOOLS:
+        if shutil.which(tool) is None:
+            print(f"import.py: missing {tool}; run inside the repo devShell", file=sys.stderr)
+            return 1
     index = get_json("/rfd")
     total = len(index)
     base = os.environ.get("ROOKERY_IMPORT_TMP")
@@ -208,6 +216,10 @@ def main():
                 bodies[n] = convert(n, tmp)
             except Exception as e:
                 print(f"skip {n:04d}: {first_line(str(e))}")
+
+    if not bodies:
+        print("import.py: no RFD converted; leaving the output untouched", file=sys.stderr)
+        return 1
 
     oxide = os.path.join(OUT, "oxide")
     os.makedirs(oxide, exist_ok=True)
@@ -235,6 +247,7 @@ def main():
         for n in sorted(bodies):
             f.write(f'#include "oxide/{n:04d}.typ"\n')
     print(f"imported {len(bodies)} of {total}, skipped {total - len(bodies)}")
+    return 0
 
 
 if __name__ == "__main__":
