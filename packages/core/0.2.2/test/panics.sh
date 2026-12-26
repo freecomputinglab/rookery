@@ -23,4 +23,6 @@ expect_panic test/panic-silos-unmatched.typ "matches no silo" --input rookery-si
 expect_panic test/panic-silos-unbound.typ "minted without silos" --input rookery-silo=public
 expect_panic test/panic-boundary-error.typ "references excluded note" --input rookery-exclude=secret --input rookery-boundary=error
 expect_panic test/panic-boundary-href.typ "#idea-href references excluded note" --input rookery-exclude=secret --input rookery-boundary=error
+expect_panic test/panic-boundary-window.typ "#window references excluded note" --input rookery-exclude=secret --input rookery-boundary=error
+expect_panic test/panic-boundary-body.typ "#idea-body references excluded note" --input rookery-exclude=secret --input rookery-boundary=error
 expect_panic test/panic-boundary-error.typ "rookery-boundary must be" --input rookery-exclude=secret --input rookery-boundary=warn

@@ -39,6 +39,8 @@ test:
     typst compile --features html --root . --format pdf --input rookery-silo=public test/silos.typ /dev/null
     typst compile --features html --root . --format pdf --input rookery-exclude=secret test/panic-boundary-error.typ /dev/null
     typst compile --features html --root . --format pdf --input rookery-exclude=secret test/panic-boundary-href.typ /dev/null
+    typst compile --features html --root . --format pdf --input rookery-exclude=secret test/panic-boundary-window.typ /dev/null
+    typst compile --features html --root . --format pdf --input rookery-exclude=secret test/panic-boundary-body.typ /dev/null
     typst compile --features html --root . --format html test/positional.typ /dev/null
     typst compile --features html --root . --format html test/styled.typ /dev/null
     typst compile --features html --root . --format html test/named-context.typ /dev/null
