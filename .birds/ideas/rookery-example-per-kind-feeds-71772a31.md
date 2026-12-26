@@ -9,7 +9,8 @@ labels:
 deps:
 - blocked-by:rookery-calendar-sources-keep-undated-todos-via-94c5dbe5
 - blocked-by:rookery-timeline-view-of-helper-eb450f6e
-closed: false
+closed: true
+closed-at: 2026-12-26T16:00:49+01:00
 ---
 ## Goal
 
@@ -60,3 +61,8 @@ Touches: example/content/index.typ, example/content/_lib/rookery.typ, example/re
 ## Note
 
 `_lib/rookery.typ` already imports `COURSE-KIND`. `bibtex`'s `lib.typ` re-exports `CITATION-KIND` (`import "kind.typ": *`) and `events`' `lib.typ` re-exports `EVENT-KIND`.
+
+## Also (found while landing eb4)
+
+- eb4 already repinned `example/content/_lib/rookery.typ`, `index.typ` and `board.typ` to the 0.2.2/0.2.3/0.1.1 versions (mixing core versions makes rheo fail with an asset path collision on `core.css`), so step 0 may find nothing left to do; check and move on.
+- `example/content/courses/econ-2-001.json` and `hist-ua-10-001.json` still point `$schema` and `kinds` at `.../rookery/courses/0.1.0/schema.json`; the example now imports courses 0.1.1, whose `schema.json` exists. Repoint both URLs to `0.1.1`.

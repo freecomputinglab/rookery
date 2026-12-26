@@ -8,7 +8,8 @@ labels:
 - docs-site-repin
 deps:
 - blocked-by:rookery-calendar-sources-keep-undated-todos-via-94c5dbe5
-closed: false
+closed: true
+closed-at: 2026-12-26T15:58:54+01:00
 ---
 ## Problem
 
