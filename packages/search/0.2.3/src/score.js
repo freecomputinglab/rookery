@@ -6,10 +6,31 @@
 import { clusters, clustersCached, fold } from "./text.js";
 // The query language belongs to `tagquery.js`; this file only uses it.
 import { evalClauses, splitQuery } from "./tagquery.js";
+// The row-side caches below key on row strings, which are fixed for a page's
+// lifetime, so they are bounded by the corpus and never evicted.
+const FOLD_CACHE = new Map();
+const foldCached = (s) => {
+  let v = FOLD_CACHE.get(s);
+  if (v === undefined) {
+    v = fold(s);
+    FOLD_CACHE.set(s, v);
+  }
+  return v;
+};
+const TERMS_CACHE = new Map();
+const termsCached = (body) => {
+  let v = TERMS_CACHE.get(body);
+  if (v === undefined) {
+    const h = body.toLowerCase();
+    v = { h, kept: h.split(" ").filter((t) => t !== "") };
+    TERMS_CACHE.set(body, v);
+  }
+  return v;
+};
 // Port of `fuzzy-score`. `null` (Typst `none`) when the query's characters do
 // not all appear in `hay` in order; otherwise an integer, higher better.
 export const score = (hay, query) => {
-  const h = fold(hay);
+  const h = foldCached(hay);
   const q = fold(query);
   if (q === "") return 0;
   // Cached on the folded HAY, fresh on the query — see `clustersCached`.
@@ -59,12 +80,11 @@ export const score = (hay, query) => {
 // Deliberate, and mirrored in `body-score` — the compression preserves `.` and
 // `-` inside a term precisely so a reader can type them.
 export const bodyScore = (body, query) => {
-  const h = body.toLowerCase();
+  const { kept } = termsCached(body);
   const q = query.toLowerCase();
   if (q.trim() === "") return null;
   const terms = q.split(" ").filter((t) => t !== "");
   if (terms.length === 0) return null;
-  const kept = h.split(" ").filter((t) => t !== "");
   let points = 0;
   for (const term of terms) {
     let rank = null;
