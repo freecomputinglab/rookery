@@ -10,7 +10,8 @@ deps:
 - blocked-by:rookery-import-public-rfds-e8d53bbe
 - blocked-by:rookery-named-silos-in-core-de2d4a4d
 - blocked-by:rookery-silo-boundary-modes-8e3b5b76
-closed: false
+closed: true
+closed-at: 2026-12-26T20:15:33+01:00
 ---
 ## Goal
 
@@ -63,3 +64,7 @@ Network access is required for the import. Run from `example-rfd/`:
 3. `just check-error` exits 0.
 
 Touches: example-rfd/content/_lib/rfd.typ, example-rfd/Justfile, example-rfd/check-silos.sh, example-rfd/.gitignore, example-rfd/readme.md
+
+## Also check: the prefix index page
+
+Building `example-rfd` also mints `build/html/rfd/index.html`, a tag-prefix index page that the example does not link to. In the public build, check that this page lists no private RFD. Grep it for each private RFD's `rfd/<NNNN>` href as well as its `rfd:<NNNN>` id. Add that grep to `check-silos.sh`.

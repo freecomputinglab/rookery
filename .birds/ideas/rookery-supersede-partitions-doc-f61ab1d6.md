@@ -8,7 +8,8 @@ labels:
 - silos
 deps:
 - blocked-by:rookery-named-silos-in-core-de2d4a4d
-closed: false
+closed: true
+closed-at: 2026-12-26T20:04:23+01:00
 ---
 ## Goal
 

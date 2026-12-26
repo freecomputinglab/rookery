@@ -8,7 +8,8 @@ labels:
 - silos
 deps:
 - blocked-by:rookery-rfd-example-scaffold-f058e9e1
-closed: false
+closed: true
+closed-at: 2026-12-26T20:07:45+01:00
 ---
 ## Goal
 

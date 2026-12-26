@@ -8,7 +8,8 @@ labels:
 - silos
 deps:
 - blocked-by:rookery-named-silos-in-core-de2d4a4d
-closed: false
+closed: true
+closed-at: 2026-12-26T20:02:47+01:00
 ---
 ## Goal
 
@@ -52,3 +53,7 @@ An earlier bird in this batch (named silos) extended `test/panics.sh`'s `expect_
 2. `cd packages/core/0.2.2 && typst compile --features html --root . --format pdf --input rookery-exclude=secret --input rookery-boundary=error test/panic-boundary-error.typ /dev/null` exits non-zero and prints `references excluded note`.
 
 Touches: packages/core/0.2.2/src/base.typ, packages/core/0.2.2/src/hyperlink.typ, packages/core/0.2.2/src/window.typ, packages/core/0.2.2/test/panic-boundary-error.typ, packages/core/0.2.2/test/panics.sh, packages/core/0.2.2/Justfile, packages/core/0.2.2/readme.md
+
+## Also cover: idea-href
+
+`#idea-href` in `packages/core/0.2.2/src/urls.typ` (`rg -n '#let idea-href' packages/core/0.2.2/src`) builds a URL to a note without checking `_excluded-ids`, so an `idea-href` to an excluded or other-silo idea points at a page that was never minted, with no warning. The `## Silos` readme section currently says such a link dangles. Make it follow the boundary mode like `#hyperlink`: under `error` it panics with `references excluded note`, and under `strip` it returns `none`. If that needs `context`, note it in the readme. Update the readme's `## Silos` sentence to match. Touches gains `packages/core/0.2.2/src/urls.typ`.

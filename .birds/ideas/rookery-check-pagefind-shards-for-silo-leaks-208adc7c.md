@@ -10,7 +10,8 @@ labels:
 deps:
 - blocked-by:rookery-silo-ten-rfds-private-8c44cd52
 - blocked-by:rookery-pagefind-markup-on-minted-pages-7bc44a96
-closed: false
+closed: true
+closed-at: 2026-12-26T20:23:29+01:00
 ---
 ## Goal
 
