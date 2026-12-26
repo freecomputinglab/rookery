@@ -97,7 +97,10 @@ The first Tangled release put every package at 0.2.0. The newest release of each
 - **`just check-versions` enforces it.** Specs resolve to dirs that exist; every
   pin in a newest dir sits inside its declared range; every import has a range;
   a package's transitive closure holds one version of `core` and of each
-  sibling.
+  sibling. `example/` and `site/` are checked too: each may pin packages that
+  import only one version of `core` between them (two cores collide on
+  `core.css`), and every pin must name an existing dir. `just bump` prints a
+  notice for consumer files that still pin a cut version, and never edits them.
 - **Releases are cut by pushing a tag**, as in rheo. The Tangled repo has only
   `main`; there is no `dev`. To release a package version:
   1. Land the version on `main` (`just check-versions` passes; the `check`

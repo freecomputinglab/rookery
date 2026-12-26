@@ -2,6 +2,8 @@
 """Version policy for the @rookery packages (CLAUDE.md, "Versioning").
 
   versions.py check                          policy checks behind `just check-versions`
+                                             (packages/ trees, and example/ and site/
+                                             loading one core each)
   versions.py bump PKG OLD NEW [--dry-run]   cut PKG/NEW and cascade to dependents
 
 A package's manifest declares, per rookery package its src/ imports:
@@ -122,6 +124,39 @@ def pnpm_pin_failures(pkgs):
     ]
 
 
+CONSUMERS = ("example", "site")
+
+
+def consumer_pins(tree):
+    """{(name, version): first file pinning it} over a consumer's .typ files."""
+    out = {}
+    for f in sorted(text_files(ROOT / tree)):
+        if f.suffix != ".typ":
+            continue
+        for name, v in SPEC.findall(f.read_text()):
+            out.setdefault((name, v), f)
+    return out
+
+
+def consumer_failures(pkgs):
+    """A consumer that pins packages importing different cores loads two cores
+    and rheo fails with an asset path collision on core.css."""
+    fail = []
+    for tree in CONSUMERS:
+        cores = {}
+        for (name, v), f in consumer_pins(tree).items():
+            if v not in pkgs.get(name, []):
+                fail.append(f"{f.relative_to(ROOT)}: pins {name}:{v}, which is not in this repo")
+                continue
+            vs = {v} if name == "core" else src_imports(name, v).get("core", set())
+            for cv in vs:
+                cores.setdefault(cv, f)
+        if len(cores) > 1:
+            parts = ", ".join(f"core {cv} (via {f.relative_to(ROOT)})" for cv, f in sorted(cores.items(), key=lambda kv: vkey(kv[0])))
+            fail.append(f"{tree}/: loads more than one core: {parts}; want exactly one")
+    return fail
+
+
 def check():
     pkgs = packages()
     fail = []
@@ -170,6 +205,7 @@ def check():
         for dep, vs in seen.items():
             if len(vs) > 1:
                 fail.append(f"{pkg}/{ver}: its closure holds {dep} at {', '.join(sorted(vs, key=vkey))}; want exactly one")
+    fail.extend(consumer_failures(pkgs))
     fail.extend(pnpm_pin_failures(pkgs))
     for line in dict.fromkeys(warn):
         print(f"warning: {line}")
@@ -298,6 +334,21 @@ def uncut_notices(pkgs, final, cut_pkgs):
     return out
 
 
+def consumer_notices(pkgs, steps):
+    """One line per consumer file pinning a version the cascade cut. Nothing is edited."""
+    cut_from = {(p, o): n for p, o, n, _ in steps}
+    out = []
+    for tree in CONSUMERS:
+        for f in sorted(text_files(ROOT / tree)):
+            if f.suffix != ".typ":
+                continue
+            seen = dict.fromkeys(
+                (name, v) for name, v in SPEC.findall(f.read_text()) if (name, v) in cut_from)
+            for name, v in seen:
+                out.append(f"{f.relative_to(ROOT)} still pins @rookery/{name}:{v}; the cascade cut {cut_from[(name, v)]}")
+    return out
+
+
 def bump(args):
     dry = "--dry-run" in args
     args = [a for a in args if a != "--dry-run"]
@@ -316,6 +367,7 @@ def bump(args):
     final = {p: newest(pkgs, p) for p in pkgs}
     final.update({p: n for p, _, n, _ in steps})
     stale = uncut_notices(pkgs, final, {p for p, *_ in steps})
+    stale += consumer_notices(pkgs, steps)
     if dry:
         for p, o, n, _ in steps:
             for f in doc_repins(PKGS / p / o, final, False):
