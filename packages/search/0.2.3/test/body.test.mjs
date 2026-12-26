@@ -58,3 +58,40 @@ test("mergeBody drops rows failing the tag clauses", () => {
   const out = mergeBody([], [{ id: "a", score: 2 }, { id: "b", score: 1 }], rows, rpn("tags:draft w"), 10);
   assert.deepEqual(out.map((h) => h.id), ["b"]);
 });
+
+test("the modal says it is searching note text until the provider answers", async () => {
+  const { parseHTML } = await import("linkedom");
+  const { wireModal } = await import("../src/modal.js");
+  const { setBodyProvider } = await import("../src/body.js");
+  const { document, Event } = parseHTML(
+    `<!doctype html><body><dialog><input class="rookery-search-input"><ul class="rookery-search-list"></ul><div class="rookery-search-preview"></div></dialog></body>`,
+  );
+  const prevDocument = globalThis.document;
+  globalThis.document = document;
+  const dialog = document.querySelector("dialog");
+  dialog.showModal = () => { dialog.open = true; };
+  const input = dialog.querySelector("input");
+  input.select = () => {};
+  input.focus = () => {};
+  const preview = dialog.querySelector(".rookery-search-preview");
+  const ctl = new AbortController();
+  const modal = wireModal(dialog, ctl.signal);
+  modal.setRows([{ id: "a", name: "alpha", text: "Alpha", tags: [], keywords: [], href: "a.html" }]);
+
+  let resolve;
+  setBodyProvider({ search: () => new Promise((r) => { resolve = r; }) });
+  try {
+    input.value = "zzzz";
+    modal.open();
+    assert.equal(preview.textContent, "Searching note text…");
+    assert.equal(preview.dataset.rookerySearchLoading, "true");
+    resolve([]);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.equal(preview.textContent, "No match found");
+    assert.equal(preview.dataset.rookerySearchLoading, undefined);
+  } finally {
+    setBodyProvider(null);
+    ctl.abort();
+    globalThis.document = prevDocument;
+  }
+});

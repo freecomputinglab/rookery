@@ -149,6 +149,23 @@ export const wireModal = (dialog, signal) => {
   input.setAttribute("aria-controls", list.id);
   const select = sel.select;
 
+  // The pane for a list with no rows. `searching` is a body provider call still
+  // outstanding: the empty list is provisional until it answers.
+  const showEmpty = (searching) => {
+    const empty = document.createElement("p");
+    empty.className = "rookery-search-preview-empty";
+    empty.textContent = searching
+      ? "Searching note text…"
+      : status === "pending"
+        ? "Loading search index…"
+        : status === "loaded"
+          ? "No match found"
+          : "Search index unavailable — reload the page, or check the browser console.";
+    if (searching || status === "pending") preview.dataset.rookerySearchLoading = "true";
+    else delete preview.dataset.rookerySearchLoading;
+    preview.replaceChildren(empty);
+  };
+
   const render = () => {
     const q = input.value.trim();
     list.replaceChildren();
@@ -199,13 +216,18 @@ export const wireModal = (dialog, signal) => {
         if (gen !== bodyGen) return;
         const before = hits.length;
         const merged = mergeBody(hits, found, rowsById, split.rpn, limit);
-        if (merged.length === before) return;
+        if (merged.length === before) {
+          if (before === 0) showEmpty(false);
+          return;
+        }
         hits = merged;
         for (let i = before; i < hits.length; i++) {
           appendRow(hits[i], i).setAttribute("aria-selected", "false");
         }
         if (before === 0) select(0);
-      }, () => {});
+      }, () => {
+        if (gen === bodyGen && hits.length === 0) showEmpty(false);
+      });
     }
     // NO HITS: the pane is emptied HERE, because `select` cannot do it — it
     // returns on `els.length === 0` before reaching its `renderPreview()` call,
@@ -227,16 +249,7 @@ export const wireModal = (dialog, signal) => {
       // orphaned `.then` clears no flag — so this path clears it, or the filler
       // sits under a spinner that never stops.
       delete preview.dataset.rookerySearchLoading;
-      const empty = document.createElement("p");
-      empty.className = "rookery-search-preview-empty";
-      empty.textContent =
-        status === "pending"
-          ? "Loading search index…"
-          : status === "loaded"
-            ? "No match found"
-            : "Search index unavailable — reload the page, or check the browser console.";
-      if (status === "pending") preview.dataset.rookerySearchLoading = "true";
-      preview.replaceChildren(empty);
+      showEmpty(text !== null && status === "loaded");
       return;
     }
     select(0);
