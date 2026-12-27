@@ -9,7 +9,8 @@ labels:
 deps:
 - blocked-by:rookery-move-slipshow-demo-and-fixtures-into-6444be26
 - blocked-by:rookery-create-examples-with-the-rfd-example-6ca4ff98
-closed: false
+closed: true
+closed-at: 2026-12-27T16:11:06+01:00
 ---
 The repo has no example showing how the "research" packages fit together. The root `example/` crams all ten `@rookery` packages into one invented garden site, which shows that they can coexist but doesn't show anyone which ones to reach for. Meanwhile the useful research-side showcases are scattered across package versions: `@rookery/bibtex` 0.2.2 has a `demo/rheo` (five `.bib` entries swept into notes) that nothing checks and CI never builds, and the slipshow showcases that assert nothing were dropped when slipshow's checked fixtures moved to its `test/`. This bird adds the first of the new combination examples under the top-level `examples/` folder.
 
