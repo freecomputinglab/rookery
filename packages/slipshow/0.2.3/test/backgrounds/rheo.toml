@@ -15,4 +15,4 @@ formats = ["html", "pdf"]
 exclude = ["lib.typ"]
 
 [packages.rookery]
-path = "../../../.."
+path = "../../../../../.namespace/rookery"

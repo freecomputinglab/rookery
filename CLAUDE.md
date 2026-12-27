@@ -13,7 +13,9 @@ events and meetings (`events`, whose `#meeting` replaces the released
 (e.g. `packages/search/0.2.3/`), so `packages/` is the namespace root: a
 project resolving `@rookery` from a git ref sets `subdir = "packages"` in its
 `[packages.rookery]` table, and one reading a checkout sets
-`path = "<checkout>/packages"`. Each package
+`path = "<checkout>/.namespace/rookery"`, the view `scripts/namespace-view.sh`
+builds (a `<name>/<version>` symlink per package, from each manifest; rerun it
+after a version change). Each package
 mirrors the same layout: `typst.toml`, `src/`, and a `Justfile`, plus a
 `flake.nix` where the package pins a toolchain of its own (`search` for
 node/pnpm, `slipshow` likewise). Four of them (`search`, `todos`, `slipshow`,
@@ -174,7 +176,11 @@ cannot be changed apart.
 
 ## Local development against a live rheo project
 
-`just link-cache` links the checkout's `packages/` as the `rookery` namespace, as CI does, and is the usual way to set this up.
+Every in-repo rheo project reads `@rookery` through `path = "…/.namespace/rookery"`,
+the symlink view `scripts/namespace-view.sh` rebuilds from the package manifests
+(it is gitignored). The recipes that run rheo run the script first; rerun it by
+hand after adding or bumping a version.
+`just link-cache` links that view as the `rookery` namespace, as CI does, and is the usual way to set this up.
 The manual per-package recipe below is still right for linking a single package from a different checkout.
 
 `@rookery/<pkg>` resolves from the Typst package cache

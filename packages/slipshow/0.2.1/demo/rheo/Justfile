@@ -6,9 +6,11 @@
 # `typst.toml` points at `dist/`, which is gitignored, so a fresh checkout has
 # no package for rheo to resolve until vite has run.
 build:
+    ../../../../../scripts/namespace-view.sh >/dev/null
     rheo compile .
 
 watch:
+    ../../../../../scripts/namespace-view.sh >/dev/null
     rheo watch .
 
 # Asserts on the OUTPUT, not merely that the build succeeded — the DOM

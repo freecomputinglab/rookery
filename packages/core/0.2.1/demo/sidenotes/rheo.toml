@@ -22,4 +22,4 @@ css_stylesheet = "./content/demo.css"
 # why. `path` is anchored to this file's own directory, four levels up from
 # `<name>/<version>/`.
 [packages.rookery]
-path = "../../../.."
+path = "../../../../../.namespace/rookery"

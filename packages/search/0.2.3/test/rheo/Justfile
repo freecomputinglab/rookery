@@ -7,9 +7,11 @@
 # no package for rheo to resolve until vite has run. That is the one way this
 # fixture differs from @rookery/core's, which is buildless.
 build:
+    ../../../../../scripts/namespace-view.sh >/dev/null
     rheo compile .
 
 watch:
+    ../../../../../scripts/namespace-view.sh >/dev/null
     rheo watch .
 
 # Asserts on the OUTPUT, not merely that the build succeeded — the asset

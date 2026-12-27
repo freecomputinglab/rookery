@@ -9,15 +9,18 @@
 # how the floor is verified — invoke the binary directly:
 #   /path/to/rheo compile . && ./check.sh
 build:
+    ../../../../../scripts/namespace-view.sh >/dev/null
     rheo compile .
 
 # The same project compiled with the exclusion driven from `sys.inputs`
 # instead of the declared `exclude-tags`, into its own directory so the default
 # build stays untouched for the assertions that compare the two.
 build-inputs:
+    ../../../../../scripts/namespace-view.sh >/dev/null
     rheo compile . --input rookery-include=private --input rookery-exclude=secret --build-dir build-inputs
 
 watch:
+    ../../../../../scripts/namespace-view.sh >/dev/null
     rheo watch . --html --open
 
 # Asserts on the OUTPUT, not merely that the build succeeded — every path below

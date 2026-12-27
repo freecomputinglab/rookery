@@ -23,6 +23,7 @@ test-js:
 # `resolve-slips` return the right VALUES, but neither it nor `test-js` can
 # see the markup a real rheo build produces.
 check: build
+    ../../../scripts/namespace-view.sh >/dev/null
     rheo compile demo/rheo
     ./demo/rheo/check.sh
 
@@ -36,6 +37,7 @@ examples: build
     for d in examples/*/; do
         case "$(basename "$d")" in _*) continue;; esac
         echo "==> $d"
+        ../../../scripts/namespace-view.sh >/dev/null
         rheo compile "$d"
         if [ -x "$d/check.sh" ]; then "$d/check.sh"; fi
     done

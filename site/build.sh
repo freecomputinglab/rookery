@@ -57,6 +57,7 @@ fi
 
 # Compile the site
 echo "Compiling with rheo..."
+../scripts/namespace-view.sh >/dev/null
 rheo compile . --html
 
 # Copy fonts alongside the built HTML so @font-face url('./fonts/...') resolves.

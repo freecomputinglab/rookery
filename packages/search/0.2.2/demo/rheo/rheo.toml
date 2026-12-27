@@ -30,4 +30,4 @@ css_stylesheet = "./style.css"
 # of this tree instead. See `slipshow/0.2.0/demo/rheo/rheo.toml` for the full
 # argument.
 [packages.rookery]
-path = "../../../.."
+path = "../../../../../.namespace/rookery"

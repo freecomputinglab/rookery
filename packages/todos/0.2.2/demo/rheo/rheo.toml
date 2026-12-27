@@ -12,4 +12,4 @@ exclude = ["lib.typ"]
 # of this tree instead. See `slipshow/0.2.2/demo/rheo/rheo.toml` for the full
 # argument.
 [packages.rookery]
-path = "../../../.."
+path = "../../../../../.namespace/rookery"

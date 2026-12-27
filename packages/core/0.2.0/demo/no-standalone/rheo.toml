@@ -5,4 +5,4 @@ content_dir = "content"
 formats = ["html"]
 
 [packages.rookery]
-path = "../../../.."
+path = "../../../../../.namespace/rookery"

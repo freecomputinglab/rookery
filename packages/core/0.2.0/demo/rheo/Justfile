@@ -9,9 +9,11 @@
 # how the floor is verified — invoke the binary directly:
 #   /path/to/rheo compile . && ./check.sh
 build:
+    ../../../../../scripts/namespace-view.sh >/dev/null
     rheo compile .
 
 watch:
+    ../../../../../scripts/namespace-view.sh >/dev/null
     rheo watch . --html --open
 
 # Asserts on the OUTPUT, not merely that the build succeeded — every path below

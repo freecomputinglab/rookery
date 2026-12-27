@@ -2,8 +2,10 @@ default:
     @echo "examples/project: 'just watch' to live-rebuild, 'just build' for a one-shot"
 
 watch:
+    ../../scripts/namespace-view.sh >/dev/null
     rheo watch . --open --html
 
 build:
+    ../../scripts/namespace-view.sh >/dev/null
     rheo compile . --html
     ./check.sh

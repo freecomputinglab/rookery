@@ -35,4 +35,4 @@ exclude = ["lib.typ"]
 #   [packages.rookery]
 #   releases = "fcl.ohrg.org/rookery"
 [packages.rookery]
-path = "../../../.."
+path = "../../../../../.namespace/rookery"

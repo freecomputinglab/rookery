@@ -3,6 +3,7 @@ default:
 
 watch:
     [ -f content/_lib/rfds/oxide.typ ] || just import
+    ../../scripts/namespace-view.sh >/dev/null
     rheo watch . --open --html
 
 import:
@@ -10,11 +11,13 @@ import:
 
 build:
     [ -f content/_lib/rfds/oxide.typ ] || just import
+    ../../scripts/namespace-view.sh >/dev/null
     rheo compile . --html
     ./check.sh
 
 build-public:
     [ -f content/_lib/rfds/oxide.typ ] || just import
+    ../../scripts/namespace-view.sh >/dev/null
     rheo compile . --html --input rookery-silo=public --build-dir build-public
     pagefind --site build-public/html
     ./check-silos.sh
@@ -25,6 +28,7 @@ check-error:
     set -uo pipefail
     [ -f content/_lib/rfds/oxide.typ ] || just import
     log=$(mktemp)
+    ../../scripts/namespace-view.sh >/dev/null
     if rheo compile . --html --input rookery-silo=public --input rookery-boundary=error --build-dir build-error >"$log" 2>&1; then
         echo "check-error: compile succeeded, expected it to fail" >&2; rm -f "$log"; exit 1
     fi
