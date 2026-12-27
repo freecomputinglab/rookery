@@ -122,8 +122,10 @@ browser:
         echo "browser: no suites yet — nothing to run"
     fi
 
-# Points Typst's `@rookery` namespace at this checkout's `packages/`, as CI
-# does, so every `packages/<pkg>/<version>` resolves by spec. Refuses to replace
+# Points Typst's `@rookery` namespace at this checkout's generated view
+# (scripts/namespace-view.sh), as CI does, so every package resolves by its
+# declared `<name>/<version>`. The view names versions, so a bump needs this
+# re-run (or any recipe that runs namespace-view.sh). Refuses to replace
 # a real directory that holds anything but dangling links; move it aside first.
 # Refuses to run from a birds flight, whose directory does not outlive it.
 link-cache:
@@ -147,8 +149,9 @@ link-cache:
         fi
         rm -rf "$target"
     fi
-    ln -s "$PWD/packages" "$target"
-    echo "link-cache: $target -> $PWD/packages"
+    view=$(scripts/namespace-view.sh)
+    ln -s "$view" "$target"
+    echo "link-cache: $target -> $view"
 
 # Cuts `<pkg>/<new>/` from `<pkg>/<old>/`, then cascades through the packages
 # that depend on it (scripts/versions.py, CLAUDE.md "Versioning"): each

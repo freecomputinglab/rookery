@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints the path of a scratch XDG_CACHE_HOME whose `typst/packages/rookery`
-# links the checkout this script lives in, so `@rookery/<pkg>:<v>` resolves to
+# links the generated @rookery view of the checkout this script lives in, so `@rookery/<pkg>:<v>` resolves to
 # that checkout's code rather than whatever `link-cache` last pointed at. Every
 # other namespace in the real package cache (`@preview`, `@rheo`, ...) is
 # linked through, so nothing is re-downloaded and those imports still resolve.
@@ -46,7 +46,7 @@ if [ -d "$real" ]; then
         link "$ns" "$(basename "$ns")"
     done
 fi
-link "$root/packages" rookery
+link "$("$root/scripts/namespace-view.sh")" rookery
 
 # Drop links whose namespace has left the real cache.
 for l in "$pkgs"/*; do

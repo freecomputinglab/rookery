@@ -8,7 +8,8 @@ labels:
 - refactor-flat-packages
 deps:
 - blocked-by:rookery-move-slipshow-demo-and-fixtures-into-6444be26
-closed: false
+closed: true
+closed-at: 2026-12-27T10:58:46+01:00
 ---
 Builds the `@rookery` namespace that plain Typst sees from the packages' manifests, instead of symlinking `packages/` wholesale. Typst looks a package up at `<cache>/typst/packages/rookery/<name>/<version>/`. Today three places link `rookery` straight at `packages/`, which only works while the repo keeps `packages/<name>/<version>/` directories. The repo is moving to a flat `packages/<name>/` (one directory per package, holding only its current version, which its `typst.toml` declares), so a generated view is needed. This bird adds it in a way that works for BOTH layouts, so it can land before the move.
 

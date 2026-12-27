@@ -180,9 +180,9 @@ steps:
       . ./.ci-env
       cache="${XDG_CACHE_HOME:-$HOME/.cache}/typst/packages"
       mkdir -p "$cache"
-      ln -s "$PWD/packages" "$cache/rookery"
+      ln -s "$(scripts/namespace-view.sh)" "$cache/rookery"
       # Fail HERE with something legible rather than inside a typst error later.
-      test -f "$cache/rookery/${CORE_DIR#packages/}/typst.toml"
+      v=$(sed -n 's/^version = "\([^"]*\)".*/\1/p' "$CORE_DIR/typst.toml"); test -f "$cache/rookery/core/$v/typst.toml"
 
   # `search`, `todos`, `slipshow` and `pinboard` each import
   # `@rheo/rehydrate:0.1.0` from their entrypoint, for the `RheoRehydrate`

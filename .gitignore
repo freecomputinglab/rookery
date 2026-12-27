@@ -7,3 +7,6 @@
 # whole-file changes in a file no one reads by hand.
 .beads/**
 .abacus/**
+
+# Generated view of the @rookery namespace (scripts/namespace-view.sh).
+/.namespace/
