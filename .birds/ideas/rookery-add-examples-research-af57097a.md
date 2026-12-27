@@ -42,6 +42,13 @@ The repo has no example showing how the "research" packages fit together. The ro
 ## Decision
 
 Decided 2026-12-27:
-- Corpus: real readings. A few real papers, such as classic computing papers. Propose the bib entries for the operator to confirm.
+- Corpus: real readings on one theme, **hypertext and tools for thought**. It suits a notes-and-links package set, and the deck can present the lineage. These six go in `examples/research/content/references.bib`, with the citation keys shown. Check each DOI resolves (`curl -sI https://doi.org/<doi>`) before using it. If one doesn't, drop the `doi` field rather than guessing.
+  - `bush1945` — Vannevar Bush, "As We May Think", *The Atlantic Monthly* 176(1):101–108, July 1945. No DOI; use `url = {https://www.theatlantic.com/magazine/archive/1945/07/as-we-may-think/303881/}`.
+  - `licklider1960` — J. C. R. Licklider, "Man-Computer Symbiosis", *IRE Transactions on Human Factors in Electronics* HFE-1(1):4–11, March 1960, doi 10.1109/THFE2.1960.4503259.
+  - `engelbart1962` — Douglas C. Engelbart, *Augmenting Human Intellect: A Conceptual Framework*, Summary Report AFOSR-3223, Stanford Research Institute, October 1962 (`@techreport`).
+  - `nelson1965` — T. H. Nelson, "Complex Information Processing: A File Structure for the Complex, the Changing and the Indeterminate", *Proceedings of the 1965 20th National Conference* (ACM '65), 84–100, doi 10.1145/800197.806036 (`@inproceedings`).
+  - `kay1977` — Alan Kay and Adele Goldberg, "Personal Dynamic Media", *Computer* 10(3):31–41, March 1977, doi 10.1109/C-M.1977.217672.
+  - `bernerslee1989` — Tim Berners-Lee, *Information Management: A Proposal*, CERN, March 1989 (`@techreport` or `@misc`, `url = {https://www.w3.org/History/1989/proposal.html}`).
+  Minted reading notes come from the `.bib` sweep. Write two or three ideas that cite several of them, for example "the trail" (Bush, Nelson), "augmentation rather than automation" (Licklider, Engelbart, Kay), and "links without a centre" (Nelson, Berners-Lee). The deck presents the chronological lineage, picked by a tag or a search query. Each note and idea needs only a short paragraph. The example demonstrates the packages, not scholarship.
 - Packages: only core + bibtex + search + slipshow. No timeline.
 - check.sh: a few presence checks: the search index row count, the deck page has slips, a citation note page exists.
