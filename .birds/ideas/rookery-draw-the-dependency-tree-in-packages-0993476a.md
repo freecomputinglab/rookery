@@ -7,7 +7,8 @@ priority: 2
 labels:
 - doc-packages-readme
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-27T10:53:07+01:00
 ---
 Adds `packages/readme.md`: a short page that says what each `@rookery` package is for and shows the dependency graph as a tree rooted at `core`. A reader browsing `packages/` on Tangled today sees ten bare directories and has to open manifests to learn how they relate.
 
