@@ -61,7 +61,7 @@ def manifest(pkg):
     return tomllib.loads((PKGS / pkg / "typst.toml").read_text())
 
 
-def requires(pkg, ver):
+def requires(pkg):
     return manifest(pkg).get("tool", {}).get("rookery", {}).get("requires", {})
 
 
@@ -75,7 +75,7 @@ def text_files(d):
             yield p
 
 
-def src_imports(pkg, ver):
+def src_imports(pkg):
     """{other package: {pinned versions}} for `#import "@rookery/x:v"` lines in
     src/ and .marrow.typ, leaving out the package's own name."""
     out = {}
@@ -154,7 +154,7 @@ def consumer_failures(pkgs):
             if v not in pkgs.get(name, []):
                 fail.append(f"{f.relative_to(ROOT)}: pins {name}:{v}, which is not in this repo")
                 continue
-            vs = {v} if name == "core" else src_imports(name, v).get("core", set())
+            vs = {v} if name == "core" else src_imports(name).get("core", set())
             for cv in vs:
                 cores.setdefault(cv, f)
         if len(cores) > 1:
@@ -169,14 +169,14 @@ def check():
     warn = []
     for pkg in pkgs:
         ver = newest(pkgs, pkg)
-        req = requires(pkg, ver)
-        imps = src_imports(pkg, ver)
+        req = requires(pkg)
+        imps = src_imports(pkg)
         for dep in imps:
             if dep not in req:
-                fail.append(f"{pkg}/{ver}: imports @rookery/{dep} but declares no [tool.rookery.requires] range for it")
+                fail.append(f"{pkg}@{ver}: imports @rookery/{dep} but declares no [tool.rookery.requires] range for it")
         for dep in req:
             if dep not in imps:
-                fail.append(f"{pkg}/{ver}: declares a range for {dep} but src/ never imports it")
+                fail.append(f"{pkg}@{ver}: declares a range for {dep} but src/ never imports it")
         # Every exact pin to another package, wherever it is written.
         for f in text_files(PKGS / pkg):
             for n, (name, v) in enumerate(
@@ -191,26 +191,26 @@ def check():
                     fail.append(f"{f.relative_to(ROOT)}: @rookery/{name}:{v} is outside the declared range {req[name]!r}")
         for dep, rng in req.items():
             if dep not in pkgs:
-                fail.append(f"{pkg}/{ver}: requires {dep}, which is not in this repo")
+                fail.append(f"{pkg}@{ver}: requires {dep}, which is not in this repo")
                 continue
             if not any(satisfies(v, rng) for v in pkgs[dep]):
-                fail.append(f"{pkg}/{ver}: no {dep} in the tree satisfies {rng!r}")
+                fail.append(f"{pkg}@{ver}: no {dep} in the tree satisfies {rng!r}")
             for v in imps.get(dep, ()):
                 if v not in pkgs[dep]:
-                    fail.append(f"{pkg}/{ver}: pins {dep}:{v}, which is not in this repo")
+                    fail.append(f"{pkg}@{ver}: pins {dep}:{v}, which is not in this repo")
         # Closure: one version of each package reachable from this one.
         seen = {}
 
-        def walk(p, v):
-            for dep, vs in src_imports(p, v).items():
+        def walk(p):
+            for dep, vs in src_imports(p).items():
                 for dv in vs:
                     if dv in pkgs.get(dep, []) and dv not in seen.setdefault(dep, set()):
                         seen[dep].add(dv)
-                        walk(dep, dv)
-        walk(pkg, ver)
+                        walk(dep)
+        walk(pkg)
         for dep, vs in seen.items():
             if len(vs) > 1:
-                fail.append(f"{pkg}/{ver}: its closure holds {dep} at {', '.join(sorted(vs, key=vkey))}; want exactly one")
+                fail.append(f"{pkg}@{ver}: its closure holds {dep} at {', '.join(sorted(vs, key=vkey))}; want exactly one")
     fail.extend(consumer_failures(pkgs))
     fail.extend(pnpm_pin_failures(pkgs))
     for line in dict.fromkeys(warn):
@@ -262,7 +262,7 @@ def bump(pkg, minor=False, dry_run=False):
 
     fail = []
     for other in pkgs:
-        rng = requires(other, newest(pkgs, other)).get(pkg)
+        rng = requires(other).get(pkg)
         if other == pkg or rng is None:
             continue
         if minor:
