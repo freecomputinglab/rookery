@@ -121,7 +121,7 @@ if [ -n "${pdf:-}" ] && [ -f "$pdf" ]; then
   txt=$(pdftotext "$pdf" - 2>/dev/null)
   [ -n "$(echo "$txt" | tr -d '[:space:]')" ] || note "pdftotext produced no text at all"
   # `[idea:<name>]` is the tag-query route's own second reference (`#window`'s
-  # paged rendering, see `demo/rheo/check.sh`'s identical comment) — a real
+  # paged rendering, see `test/rheo/check.sh`'s identical comment) — a real
   # feature of this route, not the leak this line guards against.
   echo "$txt" | grep -qE '<section class=|<div class=|id="slip-|data-index="|class="slipshow' &&
     note "an HTML/slipshow wrapper artefact leaked into the PDF text"
@@ -142,4 +142,4 @@ if [ -n "${pdf:-}" ] && [ -f "$pdf" ]; then
   fi
 fi
 
-if [ "$fail" -eq 0 ]; then echo "examples/backgrounds OK"; else echo "examples/backgrounds FAILED"; exit 1; fi
+if [ "$fail" -eq 0 ]; then echo "test/backgrounds OK"; else echo "test/backgrounds FAILED"; exit 1; fi

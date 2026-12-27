@@ -141,7 +141,7 @@ grep -q 'data-enter="focus"' "$H/deck.html" ||
 #    POSIX toolbox, and its own stderr is discarded below — so an absent one is
 #    named here rather than exiting 127 with nothing printed.
 command -v pdftotext >/dev/null ||
-  { echo "demo/rheo: pdftotext (poppler-utils) is not installed"; exit 1; }
+  { echo "test/rheo: pdftotext (poppler-utils) is not installed"; exit 1; }
 txt=$(pdftotext "$pdf" - 2>/dev/null)
 [ -n "$(echo "$txt" | tr -d '[:space:]')" ] || note "rheo.pdf: pdftotext produced no text at all"
 # A NARROW pattern, deliberately: several slides' own prose describes the
@@ -160,4 +160,4 @@ if [ -z "$open_line" ] || [ -z "$close_line" ] || [ "$open_line" -ge "$close_lin
   note "rheo.pdf: deck.typ's opening slide does not precede its closing slide"
 fi
 
-if [ "$fail" -eq 0 ]; then echo "demo/rheo OK"; else echo "demo/rheo FAILED"; exit 1; fi
+if [ "$fail" -eq 0 ]; then echo "test/rheo OK"; else echo "test/rheo FAILED"; exit 1; fi

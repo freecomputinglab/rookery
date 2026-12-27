@@ -4,7 +4,7 @@
 // `table.typ`'s edge to @rookery/search for the same reason: `dfs-of`,
 // `is-ready` and `is-blocked` derive in THIS package and nowhere else
 // (`graph.typ`), so a deck that cannot read them is the thing every
-// consuming site hand-rolls — see `slipshow/0.2.3/examples/dag/content/
+// consuming site hand-rolls — see `slipshow/0.2.3/test/dag/content/
 // index.typ`, which composes them by hand into an `order:`/`row:` pair. This
 // costs every OTHER consumer of this package nothing: asset shipping follows
 // a project's own imports, not a package's internal ones, so a project using

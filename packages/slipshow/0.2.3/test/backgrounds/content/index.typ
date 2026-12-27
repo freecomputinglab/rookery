@@ -2,7 +2,7 @@
 // accepts, and the edge cases in each. `bg-index` scopes this page's own
 // deck away from the other three pages' slips — a bare `tags: "slip"` on
 // `#slipshow` would pull in every slip on every page of this project, the
-// same gotcha `demo/rheo/content/index.typ` documents on its own query.
+// same gotcha `../../rheo/content/index.typ` documents on its own query.
 #import "lib.typ": template
 #import "@rookery/slipshow:0.2.3": slip, slipshow
 #show: template

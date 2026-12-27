@@ -5,7 +5,7 @@
 //
 // This is the only page that authors `#slip` notes at all, so a bare
 // `tags: "slip"` on any other page resolves to exactly these twelve and
-// nothing else — no `demo-*` scoping tag needed the way `demo/rheo/content/
+// nothing else — no `demo-*` scoping tag needed the way `test/rheo/content/
 // index.typ` needs one, because nothing outside this file ever carries the
 // `slip` tag.
 //

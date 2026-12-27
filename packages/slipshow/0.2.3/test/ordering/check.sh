@@ -107,4 +107,4 @@ if not bad:
 sys.exit(bad)
 PY
 
-if [ "$fail" -eq 0 ]; then echo "examples/ordering OK"; else echo "examples/ordering FAILED"; exit 1; fi
+if [ "$fail" -eq 0 ]; then echo "test/ordering OK"; else echo "test/ordering FAILED"; exit 1; fi

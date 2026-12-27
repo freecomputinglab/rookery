@@ -32,7 +32,7 @@ const focusId = focusMatch[1];
 // each build rather than assumed to be a particular one — which page wires
 // edges is not asserted anywhere else in this repo.
 //
-// TWO ROOTS, because the demo does not wire edges and `examples/dag/` does:
+// TWO ROOTS, because the demo does not wire edges and `test/dag/` does:
 // the feature's only built fixture lives in that example's own build, which
 // `just examples` produces and CI runs before the browser suites. Served from
 // its own root below, since a page can only be loaded from the server rooted
@@ -41,7 +41,7 @@ const focusId = focusMatch[1];
 // `across.html` points at slips on other pages, which `collect()` drops — so
 // the page that proves `redraw()` is the first candidate that yields a path,
 // decided in the browser below rather than guessed from the markup here.
-const EDGE_ROOTS = [ROOT, new URL("../../examples/dag/build/html/", import.meta.url).pathname];
+const EDGE_ROOTS = [ROOT, new URL("../dag/build/html/", import.meta.url).pathname];
 const edgeCandidates = [];
 for (const root of EDGE_ROOTS) {
   let entries;
@@ -167,7 +167,7 @@ try {
     // `EDGE_ROOTS` above for which build that is).
     assert.ok(
       edgeCandidates.length > 0,
-      "no page under demo/rheo/build/html/ or examples/dag/build/html/ carries " +
+      "no page under test/rheo/build/html/ or test/dag/build/html/ carries " +
         "data-slip-edges, so src/edges.js's redraw() and deckBox() have no " +
         "built fixture this suite can assert against — run " +
         "`cd slipshow/0.2.3 && just examples` to build the example that wires it",

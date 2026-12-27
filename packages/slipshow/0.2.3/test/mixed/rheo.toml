@@ -1,4 +1,4 @@
-# A mixed `#idea`/`#slip` deck — see `examples/_template/rheo.toml` for the
+# A mixed `#idea`/`#slip` deck — see `../dag/rheo.toml` for the
 # comments on `version`, `[spine]`, and the `[packages.rookery]` override
 # below; this file only sets the values, not the reasons.
 version = "0.7.0"

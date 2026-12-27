@@ -2,7 +2,7 @@
 # Asserts on the SEQUENCE of `id` attributes each deck renders — a count
 # cannot tell a ranked order from an id-sorted one, and an empty deck looks
 # identical to a build that ignored its predicate, which is why every check
-# below also demands the deck be non-empty. Modelled on `examples/ordering/
+# below also demands the deck be non-empty. Modelled on `../ordering/
 # check.sh` and `search/0.2.0/demo/rheo/check.sh` — greps and a python3
 # heredoc, run through `just examples`, which builds first.
 set -euo pipefail
@@ -122,4 +122,4 @@ if not bad:
 sys.exit(bad)
 PY
 
-if [ "$fail" -eq 0 ]; then echo "examples/search-order OK"; else echo "examples/search-order FAILED"; exit 1; fi
+if [ "$fail" -eq 0 ]; then echo "test/search-order OK"; else echo "test/search-order FAILED"; exit 1; fi

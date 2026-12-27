@@ -1,5 +1,5 @@
 # `@rookery/slipshow`'s three background forms and its fullscreen layout —
-# copy `examples/_template/` for the comments explaining `version`,
+# see `../dag/rheo.toml` for the comments explaining `version`,
 # `[spine]`, and the `[packages.rookery]` override below.
 #
 # `formats` carries `pdf`, unlike most examples here: every background this

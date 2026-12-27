@@ -716,7 +716,7 @@ so they span one row at the top of the deck. Everything they release is laid
 out identically either way — because **several todos released by the same
 parent always share a row, in both directions**. That is the rule
 `direction:` does not touch. `@rookery/slipshow`'s
-`examples/dag/content/index.typ` and `across.typ` are the same corpus under
+`slipshow/0.2.3/test/dag/content/index.typ` and `across.typ` are the same corpus under
 each.
 
 `today:` and `done:` govern how CLOSED todos sort, not whether they appear.
@@ -749,7 +749,7 @@ same `(row:, order:, class:, edges:)` dictionary `#todo-slipshow` feeds to
 `#slipshow` internally. Calling one of its members needs parentheses —
 `(keys.order)(r)`, not `keys.order(r)`, which Typst refuses outright with
 "cannot directly call dictionary keys as functions." `@rookery/slipshow`'s
-own `examples/dag/content/open-only.typ` is the worked case: it slices the
+own `slipshow/0.2.3/test/dag/content/open-only.typ` is the worked case: it slices the
 graph to its open todos, sorts that slice by `keys.order`, names the
 survivors in a `slips:` array, and hands `keys.row`, `keys.class` and
 `keys.edges` straight to `#slipshow`. That is the one composition

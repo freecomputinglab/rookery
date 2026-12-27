@@ -416,16 +416,16 @@ steps:
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       cd "$SLIPSHOW_DIR" && just build && just test && just test-js && just check
 
-  # AFTER the namespace-symlink step, like every rheo demo above: these example
+  # AFTER the namespace-symlink step, like every rheo demo above: the deck fixture
   # projects import `@rookery/core` by coordinate. AFTER slipshow's own
   # `just build` above, because `dist/` is gitignored and rheo cannot resolve
   # the package until vite has written it.
-  - name: slipshow examples compile
+  - name: slipshow deck fixtures compile and assert
     command: |
       set -euo pipefail
       . ./.ci-env
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      cd "$SLIPSHOW_DIR" && just examples
+      cd "$SLIPSHOW_DIR" && just decks
 
   # `just check` builds `dist/` and then the demo.
   - name: pinboard build, unit suite and rheo demo

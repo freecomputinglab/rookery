@@ -159,7 +159,7 @@ a label (`#slip(<intro>)[..]`).
 defaults: no fullscreen, no background, the deck's own `enter:`, and it sorts
 last under the default `slip-order` since it carries no `slip-order` tag at
 all. `#slip` exists only for a note that wants presentation options of its
-own — see `demo/rheo/content/index.typ`'s `plain-note` for a worked example
+own — see `test/rheo/content/index.typ`'s `plain-note` for a worked example
 of a bare `#idea` tagged `slip` by hand and rendered inside a deck alongside
 notes built with `#slip`.
 
@@ -373,7 +373,7 @@ way to discover an AUTO-GENERATED id. A deck of unnamed notes rendered with
 A queried slip is transcluded through `#window`, and a `#window` normally
 announces the note it shows: you wrote it in a note's prose, so that note links
 to this one. A deck is not that. It is a VIEW of notes that already live
-somewhere else — `demo/rheo/content/index.typ` puts it as "always an additional
+somewhere else — `test/rheo/content/index.typ` puts it as "always an additional
 view onto content that already lives somewhere, never its only home" — and
 nobody wrote a link at all. Left announcing, a page of twenty queried notes puts
 itself in twenty notes' Backlinks.
@@ -614,7 +614,7 @@ Anything else panics naming `edges`. A label arrives normalized to its string
 form, so `("a", <b>)` and `("a", "b")` are the same answer.
 
 **A name the deck does not show is DROPPED, not an error.** A deck is
-frequently a slice of a corpus — `examples/dag/content/open-only.typ` is
+frequently a slice of a corpus — `test/dag/content/open-only.typ` is
 exactly that — so a slide pointing at a note this deck happens not to show is
 ordinary rather than a mistake, and so is a name that resolves to nothing at
 all. This is deliberately the opposite of `slips:`'s own unknown-name panic
@@ -651,7 +651,7 @@ DICTIONARY, while `eval-tag-query` walks an array of tag NAMES (`tags.any(..)`
 in `@rookery/search`'s `tagquery.typ`), and the keys are that array. Handing
 the dictionary straight over fails the compile with `type dictionary has no
 method 'any'` — loudly, at least, rather than quietly selecting the wrong
-notes. `examples/search-order/` is the worked version.
+notes. `test/search-order/` is the worked version.
 
 `@rookery/slipshow` does not import `@rookery/search`, and does not need to.
 Without it installed, a project still has explicit orderings (`slips:` with
@@ -970,14 +970,13 @@ Typst entrypoint and the stylesheet are the opposite — `src/lib.typ` and
 `src/slipshow.css` are read straight out of `src/`, so an edit to `#slip`,
 `#slipshow` or the CSS takes effect immediately, with nothing to rebuild.
 
-## Examples and demo
+## Fixtures and demo
 
-`examples/` holds a set of complete, runnable rheo projects, one per
-capability — see `examples/readme.md` for the exact shape of each and `just
-examples` to build all of them at once; every one is self-contained and can
-be copied out of this repo and run unchanged.
+The deck fixtures under `test/` are run by `just decks`. A starter project
+combining slipshow with other packages lives in the repo's top-level
+`examples/` folder.
 
-`demo/rheo/` is this package's own CI fixture: a small rookery exercising
+`test/rheo/` is this package's own CI fixture: a small rookery exercising
 both definition routes side by side — `index.typ` builds its deck from a tag
 query, `explicit.typ` from an explicit array, `predicate.typ` from a `tags:`
 predicate function — plus the paged-target fallback. `deck.typ` there is the

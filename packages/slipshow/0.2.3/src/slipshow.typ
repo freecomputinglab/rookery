@@ -513,7 +513,7 @@
   )
 
   // `backlink: false` BY DEFAULT, inverting core's own. A deck is a VIEW of
-  // notes that already live somewhere else — `demo/rheo/content/index.typ` says
+  // notes that already live somewhere else — `test/rheo/content/index.typ` says
   // as much about the tag-query route: "always an additional view onto content
   // that already lives somewhere, never its only home" — so nobody wrote a link
   // here, and letting a deck announce puts a page nobody linked from into the

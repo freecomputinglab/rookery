@@ -9,7 +9,7 @@ exclude = ["lib.typ"]
 
 # The Typst cache's `rookery` namespace is a per-machine symlink that can
 # point at a different checkout of this repo, so this reads `@rookery/*` out
-# of this tree instead. See `slipshow/0.2.3/demo/rheo/rheo.toml` for the full
+# of this tree instead. See `slipshow/0.2.3/test/rheo/rheo.toml` for the full
 # argument.
 [packages.rookery]
 path = "../../../.."

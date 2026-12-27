@@ -275,7 +275,7 @@
 }
 
 // `row:` — a key function over the whole row, grouping a query deck the way
-// `examples/dag` groups a `@rookery/todos` DAG layer onto notes that carry
+// `test/dag` groups a `@rookery/todos` DAG layer onto notes that carry
 // no `slip-row` tag of their own. `rk-a`/`rk-b` share a computed row, `rk-c`
 // sits in the next one, so `_row-runs` (`slipshow.typ`) produces two runs.
 #slip("rk-a")[A]

@@ -301,4 +301,4 @@ if not bad:
 sys.exit(bad)
 PY
 
-if [ "$fail" -eq 0 ]; then echo "examples/dag OK"; else echo "examples/dag FAILED"; exit 1; fi
+if [ "$fail" -eq 0 ]; then echo "test/dag OK"; else echo "test/dag FAILED"; exit 1; fi

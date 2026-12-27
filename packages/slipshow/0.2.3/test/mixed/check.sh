@@ -97,4 +97,4 @@ if bad:
 print(f"  predicate: {len(titles)} notes, all labelled 'Method...'")
 PY
 
-if [ "$fail" -eq 0 ]; then echo "examples/mixed OK"; else echo "examples/mixed FAILED"; exit 1; fi
+if [ "$fail" -eq 0 ]; then echo "test/mixed OK"; else echo "test/mixed FAILED"; exit 1; fi

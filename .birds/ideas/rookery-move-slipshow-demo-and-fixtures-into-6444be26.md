@@ -8,7 +8,8 @@ labels:
 - refactor-examples
 deps:
 - blocked-by:rookery-move-search-todos-pinboard-demos-into-40e0c138
-closed: false
+closed: true
+closed-at: 2026-12-27T10:57:25+01:00
 ---
 Moves `@rookery/slipshow` 0.2.3's `demo/rheo` and its five checked showcase projects under `examples/` into the package's `test/`, and drops the two `examples/` projects that assert nothing (`minimal`, `_template`). Every moved project has a `check.sh` that asserts on build output (deck order, DAG walk order, backgrounds, PDF branch), which makes them regression tests, not examples. The repo is consolidating real examples into a new top-level `examples/` folder (built by other birds); a starter presentation will live there, so slipshow no longer needs its own `examples/`.
 
