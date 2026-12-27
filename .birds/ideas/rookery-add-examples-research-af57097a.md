@@ -6,7 +6,6 @@ created-at: 2026-12-27T10:40:22+01:00
 priority: 2
 labels:
 - refactor-examples
-- human
 deps:
 - blocked-by:rookery-move-slipshow-demo-and-fixtures-into-6444be26
 - blocked-by:rookery-create-examples-with-the-rfd-example-6ca4ff98
