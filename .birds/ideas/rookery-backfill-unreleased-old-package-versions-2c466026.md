@@ -45,6 +45,5 @@ cd packages; for m in */[0-9]*/typst.toml; do d=${m%/typst.toml}; t="${d%/*}-${d
 ## Decision
 
 Decided 2026-12-27:
-- core-0.1.0: publish it by deleting and re-pushing its tag, so that publish-packages builds it.
 - A 0.2.1 that fails to build at its tagged commit: leave it unreleased. It goes with the flatten.
-- Note (checked 2026-12-27): the existing `core-0.1.0` tag points at `0.1.0 (#1)` (b70ae217). In that commit the package sits at `core/0.1.0/`, but `.tangled/scripts/release-package.sh` requires `packages/core/0.1.0/`. Re-pushing the tag on that commit would fail the publish, so the tag moves to `main@origin` instead. Delete it locally and on origin, then run `just tag-release core-0.1.0`.
+- core-0.1.0: the operator uploads it to the bucket by hand. Its tag stays where it is. The archive is built the way `.tangled/scripts/release-package.sh` builds one: `tar -czf core-0.1.0.tar.gz -C packages/core/0.1.0 typst.toml .marrow.typ src/` (no build step), uploaded to key `tangled/fcl.ohrg.org/rookery/core-0.1.0/core-0.1.0.tar.gz`. The 0.2.1 tags still go through `just tag-release`.
