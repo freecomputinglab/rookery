@@ -6,7 +6,6 @@ created-at: 2026-12-27T10:40:22+01:00
 priority: 2
 labels:
 - refactor-examples
-- human
 deps:
 - blocked-by:rookery-add-examples-research-af57097a
 closed: false
@@ -34,3 +33,11 @@ There's no example of the "planning" side of rookery: todos with dependencies, c
 - Whether the slipshow DAG deck belongs here (it pulls in slipshow as a seventh package) or stays only as slipshow's test fixture.
 
 **Done when.** `cd examples/project && just build` passes, including `check.sh`. `just check-versions` passes. The CI step is in both workflow files.
+
+## Decision
+
+Decided 2026-12-27:
+- Subject: a real-feeling project for writing a paper. It covers experiments, drafts, a target venue's CFP with its deadline, and a submission epic whose todos depend on each other. The paper's topic may echo `examples/research` (hypertext and tools for thought) so the two examples read as one world. bibtex is not part of this example.
+- Meetings: include `@rookery/events` meetings, such as advisor meetings and a co-author sync, on the project's timeline. Pin events' newest in-tree version. `examples/teaching` (bird da1) still keeps its own meetings and the meeting-feed check, so don't move that check here.
+- DAG deck: include a `todo-slipshow` deck that walks the submission DAG. todos already imports slipshow, so it is in the closure anyway.
+- So the package set is core + todos + timeline + cfps + pinboard + search + events + slipshow. Every pin must load exactly one core (`just check-versions`). The CI step comes after the search, slipshow, pinboard and todos build steps, because each needs its `dist/`.
