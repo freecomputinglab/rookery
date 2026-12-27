@@ -122,7 +122,7 @@
 
 // `ligaments: auto` reads the real `sys.inputs` (every production call —
 // `.marrow.typ` — passes nothing); a concrete value is for
-// `demo/pure/ligaments.typ`'s read-side tests alone, same reason `_lig-get`
+// `test/pure/ligaments.typ`'s read-side tests alone, same reason `_lig-get`
 // and friends take one (`_reg-final` itself stays zero-argument — see its
 // own comment — so this goes through `_reg-merge` directly instead).
 #let _page-links-live(ligaments: auto) = {
@@ -134,7 +134,7 @@
   // LIGAMENTS: a tag-selector window can match a note belonging to a
   // vertebra that did not run this pass. `_reg-final()` for the real
   // `sys.inputs` path (every production call), `_reg-merge` only for
-  // `demo/pure/ligaments.typ`'s hand-built override.
+  // `test/pure/ligaments.typ`'s hand-built override.
   let reg = if ligaments == auto { _reg-final() } else { _reg-merge(_ligaments(override: ligaments)) }
 
   // A `#window` announces its named ids in a `<rookery-window-mark>` metadata
@@ -335,7 +335,7 @@
 // from `live-handles` fills its bucket from its own fed run instead. A
 // compiled page answers live only, as in a full build — the same rule
 // `_page-links` applies to `page-links`. Pure (no query, no state) so
-// `demo/pure/outline-merge.typ` can test it with hand-built values.
+// `test/pure/outline-merge.typ` can test it with hand-built values.
 #let _outline-merge(order, live, live-handles, fed, reg, ref-text) = {
   let rank = (:)
   for (i, h) in order.enumerate() {

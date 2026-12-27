@@ -53,7 +53,7 @@
 
 // display-tags: true, alongside display-date: true — both a row of tag pills AND
 // the date render in the same hat. Under rheo, the minted page for this note
-// also renders its tags UNCONDITIONALLY, which no `demo/pure` root can show.
+// also renders its tags UNCONDITIONALLY, which no `test/pure` root can show.
 #note(
   "tag-hat",
   tags: ("draft", "phd", "review"),

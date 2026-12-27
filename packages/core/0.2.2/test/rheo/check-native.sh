@@ -14,7 +14,7 @@ note() { echo "FAIL: $*"; fail=1; }
 
 # 1. The package's core apparatus still renders with no rheo at all — cards,
 #    transclusion, per-note footnotes and per-note references — which is
-#    `demo/pure`'s whole claim, now made over this rookery's actual content
+#    `test/pure`'s whole claim, now made over this rookery's actual content
 #    rather than a smaller standalone fixture.
 for class in idea-box idea-window idea-footnotes idea-references; do
   grep -q "$class" "$N" || note "build/native.html has no $class — the core apparatus did not render"
@@ -64,7 +64,7 @@ for phrase in "the nested vertebra" "the root vertebra"; do
 done
 
 if [ "$fail" -ne 0 ]; then
-  echo "demo/rheo (native): FAILED"
+  echo "test/rheo (native): FAILED"
   exit 1
 fi
-echo "demo/rheo (native) OK"
+echo "test/rheo (native) OK"

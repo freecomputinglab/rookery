@@ -671,7 +671,7 @@
 // SPINE TO ASK — one of its vertebrae, which is what keeps a minted page from
 // binding. With no rheo context there is no spine, and `_is-vertebra` answers
 // false for every handle; asking it there suppressed the binds of a handle
-// stood in by hand, which is exactly what `demo/pure/ligaments.typ` does under
+// stood in by hand, which is exactly what `test/pure/ligaments.typ` does under
 // plain Typst, failing its first assertion. Off rheo nothing is minted, so
 // there is nothing to skip.
 #let _bindable(p) = type(p) == str and (_rheo-ctx() == none or _is-vertebra(p))
@@ -792,7 +792,7 @@
 // `override: auto` throughout this section reads the real `sys.inputs` —
 // every production call site (window.typ, data.typ, outline.typ,
 // transclusion.typ, .marrow.typ) passes no argument and gets exactly that.
-// A concrete value is for `demo/pure/ligaments-read.typ` alone: `rheo
+// A concrete value is for `test/pure/ligaments-read.typ` alone: `rheo
 // watch`'s harvest is Rust-side and feeds a NATIVE Typst dictionary into
 // `sys.inputs` no `typst compile` invocation can reproduce (`--input` is
 // strings only, and `rheo-ligaments` is rejected from it outright, the same
@@ -1031,7 +1031,7 @@
 //
 // Split into `_reg-merge` (the actual merge, a pure function of an already-
 // resolved `ligaments` value) and `_reg-final` (the zero-argument production
-// entrypoint every real reader calls) so `demo/pure/ligaments.typ`'s
+// entrypoint every real reader calls) so `test/pure/ligaments.typ`'s
 // read-side tests can hand `_reg-merge` a hand-built dictionary directly —
 // the same reason `_ligaments`/`_lig-get`/`_ligament-body` take an
 // `override:` — without `_reg-final` itself taking a parameter no production

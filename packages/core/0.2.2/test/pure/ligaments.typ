@@ -6,7 +6,7 @@
 // NOT `#idea` itself. Emission is not in-flow: ANY added per-note element
 // next to the hidden anchor, even a content-free dummy `#metadata(..)`, breaks
 // Typst's 5-pass
-// introspection convergence: first on `demo/notes` (note-style citations),
+// introspection convergence: first on `test/notes` (note-style citations),
 // then confirmed on a large real site (1767 pages). So emission
 // lives in `.marrow.typ`, bundle root, off the FINAL registry — which is
 // itself only spliced in by an actual rheo compile, so a plain `typst

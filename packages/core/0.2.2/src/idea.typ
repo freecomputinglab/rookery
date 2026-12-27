@@ -546,7 +546,7 @@
       // per-note state update rather than adding to it — `_registry-final()`
       // (state.typ) reads every `<rookery-rec>` back in one pass. A
       // ligament, or any further per-note element added here, breaks
-      // Typst's 5-pass introspection convergence: on `demo/notes`
+      // Typst's 5-pass introspection convergence: on `test/notes`
       // (note-style citations) and on a large real site (1767
       // pages) — "document did not converge within five attempts" /
       // "failed to resolve cross-link" on `template.typ`'s `show FNK: ...`.

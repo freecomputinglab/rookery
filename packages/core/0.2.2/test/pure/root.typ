@@ -1,5 +1,5 @@
 // Native Typst demo — no rheo involved. Most of @rookery/core's feature
-// coverage now lives in `demo/rheo/native.typ`, the SAME package compiled the
+// coverage now lives in `test/rheo/native.typ`, the SAME package compiled the
 // SAME way (plain `typst compile`, no rheo), over a rookery with real content
 // and real cross-vertebra transclusion instead of a standalone fixture. What
 // stays here is what that move could not take with it: `card-gap.typ` and

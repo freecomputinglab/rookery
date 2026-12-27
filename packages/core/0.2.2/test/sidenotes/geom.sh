@@ -325,18 +325,18 @@ document.body.dataset.out = JSON.stringify({
 });
 JS
 
-PREVIEW_OUT="$(measure _preview-fixture "$PREVIEW_JS" "_preview-fixture.html")" || { echo "demo/sidenotes geom FAILED"; exit 1; }
-INDEX_OUT="$(measure index "$INDEX_JS" "index.html")" || { echo "demo/sidenotes geom FAILED"; exit 1; }
-BLOCKS_OUT="$(measure blocks "$BLOCKS_JS" "blocks.html")" || { echo "demo/sidenotes geom FAILED"; exit 1; }
-MARGIN_PAGE_OUT="$(measure ideas/margin-note "$MARGIN_PAGE_JS" "ideas/margin-note.html")" || { echo "demo/sidenotes geom FAILED"; exit 1; }
-PLAIN_WIDE_PAGE_OUT="$(measure ideas/plain-wide "$MARGIN_PAGE_JS" "ideas/plain-wide.html")" || { echo "demo/sidenotes geom FAILED"; exit 1; }
-NO_GUTTER_PAGE_OUT="$(measure ideas/no-gutter "$MARGIN_PAGE_JS" "ideas/no-gutter.html")" || { echo "demo/sidenotes geom FAILED"; exit 1; }
-MIXED_OUT="$(measure mixed "$MIXED_JS" "mixed.html")" || { echo "demo/sidenotes geom FAILED"; exit 1; }
+PREVIEW_OUT="$(measure _preview-fixture "$PREVIEW_JS" "_preview-fixture.html")" || { echo "test/sidenotes geom FAILED"; exit 1; }
+INDEX_OUT="$(measure index "$INDEX_JS" "index.html")" || { echo "test/sidenotes geom FAILED"; exit 1; }
+BLOCKS_OUT="$(measure blocks "$BLOCKS_JS" "blocks.html")" || { echo "test/sidenotes geom FAILED"; exit 1; }
+MARGIN_PAGE_OUT="$(measure ideas/margin-note "$MARGIN_PAGE_JS" "ideas/margin-note.html")" || { echo "test/sidenotes geom FAILED"; exit 1; }
+PLAIN_WIDE_PAGE_OUT="$(measure ideas/plain-wide "$MARGIN_PAGE_JS" "ideas/plain-wide.html")" || { echo "test/sidenotes geom FAILED"; exit 1; }
+NO_GUTTER_PAGE_OUT="$(measure ideas/no-gutter "$MARGIN_PAGE_JS" "ideas/no-gutter.html")" || { echo "test/sidenotes geom FAILED"; exit 1; }
+MIXED_OUT="$(measure mixed "$MIXED_JS" "mixed.html")" || { echo "test/sidenotes geom FAILED"; exit 1; }
 # Below the 769px breakpoint (core.css) every idea reverts to vertical, whatever
 # footnotes:/citations: say — phone (375px) and tablet portrait (700px, still
 # under 769px) both check this.
-INDEX_NARROW_PHONE_OUT="$(measure index "$INDEX_JS" "index.html (375px)" 375,800)" || { echo "demo/sidenotes geom FAILED"; exit 1; }
-INDEX_NARROW_TABLET_OUT="$(measure index "$INDEX_JS" "index.html (700px)" 700,900)" || { echo "demo/sidenotes geom FAILED"; exit 1; }
+INDEX_NARROW_PHONE_OUT="$(measure index "$INDEX_JS" "index.html (375px)" 375,800)" || { echo "test/sidenotes geom FAILED"; exit 1; }
+INDEX_NARROW_TABLET_OUT="$(measure index "$INDEX_JS" "index.html (700px)" 700,900)" || { echo "test/sidenotes geom FAILED"; exit 1; }
 
 python3 - "$INDEX_OUT" "$BLOCKS_OUT" "$MARGIN_PAGE_OUT" "$PLAIN_WIDE_PAGE_OUT" "$NO_GUTTER_PAGE_OUT" "$MIXED_OUT" "$INDEX_NARROW_PHONE_OUT" "$INDEX_NARROW_TABLET_OUT" "$PREVIEW_OUT" <<'PY'
 import json, sys
@@ -663,7 +663,7 @@ PY
 
 status=$?
 if [ "$status" -ne 0 ] || [ "$fail" -ne 0 ]; then
-  echo "demo/sidenotes geom FAILED"
+  echo "test/sidenotes geom FAILED"
   exit 1
 fi
-echo "demo/sidenotes geom OK"
+echo "test/sidenotes geom OK"

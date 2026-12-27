@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Asserts on this demo's output — the fixture for `footnotes: "horizontal"`.
-# `demo/rheo/check.sh` covers the vertical default; this covers the margin
+# `test/rheo/check.sh` covers the vertical default; this covers the margin
 # mode only, on its own small project. Greps/python, no test framework, for
-# the same reason `demo/rheo/check.sh` gives.
+# the same reason `test/rheo/check.sh` gives.
 set -euo pipefail
 cd "$(dirname "$0")"
 H=build/html
@@ -413,7 +413,7 @@ sys.exit(bad)
 SIDENOTES
 
 if [ "$fail" -ne 0 ]; then
-    echo "demo/sidenotes FAILED"
+    echo "test/sidenotes FAILED"
     exit 1
 fi
-echo "demo/sidenotes OK"
+echo "test/sidenotes OK"

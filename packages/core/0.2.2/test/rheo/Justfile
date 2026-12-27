@@ -21,7 +21,7 @@ watch:
     rheo watch . --html --open
 
 # Asserts on the OUTPUT, not merely that the build succeeded — every path below
-# exists only under rheo and none of it is covered by `demo/pure`.
+# exists only under rheo and none of it is covered by `test/pure`.
 #
 # CLEANS FIRST, and that is required rather than tidy. `rheo compile` writes
 # pages; it does not remove one that is no longer produced. Several assertions

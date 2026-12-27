@@ -8,7 +8,8 @@ labels:
 - refactor-examples
 deps:
 - blocked-by:rookery-run-ci-on-rheo-0-7-1-e69163b0
-closed: false
+closed: true
+closed-at: 2026-12-27T10:54:58+01:00
 ---
 Moves `@rookery/core` 0.2.2's demo projects from `demo/` into `test/`, because every one of them is a regression test with a check script, not an example. The repo is consolidating real examples into a new top-level `examples/` folder (built by other birds); package-level checks stay with the package version they test. Also wires `no-standalone` into CI, which nothing runs today.
 

@@ -3,8 +3,8 @@
 # rheo — `.marrow.typ`'s minted pages, the backlink maps, `idea-page-template`,
 # and the depth arithmetic that a root-only spine cannot catch. `just typst`
 # compiles the same content the other way, plain `typst compile`, no rheo at
-# all — what `demo/pure/` next door proved on a smaller, standalone fixture
-# before this content grew large enough to prove it too. `demo/pure/` keeps
+# all — what `test/pure/` next door proved on a smaller, standalone fixture
+# before this content grew large enough to prove it too. `test/pure/` keeps
 # only what neither build here can cover: `excluded.typ`'s `--input` pair and
 # `root-prefix.typ`/`theme.typ`'s non-default document config.
 version = "0.7.0"

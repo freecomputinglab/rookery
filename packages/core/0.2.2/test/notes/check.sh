@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Asserts on this demo's output — the fixture for `citations: "notes"`
 # (template.typ). Greps/python, no test framework, for the same reason
-# `demo/sidenotes/check.sh` gives.
+# `test/sidenotes/check.sh` gives.
 set -euo pipefail
 cd "$(dirname "$0")"
 H=build/html
@@ -17,7 +17,7 @@ bad = 0
 
 def extract_span(h, start):
     # A balanced-tag scan for one `<span>`, borrowed from
-    # `demo/sidenotes/check.sh`: a sidenote nests a number span and, for a
+    # `test/sidenotes/check.sh`: a sidenote nests a number span and, for a
     # promoted citation, the reference link, so a plain non-greedy regex
     # stops at the first nested `</span>` instead of the sidenote's own.
     i = h.index(">", start) + 1
@@ -63,7 +63,7 @@ for path in sys.argv[1:]:
         bad = 1
 
     # (c) Every fn-ref sits immediately before its own sidenote — the same
-    # structural check `demo/sidenotes/check.sh` makes.
+    # structural check `test/sidenotes/check.sh` makes.
     fn_refs = re.findall(r'<sup class="idea-fn-ref" id="fnref-(\d+-\d+)"', h)
     pairs = re.findall(
         r'<sup class="idea-fn-ref" id="fnref-(\d+-\d+)" data-rookery="fn-ref">'
@@ -121,7 +121,7 @@ sys.exit(bad)
 NOTES
 
 if [ "$fail" -ne 0 ]; then
-    echo "demo/notes FAILED"
+    echo "test/notes FAILED"
     exit 1
 fi
-echo "demo/notes OK"
+echo "test/notes OK"

@@ -1,5 +1,5 @@
 // The one `#show: rookery` configuration both vertebrae in this demo apply —
-// `demo/rheo/content/lib.typ` next door is the same pattern, for the same
+// `test/rheo/content/lib.typ` next door is the same pattern, for the same
 // reason: `#show: rookery` is per-file, so a project wanting one
 // configuration across several vertebrae wraps it once here.
 #import "@rookery/core:0.2.2": rookery

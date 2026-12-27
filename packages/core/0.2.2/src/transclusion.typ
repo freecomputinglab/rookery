@@ -125,7 +125,7 @@
 
   // THE NAME THIS WINDOW SHOWS, hoisted above the target branch because BOTH
   // arms need it — bound only inside the HTML arm it was out of scope in the
-  // paged one, which `demo/pure/paged.typ` catches.
+  // paged one, which `test/pure/paged.typ` catches.
   //
   // A `#window` is normally a REFERENCE to another note, and `folded: true`
   // (the common case, and what every index built out of windows uses) shows
@@ -547,7 +547,7 @@
       // ONCE PER PAGE, as idea.typ's anchor is "the note's ONE fragment". The
       // same note can reach one output page several ways, and each would
       // otherwise write the id again, as seen in this package's own
-      // `demo/rheo`, where four pages carried a duplicate: a tag window
+      // `test/rheo`, where four pages carried a duplicate: a tag window
       // replaying a note hatched on the same page, a minted page whose own
       // note a window replays back onto it, and two replays on one minted
       // page. So the anchor is skipped when this page already has the id:
@@ -703,7 +703,7 @@
 // registration. `id` is used again: a titled ligament-sourced `rec` carries
 // no `raw` (see `_lig-built`, state.typ), so `_rec-raw` fetches it per note
 // from `idea-body:<id>`. `ligaments` stays unused, kept on the signature
-// for call-site stability (window.typ, `demo/pure/ligaments.typ`).
+// for call-site stability (window.typ, `test/pure/ligaments.typ`).
 #let _body-at(id, rec, depth: auto, ligaments: auto) = {
   let d = if depth == auto { _window-depth.final() } else { depth }
   let raw = _rec-raw(id, rec)

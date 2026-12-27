@@ -624,7 +624,7 @@
 // NO NEGATIVE CASES HERE, and that is the harness rather than an oversight: a
 // failed `assert` aborts the whole compile, and this fixture has no
 // `#assert.fails` to catch one. A rejected key is exercised by hand instead —
-// `tags-color: ("my tag": rgb("#f00"))` in demo/pure/root.typ fails the build
+// `tags-color: ("my tag": rgb("#f00"))` in test/pure/root.typ fails the build
 // with the message naming the key.
 
 // ---- _split-tag-list — one `--input` value as tag names --------------------

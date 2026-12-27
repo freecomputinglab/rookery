@@ -3,7 +3,7 @@
 // composition (src/base.typ), and `_excluded-ids` (src/state.typ).
 //
 // WHAT THIS ROOT ASSERTS, and it is asserted by grep from
-// `demo/pure/Justfile`'s own recipe rather than by an `assert` in here: an
+// `test/pure/Justfile`'s own recipe rather than by an `assert` in here: an
 // excluded note must be ABSENT, not hidden. Neither its body text nor its id
 // may appear anywhere in the output, and `#ideas()` must not see it — which is
 // the one assertion that also covers the registry, and through it every minted
@@ -15,7 +15,7 @@
 //   build/excluded-dev.html    `--input rookery-include=private` -> kept
 //
 // That pair is the whole feature in one place, and this demo is the only test in
-// the repo that makes it: `demo/rheo` does not repeat the `--input` half (see
+// the repo that makes it: `test/rheo` does not repeat the `--input` half (see
 // `_resolve-excluded`'s banner).
 #import "../../src/lib.typ": hyperlink, idea, idea-body, ideas, rookery, window
 

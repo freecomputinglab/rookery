@@ -1,5 +1,5 @@
 default:
-    @echo "demo/pure: run 'just watch' to live-rebuild root.typ as HTML, or 'just build' to compile every root"
+    @echo "test/pure: run 'just watch' to live-rebuild root.typ as HTML, or 'just build' to compile every root"
 
 # --features html is required always — see root.typ. `mkdir`
 # first: unlike `rheo watch`, `typst watch` does not create its output
@@ -12,7 +12,7 @@ watch:
 # Compiles every root in this demo, HTML and PDF, both with --features html
 # (mandatory regardless of format — see root.typ). The repo-root
 # .tangled/workflows/check.yml runs THIS RECIPE ("rookery pure demo compiles",
-# `cd core/0.2.2/demo/pure && just build`), so a root added here is picked up
+# `cd core/0.2.2/test/pure && just build`), so a root added here is picked up
 # by CI with no second edit.
 #
 # `excluded.typ` is HTML ONLY, deliberately: it asserts nothing about the
@@ -25,7 +25,7 @@ watch:
 # declares `private` excluded, so the first compile drops those notes and the
 # second (`--input rookery-include=private`) puts them back — exactly the
 # dev-vs-CD split the feature exists for. This recipe is where the `sys.inputs`
-# half of exclusion is covered: `demo/rheo` does not repeat it (see
+# half of exclusion is covered: `test/rheo` does not repeat it (see
 # `_resolve-excluded`, src/base.typ).
 #
 # `naming.typ` is HTML ONLY too, for the same reason `excluded.typ` is: it
@@ -67,7 +67,7 @@ build:
 # Greps on what `build` produced. The assertions live here rather than as
 # `assert`s inside `excluded.typ` because what it claims is about the OUTPUT —
 # that a string is absent from the HTML — and a Typst `assert` cannot see its
-# own rendering. Same reason `demo/rheo/check.sh` exists.
+# own rendering. Same reason `test/rheo/check.sh` exists.
 check:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -125,4 +125,4 @@ check:
       note "the windowed note's id takes $u distinct forms across its renderings, expected exactly 1 — a replay minted a different digest"
 
     if [ "$fail" -ne 0 ]; then exit 1; fi
-    echo "demo/pure OK"
+    echo "test/pure OK"

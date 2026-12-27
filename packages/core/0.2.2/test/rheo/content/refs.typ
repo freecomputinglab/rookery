@@ -26,7 +26,7 @@ made outside any note.
 == Derived labels
 
 // Under the limit: verbatim, no ellipsis. A NAMED slug — unlike
-// `demo/pure/titles.typ`'s equivalent — so `check.sh` has a stable path to
+// `test/pure/titles.typ`'s equivalent — so `check.sh` has a stable path to
 // grep; the derivation itself only cares that `title:` is absent, not that
 // the id is. The long/truncating case already lives on the root vertebra as
 // `derived-note` (`content/index.typ`) and stays there.

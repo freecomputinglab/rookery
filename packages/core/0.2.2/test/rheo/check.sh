@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Asserts on this demo's OUTPUT. Everything checked here exists only under rheo
-# and none of it is covered by `demo/pure`, which is a single native `typst
+# and none of it is covered by `test/pure`, which is a single native `typst
 # compile` with no minted pages and no cross-page hrefs at all.
 #
 # Greps rather than a test framework, deliberately: the package ships no runner
@@ -267,7 +267,7 @@ grep -q 'idea-tag-line: #3366ff' "$H/ideas/root-note.html" ||
   note "ideas/root-note.html's generated rule does not set --idea-tag-line for the note tag"
 
 
-# 9. EXCLUDED TAGS reaching everything downstream of the registry. `demo/pure`
+# 9. EXCLUDED TAGS reaching everything downstream of the registry. `test/pure`
 #    proves an excluded note is absent from one page's HTML; only here can it be
 #    shown to mint no page, take no index row, emit no beacon and appear nowhere
 #    in the whole output tree. `content/lib.typ` binds
@@ -328,7 +328,7 @@ if grep -rq 'SECRETBODY' "$I"; then
   note "SECRETBODY survives rookery-exclude=secret: $(grep -rl 'SECRETBODY' "$I" | tr '\n' ' ')"
 fi
 
-# 12. A DERIVED TITLE ON A MINTED PAGE. `demo/pure` asserts the derivation on a
+# 12. A DERIVED TITLE ON A MINTED PAGE. `test/pure` asserts the derivation on a
 #     card; only here is there a minted page, whose `<title>` and `<h1>` come
 #     from the note's derived title rather than falling back to its SLUG.
 #     The note is called `derived-note`, so the slug and the derived title are
@@ -487,7 +487,7 @@ for id in self-loop cycle-a cycle-b; do
 done
 
 # 16. THE TWO `#ideas-outline` FORMS DIFFER UNDER RHEO (`content/sub/deeper/page.typ`),
-#     which no `demo/pure` root can show: `scope: "page"` reads `state("rheo-handle")`
+#     which no `test/pure` root can show: `scope: "page"` reads `state("rheo-handle")`
 #     and lists only this vertebra's own notes, while the default `scope: "rookery"`
 #     lists every note in the rookery, root-note included.
 python3 - "$H/sub/deeper/page.html" <<'FORMS' || fail=1
@@ -861,7 +861,7 @@ FOOTNOTES
 #     digest, not a counter, and the id printed on the authoring vertebra —
 #     the note's OWN rendering — has to be the exact same string as the
 #     minted page's own basename, which is a SECOND rendering of that same
-#     body. `demo/pure` cannot show this half at all: it never mints a page.
+#     body. `test/pure` cannot show this half at all: it never mints a page.
 p=$(ls "$H"/ideas/contentidbody-*.html 2>/dev/null | head -1)
 [ -n "$p" ] ||
   note "no minted page at ideas/contentidbody-<digest>.html — a titleless, unnamed note's id is not its body slug plus a content digest"
@@ -1075,7 +1075,7 @@ fi
 echo "  pagefind: root-note body and id meta, windows ignored"
 
 if [ "$fail" -ne 0 ]; then
-  echo "demo/rheo: FAILED"
+  echo "test/rheo: FAILED"
   exit 1
 fi
-echo "demo/rheo OK"
+echo "test/rheo OK"

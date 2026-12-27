@@ -162,7 +162,7 @@
   //
   //   - In-flow in `#idea`'s registration: ANY added per-note element
   //     there, even a content-free dummy `#metadata(..)`, broke Typst's
-  //     5-pass introspection convergence — on `demo/notes` (note-style
+  //     5-pass introspection convergence — on `test/notes` (note-style
   //     citations) and on the real waterline build (1767 pages, "document
   //     did not converge within five attempts" / "failed to resolve
   //     cross-link" on `template.typ`'s `show FNK: ..`).
@@ -1025,7 +1025,7 @@
   //
   // `note: (:)` for the template, and `id: none`: this page is the rookery, not
   // a note, so a fabricated record would be a lie a template could act on. A
-  // template that assumes a string id fails here — `demo/rheo/content/lib.typ`
+  // template that assumes a string id fails here — `test/rheo/content/lib.typ`
   // shows the two-line branch that handles it.
   // The index lists only standalone pages, so `standalone-pages: false` drops it too.
   // Writes the static JSON API (opt-in `export: true`); its contract is the

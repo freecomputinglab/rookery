@@ -106,7 +106,7 @@ the only thing that produces a page backlink:
 
 // ---- EXCLUDED AND INVISIBLE TAGS, which only a rheo build can check -------
 //
-// `demo/pure` proves an excluded note is absent from ONE page's HTML. What needs
+// `test/pure` proves an excluded note is absent from ONE page's HTML. What needs
 // rheo is everything downstream of the registry: `.marrow.typ` mints one page per
 // registered note and an `ideas/index.html` listing all of them, and an excluded
 // note must be missing from BOTH — no `ideas/private-note.html` at all, and no
@@ -136,10 +136,10 @@ the only thing that produces a page backlink:
   three.
 ]
 
-// ---- A DERIVED TITLE ON A MINTED PAGE, which no `demo/pure` root can show ---
+// ---- A DERIVED TITLE ON A MINTED PAGE, which no `test/pure` root can show ---
 //
 // A note with no `title:` takes the first 60 characters of its body as plain text
-// (`_derived-title`, src/pure.typ). `demo/pure` asserts that on a CARD; what needs
+// (`_derived-title`, src/pure.typ). `test/pure` asserts that on a CARD; what needs
 // rheo is the minted page, whose `<title>` and `<h1>` come from that derived
 // title rather than falling back to the note's SLUG.
 //
@@ -151,7 +151,7 @@ the only thing that produces a page backlink:
   than by its slug, and it runs past sixty characters so the ellipsis shows too.
 ]
 
-// ---- A CONTENT-DERIVED ID ON A MINTED PAGE, which no `demo/pure` root can
+// ---- A CONTENT-DERIVED ID ON A MINTED PAGE, which no `test/pure` root can
 // show either — a minted page is a SECOND rendering of a note's own body, so
 // its id has to reach the same string on both renderings, which a
 // counter-based ordinal cannot guarantee. A note with NEITHER a name NOR a

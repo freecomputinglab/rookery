@@ -882,7 +882,7 @@
   // under rheo one FILE is one VERTEBRA is one OUTPUT PAGE (the same fact
   // `_prefix`/`_bib`/`_theme` above are already document-wide state for) —
   // so one call to this function is one page, and this line runs exactly
-  // once per call. `demo/rheo/content/lib.typ` is the shape every multi-page
+  // once per call. `test/rheo/content/lib.typ` is the shape every multi-page
   // project already uses: ONE shared `#show: rookery.with(..)` wrapper that
   // EVERY vertebra applies, so every page gets its own `<style>`, all of them
   // carrying the same document-wide `.final()` theme. A minted note page
@@ -905,7 +905,7 @@
   //
   // GATED to html/epub, exactly like every other `html.elem` call in this
   // file: `html.elem` renders nothing meaningful on the paged (PDF) target,
-  // and unconditionally calling it there is what `demo/pure`'s two PDF roots
+  // and unconditionally calling it there is what `test/pure`'s two PDF roots
   // exist to catch.
   context {
     if _target() == "html" or _target() == "epub" {

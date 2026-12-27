@@ -171,7 +171,7 @@ steps:
   # self-referential `<pkg>/<pkg>`.
   #
   # Only `search` needs it by spec. `core`'s own fixture imports
-  # `/src/lib.typ` and `demo/pure` imports `../../src/lib.typ`, both by
+  # `/src/lib.typ` and `test/pure` imports `../../src/lib.typ`, both by
   # path, which is why those two steps pass without it.
   - name: Resolve the @rookery namespace from this checkout
     command: |
@@ -283,7 +283,7 @@ steps:
       cd "$SEARCH_DIR" && just build && just test && just parity
 
   # This repo's definition of "lint" is that a package's demo compiles
-  # (CLAUDE.md, "Build"). `demo/pure` is plain `typst compile`, so it runs
+  # (CLAUDE.md, "Build"). `test/pure` is plain `typst compile`, so it runs
   # anywhere. `just build`, not a hand-copied subset of its `typst compile`
   # lines, so a new root added to the Justfile is gated in CI automatically.
   #
@@ -297,12 +297,12 @@ steps:
       set -euo pipefail
       . ./.ci-env
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      cd "$CORE_DIR/demo/pure" && just build
+      cd "$CORE_DIR/test/pure" && just build
 
   # The rheo half of core's coverage, and the only thing that proves
   # package-`.marrow.typ` still mints: `check.sh` asserts on the OUTPUT
   # (minted note pages, backlinks, depth-relative hrefs, and the generated
-  # `@layer rookery-tags` rules), none of which `demo/pure` can reach.
+  # `@layer rookery-tags` rules), none of which `test/pure` can reach.
   #
   # AFTER the namespace-symlink step above, not before: the demo's
   # `.marrow.typ` needs `@rookery/core` to resolve from the cache.
@@ -311,11 +311,11 @@ steps:
       set -euo pipefail
       . ./.ci-env
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      cd "$CORE_DIR/demo/rheo" && just check
+      cd "$CORE_DIR/test/rheo" && just check
 
   # `footnotes: "horizontal"`'s own fixture: margin notes beside the text
   # instead of a Footnotes block, HTML only. A separate project from
-  # `demo/rheo` above because that one pins the vertical default and must stay
+  # `test/rheo` above because that one pins the vertical default and must stay
   # unchanged.
   - name: core sidenotes demo compiles and asserts
     command: |
@@ -324,14 +324,21 @@ steps:
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       # check.sh only: geom.sh measures layout in headless Chromium, which depends
       # on the fonts installed, so it runs locally (`just geom`) with the browser suites.
-      cd "$CORE_DIR/demo/sidenotes" && just clean build && ./check.sh
+      cd "$CORE_DIR/test/sidenotes" && just clean build && ./check.sh
 
   - name: core notes demo compiles and asserts
     command: |
       set -euo pipefail
       . ./.ci-env
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      cd "$CORE_DIR/demo/notes" && just check
+      cd "$CORE_DIR/test/notes" && just check
+
+  - name: core no-standalone demo compiles and asserts
+    command: |
+      set -euo pipefail
+      . ./.ci-env
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      cd "$CORE_DIR/test/no-standalone" && just check
 
   # The same content compiled a SECOND way, plain `typst compile`, no rheo:
   # one document, one compile pass, no minted pages, asserted by
@@ -343,7 +350,7 @@ steps:
       set -euo pipefail
       . ./.ci-env
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      cd "$CORE_DIR/demo/rheo" && just check-typst
+      cd "$CORE_DIR/test/rheo" && just check-typst
 
   # search's own rheo fixture. Its `check.sh` asserts what neither the
   # `node --test` suite nor the parity harness can see: that rheo copied
