@@ -15,7 +15,9 @@ project resolving `@rookery` from a git ref sets `subdir = "packages"` in its
 `[packages.rookery]` table, and one reading a checkout sets
 `path = "<checkout>/.namespace/rookery"`, the view `scripts/namespace-view.sh`
 builds (a `<name>/<version>` symlink per package, from each manifest; rerun it
-after a version change). Each package
+after a version change). `examples/` holds four rheo projects, each a
+combination of packages worth reaching for (`rfd`, `research`, `project`,
+`teaching`); `just example <name> {serve|compile}` builds or serves one. Each package
 mirrors the same layout: `typst.toml`, `src/`, and a `Justfile`, plus a
 `flake.nix` where the package pins a toolchain of its own (`search` for
 node/pnpm, `slipshow` likewise). Four of them (`search`, `todos`, `slipshow`,

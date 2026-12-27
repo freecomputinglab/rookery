@@ -180,3 +180,22 @@ tag-release *args:
 # run; not part of any test recipe.
 validate-schemas *paths:
     nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages (p: [p.jsonschema p.referencing])' -c python3 -B scripts/validate_schemas.py {{paths}}
+
+# Builds or serves one project under `examples/`. `compile` is `just build` in
+# that project, including its check.sh; `serve` is its `just watch`, which
+# rebuilds on change and opens the site in a browser (rheo has no `serve`
+# subcommand; `rheo watch --open` is the live server).
+example X MODE:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir="examples/{{X}}"
+    if [ ! -f "$dir/Justfile" ]; then
+        echo "example: no project '{{X}}'; choose one of: $(find examples -mindepth 2 -maxdepth 2 -name Justfile -printf '%h\n' | sed 's|^examples/||' | sort | paste -sd' ')" >&2
+        exit 1
+    fi
+    case "{{MODE}}" in
+        serve) recipe=watch ;;
+        compile) recipe=build ;;
+        *) echo "example: mode must be 'serve' or 'compile', not '{{MODE}}'" >&2; exit 1 ;;
+    esac
+    cd "$dir" && just "$recipe"

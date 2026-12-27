@@ -125,11 +125,9 @@ def pnpm_pin_failures(pkgs):
 
 
 def consumers():
-    """Consumer trees, repo-relative: site, the legacy example/ while it exists,
-    and each project directly under examples/."""
+    """Consumer trees, repo-relative: site and each project directly under
+    examples/."""
     out = ["site"]
-    if (ROOT / "example").is_dir():
-        out.append("example")
     if (ROOT / "examples").is_dir():
         out += [f"examples/{d.name}" for d in sorted((ROOT / "examples").iterdir()) if d.is_dir()]
     return out

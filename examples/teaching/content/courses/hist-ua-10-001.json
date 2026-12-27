@@ -49,7 +49,9 @@
         "notes": null,
         "readings": [
           {
-            "text": "Thompson, Customs in Common, ch. 3",
+            "id": "thompson1991customs",
+            "text": null,
+            "locator": "ch. 3",
             "required": true
           }
         ]
