@@ -8,7 +8,8 @@ labels:
 - refactor-flat-packages
 deps:
 - blocked-by:rookery-bump-after-release-and-check-it-7f6921da
-closed: false
+closed: true
+closed-at: 2026-12-27T16:37:19+01:00
 ---
 Rewrites `CLAUDE.md`'s description of the package layout and release process to match the flat layout. Each package is one directory, `packages/<name>/`, holding only its current source. Its version is what `typst.toml` declares. Older versions exist only as tarballs at releases.ohrg.org. Releasing is `just release <name>-<version>`, which tags and then bumps the package to its next patch. A breaking change is `just bump <name> --minor`. `just check-unreleased` (in CI) fails if an in-tree version is already released.
 

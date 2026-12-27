@@ -9,13 +9,18 @@ constructor (`bibtex`), an endlessly scrolling presentation over notes
 (`pinboard`), venues with their calls and deadlines (`cfps`), university
 course sections, imported from registrars (`courses`), and dated, placed
 events and meetings (`events`, whose `#meeting` replaces the released
-`@rookery/meetings` 0.2.x). Each package lives in `packages/<name>/<version>/`
-(e.g. `packages/search/0.2.3/`), so `packages/` is the namespace root: a
-project resolving `@rookery` from a git ref sets `subdir = "packages"` in its
-`[packages.rookery]` table, and one reading a checkout sets
+`@rookery/meetings` 0.2.x). Each package is one directory,
+`packages/<name>/` (e.g. `packages/search/`), holding only its current source;
+the version is whatever its `typst.toml` declares, and older versions exist only
+as tarballs at releases.ohrg.org. `packages/` is the namespace root, and
+`packages/readme.md` draws the dependency tree. A project resolving `@rookery`
+from a git ref sets `subdir = "packages"` in its `[packages.rookery]` table;
+that needs a rheo that resolves a flat `<name>/` directory holding the
+requested version (rheo's own Typst-layout lookup still comes
+first). A project reading a checkout sets
 `path = "<checkout>/.namespace/rookery"`, the view `scripts/namespace-view.sh`
-builds (a `<name>/<version>` symlink per package, from each manifest; rerun it
-after a version change). `examples/` holds four rheo projects, each a
+builds (a `<name>/<version>` symlink per package to `packages/<name>`, from each
+manifest; rerun it after a version change). `examples/` holds four rheo projects, each a
 combination of packages worth reaching for (`rfd`, `research`, `project`,
 `teaching`); `just example <name> {serve|compile}` builds or serves one. Each package
 mirrors the same layout: `typst.toml`, `src/`, and a `Justfile`, plus a
@@ -63,19 +68,21 @@ events    -> core
 
 `timeline` is `todos`'s heaviest edge — six files import it:
 `src/skin.typ:19-20`, `src/views.typ:21`,
-`src/graph.typ:8`, `src/table.typ:32,37`, `src/todo.typ:4`, `src/tags.typ:37`.
+`src/graph.typ:8`, `src/table.typ:31`, `src/todo.typ:4`, `src/tags.typ:37`.
 Its `slipshow` edge is one file, `src/deck.typ:27`, and its `search` edge is
-the one file described above, `src/table.typ:30`.
+the one file described above, `src/table.typ:29`.
 
 `cfps` is the only package importing `todos`, and it does so because a cfp IS a
 todo: `#cfp` mints through `todo(..)` rather than hand-rolling a closing flag,
 so closedness, priority and the dated log all come from the packages that
 already define them. Both of its source files carry all three edges —
-`src/cfp.typ:31-33` and `src/panel.typ:16-18`.
+`src/cfp.typ:31-34` and `src/panel.typ:16-18`.
 
 ## Versioning
 
-The first Tangled release put every package at 0.2.0. The newest release of each pins `core` 0.2.1: core, timeline and bibtex at 0.2.1; search, slipshow, pinboard, todos and cfps at 0.2.2; events and courses at 0.1.0. meetings stops at 0.2.0, superseded by events.
+Each package's version is the one its `typst.toml` declares. The in-tree
+version is always unreleased: releasing a version bumps the package to its next
+patch.
 
 - **Semver while 0.x.** A minor bump is breaking (a changed signature or
   output); a patch is a fix or a new opt-in flag.
@@ -90,32 +97,38 @@ The first Tangled release put every package at 0.2.0. The newest release of each
   ```
 
   Typst ignores `[tool.*]`. The default range for a dependency is
-  `>=<current>, <0.(minor+1).0`. The exact `@rookery/x:v` pin in `src/` is the
-  newest in-tree version inside the range.
-- **`just bump PKG OLD NEW` cascades.** It copies `PKG/OLD` to `PKG/NEW`, then
-  walks dependents in topological order: each package whose newest
-  `[tool.rookery.requires]` range admits NEW gets a patch dir of its own with
-  its exact pins moved, and its dependents are walked in turn. A dependent
-  whose range excludes NEW is left alone and named in a notice. `--dry-run`
-  prints the plan. The logic is `scripts/versions.py`.
-- **`just check-versions` enforces it.** Specs resolve to dirs that exist; every
-  pin in a newest dir sits inside its declared range; every import has a range;
-  a package's transitive closure holds one version of `core` and of each
-  sibling. `site/` and every project under `examples/` are checked too: each may pin packages that
-  import only one version of `core` between them (two cores collide on
-  `core.css`), and every pin must name an existing dir. `just bump` prints a
-  notice for consumer files that still pin a cut version, and never edits them.
+  `>=<current>, <0.(minor+1).0`. The exact `@rookery/x:v` pin in `src/` is always
+  the in-tree version.
+- **`just bump PKG` moves in place.** It moves PKG to its next patch,
+  rewriting its manifest and every `@rookery/PKG:` pin in `packages/`, `site/`,
+  `examples/` and `docs/`. `just bump PKG --minor` is the breaking-change bump:
+  it moves to the next minor and also moves its dependents' ranges. There is no
+  cascade, because in-tree versions are always unreleased and a dependent's
+  range already admits a patch. `--dry-run` prints the plan. The logic is
+  `scripts/versions.py`.
+- **`just check-versions` enforces it.** Each spec names the version its
+  package's manifest declares; every pin in a package sits inside its declared
+  range; every import has a range; a package's transitive closure holds one
+  version of `core` and of each sibling. `site/` and every project under
+  `examples/` are checked as consumers: each may pin packages that import only
+  one version of `core` between them (two cores collide on `core.css`), and
+  every pin must name the version a manifest declares.
+- **`just check-unreleased` runs in CI.** It fails when a package's in-tree
+  version is already published at releases.ohrg.org, which means a release was
+  cut without the bump after it. Fix it with `just bump <name>`.
 - **Releases are cut by pushing a tag**, as in rheo. The Tangled repo has only
   `main`; there is no `dev`. To release a package version:
   1. Land the version on `main` (`just check-versions` passes; the `check`
      workflow is green).
-  2. Run `just tag-release <name>-<version> [...]` (e.g. `core-0.2.0`). It tags
+  2. Run `just release <name>-<version> [...]` (e.g. `core-0.2.2`). It tags
      `main@origin`, checks the manifest, existing tags, existing releases and
-     unreleased rookery imports, then asks before pushing; `--dry-run` runs the
-     checks and stops. One tag releases one package version. Several tags go in
-     dependency order.
+     unreleased rookery imports, asks before pushing, then bumps each pushed
+     package to its next patch with `just bump`; the bump is a working-copy
+     change, so describe and push it. `--dry-run` runs the checks and stops.
+     One tag releases one package version. Several tags go in dependency
+     order. `just tag-release` does the tagging half alone.
   3. The `publish-packages` workflow runs `.tangled/scripts/release-package.sh`.
-     It fails if `packages/<name>/<version>/typst.toml` is missing or does not declare
+     It fails if `packages/<name>/typst.toml` is missing or does not declare
      that version, skips a version already in the bucket, and otherwise builds
      the archive and uploads it to
      `tangled/fcl.ohrg.org/rookery/<tag>/<tag>.tar.gz`.
@@ -123,14 +136,13 @@ The first Tangled release put every package at 0.2.0. The newest release of each
      returns 200. A project selects it with
      `[packages.rookery] releases = "fcl.ohrg.org/rookery"` in `rheo.toml`.
 
-  A manual run of `publish-packages` builds the newest version of every package
+  A manual run of `publish-packages` builds every package
   and publishes nothing. A push to `main` publishes nothing.
 - **`@rheo/rehydrate` is an external exact pin** (`0.1.0`), outside this policy.
-- `packages/core/0.1.0` is frozen history; leave it alone.
 
 ## Build
 
-- Per package: `cd packages/<name>/<version> && just build` (copies/bundles `src/` into
+- Per package: `cd packages/<name> && just build` (copies/bundles `src/` into
   `dist/`, where applicable). `dist/` is gitignored — it is a build artifact.
 - All packages: `just build` at the repo root (walks every nested `Justfile`).
 - There is no separate linter. "Lint" = the package builds and its demo/test
@@ -183,25 +195,27 @@ the symlink view `scripts/namespace-view.sh` rebuilds from the package manifests
 (it is gitignored). The recipes that run rheo run the script first; rerun it by
 hand after adding or bumping a version.
 `just link-cache` links that view as the `rookery` namespace, as CI does, and is the usual way to set this up.
-The manual per-package recipe below is still right for linking a single package from a different checkout.
+It refuses to run from a birds flight, whose directory does not outlive it, and
+refuses to replace a real directory that holds packages or live links. Rerun it
+after a bump, or run any recipe that runs `scripts/namespace-view.sh`.
 
 `@rookery/<pkg>` resolves from the Typst package cache
-(`~/.cache/typst/packages/rookery/<pkg>/<version>`). As in `rheo-packages`,
-this is a REAL directory that can hold either a symlink into a checkout or a
-downloaded copy of a published release — check which one is there before
-trusting an edit to show up:
+(`~/.cache/typst/packages/rookery`). As in `rheo-packages`, that entry can be
+the symlink `link-cache` makes or a real directory holding downloaded copies of
+published releases — check which one is there before trusting an edit to show
+up:
 
 ```sh
-ls -la ~/.cache/typst/packages/rookery/<pkg>/     # symlink, or a real directory?
-mkdir -p ~/.cache/typst/packages/rookery/<pkg>
-ln -s "$PWD/packages/<pkg>/<version>" ~/.cache/typst/packages/rookery/<pkg>/<version>
+ls -la ~/.cache/typst/packages/ | grep rookery   # a symlink to .namespace/rookery, or a real directory?
 ```
 
-Note the link path ends in the VERSION and must not exist yet. `ln -sfn
-TARGET DIR` where `DIR` already exists as a directory writes the link
-*inside* it, leaving a self-referential nested symlink — `rm -rf` the stale
-entry first rather than trying to overwrite it, then confirm with `jj status`
-that nothing landed in the tree.
+To link a single package from a different checkout, make that checkout's own
+`.namespace/rookery` the target, or place a `<pkg>/<version>` symlink to its
+`packages/<pkg>` inside a real `rookery` directory. The link path must not
+exist yet: `ln -sfn TARGET DIR` where `DIR` already exists as a directory
+writes the link *inside* it, leaving a self-referential nested symlink — `rm
+-rf` the stale entry first, then confirm with `jj status` that nothing landed
+in the tree.
 
 Then `just build` the package (skip this for `core`/`timeline`/
 `bibtex`/`cfps`/`courses`/`events`, the six dist-less pure-Typst packages — see "Pure-Typst
@@ -209,7 +223,7 @@ packages" below) and `rheo
 compile` a test project that imports it. No per-package devShell needed
 either for most work: this repo's own root `flake.nix`/`.envrc` provide
 `just` and `typst`, and direnv finds them by walking up from anywhere under
-the repo. `search` and `slipshow` versions each carry their own `flake.nix`
+the repo. `search` and `slipshow` each carry their own `flake.nix`
 on top of that, for `node`/`pnpm` pinned to that package specifically.
 
 ## Pattern: consuming the injected `rheo-context`
@@ -293,11 +307,11 @@ rheo present at all.
   needs Pattern A's `rheo-context()` or `state("rheo-handle")` below.
 - The CURRENT OUTPUT PAGE's own handle (if needed) is `state("rheo-handle")`,
   which rheo publishes per page in `rheo-page-init` (rheo core's
-  `crates/core/src/typ/rheo.typ`; the checkout is at `/home/lox/code/_fcl/rheo`
+  `crates/core/src/typ/rheo.typ`; the checkout is at `/home/lox/code/_tangled/fcl.ohrg.org/rheo`
   on this machine) — readable from package scope without any `ctx:`
   parameter.
 - `@rookery/core` uses this pattern throughout and takes NO `ctx` parameter at
-  all: see `_rheo-ctx()` and `_target()` helpers in `packages/core/0.2.2/src/base.typ`.
+  all: see `_rheo-ctx()` and `_target()` helpers in `packages/core/src/base.typ`.
 
 DO NOT assert or panic when rheo is absent under this pattern — that's
 Pattern A's job for packages that genuinely can't function without rheo.
@@ -338,15 +352,15 @@ build produced one — so `core`/`timeline`/`bibtex`/`cfps`/`courses`/`events` s
 (entrypoint, stylesheet, source-mode scripts) and `dist/` (the optimized JS
 bundle).
 
-`packages/courses/import/` beside `packages/courses/0.1.0/` is an unversioned Rust workspace (the
-registrar importer), not a package version. It has no `typst.toml`, so
-`check-versions` ignores it.
+`packages/courses/import/` sits inside `packages/courses/`, beside its `src/`,
+and is an unversioned Rust workspace (the registrar importer), not package
+source. It has no `typst.toml` of its own, so `check-versions` ignores it.
 
 ## Kinds: one schema.json per package
 
-Every idea serializes to one JSON shape, `packages/core/<version>/schema.json`. A package
+Every idea serializes to one JSON shape, `packages/core/schema.json`. A package
 that defines a kind of note (or a tag others reuse) ships its own
-`packages/<pkg>/<version>/schema.json`, JSON Schema 2020-12, with `$id`
+`packages/<pkg>/schema.json`, JSON Schema 2020-12, with `$id`
 `https://tangled.org/fcl.ohrg.org/rookery/<pkg>/<version>/schema.json`.
 - A kind is `$defs/<kind>`, constraining TAGS only (and `data` only if it owns
   it), listed in `x-rookery.kinds` as `{tag, standard?}`. It never `$ref`s core.
