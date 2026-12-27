@@ -5,8 +5,9 @@
 # and the repo's directories are not guaranteed to have that shape (a flat
 # `packages/<name>/` holds one version, declared only in its manifest).
 #
-# Rebuilt from scratch on every run, in a temp dir renamed over the old view,
-# so a concurrent reader never sees it half-built.
+# Rebuilt from scratch on every run into a generation directory. The view is a
+# symlink to the current generation, replaced by one rename, so a concurrent
+# reader sees either the old or the new view, never neither.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 view="$root/.namespace/rookery"
@@ -32,12 +33,16 @@ for manifest in "$root"/packages/*/typst.toml "$root"/packages/*/*/typst.toml; d
     ln -s "$dir" "$link"
 done
 
-# `mv -T` cannot replace a non-empty directory, so move the old view aside.
-if [ -e "$view" ]; then
-    old="$tmp.old"
-    mv -T "$view" "$old" 2>/dev/null || true
-    rm -rf "$old"
+prev=$(readlink "$view" 2>/dev/null || true)
+# A real directory left by an older run cannot be renamed over; removing it is
+# a one-time, non-atomic migration.
+if [ -d "$view" ] && [ ! -L "$view" ]; then
+    rm -rf "$view"
 fi
-mv -T "$tmp" "$view"
+ln -s "$(basename "$tmp")" "$tmp.link"
+mv -T "$tmp.link" "$view"
+if [ -n "$prev" ]; then
+    rm -rf "$root/.namespace/$prev"
+fi
 trap - EXIT
 echo "$view"
