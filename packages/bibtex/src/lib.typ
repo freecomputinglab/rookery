@@ -163,8 +163,15 @@
   // forward `kind:` to core's `idea`.
   let note = (key, title: auto, tags: none, display-tags: true, known: none, ..args) => {
     let kind-args = if tag == "citation" { (kind: CITATION-KIND) } else { (:) }
+    // An empty body `[]`, not omitted: core's `#idea` reads a single
+    // positional argument as the note's BODY (idea.typ, the `pos.len() == 1`
+    // branch), so a bodyless `note(key)` would make the key itself the body,
+    // leaving the note unnamed — or, with a title, named by a slug of it
+    // rather than by the key. The empty body keeps `key` in the name slot.
+    let body = if args.pos().len() == 0 { ([],) } else { () }
     mint(
       key,
+      ..body,
       title: if title == auto { bib-title(entry(key)) } else { title },
       tags: _merge-base-tags(
         tag,
@@ -228,13 +235,7 @@
       let claimed = if skip != none { skip } else { _claimed.final() }
       for key in bib.keys().sorted() {
         if key not in claimed {
-          // `[]`, an empty body, NOT omitted: core's `#idea` reads a single
-          // positional argument as the note's BODY (idea.typ, the
-          // `pos.len() == 1` branch), so `note(key)` alone would make the key
-          // itself the body — unnamed, landing on the sequence counter as
-          // `ideas/1.html` rather than under its own key. The empty body
-          // keeps `key` in the name slot.
-          note(key, [], known: known)
+          note(key, known: known)
         }
       }
     },

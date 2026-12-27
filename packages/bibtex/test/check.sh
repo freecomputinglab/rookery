@@ -25,8 +25,8 @@ def txt(s):
 # whitespace collapsing. One row per note `ideas()` found registered — a
 # faithful count of the registry, not of what the fixture merely asked to mint.
 rows = re.findall(r'<div class="sweep-row">(.*?)</div>', h, re.S)
-if len(rows) != 2:
-    print(f"FAIL: expected 2 registered notes, found {len(rows)}: {rows}"); sys.exit(1)
+if len(rows) != 3:
+    print(f"FAIL: expected 3 registered notes, found {len(rows)}: {rows}"); sys.exit(1)
 
 def cell(row, cls):
     m = re.search(rf'<span class="{cls}">(.*?)</span>', row, re.S)
@@ -34,8 +34,8 @@ def cell(row, cls):
 
 pairs = [(cell(r, "sweep-id"), cell(r, "sweep-body")) for r in rows]
 ids = sorted(p[0] for p in pairs)
-if ids != ["idea:badiou2002", "idea:smith2020"]:
-    print(f"FAIL: registered ids are {ids}, wanted idea:badiou2002 and idea:smith2020")
+if ids != ["idea:badiou2002", "idea:bush1945", "idea:smith2020"]:
+    print(f"FAIL: registered ids are {ids}, wanted idea:badiou2002, idea:bush1945 and idea:smith2020")
     sys.exit(1)
 
 # NEITHER named `1`: the whole defect this design exists to avoid is `all()`
@@ -53,7 +53,7 @@ if by_id["idea:smith2020"] != "":
     print(f"FAIL: the swept note's body is {by_id['idea:smith2020']!r}, wanted empty")
     sys.exit(1)
 
-print(f"  all(): 2 notes registered — {rows}")
+print(f"  all(): 3 notes registered — {rows}")
 PY
 
 FL=test/build/fields.html

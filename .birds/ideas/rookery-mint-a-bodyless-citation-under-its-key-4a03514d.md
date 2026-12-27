@@ -7,7 +7,8 @@ priority: 2
 labels:
 - austringer
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-27T16:41:26+01:00
 ---
 `#(refs.citation)("key")` with no body mints a note whose id is a slug of the entry's title (`bush-as-we-may-think-1945`), not the key (`bush1945`). `@bush1945` then has no target, and a page template that reads the key back from the id (as `examples/research/content/_lib/template.typ`'s `citation-page` does with `id.split(":").last()`) panics with "no `bush-as-we-may-think-1945` in the bibliography".
 
