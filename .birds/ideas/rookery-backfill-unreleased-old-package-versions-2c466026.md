@@ -8,7 +8,8 @@ labels:
 - refactor-flat-packages
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-27T16:02:55+01:00
 ---
 Six `@rookery` package versions exist in this repo but were never published to releases.ohrg.org. Once the repo keeps only each package's latest source, those versions would disappear for good. They must be released while their directories are still on `main`, so this has to happen before the flatten.
 
@@ -47,3 +48,7 @@ cd packages; for m in */[0-9]*/typst.toml; do d=${m%/typst.toml}; t="${d%/*}-${d
 Decided 2026-12-27:
 - A 0.2.1 that fails to build at its tagged commit: leave it unreleased. It goes with the flatten.
 - core-0.1.0: the operator uploads it to the bucket by hand. Its tag stays where it is. The archive is built the way `.tangled/scripts/release-package.sh` builds one: `tar -czf core-0.1.0.tar.gz -C packages/core/0.1.0 typst.toml .marrow.typ src/` (no build step), uploaded to key `tangled/fcl.ohrg.org/rookery/core-0.1.0/core-0.1.0.tar.gz`. The 0.2.1 tags still go through `just tag-release`.
+
+## Outcome
+
+2026-12-27: search, slipshow, pinboard, todos and cfps 0.2.1 were tagged on main@origin (c8c3e0fa) and published by publish-packages. All five built. core-0.1.0 was uploaded to the bucket by hand. It is byte-identical to the archive release-package.sh would build (sha256 7856f409…). The check command now lists only each package's newest version.
