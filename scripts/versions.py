@@ -255,7 +255,7 @@ def bump(pkg, minor=False, dry_run=False):
         return 1
 
     spec = re.compile(r"@rookery/" + re.escape(pkg) + ":" + re.escape(old) + r"(?!\d|\.\d)")
-    for d in ("packages", "site", "examples", "example", "docs"):
+    for d in ("packages", "site", "examples", "docs"):
         if (ROOT / d).is_dir():
             for f in text_files(ROOT / d):
                 edit(f, lambda t: spec.sub(f"@rookery/{pkg}:{new}", t))
