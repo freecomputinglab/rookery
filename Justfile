@@ -85,6 +85,12 @@ check-versions:
     echo "check-versions OK across $(ls -d */typst.toml | wc -l) manifests"
     python3 ../scripts/versions.py check
 
+# Moves PKG to its next version in place. The default is the next patch (run it
+# after every release); `--minor` marks a breaking change and moves dependents'
+# ranges; `--dry-run` previews.
+bump PKG *FLAGS:
+    python3 scripts/versions.py bump {{PKG}} {{FLAGS}}
+
 # Real-engine tests, across WebKit (the Safari engine), Chromium and Gecko.
 # One runner per file under a package's `test/browser/`, so a package adds a
 # suite by adding a file and nothing here changes. Needs the root devShell for

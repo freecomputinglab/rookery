@@ -8,7 +8,8 @@ labels:
 - refactor-flat-packages
 deps:
 - blocked-by:rookery-flatten-packages-to-one-dir-each-c24a7b92
-closed: false
+closed: true
+closed-at: 2026-12-27T16:34:41+01:00
 ---
 Adds an in-place version bump, `just bump PKG [--minor]`, for the flat `packages/<name>/` layout (one directory per package, holding only its current source; its version is what `packages/<name>/typst.toml` declares). After a release, a package moves straight to its next PATCH version. A breaking change is an explicit `--minor` bump. Nothing is released until a tag is pushed, so the in-tree version is always the next, unreleased one.
 

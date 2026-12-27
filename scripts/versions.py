@@ -4,6 +4,9 @@
   versions.py check   policy checks behind `just check-versions` (each package
                       under packages/, and site/ and each project under examples/
                       loading one core each)
+  versions.py bump PKG [--minor] [--dry-run]
+                      move PKG to its next patch version (x.y.z+1), or with
+                      --minor to x.y+1.0 and its dependents' ranges with it
 
 Each package is one directory, `packages/<name>/`, at the version its
 `typst.toml` declares.
@@ -221,8 +224,82 @@ def check():
     return 0
 
 
+def bump(pkg, minor=False, dry_run=False):
+    """Move `pkg` to its next version in place: its manifest, every exact
+    `@rookery/pkg:old` pin in the tree, and with `minor` the range each
+    dependent declares for it. A patch bump leaves ranges alone because the
+    default upper bound admits it; a dependent whose range does not is an error."""
+    pkgs = packages()
+    if pkg not in pkgs:
+        print(f"bump: no package {pkg!r} under packages/")
+        return 1
+    old = newest(pkgs, pkg)
+    x, y, z = vkey(old)
+    new = f"{x}.{y + 1}.0" if minor else f"{x}.{y}.{z + 1}"
+    new_range = f">={new}, <0.{y + 2}.0" if minor and x == 0 else f">={new}, <{x + 1}.0.0"
+    writes = {}
+
+    def edit(path, fn):
+        text = writes.get(path)
+        if text is None:
+            text = path.read_text()
+        out = fn(text)
+        if out != text:
+            writes[path] = out
+
+    manifest_path = PKGS / pkg / "typst.toml"
+    edit(manifest_path, lambda t: re.sub(
+        r'^(version\s*=\s*)"' + re.escape(old) + '"', lambda m: f'{m.group(1)}"{new}"', t, count=1, flags=re.M))
+    if manifest_path not in writes:
+        print(f"bump: could not find version = \"{old}\" in {manifest_path.relative_to(ROOT)}")
+        return 1
+
+    spec = re.compile(r"@rookery/" + re.escape(pkg) + ":" + re.escape(old) + r"(?!\d|\.\d)")
+    for d in ("packages", "site", "examples", "example", "docs"):
+        if (ROOT / d).is_dir():
+            for f in text_files(ROOT / d):
+                edit(f, lambda t: spec.sub(f"@rookery/{pkg}:{new}", t))
+
+    fail = []
+    for other in pkgs:
+        rng = requires(other, newest(pkgs, other)).get(pkg)
+        if other == pkg or rng is None:
+            continue
+        if minor:
+            def set_range(t):
+                lines, in_req = t.split("\n"), False
+                for i, line in enumerate(lines):
+                    if line.startswith("["):
+                        in_req = line.strip() == "[tool.rookery.requires]"
+                    elif in_req and re.match(rf"{re.escape(pkg)}\s*=", line):
+                        lines[i] = f'{pkg} = "{new_range}"'
+                return "\n".join(lines)
+            edit(PKGS / other / "typst.toml", set_range)
+        elif not satisfies(new, rng):
+            fail.append(f"{other}: range {rng!r} for {pkg} does not admit {new}; bump {pkg} with --minor")
+    if fail:
+        print("\n".join(fail))
+        return 1
+
+    print(f"{pkg}: {old} -> {new}")
+    for f in sorted(writes):
+        print(f"  {f.relative_to(ROOT)}")
+        if not dry_run:
+            f.write_text(writes[f])
+    if not dry_run:
+        subprocess.run([str(ROOT / "scripts" / "namespace-view.sh")], check=True, stdout=subprocess.DEVNULL)
+    return 0
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "check":
         sys.exit(check())
+    if cmd == "bump":
+        args = sys.argv[2:]
+        names = [a for a in args if not a.startswith("--")]
+        flags = {a for a in args if a.startswith("--")}
+        if len(names) != 1 or flags - {"--minor", "--dry-run"}:
+            sys.exit("usage: versions.py bump PKG [--minor] [--dry-run]")
+        sys.exit(bump(names[0], "--minor" in flags, "--dry-run" in flags))
     sys.exit(__doc__)
