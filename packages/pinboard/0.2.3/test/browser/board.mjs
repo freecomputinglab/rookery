@@ -1,5 +1,5 @@
 // Real-engine assertions for `#pinboard`, against the built demo at
-// ../../demo/rheo/build/html/. Node with linkedom has no pointer capture, no
+// ../rheo/build/html/. Node with linkedom has no pointer capture, no
 // layout and no `localStorage`, so the board's actual behaviour — does it
 // boot into a real position, does a drag track the pointer, does the note's
 // own link still open, does a collapse toggle actually change rendered
@@ -21,7 +21,7 @@
 import assert from "node:assert/strict";
 import { serve, requireBuild, run } from "../../../../../test/browser/harness.mjs";
 
-const ROOT = new URL("../../demo/rheo/build/html/", import.meta.url).pathname;
+const ROOT = new URL("../rheo/build/html/", import.meta.url).pathname;
 requireBuild(`${ROOT}index.html`, "cd pinboard/0.2.3 && just check");
 
 const CARD = ".pinboard-card";

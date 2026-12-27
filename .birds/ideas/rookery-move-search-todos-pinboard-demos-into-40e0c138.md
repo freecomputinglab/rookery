@@ -8,7 +8,8 @@ labels:
 - refactor-examples
 deps:
 - blocked-by:rookery-move-core-demos-into-test-33a62b26
-closed: false
+closed: true
+closed-at: 2026-12-27T10:56:19+01:00
 ---
 Moves the `demo/rheo` project of `@rookery/search` 0.2.3, `@rookery/todos` 0.2.3 and `@rookery/pinboard` 0.2.3 into each package's `test/rheo`, because each one is a regression test with a `check.sh` asserting on build output, not an example. The repo is consolidating real examples into a new top-level `examples/` folder (built by other birds); package-level checks stay with the package version they test.
 

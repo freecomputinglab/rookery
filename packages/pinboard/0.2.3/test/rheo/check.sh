@@ -44,8 +44,8 @@ fi
 
 if [ "$fail" -eq 0 ]; then
   echo "  pinboard: $got cards, one per note"
-  echo "demo/rheo OK"
+  echo "test/rheo OK"
 else
-  echo "demo/rheo FAILED"
+  echo "test/rheo FAILED"
   exit 1
 fi

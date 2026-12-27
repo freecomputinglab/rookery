@@ -1,5 +1,5 @@
 // Real-engine assertions for `#search-bar`'s dropdown, against the built demo
-// at ../../demo/rheo/build/html/ (see that project's check.sh for what the
+// at ../rheo/build/html/ (see that project's check.sh for what the
 // build itself asserts). Node with linkedom has no text-caret model, no real
 // focus/blur, and no `fetch`, so the behaviour that matters most here — does
 // an arrow key move the selection without moving the caret, does Enter really
@@ -10,8 +10,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { serve, requireBuild, run } from "../../../../../test/browser/harness.mjs";
 
-const ROOT = new URL("../../demo/rheo/build/html/", import.meta.url).pathname;
-requireBuild(`${ROOT}index.html`, "cd search/0.2.3/demo/rheo && just check");
+const ROOT = new URL("../rheo/build/html/", import.meta.url).pathname;
+requireBuild(`${ROOT}index.html`, "cd search/0.2.3/test/rheo && just check");
 
 // The query is read off the built index rather than hardcoded, so the demo
 // corpus can change without this suite drifting out of sync with it. The

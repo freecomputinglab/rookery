@@ -1,13 +1,13 @@
 // Real-engine assertions for the dependency graph (`src/todos.js`'s
 // `render`) and the `#todos-search` filter, against the built demo at
-// ../../demo/rheo/build/html/ (see that project's check.sh for what the
+// ../rheo/build/html/ (see that project's check.sh for what the
 // build itself asserts). `test/layout.test.mjs` covers the pure arithmetic
 // (`layer`, `place`, `rows`) that decides where a node goes; nothing exercises
 // `render` itself turning that arithmetic into an SVG a real engine paints.
 import assert from "node:assert/strict";
 import { serve, requireBuild, run } from "../../../../../test/browser/harness.mjs";
 
-const ROOT = new URL("../../demo/rheo/build/html/", import.meta.url).pathname;
+const ROOT = new URL("../rheo/build/html/", import.meta.url).pathname;
 requireBuild(`${ROOT}index.html`, "cd todos/0.2.3 && just check");
 
 const { origin, close } = await serve(ROOT);
@@ -70,7 +70,7 @@ try {
     assert.ok(href && href.length > 0, `first a.todo-graph-link's href is empty: ${href}`);
 
     // 5. A filtered row is actually invisible — the on-screen-only bug
-    // demo/rheo/check.sh's CSS grep only approximates.
+    // test/rheo/check.sh's CSS grep only approximates.
     const search = page.locator(".todo-search").first();
     await search.waitFor();
     const rows = search.locator(".todo-search-row");

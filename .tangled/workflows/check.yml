@@ -368,7 +368,7 @@ steps:
       set -euo pipefail
       . ./.ci-env
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      cd "$SEARCH_DIR/demo/rheo" && just check
+      cd "$SEARCH_DIR/test/rheo" && just check
 
   # todos needs three things in this order, which is why it sits here rather
   # than beside the unit fixtures above:

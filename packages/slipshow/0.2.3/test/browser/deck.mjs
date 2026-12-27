@@ -1,5 +1,5 @@
 // Real-engine assertions for the slipshow deck, against the built demo at
-// ../../demo/rheo/build/html/ (see that project's check.sh for what the
+// ../rheo/build/html/ (see that project's check.sh for what the
 // build itself asserts). None of `src/slipshow.js`'s DOM-driving functions —
 // `init`, `syncReveal`, `applyScale`, `apply`, `goTo`, `onKeydown` — are
 // exported or reachable from `test/reveal.test.mjs`'s pure-function suite,
@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { serve, requireBuild, run } from "../../../../../test/browser/harness.mjs";
 
-const ROOT = new URL("../../demo/rheo/build/html/", import.meta.url).pathname;
+const ROOT = new URL("../rheo/build/html/", import.meta.url).pathname;
 requireBuild(`${ROOT}deck.html`, "cd slipshow/0.2.3 && just check");
 
 const deckHtml = await readFile(`${ROOT}deck.html`, "utf8");

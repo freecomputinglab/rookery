@@ -31,5 +31,5 @@ test-js:
 # `.todo-search-row[hidden]` rule: without it `#todos-search` hides nothing and
 # the filter merely reorders, which compiles clean and looks fine in the markup.
 check: build
-    XDG_CACHE_HOME={{cache}} rheo compile demo/rheo
-    ./demo/rheo/check.sh
+    XDG_CACHE_HOME={{cache}} rheo compile test/rheo
+    ./test/rheo/check.sh

@@ -1,5 +1,5 @@
 // Real-engine assertions for `#search-modal`, against the built demo at
-// ../../demo/rheo/build/html/ (see that project's check.sh for what the
+// ../rheo/build/html/ (see that project's check.sh for what the
 // build itself asserts). Node with linkedom has no `<dialog>`, no top layer
 // and no `fetch`, so the modal's actual behaviour — does the trigger open
 // it, do rows render, does Escape close it, does a touch tap work, does a
@@ -9,8 +9,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { serve, requireBuild, run } from "../../../../../test/browser/harness.mjs";
 
-const ROOT = new URL("../../demo/rheo/build/html/", import.meta.url).pathname;
-requireBuild(`${ROOT}index.html`, "cd search/0.2.3/demo/rheo && just check");
+const ROOT = new URL("../rheo/build/html/", import.meta.url).pathname;
+requireBuild(`${ROOT}index.html`, "cd search/0.2.3/test/rheo && just check");
 
 // The request to abort in case 5 is read off the built page rather than
 // hardcoded, so a future change to the asset's name or path does not leave

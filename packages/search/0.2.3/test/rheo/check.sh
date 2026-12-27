@@ -452,4 +452,4 @@ if rows != attrs:
 print(f"  query channel: {attrs}/{rows} rows carry data-panel-all-tags")
 ALLTAGS
 
-if [ "$fail" -eq 0 ]; then echo "demo/rheo OK"; else echo "demo/rheo FAILED"; exit 1; fi
+if [ "$fail" -eq 0 ]; then echo "test/rheo OK"; else echo "test/rheo FAILED"; exit 1; fi

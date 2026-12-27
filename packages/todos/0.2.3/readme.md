@@ -1036,7 +1036,7 @@ cd todos/0.2.3
 just build      # bundles src/ into dist/
 just test       # Typst unit fixture
 just test-js    # graph layout tests
-rheo compile demo/rheo
+rheo compile test/rheo
 ```
 
 The demo exercises every surface above: twelve todos, a three-level two-branch

@@ -296,4 +296,4 @@ if not bad:
 sys.exit(bad)
 PILLS
 
-if [ "$fail" -eq 0 ]; then echo "demo/rheo OK"; else echo "demo/rheo FAILED"; exit 1; fi
+if [ "$fail" -eq 0 ]; then echo "test/rheo OK"; else echo "test/rheo FAILED"; exit 1; fi

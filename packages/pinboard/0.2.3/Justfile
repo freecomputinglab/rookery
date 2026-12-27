@@ -16,5 +16,5 @@ test-js:
 # Asserts on the OUTPUT: a board compiles and every card carries the id
 # its position will later be pinned to.
 check: build
-    rheo compile demo/rheo
-    ./demo/rheo/check.sh
+    rheo compile test/rheo
+    ./test/rheo/check.sh
