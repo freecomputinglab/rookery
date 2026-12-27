@@ -10,3 +10,6 @@
 
 # Generated view of the @rookery namespace (scripts/namespace-view.sh).
 /.namespace/
+
+# rheo output for every example project; `just build` regenerates it.
+examples/*/build/
