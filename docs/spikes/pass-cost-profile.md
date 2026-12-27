@@ -16,6 +16,8 @@ citations footnote side notes render), a linear spine scan in
 `@rookery/todos`'s graph. Search, windows and the registry are not where the
 time goes.
 
+**Read with:** self-time share does not predict wall-time savings here, because Typst memoizes closure calls and the shares are summed over 33 threads. `waterline-compile.md` measured fixes for these cost centres: the `_outbound` walks and `_promote-cites` saved about nothing once removed or narrowed, while the `_number-footnotes` hoist, the tagged `todos()` query and the `_is-vertebra` set lookup gave the measurable gains. Treat this ranking as where the calls happen, not as a to-do list.
+
 ## Setup
 
 The site is a 2,453-page rookery, built against this checkout's newest
