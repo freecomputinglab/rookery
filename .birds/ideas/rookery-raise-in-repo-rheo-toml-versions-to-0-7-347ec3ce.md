@@ -9,7 +9,8 @@ labels:
 - refactor-flat-packages
 deps:
 - blocked-by:rookery-flatten-packages-to-one-dir-each-c24a7b92
-closed: false
+closed: true
+closed-at: 2026-12-27T16:35:25+01:00
 ---
 Every build of an in-repo rheo project warns `rheo.toml version 0.7.0 does not match rheo version 0.7.1. Run rheo migrate`: 32 `rheo.toml` files declare `version = "0.7.0"` (`rg -l '^version = "0.7.0"' --glob rheo.toml .`), while CI pins rheo 0.7.1 (`rg -n "rheo/v" .tangled/workflows`) and 0.7.1 is installed locally. The operator decided the in-repo floors follow the rheo CI pins.
 

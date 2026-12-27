@@ -8,7 +8,8 @@ labels:
 - refactor-flat-packages
 deps:
 - blocked-by:rookery-bump-package-versions-in-place-65598ae8
-closed: false
+closed: true
+closed-at: 2026-12-27T16:35:51+01:00
 ---
 Makes "released means bump immediately" part of the release flow, and checks it. The repo keeps one flat directory per package (`packages/<name>/`, version declared in its `typst.toml`). A version counts as released once its tag `<name>-<version>` is pushed and the `publish-packages` workflow uploads `https://releases.ohrg.org/tangled/fcl.ohrg.org/rookery/<tag>/<tag>.tar.gz`. From that moment the in-tree version must move to the next patch, or later edits would ship under a version number that's already published.
 
