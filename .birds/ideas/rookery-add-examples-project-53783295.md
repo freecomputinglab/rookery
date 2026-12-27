@@ -8,7 +8,8 @@ labels:
 - refactor-examples
 deps:
 - blocked-by:rookery-add-examples-research-af57097a
-closed: false
+closed: true
+closed-at: 2026-12-27T16:12:52+01:00
 ---
 There's no example of the "planning" side of rookery: todos with dependencies, calls for papers with deadlines, dated history, and a hand-arranged board. Today all of that only shows up inside the root `example/`'s everything-at-once garden site (`work.typ`, `calls.typ`, `history.typ`, `board.typ`), and slipshow's `dag` fixture, which presents a todo DAG as a deck. Someone running a research project or a lab, who wants to see these working together, has nothing focused to copy.
 

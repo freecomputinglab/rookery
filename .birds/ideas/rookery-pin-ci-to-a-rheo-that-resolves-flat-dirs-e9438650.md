@@ -1,35 +1,35 @@
 ---
 id: rookery-pin-ci-to-a-rheo-that-resolves-flat-dirs-e9438650
 short-id: e9
-title: Pin CI to a rheo that resolves flat dirs
+title: Point in-repo rheo projects at the namespace view
 created-at: 2026-12-27T10:50:53+01:00
 priority: 2
 labels:
 - refactor-flat-packages
-- human
 deps:
 - blocked-by:rookery-generate-the-rookery-namespace-view-7129f7d2
 - blocked-by:rookery-run-ci-on-rheo-0-7-1-e69163b0
-closed: false
+closed: true
+closed-at: 2026-12-27T16:24:10+01:00
 ---
-The flat `packages/<name>/` layout can't land until rheo resolves it. A `[packages.rookery] path = "..."` table, which every demo, test project, example and the site use, makes rheo look for `<path>/<name>/<version>/`. A project reading this repo by git ref (`subdir = "packages"`) does the same. Two rheo birds add the flat lookup with the Typst layout kept as first choice: `rh-resolve-flat-package-dirs-05e43a95` (path and git-ref sources) and `rh-flat-dirs-in-the-package-path-view-8ecd36a5` (the tinymist package-path view). They live in the rheo repo's own birds, so no `bd` dependency can point at them from here.
+Every in-repo rheo project reads `@rookery` from the checkout through `[packages.rookery] path = "…"`, and rheo resolves a path source as `<path>/<name>/<version>/`. Today `path` points at `packages/`, which only has that shape while the repo keeps one subdirectory per version. The repo is moving to a flat `packages/<name>/` layout, and rheo 0.7.1 (what CI pins and what is installed locally) cannot read it. Instead of waiting for a rheo release, point the projects at the generated namespace view: `scripts/namespace-view.sh` (re)builds `.namespace/rookery/<name>/<version>` symlinks from each package's manifest, in the shape rheo 0.7.1 already resolves, whichever layout `packages/` has. CI's `Resolve the @rookery namespace from this checkout` step, `just link-cache` and `scripts/scratch-cache.sh` already run it.
 
 ## Solution
 
-A rheo release containing both changes exists at releases.ohrg.org. Both CI workflows here install it, with URL and sha256 pinned like the existing rheo step. Your local rheo is at least that version.
+Every in-repo `rheo.toml` with a `[packages.rookery] path` points at `.namespace/rookery` (relative, as now) instead of `packages/`, and every recipe that runs rheo on one of those projects runs `scripts/namespace-view.sh` first, so the view exists and names current versions. rheo stays at 0.7.1 in CI; no `version =` floor or `min_version` changes.
+
+Touches: every `rheo.toml` with `path =` (59 under `packages/*/*/{demo,test,examples}/…`, plus `site/`, `example/`, `examples/rfd`, `examples/research`, `examples/project`), the Justfiles that run `rheo` for those projects, `CLAUDE.md` (the "Local development against a live rheo project" section and the intro sentence about `path = "<checkout>/packages"`)
 
 ## Method
 
-**Where.** `.tangled/workflows/check.yml` and `check-nixery.yml`, step `Install rheo 0.7.x (the floor the demo projects need)`. Bird `rookery-run-ci-on-rheo-0-7-1-e69163b0` moves it to 0.7.1, and this repeats that edit for the new version: step name, URL, `sha256=` (hash the asset with `curl -fsSL <url> | sha256sum`), the `Digest of the v…` comment and `# must print: rheo …`. Add one sentence to the long comment above the step, which lists each rheo feature's floor version: the flat `packages/<name>/` layout needs this release.
+1. List the sites: `rg -n '^path = ' --glob rheo.toml .`. Each value resolves to `packages/`, so replace its final hop with a climb to the repo root plus `.namespace/rookery`:
+   - `"../../../.."` (projects at `packages/<pkg>/<ver>/<dir>/<proj>/`) becomes `"../../../../../.namespace/rookery"`;
+   - `"../../packages"` (`examples/<x>/`) becomes `"../../.namespace/rookery"`;
+   - `"../packages"` (`site/`, `example/`) becomes `"../.namespace/rookery"`.
+   Confirm one of each with `realpath <project-dir>/<new-path>` after running `scripts/namespace-view.sh`. Old version dirs (`packages/*/0.2.0/…`) are included: the view links every version present.
+2. Recipes: find every Justfile recipe that invokes `rheo compile`/`rheo watch` on a path-source project (`rg -n 'rheo (compile|watch)' --glob Justfile .`, plus `check.sh` scripts that call rheo). Before the rheo call, run the view script by a path relative to that Justfile (`<climb>/scripts/namespace-view.sh >/dev/null`). Where a Justfile already calls `scratch-cache.sh` (which runs the view), nothing more is needed. The root `just example X {serve|compile}` recipe, if present, may run it once before delegating.
+3. CI: the workflows already run the view before any build; confirm with `rg -n 'namespace-view' .tangled/workflows` and change nothing there unless a project build step runs before it.
+4. `CLAUDE.md`: in the intro, a project reading a checkout sets `path = "<checkout>/.namespace/rookery"` after running `scripts/namespace-view.sh` (state that the view must be regenerated after a version change). Update "Local development against a live rheo project" to match. Describe the present only (repo comment style).
+5. Leave `example/` alone if it no longer exists (another change deletes it), and do not create `examples/teaching`.
 
-**Context.** Release rheo the way you usually do. This bird only consumes the release. The flatten bird depends on this one.
-
-**Open decisions.**
-- Whether to raise the `version = "..."` floor in the in-repo `rheo.toml` files, or a package's `[tool.rheo] min_version` (core declares `0.6.2`), to the new release. Nothing enforces it for path-resolved demos, but a project copying an example out would benefit.
-
-**Done when.** `rg -n 'rheo/v' .tangled/workflows` shows the new version in both files with a digest that matches the asset. `rheo --version` locally prints it.
-
-## Decision
-
-Decided 2026-12-27:
-- Raise the floors to the new flat-dirs rheo release: `version = "..."` in every in-repo `rheo.toml` (examples, demos/tests, site) and core's `[tool.rheo] min_version`. If that changes core's manifest, check whether it needs a version bump under the repo's versioning rules.
+**Done when.** `rg -n '^path = ' --glob rheo.toml . | rg -v namespace/rookery` prints nothing. `rm -rf .namespace && cd examples/research && just build` passes (the recipe regenerates the view; search and slipshow need `just build` in their newest dirs first). `cd packages/core/<newest>/test/rheo && just check` passes after `rm -rf .namespace`. `just check-versions` passes.

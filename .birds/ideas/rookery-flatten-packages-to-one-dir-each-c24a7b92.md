@@ -18,7 +18,7 @@ All paths are relative to the repo root. This is one atomic change: the tree doe
 
 ## Preconditions (stop and report if any fails)
 
-1. `rheo --version` reports a rheo that resolves flat `<path>/<name>/typst.toml` package directories, i.e. one including the rheo-repo change `rh-resolve-flat-package-dirs-05e43a95`. The human bird this one depends on installs it, and pins it in CI. If unsure, finish step 2 below and run VERIFY 4: the rheo build will fail with `not found at .../<name>/<version>` if rheo is too old.
+1. Every in-repo `rheo.toml` reads `@rookery` through the namespace view: `rg -n '^path = ' --glob rheo.toml . | rg -v namespace/rookery` prints nothing. rheo resolves a path source as `<path>/<name>/<version>/`, which the view provides whatever shape `packages/` has, so rheo 0.7.1 builds the flat layout through it. A bird this one depends on made that switch.
 2. `scripts/namespace-view.sh` exists. A bird this one depends on added it; it builds `.namespace/rookery/<name>/<version>` symlinks from manifests, and `scripts/scratch-cache.sh`, `just link-cache` and CI already use it.
 3. Every version directory about to be deleted is released. Run:
    ```
@@ -45,7 +45,7 @@ All paths are relative to the repo root. This is one atomic change: the tree doe
 
    Re-derive it first (`ls -d packages/*/[0-9]*/ | sort -V`). If a newer version dir has appeared since filing, keep the newest and drop the rest. Then, per package, `rm -rf` the dropped dirs and move the kept dir's contents, hidden files included (`.marrow.typ`, `.gitignore`), up into `packages/<name>/`, then `rmdir` the empty version dir. First delete any `node_modules/`, `dist/` or `build/` inside the kept dir (all gitignored build output). `packages/courses/import/` is a Rust workspace beside courses' version dir, not a version. Leave it, and confirm nothing in `courses/0.1.1/` is named `import`.
 2. **Fix depth-encoded relative paths** inside `packages/` (each now one level shallower):
-   - every `rheo.toml` with `path = "../../../.."` becomes `path = "../../.."` (`rg -n 'path = "\.\./\.\./\.\./\.\."' packages`);
+   - every `rheo.toml` under `packages/` with `path = "../../../../../.namespace/rookery"` becomes `path = "../../../../.namespace/rookery"` (`rg -n 'path = ' --glob rheo.toml packages`);
    - every Justfile line `` `../../../scripts/scratch-cache.sh` `` becomes `` `../../scripts/scratch-cache.sh` `` (`rg -n 'scratch-cache' packages`);
    - every browser-suite import `"../../../../../test/browser/harness.mjs"` becomes `"../../../../test/browser/harness.mjs"` (`rg -n 'harness.mjs' packages`);
    - then `rg -n '\.\./\.\./\.\.' packages --glob '!node_modules'` and check each remaining hit: a path that climbed to the repo root or to `packages/` loses one `../`. Paths internal to a package (e.g. `../../src/lib.typ` from `test/pure/`) are unchanged.
@@ -70,7 +70,7 @@ All paths are relative to the repo root. This is one atomic change: the tree doe
 1. `ls -d packages/*/[0-9]*/ 2>/dev/null` prints nothing, and `ls packages/core/typst.toml packages/todos/typst.toml` succeeds.
 2. `just check-versions` and `just validate-schemas` pass.
 3. `cd packages/core && just test` passes, and `cd packages/search && just build && just test` passes.
-4. `cd packages/core/test/rheo && just check` passes (a rheo `path` build against the flat layout).
+4. `rm -rf .namespace && cd packages/core/test/rheo && just check` passes (a rheo `path` build through the view, against the flat layout).
 5. `scripts/namespace-view.sh >/dev/null && ls .namespace/rookery/*/` shows exactly one version per package.
 
 Touches: packages, scripts/versions.py, scripts/validate_schemas.py, scripts/tag-release.sh, Justfile, .tangled/workflows/check.yml, .tangled/workflows/check-nixery.yml, .tangled/scripts/release-package.sh, .tangled/workflows/publish-packages.yml, docs, tools

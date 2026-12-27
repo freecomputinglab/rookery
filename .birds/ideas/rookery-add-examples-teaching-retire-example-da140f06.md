@@ -9,7 +9,8 @@ labels:
 - human
 deps:
 - blocked-by:rookery-add-examples-project-53783295
-closed: false
+closed: true
+closed-at: 2026-12-27T16:25:31+01:00
 ---
 The root `example/` (the "Elderfield Community Garden") is the last example outside `examples/`. It's also the wrong kind of example: it imports all ten packages at once, so it shows they can coexist but not which combinations are worth reaching for. Once `examples/research` and `examples/project` exist, most of it is duplicated. What's left without a home is the teaching and calendar side (courses, meetings and their feeds), plus one real check: `example/check.sh` asserts that the meetings Atom feed resolves attendee names (`build/html/tags/meeting.xml` has "Meeting with Ines Calder" and never an empty "Meeting with ,").
 
