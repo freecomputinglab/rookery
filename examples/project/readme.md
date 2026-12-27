@@ -7,7 +7,7 @@ advisor and co-author meetings, and a deck that walks the todo graph. It
 echoes `examples/research`, whose readings are the paper's subject.
 
 Build `search`, `todos`, `slipshow` and `pinboard` first (`just build` in each
-newest version dir); they need their `dist/`. Then `just build` here compiles
+package dir); they need their `dist/`. Then `just build` here compiles
 and runs `check.sh`.
 
 | Page | Exercises |

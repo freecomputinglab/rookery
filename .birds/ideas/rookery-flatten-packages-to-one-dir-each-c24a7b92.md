@@ -10,7 +10,8 @@ deps:
 - blocked-by:rookery-backfill-unreleased-old-package-versions-2c466026
 - blocked-by:rookery-pin-ci-to-a-rheo-that-resolves-flat-dirs-e9438650
 - blocked-by:rookery-create-examples-with-the-rfd-example-6ca4ff98
-closed: false
+closed: true
+closed-at: 2026-12-27T16:32:30+01:00
 ---
 Flattens `packages/` so each package directory holds ONLY its current source, at `packages/<name>/`, instead of one subdirectory per version (`packages/<name>/<version>/`). Older versions stay available only as release tarballs at releases.ohrg.org. The version a package is at is whatever its `typst.toml` declares.
 

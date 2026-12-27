@@ -1,6 +1,6 @@
 //! Course records as `@rookery/courses` JSON files: one idea-shaped file per course section,
 //! its scalar facts as `course-*` tags and the registrar's nested
-//! material under `data`. `courses/0.1.0/schema.json` describes
+//! material under `data`. `courses/schema.json` describes
 //! what these types write.
 
 mod file;

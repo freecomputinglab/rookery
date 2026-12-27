@@ -1,8 +1,8 @@
 # A RELEASE IS A PUSHED TAG `<name>-<version>` (e.g. core-0.2.0), which names one
 # package version and is also its key in the releases bucket. Packages are
 # versioned independently, so one tag publishes one package version. A push to
-# main publishes nothing. A manual run builds the newest version of every
-# package and publishes nothing. Objects land at
+# main publishes nothing. A manual run builds every package at the version its
+# manifest declares and publishes nothing. Objects land at
 # tangled/fcl.ohrg.org/rookery/<tag>/<tag>.tar.gz. The logic is in .tangled/scripts/release-package.sh.
 when:
   - event: [push]

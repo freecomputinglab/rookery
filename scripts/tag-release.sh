@@ -53,7 +53,7 @@ for tag in "${tags[@]}"; do
     continue
   fi
   name=${BASH_REMATCH[1]}
-  dir=packages/$name/${BASH_REMATCH[2]}
+  dir=packages/$name
 
   if manifest=$(jj file show -r "$commit" "$dir/typst.toml" 2>/dev/null); then
     [ "$(manifest_field name <<<"$manifest")" = "$name" ] &&

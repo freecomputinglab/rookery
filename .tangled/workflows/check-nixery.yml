@@ -60,22 +60,21 @@ environment:
 
 # `when: always`: the hosted spindle stops a workflow at 15 minutes, and a cold
 # run may take longer; a cache saved only on success would then never be saved
-# and every run would start cold. The key hashes the four newest lockfiles.
+# and every run would start cold. The key hashes the four lockfiles.
 cache:
   - key: pnpm-store
     hash:
-      - pinboard/0.2.2/pnpm-lock.yaml
-      - search/0.2.2/pnpm-lock.yaml
-      - slipshow/0.2.2/pnpm-lock.yaml
-      - todos/0.2.2/pnpm-lock.yaml
+      - packages/pinboard/pnpm-lock.yaml
+      - packages/search/pnpm-lock.yaml
+      - packages/slipshow/pnpm-lock.yaml
+      - packages/todos/pnpm-lock.yaml
     fallback: true
     paths: [.ci/pnpm-store]
     when: always
 
 steps:
-  # Each package's version under test is the newest `packages/<pkg>/<version>/`
-  # holding a `typst.toml`, written to `.ci-env` as `<PKG>_DIR`
-  # (e.g. `CORE_DIR=packages/core/<version>`).
+  # Each package under test is a `packages/<pkg>/` holding a `typst.toml`,
+  # written to `.ci-env` as `<PKG>_DIR` (e.g. `CORE_DIR=packages/core`).
   # A spindle has no $GITHUB_ENV, so every later step that needs the values
   # runs `. ./.ci-env` first.
   - name: Resolve the version of each package under test
@@ -83,18 +82,12 @@ steps:
       set -euo pipefail
       [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
       shopt -s nullglob
-      # Version-sorted, so a package's last manifest is its newest version.
-      declare -A dirs=()
-      while IFS= read -r manifest; do
-        dir=${manifest#./}
-        dir=${dir%/typst.toml}
-        pkg=${dir#packages/}
-        dirs[${pkg%%/*}]=$dir
-      done < <(printf '%s\n' ./packages/*/*/typst.toml | sort -V)
       : > .ci-env
-      for pkg in "${!dirs[@]}"; do
-        key=${pkg^^}
-        echo "${key//-/_}_DIR=${dirs[$pkg]}" | tee -a .ci-env
+      for manifest in packages/*/typst.toml; do
+        dir=${manifest%/typst.toml}
+        key=${dir#packages/}
+        key=${key^^}
+        echo "${key//-/_}_DIR=$dir" | tee -a .ci-env
       done
       sed -i 's/^/export /' .ci-env
 
@@ -179,8 +172,8 @@ steps:
         rheo-bin/rheo
       rheo-bin/rheo --version   # must print: rheo 0.7.1
   # First, because it is the cheapest failure in the repo and the one that
-  # silently ships a broken release: a version directory cut by copying and
-  # bumping only the manifest leaves `.marrow.typ` importing its predecessor.
+  # silently ships a broken release: a version bumped in the
+  # manifest alone leaves `.marrow.typ` importing its predecessor.
   - name: Package specs agree with their manifests
     command: |
       set -euo pipefail

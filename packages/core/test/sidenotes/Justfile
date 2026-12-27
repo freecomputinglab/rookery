@@ -1,0 +1,12 @@
+build:
+    ../../../../scripts/namespace-view.sh >/dev/null
+    rheo compile .
+
+check: clean build
+    ./check.sh && ./geom.sh
+
+geom:
+    ./geom.sh
+
+clean:
+    rm -rf build

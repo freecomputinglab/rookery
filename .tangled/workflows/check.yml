@@ -7,9 +7,8 @@
 # gated on a demo build. These run on every push to main, on pull requests into
 # main, and by hand.
 #
-# No rookery package version is written in this file: each step tests the NEWEST
-# version directory of its package, found from the tree, so a version bump
-# needs no edit here.
+# No rookery package version is written in this file: each step tests its
+# package's directory, `packages/<pkg>/`, so a version bump needs no edit here.
 when:
   - event: [push]
     branch: [main]
@@ -38,27 +37,20 @@ environment:
   npm_config_manage_package_manager_versions: "false"
 
 steps:
-  # Each package's version under test is the newest `packages/<pkg>/<version>/`
-  # holding a `typst.toml`, written to `.ci-env` as `<PKG>_DIR`
-  # (e.g. `CORE_DIR=packages/core/<version>`).
+  # Each package under test is a `packages/<pkg>/` holding a `typst.toml`,
+  # written to `.ci-env` as `<PKG>_DIR` (e.g. `CORE_DIR=packages/core`).
   # A spindle has no $GITHUB_ENV, so every later step that needs the values
   # runs `. ./.ci-env` first.
   - name: Resolve the version of each package under test
     command: |
       set -euo pipefail
       shopt -s nullglob
-      # Version-sorted, so a package's last manifest is its newest version.
-      declare -A dirs=()
-      while IFS= read -r manifest; do
-        dir=${manifest#./}
-        dir=${dir%/typst.toml}
-        pkg=${dir#packages/}
-        dirs[${pkg%%/*}]=$dir
-      done < <(printf '%s\n' ./packages/*/*/typst.toml | sort -V)
       : > .ci-env
-      for pkg in "${!dirs[@]}"; do
-        key=${pkg^^}
-        echo "${key//-/_}_DIR=${dirs[$pkg]}" | tee -a .ci-env
+      for manifest in packages/*/typst.toml; do
+        dir=${manifest%/typst.toml}
+        key=${dir#packages/}
+        key=${key^^}
+        echo "${key//-/_}_DIR=$dir" | tee -a .ci-env
       done
       sed -i 's/^/export /' .ci-env
 
@@ -141,8 +133,8 @@ steps:
       rheo-bin/rheo --version   # must print: rheo 0.7.1
 
   # First, because it is the cheapest failure in the repo and the one that
-  # silently ships a broken release: a version directory cut by copying and
-  # bumping only the manifest leaves `.marrow.typ` importing its predecessor.
+  # silently ships a broken release: a version bumped in the
+  # manifest alone leaves `.marrow.typ` importing its predecessor.
   - name: Package specs agree with their manifests
     command: |
       set -euo pipefail

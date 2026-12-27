@@ -1,0 +1,9 @@
+build:
+    ../../../../scripts/namespace-view.sh >/dev/null
+    rheo compile .
+
+check: clean build
+    ./check.sh
+
+clean:
+    rm -rf build

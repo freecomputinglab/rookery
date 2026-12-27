@@ -3,7 +3,7 @@
 
   validate_schemas.py [PATH...]
 
-For the newest version of every package: checks `schema.json` (valid draft
+For every package: checks `schema.json` (valid draft
 2020-12, `$id` at its fixed URL, every `x-rookery` kind declared and defined),
 then validates each `test/fixtures/*.json` and each event array emitted by
 `test/events.typ` (a `<rookery-events>` beacon). Each PATH is an extra instance:
@@ -110,7 +110,7 @@ registered = set()
 newest_dirs = []
 for pkg in sorted(pkgs):
     ver = newest(pkgs, pkg)
-    d = PKGS / pkg / ver
+    d = PKGS / pkg
     f = d / "schema.json"
     if not f.exists():
         continue

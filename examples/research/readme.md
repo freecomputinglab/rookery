@@ -4,7 +4,7 @@ A small rheo project over `@rookery/core`, `bibtex`, `search` and `slipshow`:
 six readings on hypertext and tools for thought, three ideas that cite them,
 a search panel over the lot, and a deck of the lineage.
 
-Build `search` and `slipshow` first (`just build` in each newest version dir);
+Build `search` and `slipshow` first (`just build` in each package dir);
 they need their `dist/`. Then `just build` here compiles and runs `check.sh`.
 
 | Page | Exercises |

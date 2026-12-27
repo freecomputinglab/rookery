@@ -2,11 +2,11 @@
 # Builds and publishes one @rookery package version to the releases bucket.
 #
 # A pushed tag `<name>-<version>` (e.g. core-0.2.0) publishes that package
-# version and nothing else. It fails if `packages/<name>/<version>/typst.toml` does not
+# version and nothing else. It fails if `packages/<name>/typst.toml` does not
 # exist or does not declare that name and version, and skips a version whose
-# archive is already in the bucket. A manual run builds the newest version of
-# every package into the current directory and publishes nothing. Any other
-# push does nothing.
+# archive is already in the bucket. A manual run builds every package at the
+# version its manifest declares into the current directory and publishes
+# nothing. Any other push does nothing.
 #
 # Reads TANGLED_PIPELINE_KIND, TANGLED_REF_TYPE and TANGLED_REF_NAME, and for
 # a publish AWS_* and R2_ENDPOINT. The archives are written to $OUT_DIR
@@ -66,7 +66,7 @@ publish_tag() { # <tag>
   fi
   name=${BASH_REMATCH[1]}
   version=${BASH_REMATCH[2]}
-  dir="packages/$name/$version"
+  dir="packages/$name"
   if [ ! -f "$dir/typst.toml" ]; then
     echo "tag $tag names $dir/typst.toml, which does not exist" >&2
     exit 1
@@ -89,12 +89,10 @@ publish_tag() { # <tag>
 }
 
 build_newest() {
-  local pkg dir tag
-  for pkg in packages/*/; do
-    pkg=${pkg%/}
-    dir=$(ls -d "$pkg"/[0-9]*/ 2>/dev/null | sed 's|/$||' | sort -V | tail -n 1 || true)
-    [ -n "$dir" ] && [ -f "$dir/typst.toml" ] || continue
-    tag="${pkg#packages/}-$(manifest_field "$dir/typst.toml" version)"
+  local manifest dir tag
+  for manifest in packages/*/typst.toml; do
+    dir=${manifest%/typst.toml}
+    tag="${dir#packages/}-$(manifest_field "$manifest" version)"
     echo "build only: $tag"
     build "$dir" "$tag" >/dev/null
   done

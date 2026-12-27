@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Version policy for the @rookery packages (CLAUDE.md, "Versioning").
 
-  versions.py check                          policy checks behind `just check-versions`
-                                             (packages/ trees, and site/ and each project under examples/
-                                             loading one core each)
-  versions.py bump PKG OLD NEW [--dry-run]   cut PKG/NEW and cascade to dependents
+  versions.py check   policy checks behind `just check-versions` (each package
+                      under packages/, and site/ and each project under examples/
+                      loading one core each)
+
+Each package is one directory, `packages/<name>/`, at the version its
+`typst.toml` declares.
 
 A package's manifest declares, per rookery package its src/ imports:
 
@@ -16,7 +18,6 @@ versions that pin may move to without a review.
 """
 import json
 import re
-import shutil
 import subprocess
 import sys
 import tomllib
@@ -25,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PKGS = ROOT / "packages"
 SPEC = re.compile(r"@rookery/([a-z-]+):(\d+\.\d+\.\d+)")
-SKIP_DIRS = {"dist", "node_modules", ".direnv", "build"}
+SKIP_DIRS = {"dist", "node_modules", ".direnv", "build", "target"}
 
 
 def vkey(v):
@@ -48,21 +49,17 @@ def satisfies(version, rng):
 
 
 def packages():
-    """name -> sorted list of versions present in the tree."""
-    out = {}
-    for m in sorted(PKGS.glob("*/*/typst.toml")):
-        out.setdefault(m.parent.parent.name, []).append(m.parent.name)
-    for vs in out.values():
-        vs.sort(key=vkey)
-    return out
+    """name -> [version], the one version each package's manifest declares."""
+    return {m.parent.name: [manifest(m.parent.name)["package"]["version"]]
+            for m in sorted(PKGS.glob("*/typst.toml"))}
 
 
-def manifest(pkg, ver):
-    return tomllib.loads((PKGS / pkg / ver / "typst.toml").read_text())
+def manifest(pkg):
+    return tomllib.loads((PKGS / pkg / "typst.toml").read_text())
 
 
 def requires(pkg, ver):
-    return manifest(pkg, ver).get("tool", {}).get("rookery", {}).get("requires", {})
+    return manifest(pkg).get("tool", {}).get("rookery", {}).get("requires", {})
 
 
 def text_files(d):
@@ -79,7 +76,7 @@ def src_imports(pkg, ver):
     """{other package: {pinned versions}} for `#import "@rookery/x:v"` lines in
     src/ and .marrow.typ, leaving out the package's own name."""
     out = {}
-    d = PKGS / pkg / ver
+    d = PKGS / pkg
     files = list((d / "src").rglob("*.typ")) + [d / ".marrow.typ"]
     for f in files:
         if not f.is_file():
@@ -97,14 +94,14 @@ def newest(pkgs, pkg):
 
 
 def pnpm_pin_failures(pkgs):
-    """Newest dirs whose `packageManager` pnpm pin differs from the shell's pnpm.
+    """Packages whose `packageManager` pnpm pin differs from the shell's pnpm.
 
     The devShells stop pnpm from switching to the pinned version, so the pin and
     the shell's pnpm are two numbers that must be kept equal by hand.
     """
     pins = []
     for pkg in pkgs:
-        f = PKGS / pkg / newest(pkgs, pkg) / "package.json"
+        f = PKGS / pkg / "package.json"
         if not f.is_file():
             continue
         m = re.fullmatch(r"pnpm@(\S+)", json.loads(f.read_text()).get("packageManager", ""))
@@ -178,7 +175,7 @@ def check():
             if dep not in imps:
                 fail.append(f"{pkg}/{ver}: declares a range for {dep} but src/ never imports it")
         # Every exact pin to another package, wherever it is written.
-        for f in text_files(PKGS / pkg / ver):
+        for f in text_files(PKGS / pkg):
             for n, (name, v) in enumerate(
                     ((m.group(1), m.group(2)) for line in f.read_text().splitlines() for m in SPEC.finditer(line)), 1):
                 if name == pkg:
@@ -224,178 +221,8 @@ def check():
     return 0
 
 
-def bump_plan(pkgs, pkg, old, new):
-    """Steps (pkg, old, new, {dep: new dep version}) in topological order."""
-    if old not in pkgs.get(pkg, []):
-        sys.exit(f"bump: no manifest at {pkg}/{old}/typst.toml")
-    if new in pkgs[pkg]:
-        sys.exit(f"bump: {pkg}/{new} already exists, refusing to overwrite")
-    newest_req = {p: requires(p, newest(pkgs, p)) for p in pkgs}
-    deps = {p: set(newest_req[p]) for p in pkgs}
-    order, done = [], set()
-
-    def visit(p):
-        if p in done:
-            return
-        done.add(p)
-        for d in deps[p]:
-            if d in pkgs:
-                visit(d)
-        order.append(p)
-    for p in pkgs:
-        visit(p)
-
-    steps = [(pkg, old, new, {})]
-    bumped = {pkg: new}
-    notes = []
-    for p in order:
-        if p == pkg:
-            continue
-        cur = newest(pkgs, p)
-        hit = {d: bumped[d] for d in newest_req[p] if d in bumped}
-        if not hit:
-            continue
-        admitted = {d: v for d, v in hit.items() if satisfies(v, newest_req[p][d])}
-        for d, v in hit.items():
-            if d not in admitted:
-                notes.append(f"{p}/{cur}: range {newest_req[p][d]!r} excludes {d} {v}; left alone"
-                             + (" for that edge" if admitted else ""))
-        if not admitted:
-            continue
-        a, b, c = vkey(cur)
-        nv = f"{a}.{b}.{c + 1}"
-        if nv in pkgs[p]:
-            sys.exit(f"bump: {p}/{nv} already exists")
-        steps.append((p, cur, nv, admitted))
-        bumped[p] = nv
-    return steps, notes
-
-
-def sub_tree(d, subs):
-    for f in text_files(d):
-        s = f.read_text()
-        t = s
-        for pat, rep in subs:
-            t = re.sub(pat, rep, t)
-        if t != s:
-            f.write_text(t)
-
-
-def cut(pkg, old, new, repins, pkgs):
-    src, dst = PKGS / pkg / old, PKGS / pkg / new
-    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*SKIP_DIRS))
-    subs = [
-        (rf"@rookery/{pkg}:{re.escape(old)}\b", f"@rookery/{pkg}:{new}"),
-        (rf"\b{pkg}/{re.escape(old)}\b", f"{pkg}/{new}"),
-    ]
-    for dep, dv in repins.items():
-        subs.append((rf"@rookery/{dep}:\d+\.\d+\.\d+", f"@rookery/{dep}:{dv}"))
-        # path-form references to the dependency's directory
-        for ov in pkgs[dep]:
-            subs.append((rf"\b{dep}/{re.escape(ov)}\b", f"{dep}/{dv}"))
-    sub_tree(dst, subs)
-    mf = dst / "typst.toml"
-    mf.write_text(re.sub(r'^version = "[^"]*"', f'version = "{new}"', mf.read_text(), count=1, flags=re.M))
-
-
-def doc_files(d):
-    """Text files outside src/ and .marrow.typ: readmes, examples, demos."""
-    for f in text_files(d):
-        rel = f.relative_to(d)
-        if rel.parts[0] != "src" and str(rel) != ".marrow.typ":
-            yield f
-
-
-def doc_repins(d, final, write):
-    """Moves every `@rookery/x:v` in d's doc files to final[x]. Returns the
-    files that changed (or would)."""
-    def swap(m):
-        return f"@rookery/{m.group(1)}:{final.get(m.group(1), m.group(2))}"
-    hit = []
-    for f in doc_files(d):
-        s = f.read_text()
-        t = SPEC.sub(swap, s)
-        if t != s:
-            hit.append(f)
-            if write:
-                f.write_text(t)
-    return hit
-
-
-def uncut_notices(pkgs, final, cut_pkgs):
-    """One line per doc file in a newest dir the cascade leaves uncut that pins
-    a `@rookery/x:v` older than final[x]. Nothing is edited."""
-    out = []
-    for p in pkgs:
-        if p in cut_pkgs:
-            continue
-        d = PKGS / p / newest(pkgs, p)
-        for f in doc_files(d):
-            seen = {}
-            for name, v in SPEC.findall(f.read_text()):
-                if name in final and vkey(v) < vkey(final[name]):
-                    seen[(name, v)] = None
-            for name, v in seen:
-                out.append(f"{f.relative_to(ROOT)} pins @rookery/{name}:{v}; newest is {final[name]}")
-    return out
-
-
-def consumer_notices(pkgs, steps):
-    """One line per consumer file pinning a version the cascade cut. Nothing is edited."""
-    cut_from = {(p, o): n for p, o, n, _ in steps}
-    out = []
-    for tree in consumers():
-        for f in sorted(text_files(ROOT / tree)):
-            if f.suffix != ".typ":
-                continue
-            seen = dict.fromkeys(
-                (name, v) for name, v in SPEC.findall(f.read_text()) if (name, v) in cut_from)
-            for name, v in seen:
-                out.append(f"{f.relative_to(ROOT)} still pins @rookery/{name}:{v}; the cascade cut {cut_from[(name, v)]}")
-    return out
-
-
-def bump(args):
-    dry = "--dry-run" in args
-    args = [a for a in args if a != "--dry-run"]
-    if len(args) != 3:
-        sys.exit("usage: bump PKG OLD NEW [--dry-run]")
-    pkg, old, new = args
-    pkgs = packages()
-    steps, notes = bump_plan(pkgs, pkg, old, new)
-    print("plan (topological order):")
-    for p, o, n, rp in steps:
-        pins = ", ".join(f"{d}->{v}" for d, v in rp.items()) or "(the bumped package)"
-        print(f"  {p}: {o} -> {n}   repin {pins}")
-    for n in notes:
-        print(f"  notice: {n}")
-    # Newest version of each package once the whole cascade exists.
-    final = {p: newest(pkgs, p) for p in pkgs}
-    final.update({p: n for p, _, n, _ in steps})
-    stale = uncut_notices(pkgs, final, {p for p, *_ in steps})
-    stale += consumer_notices(pkgs, steps)
-    if dry:
-        for p, o, n, _ in steps:
-            for f in doc_repins(PKGS / p / o, final, False):
-                print(f"  docs: {p}/{n}/{f.relative_to(PKGS / p / o)}: repin to newest")
-        for n in stale:
-            print(f"  notice: {n}")
-        return 0
-    for p, o, n, rp in steps:
-        cut(p, o, n, rp, pkgs)
-    for p, _, n, _ in steps:
-        for f in doc_repins(PKGS / p / n, final, True):
-            print(f"  docs: {f.relative_to(ROOT)}: repinned to newest")
-    for n in stale:
-        print(f"  notice: {n}")
-    print("cut done; run `just check-versions`")
-    return 0
-
-
 if __name__ == "__main__":
-    cmd, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "check":
         sys.exit(check())
-    if cmd == "bump":
-        sys.exit(bump(rest))
     sys.exit(__doc__)

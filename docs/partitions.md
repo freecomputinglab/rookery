@@ -4,7 +4,7 @@
 > `@rookery/core` replace the partition primitive: an idea is classified into
 > a silo per build with `--input rookery-silo=<names>`, and exclusion happens
 > in `#idea` so nothing downstream can see an excluded idea. See the `## Silos`
-> section of `packages/core/0.2.2/readme.md`. The resolution list at the end of
+> section of `packages/core/readme.md`. The resolution list at the end of
 > this document records how each open decision settled.
 
 A rookery mixes material of different sensitivities in one compiled document.

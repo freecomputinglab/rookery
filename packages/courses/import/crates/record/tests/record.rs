@@ -33,9 +33,9 @@ fn read_json(rel: &str) -> serde_json::Value {
 
 #[tokio::test]
 async fn built_files_validate_against_the_course_schema() {
-    let core = read_json("core/0.2.1/schema.json");
+    let core = read_json("core/schema.json");
     let core_id = core["$id"].as_str().expect("core $id").to_owned();
-    let course = read_json("courses/0.1.0/schema.json");
+    let course = read_json("courses/schema.json");
     let validator = jsonschema::options()
         .with_resource(
             core_id,
