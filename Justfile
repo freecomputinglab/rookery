@@ -164,6 +164,59 @@ link-cache:
 tag-release *args:
     scripts/tag-release.sh {{args}}
 
+# Tags like `tag-release`, then moves each released package to its next patch
+# with `just bump`. A release tags main@origin, the commit before the bump, so
+# the tag and the bump never conflict. A tag the operator declined to push is
+# not released and is not bumped. `--dry-run` bumps nothing.
+release *TAGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    scripts/tag-release.sh {{TAGS}}
+    set -- {{TAGS}}
+    bumped=0
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --dry-run) exit 0 ;;
+            --rev) shift 2 ;;
+            *)
+                tag="$1"; shift
+                if [ -z "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+                    echo "release: $tag is not on origin; skipping its bump"
+                    continue
+                fi
+                just bump "${tag%-*}"
+                bumped=1
+                ;;
+        esac
+    done
+    if [ "$bumped" -eq 1 ]; then
+        echo "release: the bump is a working-copy change; describe it and push it"
+    fi
+
+# Fails when a package's in-tree version is already published, i.e. a release
+# was cut without bumping afterwards. Fix: `just bump <name>`.
+check-unreleased:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    base=https://releases.ohrg.org/tangled/fcl.ohrg.org/rookery
+    fail=0
+    for manifest in packages/*/typst.toml; do
+        name=$(sed -n 's/^name *= *"\(.*\)"/\1/p' "$manifest" | head -n1)
+        version=$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$manifest" | head -n1)
+        tag="$name-$version"
+        code=$(curl -s -o /dev/null -w '%{http_code}' --head "$base/$tag/$tag.tar.gz") || {
+            echo "check-unreleased: cannot reach $base for $tag" >&2
+            exit 1
+        }
+        case "$code" in
+            200) echo "$tag is already released; run: just bump $name"; fail=1 ;;
+            404) ;;
+            *) echo "check-unreleased: $tag answered HTTP $code" >&2; exit 1 ;;
+        esac
+    done
+    [ "$fail" -eq 0 ] || { echo "check-unreleased: FAILED"; exit 1; }
+    echo "check-unreleased OK"
+
 # Checks every package's schema.json, test/fixtures/*.json and the
 # events emitted by test/events.typ, plus any extra instance PATHS (a .json
 # file or a directory of them, e.g. a site's api/ideas/). Needs nix on first

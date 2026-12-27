@@ -181,6 +181,13 @@ steps:
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
       just check-versions
 
+  - name: In-tree versions are unreleased
+    command: |
+      set -euo pipefail
+      [ -e /usr/bin/env ] || { mkdir -p /usr/bin; ln -s "$(command -v env)" /usr/bin/env; }
+      export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
+      just check-unreleased
+
   - name: core unit fixture
     command: |
       set -euo pipefail
