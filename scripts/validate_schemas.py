@@ -116,9 +116,9 @@ for pkg in sorted(pkgs):
         continue
     schema, err = load(f)
     if err:
-        report(False, f"{pkg}/{ver}/schema.json", [err])
+        report(False, f"{pkg}/schema.json ({ver})", [err])
         continue
-    report(not (errs := check_schema(pkg, ver, schema)), f"{pkg}/{ver}/schema.json", errs)
+    report(not (errs := check_schema(pkg, ver, schema)), f"{pkg}/schema.json ({ver})", errs)
     if "$id" in schema:
         registry = registry.with_resource(schema["$id"], Resource.from_contents(schema))
         registered.add(schema["$id"])
@@ -131,7 +131,7 @@ for pkg, ver, d in newest_dirs:
         report(False, label, [err]) if err else validate(registry, inst, label)
     if (d / "test/events.typ").exists():
         events, errs = query_events(d)
-        label = f"{pkg}/{ver}/test/events.typ"
+        label = f"{pkg}/test/events.typ ({ver})"
         if events is None:
             report(False, label, errs)
             continue

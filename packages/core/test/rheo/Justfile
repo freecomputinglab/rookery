@@ -1,5 +1,8 @@
-# rheo is NOT in this repo's devShell — locally it is the sibling `rheo/` crate
-# (`cargo install --path ../../../../rheo`, or point at a built binary). CI does
+# Resolves `@rookery/*` imports against this checkout, not the shared package cache.
+export XDG_CACHE_HOME := `../../../../scripts/scratch-cache.sh`
+
+# rheo is NOT in this repo's devShell — locally, install it from a rheo checkout
+# (`cargo install --path <rheo-checkout>/crates/cli`) or point at a built binary. CI does
 # NOT need that: it installs a pinned rheo RELEASE at or above this package's
 # declared `[tool.rheo] min_version` of 0.6.2, and runs `just check` below.
 # So this recipe is both the local check and the CI one, against the floor the

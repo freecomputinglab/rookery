@@ -15,7 +15,7 @@ mkdir -p "$root/.namespace"
 tmp="$(mktemp -d "$root/.namespace/.rookery.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
-for manifest in "$root"/packages/*/typst.toml "$root"/packages/*/*/typst.toml; do
+for manifest in "$root"/packages/*/typst.toml; do
     [ -f "$manifest" ] || continue
     dir="${manifest%/typst.toml}"
     name=$(sed -n 's/^name = "\([^"]*\)".*/\1/p' "$manifest" | head -n1)

@@ -8,7 +8,8 @@ labels:
 - austringer
 - refactor-flat-packages
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-27T16:34:32+01:00
 ---
 Four small leftovers now that `packages/` is flat (`packages/<name>/`, one version each):
 
