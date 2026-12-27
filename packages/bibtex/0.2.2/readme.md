@@ -216,6 +216,27 @@ than the raw comma-separated field they came from:
 #let refs = bibtex(read("refs.bib"), keywords: "all", show-fields: ("keywords": false))
 ```
 
+## Rendering the record on every citation page
+
+A project's `idea-page-template` runs on every idea page, not only the
+citation notes, and `fields(..)` on a key with no entry fails at `entry(key)`.
+So a template that appends the record guards on the note's tag first:
+
+```typst
+#let citation-page(id: none, note: (:), doc) = {
+  doc
+  if id != none and "citation" in note.at("tags", default: ()) {
+    (refs.fields)(id.split(":").last())
+  }
+}
+
+#show: rookery.with(idea-page-template: citation-page)
+```
+
+The guard is needed because a plain idea has no bibliography entry to render.
+Use the factory's `tag:` in place of `"citation"` if it was set to something
+else.
+
 ## What the parser does not handle
 
 A hand-rolled scanner over `@type{key, field = {..} | "..." | bare}`, with
