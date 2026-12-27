@@ -41,3 +41,9 @@ cd packages; for m in */[0-9]*/typst.toml; do d=${m%/typst.toml}; t="${d%/*}-${d
 - Whether a 0.2.1 that fails to build is worth fixing, or can be left unreleased and lost.
 
 **Done when.** The check command above prints only the newest in-tree versions (plus `core-0.1.0`, if you chose to skip it).
+
+## Decision
+
+Decided 2026-12-27:
+- core-0.1.0: publish it by deleting and re-pushing its tag, so that publish-packages builds it.
+- A 0.2.1 that fails to build at its tagged commit: leave it unreleased. It goes with the flatten.

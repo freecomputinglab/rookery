@@ -28,3 +28,8 @@ A rheo release containing both changes exists at releases.ohrg.org. Both CI work
 - Whether to raise the `version = "..."` floor in the in-repo `rheo.toml` files, or a package's `[tool.rheo] min_version` (core declares `0.6.2`), to the new release. Nothing enforces it for path-resolved demos, but a project copying an example out would benefit.
 
 **Done when.** `rg -n 'rheo/v' .tangled/workflows` shows the new version in both files with a digest that matches the asset. `rheo --version` locally prints it.
+
+## Decision
+
+Decided 2026-12-27:
+- Raise the floors to the new flat-dirs rheo release: `version = "..."` in every in-repo `rheo.toml` (examples, demos/tests, site) and core's `[tool.rheo] min_version`. If that changes core's manifest, check whether it needs a version bump under the repo's versioning rules.

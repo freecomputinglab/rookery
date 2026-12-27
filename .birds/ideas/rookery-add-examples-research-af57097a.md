@@ -38,3 +38,10 @@ The repo has no example showing how the "research" packages fit together. The ro
 - How heavy `check.sh` should be: a few presence checks (search index has N rows, the deck page has slips, a citation note page exists), or more.
 
 **Done when.** `cd examples/research && just build` passes, including `check.sh`. `just check-versions` passes. `test -d packages/bibtex/0.2.2/demo` fails. The new CI step is in both workflow files.
+
+## Decision
+
+Decided 2026-12-27:
+- Corpus: real readings. A few real papers, such as classic computing papers. Propose the bib entries for the operator to confirm.
+- Packages: only core + bibtex + search + slipshow. No timeline.
+- check.sh: a few presence checks: the search index row count, the deck page has slips, a citation note page exists.
