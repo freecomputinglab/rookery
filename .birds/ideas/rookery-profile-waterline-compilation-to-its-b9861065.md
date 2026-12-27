@@ -7,7 +7,8 @@ priority: 4
 labels:
 - perf-cold-build
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-27T12:18:48+01:00
 ---
 ## Goal
 
