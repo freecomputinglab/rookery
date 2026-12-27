@@ -7,7 +7,8 @@ priority: 2
 labels:
 - ci-rheo-071
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-27T10:53:25+01:00
 ---
 Runs CI on rheo 0.7.1 instead of 0.7.0. Both CI workflows download a pinned rheo release and check its sha256; the pin is 0.7.0 and the local toolchain is already 0.7.1.
 

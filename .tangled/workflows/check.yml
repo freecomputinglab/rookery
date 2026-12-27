@@ -111,19 +111,19 @@ steps:
   # Pinned URL AND pinned digest, for the same auditability reason the Typst
   # step gives: a re-uploaded asset fails this step rather than silently
   # changing what CI tested.
-  - name: Install rheo 0.7.0 (the floor the demo projects need)
+  - name: Install rheo 0.7.1 (the floor the demo projects need)
     command: |
       set -euo pipefail
       export PATH="$PWD/pnpm-bin:$PWD/typst-x86_64-unknown-linux-musl:$PWD/rheo-bin:$PATH"
-      # Digest of the v0.7.0 rheo-x86_64-unknown-linux-gnu.zip asset. Read it
+      # Digest of the v0.7.1 rheo-x86_64-unknown-linux-gnu.zip asset. Read it
       # back by hashing the asset at the URL below:
       #   curl -fsSL <url> | sha256sum
       # BUMP THIS IN THE SAME EDIT AS THE URL BELOW: the `sha256sum -c` is what
       # makes a re-uploaded or wrong-version asset fail here rather than silently
       # changing what CI tested.
-      sha256="e9e10ce5b24bb88fc2e5968b9c0509989335aaf57c43e641b206e2d08ba07385"
+      sha256="2220629513fcc448265e581b8e39c4723990dfea8df30306ad57b9d5fc05058b"
       curl -fsSL -o rheo.zip \
-        https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo/v0.7.0/rheo-x86_64-unknown-linux-gnu.zip
+        https://releases.ohrg.org/tangled/fcl.ohrg.org/rheo/v0.7.1/rheo-x86_64-unknown-linux-gnu.zip
       echo "$sha256  rheo.zip" | sha256sum -c -
       unzip -q rheo.zip -d rheo-bin
       chmod +x rheo-bin/rheo
@@ -138,7 +138,7 @@ steps:
         --set-interpreter "$glibc/lib/ld-linux-x86-64.so.2" \
         --set-rpath "$glibc/lib:$ssl/lib:$gcc/lib" \
         rheo-bin/rheo
-      rheo-bin/rheo --version   # must print: rheo 0.7.0
+      rheo-bin/rheo --version   # must print: rheo 0.7.1
 
   # First, because it is the cheapest failure in the repo and the one that
   # silently ships a broken release: a version directory cut by copying and
