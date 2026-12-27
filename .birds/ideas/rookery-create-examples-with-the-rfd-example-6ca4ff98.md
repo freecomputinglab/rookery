@@ -7,7 +7,8 @@ priority: 2
 labels:
 - refactor-examples
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-27T10:53:10+01:00
 ---
 Creates the top-level `examples/` folder and moves `example-rfd/` into it as `examples/rfd/`, fixes its `just watch` (which fails today), and teaches `scripts/versions.py` to check every project under `examples/` as a consumer. The repo is consolidating its example projects into `examples/`, one per productive combination of packages; RFD (a corpus of Oxide RFDs with public/private silos, using `@rookery/core`) is the first. Other birds add `examples/research`, `examples/project` and `examples/teaching`, and retire the root `example/`.
 

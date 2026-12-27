@@ -2,7 +2,7 @@
 """Version policy for the @rookery packages (CLAUDE.md, "Versioning").
 
   versions.py check                          policy checks behind `just check-versions`
-                                             (packages/ trees, and example/ and site/
+                                             (packages/ trees, and site/ and each project under examples/
                                              loading one core each)
   versions.py bump PKG OLD NEW [--dry-run]   cut PKG/NEW and cascade to dependents
 
@@ -124,7 +124,15 @@ def pnpm_pin_failures(pkgs):
     ]
 
 
-CONSUMERS = ("example", "site")
+def consumers():
+    """Consumer trees, repo-relative: site, the legacy example/ while it exists,
+    and each project directly under examples/."""
+    out = ["site"]
+    if (ROOT / "example").is_dir():
+        out.append("example")
+    if (ROOT / "examples").is_dir():
+        out += [f"examples/{d.name}" for d in sorted((ROOT / "examples").iterdir()) if d.is_dir()]
+    return out
 
 
 def consumer_pins(tree):
@@ -142,7 +150,7 @@ def consumer_failures(pkgs):
     """A consumer that pins packages importing different cores loads two cores
     and rheo fails with an asset path collision on core.css."""
     fail = []
-    for tree in CONSUMERS:
+    for tree in consumers():
         cores = {}
         for (name, v), f in consumer_pins(tree).items():
             if v not in pkgs.get(name, []):
@@ -338,7 +346,7 @@ def consumer_notices(pkgs, steps):
     """One line per consumer file pinning a version the cascade cut. Nothing is edited."""
     cut_from = {(p, o): n for p, o, n, _ in steps}
     out = []
-    for tree in CONSUMERS:
+    for tree in consumers():
         for f in sorted(text_files(ROOT / tree)):
             if f.suffix != ".typ":
                 continue

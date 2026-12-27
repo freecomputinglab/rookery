@@ -1,4 +1,4 @@
-# example-rfd
+# examples/rfd
 
 A small site modelled on an RFD (Request for Discussion) archive such as
 Oxide's. It copies the information architecture only: numbered documents with

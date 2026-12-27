@@ -17,4 +17,4 @@ if [ -f content/_lib/rfds/oxide.typ ]; then
   # link from a minted page points at all.html.
   grep -lqE 'href="\.\./all\.html#r0[0-9]{3}-' "$out"/rfd/*.html || fail "no rfd page links to a prefixed in-page anchor"
 fi
-echo "example-rfd: index, minted pages and cross-references resolve"
+echo "examples/rfd: index, minted pages and cross-references resolve"

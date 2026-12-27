@@ -1,7 +1,8 @@
 default:
-    @echo "example-rfd: 'just watch' to live-rebuild, 'just build' for a one-shot"
+    @echo "examples/rfd: 'just watch' to live-rebuild, 'just build' for a one-shot"
 
 watch:
+    [ -f content/_lib/rfds/oxide.typ ] || just import
     rheo watch . --open --html
 
 import:
