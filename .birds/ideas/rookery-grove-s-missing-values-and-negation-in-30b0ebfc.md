@@ -18,7 +18,7 @@ Groves are now also meant to back roles in birds (a role names exactly one grove
 
 A recorded decision, folded into the grove query language bird's specification, on:
 
-- whether `!=`, `not in`, and the orderings are *comparisons* (false on a missing value) or sugar for `not (..)` (true on a missing value), stated as one rule a Typst author can remember, with the De Morgan pairs that do and don't hold listed in the spec;
+- *(settled, below)* whether `!=`, `not in`, and the orderings are *comparisons* (false on a missing value) or sugar for `not (..)` (true on a missing value);
 - whether queries in security positions (defined groves, boundary policy queries, and the grove a role names) are restricted, and how;
 - what a type mismatch evaluates to, given the answer above.
 
@@ -26,13 +26,22 @@ A recorded decision, folded into the grove query language bird's specification, 
 
 **Where this bites.** Defined groves in `groves.json`, every boundary policy's `query` (the far end of an edge, which an author can influence by tagging their own idea), and the role groves birds will check tag edits against. Search's lenient bar compiles into the same tree, but a search miss is harmless; a grant miss isn't.
 
-**Options for comparisons on missing values:**
+**Comparisons on missing values. *Settled (2026-12-28):*** `!=` and `not in` are shorthand for `not (==)` and `not (in)`; `==`, `in` and the orderings are false on a missing value. With ideas A `todo: (state: "done")`, B `todo: (state: "open")`, C `meeting` and D `todo` with no `state`:
 
-1. *All comparisons are false on a missing value*, including `!=` and `not in` (the current reading of rule 2). Simple to state, but `!=` and `not ==` differ, and a linter has to warn about it.
-2. *`!=` and `not in` are defined as `not (==)` and `not (in)`.* De Morgan holds for those two, and the orderings stay comparisons. `a.state != "done"` then includes ideas without `a`, which is fail-open.
-3. *A comparison on a path that may be missing is a type error* unless guarded (`a and a.state != "done"`), using typed tags to know which paths may be missing. Strictest; needs the typed-tags bird's answer on optional keys.
+| query | matches |
+|---|---|
+| `todo.state == "done"` | A |
+| `todo.state != "done"` | B, C, D |
+| `not (todo.state == "done")` | B, C, D |
+| `todo and todo.state != "done"` | B, D |
+| `"state" in todo and todo.state != "done"` | B |
+| `todo.state in ("open", "blocked")` | B |
 
-**Options for negation in security positions:**
+The rule for an author: a positive test (a bare name, `==`, `in`, `<`, `<=`, `>`, `>=`) is true only when the value is there; `!=` and `not in` are its negation. Excluding ideas without the value is written out, with the tag as a guard (`todo and ..`) or the key (`"state" in todo and ..`, since `in` on a dictionary tests keys and is false when the dictionary is missing). A bare path is not an existence test. De Morgan holds for `!=`/`not ==` and `not in`/`not (in)`, and not for the orderings (`deadline < d` and `not (deadline >= d)` differ on every idea without `deadline`); the spec lists both. Scoping a comparison to the grove its path starts at (so `todo.state != "done"` would exclude C) was considered and rejected: the operator wants `!=` to read as `not ==`, with the guard explicit.
+
+Consequence for the open question below: `!=` and `not in` now fail open exactly as `not` does, so a rule on negation in security positions covers all three.
+
+**Options for negation in security positions** (open)**:**
 
 1. *No restriction*, plus an audit that lists, for each grant, which ideas it admits only because a tag is absent.
 2. *Grants must be monotone* (no `not`, no `!=`, no `not in` in a policy query or a role's grove); exclusion is expressed by a protective policy on the excluded grove instead.

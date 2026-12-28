@@ -196,9 +196,11 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   e.g. `` grove(`team and not contractor`) ``, so it needs no escaping, and computed values
   are passed as parameters that `grove(..)` substitutes with `repr`.
 - **Grove semantics depart from Typst evaluation in three rules:** a bare name tests that the
-  tag (grove) exists; a comparison on a missing value is false rather than an error; and
-  `not` is set complement, so `not G` is exactly the complement of `G`. This is two-valued
-  logic, deliberately unlike SQL's `NULL`.
+  tag (grove) exists; `==`, `in` and the orderings are false on a missing value rather than an
+  error, while `!=` and `not in` are shorthand for `not (==)` and `not (in)`, so true on one
+  (`todo.state != "done"` matches an idea without `todo`; `todo and todo.state != "done"`
+  does not); and `not` is set complement, so `not G` is exactly the complement of `G`. This
+  is two-valued logic, deliberately unlike SQL's `NULL`.
 - **Grove has a JSON form**, its syntax tree, which round-trips exactly with the text and is
   validated by a JSON Schema in core: `(a or b) and not c` is
   `{"and": [{"or": [{"tag": "a"}, {"tag": "b"}]}, {"not": {"tag": "c"}}]}`, and a literal

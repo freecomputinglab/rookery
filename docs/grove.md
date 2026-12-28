@@ -183,12 +183,20 @@ and they are the same three SQL would have needed:
    unbound variable. In grove it is the grove `a`. A name cannot be both a
    boolean and the dictionary `a.date` reaches into, so grove needs its own
    evaluator rather than `eval` with a scope.
-2. **A comparison on a missing value is false**, not an error.
-3. **`not` is set complement.** With rule 2, `not a.date > d` includes ideas
-   without `a`, and `not G` is exactly the complement of `G`.
+2. **A missing value fails a positive test.** `==`, `in` and the orderings
+   are false on an idea without the value, not an error. `!=` and `not in`
+   are shorthand for `not (==)` and `not (in)`, so `todo.state != "done"`
+   matches an idea with no `todo` at all. Excluding it is written out:
+   `todo and todo.state != "done"` requires the tag, and
+   `"state" in todo and ..` requires the key.
+3. **`not` is set complement.** `not a.date > d` includes ideas without `a`,
+   and `not G` is exactly the complement of `G`.
 
 This is two-valued logic. It can be explained to a Typst author in one line:
-names are tags, and a missing value never satisfies a comparison.
+names are tags, a missing value never passes a positive test, and `!=` means
+`not ==`. De Morgan holds for `!=` and `not in`, but not for the orderings:
+`deadline < d` and `not (deadline >= d)` differ on every idea without a
+deadline.
 
 What grove gives up: the terse `&`, `|`, `!` (kept in search's bar); tags that
 are not Typst identifiers (they need an escape such as `tag("…")`, or rookery
