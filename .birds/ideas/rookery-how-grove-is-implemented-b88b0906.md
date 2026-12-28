@@ -33,6 +33,7 @@ A recorded decision: the implementation language and architecture, how the imple
 - Core is pure Typst today, with no build step, which is what lets it be consumed from a git ref. Any wasm option means core ships a binary, committed for git-ref use, and a toolchain (Lean or Rust) becomes required to *develop* core, though never to *use* rookery.
 - Rookery as Typst plus Lean is appealing but not required. The firm reason for Lean is modelling package types; grove's implementation language need not follow.
 - Plugin call cost inside `#idea` for every idea, and module size in the browser bundle (measured by the spike).
+- **A third consumer: birds.** Roles in birds name a grove, and the `bd` CLI (later, a rookery storage service behind it) checks every tag edit against grove membership. That makes grove's evaluator security-critical code in a Rust program, running outside Typst on tags read by birds' own `IdeaFormat` parsers. A Rust crate serves birds natively and builds to wasm for Typst and the browser; a Lean or Typst/JS implementation leaves birds needing a fourth copy or an embedded wasm runtime. Weigh this alongside the proof story.
 
 **Not in scope:** grove's syntax and semantics (the grove query language bird).
 

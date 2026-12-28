@@ -13,6 +13,7 @@ deps:
 - blocked-by:rookery-does-core-need-kind-e03012b4
 - blocked-by:rookery-grove-leftovers-federation-audit-f631b453
 - blocked-by:rookery-tag-query-grammar-moves-into-core-3f459f81
+- blocked-by:rookery-protected-tags-are-literal-data-b1ac3863
 closed: false
 ---
 **Before flying:** this bird was filed before the groves design birds (labelled `feat-groves` and `human`) were settled. Those birds may change details here. If any of them recorded a decision that contradicts this text, the recorded decision wins. Report the contradiction rather than guessing.

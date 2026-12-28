@@ -29,12 +29,12 @@ Touches: packages/core/groves.schema.json, packages/core/src/groves.typ, package
 
 ## Steps
 
-1. Add a constructor in core, `grove-declaration(groves: (:), handlers: (:))`, which validates and returns a dictionary, and a helper `grove-metadata(decl)` returning `[#metadata(data) <rookery-groves>]`, where `data` is the declaration without functions (handler *names* only). There are no `roles` and no `relations`: a build names a grove, and policies live on the grove whose boundary they guard. Each entry in `groves` is keyed by grove name and holds an optional `query` (present: a defined grove; absent: policies on the tag grove of that name), optional `in` and `out` arrays of policies, each `(query:, level:, handler:)` with `query` a strict grove query over the edge's far end, and any default handler the boundary-policy design bird settled. Parse every policy query strictly at declaration time; validate levels and that handler names resolve. A project's `groves.typ` is then:
+1. Add a constructor in core, `grove-declaration(groves: (:), handlers: (:))`, which validates and returns a dictionary, and a helper `grove-metadata(decl)` returning `[#metadata(data) <rookery-groves>]`, where `data` is the declaration without functions (handler *names* only). There are no `roles` and no `relations`: a build names a grove, and policies live on the grove whose boundary they guard. Each entry in `groves` is keyed by grove name and holds an optional `query` (present: a defined grove; absent: policies on the tag grove of that name), optional `in` and `out` arrays of policies, each `(query:, level:, handler:)` with `query` a strict grove query over the edge's far end, any default handler the boundary-policy design bird settled, and an optional boolean `role` (default `false`). `role: true` marks the grove as *protected*: birds treats it as a role, and changing an idea's membership in it needs that role (`birds-rs-roles-and-the-grove-edit-rule-fa697b03` in the birds repo). Core validates only that `role` is a boolean and that `rookery` and `page` don't carry it; nothing in a build reads it beyond that, since rookery's guarantee stops at its build artifacts. Parse every policy query strictly at declaration time; validate levels and that handler names resolve. A project's `groves.typ` is then:
    ```typ
    #import "@rookery/core:<v>": grove-declaration, grove-metadata
    #let groves = grove-declaration(
      groves: (
-       private: (in: (                            // policies on the tag grove `private`
+       private: (role: true, in: (                // a protected tag grove, with policies
          (query: "team", level: "link"),
          (query: "page", level: "none", handler: "strip"),
        )),
@@ -53,6 +53,7 @@ Touches: packages/core/groves.schema.json, packages/core/src/groves.typ, package
 
 - Don't apply policies or call handlers. That's the boundary birds' job; validate their shape only.
 - Don't implement the rheo side. That's a separate human bird in the rheo repo.
+- Don't lint policies that grant to unprotected groves. Where that check lives (`bd`, Lean, or both) is decided by the birds role design bird.
 
 ## VERIFY
 
