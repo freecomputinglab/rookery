@@ -6,3 +6,6 @@ survey = true
 
 [markup]
 dialect = "md"
+
+[peers]
+grove = "../grove"

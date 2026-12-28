@@ -33,7 +33,7 @@ A recorded decision, settled with the operator, on how protected tags stay stati
 **Open decisions:**
 
 1. How core distinguishes authored tags from constructor-added ones: a separate argument constructors use (`added-tags:`), an authored-tag marker, or a rule that kind namespaces (`todo-*`, `cfp-*`, `course-*`) are never protected and constructors may add only those.
-2. Whether valued protected tags (`visibility: "public"`, if the missing-values bird `rookery-grove-s-missing-values-and-negation-in-30b0ebfc` adopts mandatory classification tags) must be literal values too. That needs birds' rookery parser to read a literal dictionary, which it doesn't today.
+2. Whether valued protected tags (`visibility: "public"`, if the missing-values bird `grove#grove-grove-s-missing-values-and-negation-in-8160befe` adopts mandatory classification tags) must be literal values too. That needs birds' rookery parser to read a literal dictionary, which it doesn't today.
 3. Whether non-rookery formats (Markdown front matter `labels:`, Typst `#let birds-…`) map labels to tags one to one, so a protected grove means the same thing for a Markdown bird.
 
 **Context.** Rookery's guarantee is boundaries inside its build artifacts; birds' is boundaries at edit time. This bird is where the two meet, and the birds-side design is `birds-rs-roles-and-the-grove-edit-rule-fa697b03` in the birds repo.

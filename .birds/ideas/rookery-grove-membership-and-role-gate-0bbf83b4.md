@@ -9,7 +9,7 @@ labels:
 deps:
 - blocked-by:rookery-grove-namespace-and-derived-tags-00f6a75d
 - blocked-by:rookery-grove-handlers-and-levels-35b2630b
-- blocked-by:rookery-typed-tags-and-the-lean-model-1db62ae1
+- blocked-by:grove#grove-typed-tags-and-the-lean-model-849c3c3f
 - blocked-by:rookery-does-core-need-kind-e03012b4
 - blocked-by:rookery-grove-leftovers-federation-audit-f631b453
 - blocked-by:rookery-tag-query-grammar-moves-into-core-3f459f81
@@ -205,11 +205,11 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   picks out a set of nodes, which is a grove, so the language's existence is what produces
   groves. Its atoms are grove names (every tag key is one), and a defined grove is a named
   query. It is specified in its own design bird. Why grove takes this shape rather than SQL,
-  CEL, Datalog or the DEVONthink-style syntax search had is recorded in `docs/grove.md`.
+  CEL, Datalog or the DEVONthink-style syntax search had is recorded in grove's `docs/grove.md`.
 - **Grove defines the idea type** that rookery and birds implement: a query reaches `id`,
   `title`, `created`, `body` and `tags` as its first layer, with typed tag values beneath
   `tags`, and nothing in the type assumes the body is Typst. Birds' `labels` become `tags`.
-  The type is designed in its own bird (`rookery-the-idea-type-grove-defines-1b5c2168`).
+  The type is designed in its own bird (`grove#grove-the-idea-type-grove-defines-d5c8d4e0`).
 - **Text syntax is a subset of Typst's expression syntax.** Every grove query is valid Typst
   code: `a`, `a and b`, `(a or b) and not c`, `not a or (b and c)`,
   `a.date > datetime(year: 2025, month: 11, day: 8)`, `todo.state in ("open", "blocked")`,
