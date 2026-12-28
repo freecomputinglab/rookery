@@ -10,7 +10,7 @@ labels:
 deps: []
 closed: false
 ---
-Rookery's tags are untyped strings (optionally carrying a value), checked against per-package `schema.json` files. Groves add security boundaries defined as queries over those tags, and the operator wants to be able to *prove* things about them: that two groves are disjoint, that no two relations can conflict, that a role excludes a grove, and how packages' tags interact. The chosen route is Lean as an optional, parallel modelling language, typed from the start. The shape of that Lean model, and how its output reaches Typst, needs designing with the operator. This is a design session, not code.
+Rookery's tags are untyped strings (optionally carrying a value), checked against per-package `schema.json` files. Every tag key defines a grove, defined groves are queries over tags, and each grove may put ingoing and outgoing policies on the edges of the reference graph (ideas and `page` sites as nodes, references as directed edges). The operator wants to be able to *prove* things about this: that two groves are disjoint, that a grove's ingoing policy bounds every path into it, that no edge meets conflicting handlers, that a build grove excludes another grove, and how packages' tags interact. The chosen route is Lean as an optional, parallel modelling language, typed from the start. The shape of that Lean model, and how its output reaches Typst, needs designing with the operator. This is a design session, not code.
 
 ## Solution
 
@@ -21,17 +21,18 @@ A recorded design for: the Lean types for core's ideas and tags and for a packag
 **Open decisions:**
 
 1. **Tag types.** Which value types (enum, date, number, string, list?) and how a package declares its keys. Does the Lean export replace `packages/<pkg>/schema.json` (JSON Schema 2020-12 today, checked by `just validate-schemas`), or generate it?
-2. **Typed-value query syntax.** Today a search query is bare words plus `tags:x` (prefix-matched, folded). Grove queries match only tags, so the `tags:` prefix adds nothing there. Candidates: `deadline=2026-*` (adds `=` to the frozen escape set `( ) | & ! \`, a breaking change for search, where `=` is literal today), `deadline:2026-*` (collides with search's `field:value`), or typed comparisons (`deadline < 2027-01-01`, `state ∈ {published, committed}`). Decide the grammar for typed comparisons, and how strict mode treats them.
-3. **What Lean proves.** Keys-only boolean queries are decidable with `decide` for realistic atom counts; typed comparisons need decision procedures over each value type. Decide the target theorems: disjointness, conflict-freedom of relations (the *static* conflict check; core also checks conflicts per reference at build time), role exclusion, acyclicity of grove definitions.
-4. **Generation.** Lean emits `groves.typ` (basic built-in handlers only at first; see D2) and per-package schema exports. Decide where generated files live and whether they're committed.
+2. **Typed-value query syntax.** Today a search query is bare words plus `tags:x` (prefix-matched, folded). Grove queries match only tags, so the `tags:` prefix adds nothing there. A bare key is already settled: `deadline` matches every idea carrying that key, because the key is a grove. Only comparisons on the value need syntax. Candidates: `deadline=2026-*` (adds `=` to the frozen escape set `( ) | & ! \`, a breaking change for search, where `=` is literal today), `deadline:2026-*` (collides with search's `field:value`), or typed comparisons (`deadline < 2027-01-01`, `state ∈ {published, committed}`). Decide the grammar for typed comparisons, and how strict mode treats them.
+3. **What Lean proves.** Keys-only boolean queries are decidable with `decide` for realistic atom counts; typed comparisons need decision procedures over each value type. The model is a graph: nodes carry tags (and `page` nodes none), groves are sets of nodes, and an edge's level is composed from the policies of the boundaries it crosses (composition rule from the boundary-policy design bird). Decide the target theorems, e.g.: disjointness of two groves; acyclicity of grove definitions; *containment*, that content of a node in `G` reaches a node outside `G` at no more than `G`'s ingoing level along any path, since transclusion chains; *conflict-freedom* (the static check; core also checks each edge at build time); and *build exclusion*, that a build of grove `B` contains no node of a grove disjoint from `B`. Which theorems are about every possible graph (properties of the declaration alone) and which need a concrete graph exported from a build?
+4. **Generation.** Lean emits `groves.typ` (basic built-in handlers only at first; see the boundary-policy design bird) and per-package schema exports. Decide where generated files live and whether they're committed.
 5. **CI.** The operator wants Lean to be a significant part of rookery's own CI, but never required to build a rookery. Decide what CI runs (proofs, regenerating and diffing generated files, parity fixtures). Note the machine setup: `elan` is global; a project pins its Lean version with a `lean-toolchain` file plus the `lean4-nix` flake input (`/etc/nixos/docs/lean.md`). The repo root `flake.nix` devShell would need Lean for CI.
 6. **Parity.** Lean proves properties of the declaration, not of core's Typst evaluator. Decide the fixture format: Lean generates (query, tags) → bool cases and Typst must agree on every one, like `just parity` in `packages/search` pins `tagquery.typ` to `tagquery.js` today.
 
-**Context.** There is no Lean in the repo yet. Kinds (`packages/core/src/kind.typ`) currently point at a `schema.json` `$defs` entry and each declares its tag in `x-rookery.kinds`; D4 asks whether `kind` survives, which interacts with how package tag types are declared here.
+**Context.** There is no Lean in the repo yet. Kinds (`packages/core/src/kind.typ`) currently point at a `schema.json` `$defs` entry and each declares its tag in `x-rookery.kinds`; the kinds design bird asks whether `kind` survives, which interacts with how package tag types are declared here.
 
-**Not in scope:** namespace semantics (D1), handler API (D2).
+**Not in scope:** namespace semantics (the namespace design bird), policy shape and handler API (the boundary-policy design bird).
 
 **Done when:** the design is recorded, and the `feat-groves` implementation birds for the query grammar and the Lean project are edited to match.
+
 
 ## Groves: design settled so far
 
@@ -39,74 +40,102 @@ Groves replace silos in `@rookery/core`. A silo split ideas into mutually exclus
 groups (first match by tag or kind, else a fallback), and a build admitted some of them with
 `--input rookery-silo=<names>`. Every admitted silo could reference every other one freely,
 and one global `--input rookery-boundary=strip|error` decided what a reference to an excluded
-idea did. Groves are a more powerful abstraction. They define how sets of ideas may interact,
-and which ideas exist for a given user role, rather than just which mutually exclusive sets
-exist. These decisions were settled with the operator in an interactive design session
-(2026-12-27):
+idea did. Groves are a more powerful abstraction: they decide which ideas exist in a build and
+how ideas may reference one another, not just which mutually exclusive sets exist. These
+decisions were settled with the operator in design sessions (2026-12-27, revised 2026-12-28):
 
-**Sets**
-- A **grove** is a set of ideas defined by a query over tags, e.g. `!(public|open)`. A grove
-  is a *derived tag*: groves and tags share one namespace, every tag is also a grove of the
-  same name, and queries mix tags and groves freely. Grove definitions must be acyclic.
-- **`rookery`** is the reserved grove of all ideas. Defining a grove `G` also gives the
-  complement `!G`, and both are subsets of `rookery`. Treating a whole rookery as a grove
-  matters because groves are meant to become the unit of *federation* between rookeries.
-- **`page`** is a reserved grove holding every reference site that is not an idea: vertebra
-  prose, the global search modal, the `/ideas/` index pages and feeds. It is **not** a subset
-  of `rookery`, so `rookery` stays "all ideas". Relations may name `page`.
-- Groves can be shown alongside an idea's tags (a UX option), with a small visual
-  difference between authored tags and groves. In the example, an idea tagged `public` and
-  `open` shows the grove `accessible` (`public&open`) next to them.
-- Kinds are, in the operator's view, just tags. Whether core needs `kind` at all is a
-  separate design bird.
+**The reference graph**
+- A rookery is a directed graph. Its nodes are ideas plus the reference sites that are not
+  ideas: vertebra prose, the global search modal, the `/ideas/` index pages and feeds. Its
+  edges are references: `u → v` means `u` references `v` (`#hyperlink`, markup `@idea:x`,
+  `#idea-href`, `#window`, `#idea-body`).
+- Listings are edges too. A `#window(tagged: ..)` or panel has an edge to each match, an
+  outline to each entry, and the search index, `/ideas/` index and feeds (all `page` nodes)
+  to each row they list. A backlink shown on `T` to `S` is the edge `T → S`, because `T`
+  displays `S`; it is the reverse of the reference `S → T` it was harvested from.
+- Content flows against an edge: when `u` transcludes `v`, `v`'s body appears in `u`.
+  Transclusion chains, so content travels along paths, not just single edges.
 
-**Roles and builds**
-- A **role** is a query over groves (and tags), using the same grammar, e.g. `public|open`.
-  Roles can be named (`reader: "public|open"`) and a build can also be given a raw
-  expression. The default build is the `rookery` grove (everything).
-- **Ideas the build's role cannot see must not exist in the build**: no card, label,
-  registry entry, minted page, `ideas()` row, search row, feed item or backlink. That is
-  exactly the absence silos achieve today, and it relies on the same constraint: `#idea`
-  decides without `#context`, from `sys.inputs` plus plain arguments, because four sites walk
-  the idea marker as raw content before the page renders (`_flatten` in `transclusion.typ`,
-  `_outbound` in `links.typ`, `_footnotes` in `pure.typ`, `_ideas-outline-data` in
-  `outline.typ`).
-- `ideas()` with no arguments returns every idea the role admits (it cannot get around the
-  role, because absent ideas don't exist). `ideas(as: "<grove>")` narrows further to what
-  that grove may see under the relations.
+**Groves are derived tags**
+- A grove is a set of nodes. Groves and tags share one namespace, and a name has exactly one
+  definition:
+  - every tag key defines the grove of the same name, holding the ideas that carry that key.
+    A valued tag `deadline=2026-03-01` puts its idea in the grove `deadline`;
+  - a *defined* grove is a derived tag: a named strict-mode query over tags and other groves,
+    e.g. `accessible: "public&open"`. Definitions must be acyclic.
+- Because a name has one definition, authoring a defined grove's name as a tag
+  (`tags: ("accessible",)` when `accessible` is defined) is a build error. An author cannot
+  put an idea into a grove its query excludes and so slip past that grove's boundary.
+- **`rookery`** is the reserved grove of all ideas. Defining `G` also gives the complement
+  `!G`; both are subsets of `rookery`. Treating a whole rookery as a grove matters because
+  groves are meant to become the unit of *federation* between rookeries.
+- **`page`** is the reserved grove of the nodes that are not ideas. It is **not** a subset of
+  `rookery`, so `rookery` stays "all ideas".
+- Groves can be shown alongside an idea's tags (a UX option), with a small visual difference
+  between authored tags and defined groves. In the example, an idea tagged `public` and `open`
+  shows the grove `accessible` (`public&open`) next to them.
+- Kinds are, in the operator's view, just tags. A kind's tag already defines the grove of that
+  kind's ideas. Whether core needs `kind` at all is a separate design bird.
 
-**Relations**
-- A **relation** joins two groves (or tags) and sets one **level**. To begin with, relations
-  are **bidirectional**; a different role is expressed by defining a new grove.
+**Builds: there are no roles**
+- There is no separate notion of a role. A build names **one grove**,
+  `--input rookery-grove=<name>`, and the default is `rookery` (everything). When no existing
+  grove describes what a build should contain, define one that does (e.g.
+  `reader: "accessible|shown"`) and build that. A build takes a grove name, never a raw query.
+- **Ideas outside the build's grove must not exist in the build**: no card, label, registry
+  entry, minted page, `ideas()` row, search row, feed item or backlink. In graph terms the
+  build is the subgraph induced by the build's grove plus `page`. That is exactly the absence
+  silos achieve today, and it relies on the same constraint: `#idea` decides without
+  `#context`, from `sys.inputs` plus plain arguments, because four sites walk the idea marker
+  as raw content before the page renders (`_flatten` in `transclusion.typ`, `_outbound` in
+  `links.typ`, `_footnotes` in `pure.typ`, `_ideas-outline-data` in `outline.typ`).
+- `ideas()` with no arguments returns every idea present in the build (absent ideas don't
+  exist, so it cannot get around the build's grove).
+
+**Boundaries and policies**
+- Each grove `G` cuts the graph in two: `G` and everything else. Groves overlap (an idea
+  tagged `public` and `open` is in `public`, `open`, `accessible` and `rookery`), so the set
+  of groves is not a partition of the graph; each grove is a partition of it into two. An
+  edge `u → v` crosses `G`'s boundary **inward** when `v ∈ G` and `u ∉ G`, and **outward**
+  when `u ∈ G` and `v ∉ G`. Edges wholly inside or wholly outside `G` are not `G`'s concern.
+- A grove may declare an **ingoing** and an **outgoing** policy, each a level plus a handler.
+  This replaces pairwise, bidirectional relations between groves. Because content flows
+  against edges, the ingoing policy is the protective one: it bounds what of `G` can be shown
+  outside `G`. Every path from outside `G` to inside it crosses `G`'s boundary inward at least
+  once, so an ingoing policy also bounds chained transclusion. The outgoing policy bounds
+  what `G`'s members may reference outside it.
+- Tag-derived groves carry policies exactly as defined ones do: a declaration can attach
+  policies to the tag grove `private` without redefining it.
 - The levels, lowest to highest:
-  - `none`: forbidden. Every reference goes to the relation's **handler**.
+  - `none`: forbidden. The edge goes to the policy's **handler**.
   - `link`: `#hyperlink`, `@idea:x` and `#idea-href` with the title, plus backlinks.
   - `preview`: adds a `#window` showing the title and tags but not the body.
   - `full`: adds the full `#window`, `#idea-body` transclusion and outline entries.
-  A reference that needs more than the relation allows **degrades** to the highest level
-  allowed (a window becomes a preview or a link). Only `none` calls the handler.
-- A **handler** decides what a `none` reference produces: a build error, stripping the link
+  An edge that needs more than its level allows **degrades** to the highest level allowed (a
+  window becomes a preview or a link). Only `none` calls the handler.
+- A **handler** decides what a `none` edge produces: a build error, stripping the link
   (keeping its text), or a transform (e.g. render `PRIVATE`). There is no separate
   "existence" level: a stub showing that an idea is there is a handler choice. Handlers get
-  access to the target's grove names and tags, so a relation can choose to reveal them in a
-  redaction. Only basic built-in handlers are needed at first.
-- Tag-selector listings (`#window(tagged: ..)`, panels) **degrade per level** for each match
-  too, and drop the match under `none`, rather than sending it to the handler.
-- **Default: ideas connect freely.** An undeclared pair of groves has *no opinion*. A
-  reference is governed by the declared relations that apply to it, and is `full` when none
-  apply. A grove relates to itself at `full`. `rookery` cannot appear in a relation (it
-  overlaps everything; use `!G`).
-- A **conflict** is two declared relations disagreeing on the same reference (e.g. an idea in
-  both `team` and `private`). Conflicts are a **build error** for now. They are detected both
-  statically (by Lean, see below) and by core on each actual reference, so a project that
-  never runs Lean still fails at the first conflicting reference.
+  the target's grove names and tags, so a policy can choose to reveal them in a redaction.
+  Only basic built-in handlers are needed at first.
+- Listing edges (tagged windows, panels, outlines, backlinks, search, index pages, feeds)
+  **degrade per level** for each match too, and drop the match under `none`, rather than
+  sending it to the handler.
+- **Default: ideas connect freely.** A grove with no policy has no opinion, and an edge that
+  crosses no policy-bearing boundary is `full`.
+- One edge can cross several boundaries (inward into some groves, outward from others). How
+  their policies compose is open in the boundary-policy design bird; the proposal is that the
+  most restrictive level wins, and that a **conflict** (a build error) arises only when the
+  winning policies name different handlers. Core checks each actual edge at build time and
+  Lean checks the declaration statically, so a project that never runs Lean still fails at
+  the first conflicting edge.
 - Markup `@idea:x` references are intercepted by core with a `show ref` rule and follow the
-  same levels and handlers. A reference to an idea the *role* made absent still fails with
-  Typst's own missing-label error, which no package can intercept.
+  same levels and handlers. A markup reference to an idea the *build* made absent still fails
+  with Typst's own missing-label error, which no package can intercept.
 
 **Declaration and its route into core**
-- Groves, roles, relations and handlers are declared in one project file, **`groves.typ`**.
-  It exposes the data parts (grove queries, roles, relation levels, handler names) as
+- Groves, their policies and their handlers are declared in one project file,
+  **`groves.typ`**. It exposes the data parts (grove queries, policy levels, handler names) as
   `#metadata(..) <rookery-groves>`.
 - Membership must reach `#idea` without `#context`, but `rookery.with(..)` settings are only
   readable in context, and a package cannot read a project's files. So the data reaches core
@@ -125,18 +154,20 @@ exist. These decisions were settled with the operator in an interactive design s
 - The tag-query grammar moves from `@rookery/search` (`src/tagquery.typ` and its JS twin
   `src/tagquery.js`, pinned by `just parity`) into core. `search` stays as a set of
   interfaces over it.
-- Grove and role queries parse in a **strict mode**: a malformed query is a build error
-  (search's lenient mode silently repairs `!(public|open`), and matching is exact unless `*`
-  is written (search prefix-matches). Search keeps the lenient mode.
-- Queries must match **valued tags**. Their syntax follows from typed tags (Lean bird).
+- Grove queries parse in a **strict mode**: a malformed query is a build error (search's
+  lenient mode silently repairs `!(public|open`), and matching is exact unless `*` is written
+  (search prefix-matches). Search keeps the lenient mode.
+- Queries must match **valued tags**. A bare key matches any idea carrying that key (it is the
+  key's grove); the syntax for comparing values follows from typed tags (Lean bird).
 
 **Lean**
 - Lean is an optional, parallel language. It is **never required to build** a rookery (PDF,
   HTML or EPUB), but it is a significant part of rookery's own CI.
 - Core and each package define their idea/tag types in Lean, **typed from the start**
   (keys with typed values: enums, dates, numbers, strings), so the interactions between
-  packages, groves and roles can be reasoned about and proved (e.g. disjointness, no
-  conflicting relations).
+  packages and groves can be reasoned about and proved over the reference graph (e.g.
+  disjointness, that an ingoing policy bounds every path into its grove, no handler
+  conflicts).
 - Lean **generates `groves.typ`** (basic handlers only at first) and each package's tag
   schema export. Core checks every idea's tags against the exported schemas at build time,
   with no Lean involved.
@@ -147,5 +178,5 @@ exist. These decisions were settled with the operator in an interactive design s
 **Migration**
 - Silos (`idea.with(silos: ..)`, `--input rookery-silo=`) are removed outright in a breaking
   minor bump of core. The only consumer, `examples/rfd` (and its `check-silos.sh`), moves to
-  a `groves.typ` with a `public` role. `docs/partitions.md` is the older design that silos
-  superseded.
+  a `groves.typ` and builds a `public` grove. `docs/partitions.md` is the older design that
+  silos superseded.
