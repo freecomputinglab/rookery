@@ -177,6 +177,10 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   groves. Its atoms are grove names (every tag key is one), and a defined grove is a named
   query. It is specified in its own design bird. Why grove takes this shape rather than SQL,
   CEL, Datalog or the DEVONthink-style syntax search had is recorded in `docs/grove.md`.
+- **Grove defines the idea type** that rookery and birds implement: a query reaches `id`,
+  `title`, `created`, `body` and `tags` as its first layer, with typed tag values beneath
+  `tags`, and nothing in the type assumes the body is Typst. Birds' `labels` become `tags`.
+  The type is designed in its own bird (`rookery-the-idea-type-grove-defines-1b5c2168`).
 - **Text syntax is a subset of Typst's expression syntax.** Every grove query is valid Typst
   code: `a`, `a and b`, `(a or b) and not c`, `not a or (b and c)`,
   `a.date > datetime(year: 2025, month: 11, day: 8)`, `todo.state in ("open", "blocked")`,

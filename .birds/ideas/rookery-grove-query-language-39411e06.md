@@ -11,6 +11,7 @@ deps:
 - blocked-by:rookery-grove-handlers-and-levels-35b2630b
 - blocked-by:rookery-grove-s-missing-values-and-negation-in-30b0ebfc
 - blocked-by:rookery-grove-parameters-environment-and-9849f389
+- blocked-by:rookery-the-idea-type-grove-defines-1b5c2168
 closed: false
 ---
 **Grove** (in full, the grove query language) is the query language over tags: a query picks out a set of nodes, and a set of nodes is a grove, so the language's existence is what produces groves. Its atoms are grove names (every tag key is one), a defined grove is a named query, and every boundary policy carries a query over the far end of an edge, so queries carry security weight. Its shape is settled in outline with the operator (2026-12-28, see the section below): a **subset of Typst's expression syntax**, with three semantic rules of its own, and a **JSON syntax tree** with a JSON Schema as its wire, disk and declaration form. This bird turns that outline into a specification. How grove is *implemented* is a separate design bird. This is a design session with the operator, not code, and it follows the boundary-policy design bird.
@@ -41,7 +42,8 @@ A recorded specification of grove: the Typst subset it accepts (grammar), the JS
 4. **Defined groves inside the language.** A defined grove's name denotes its query's set; definitions form a DAG. Whether a path into a defined grove (`accessible.date`) is an error, and whether `page`/`rookery` may appear in queries.
 5. **Type checking.** A query is checked against the tag types the typed-tags bird defines before evaluation (an unknown path or a mismatched literal is an error), since Typst raises a hard error on a kind mismatch and the browser side sees only serialized rows. Decide what happens for a tag with no declared type: compare dynamically and treat a mismatch as false, or reject. "False" combines with `not` into "true", so this answer follows the missing-values bird (`30`), which has settled missing values (`!=` and `not in` are shorthand for `not (..)`) and still decides mismatched ones.
 6. **Names that are not Typst identifiers, and wildcards.** Tags containing spaces or `.` need an escape (`tag("weird name")`?), unless rookery requires tag keys to be identifiers. Typst keywords aren't usable as bare names either (`none`, `auto`, `true`, `false`, `in`, `not`, `and`, `or`, `context`, `import`, `let`, …), nor are keys starting with a digit (`2025-plan`), so the escape or the restriction has to cover those too. `in` on a dictionary tests keys and stays, since `"state" in todo` is grove's key-existence test; `contains` means different things on strings, arrays and dictionaries, so decide whether grove keeps its overloads. Key wildcards (`proj-*`) are not Typst: a function (`prefix("proj-")`), or none in grove at all. If wildcards exist, also decide what they mean inside a boundary policy's query (e.g. a policy granting every `proj-*` grove): whether a wildcard matches tag keys only or defined groves too, and whether a policy may contain one at all, since it grants to groves that don't exist yet.
-7. **Errors.** The full list of what grove rejects, with messages that name the query.
+7. **Paths start at the idea.** Grove's idea type (`rookery-the-idea-type-grove-defines-1b5c2168`) puts `id`, `title`, `created`, `body` and `tags` at a query's first layer, with tags beneath. That bird decides whether a bare name still means a tag (`todo.state` as shorthand for `tags.todo.state`, with the five field names reserved) or every path is spelled from the idea; the grammar, JSON `path` and denotation here follow it.
+8. **Errors.** The full list of what grove rejects, with messages that name the query.
 
 **Co-design.** The typed-tags bird decides tag types (which follow Typst's); this bird decides how grove compares them. The kinds bird folds into the typed-tags bird if Lean declares package tag types. The three are best settled in one session, after the boundary-policy design bird.
 
@@ -188,6 +190,10 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   groves. Its atoms are grove names (every tag key is one), and a defined grove is a named
   query. It is specified in its own design bird. Why grove takes this shape rather than SQL,
   CEL, Datalog or the DEVONthink-style syntax search had is recorded in `docs/grove.md`.
+- **Grove defines the idea type** that rookery and birds implement: a query reaches `id`,
+  `title`, `created`, `body` and `tags` as its first layer, with typed tag values beneath
+  `tags`, and nothing in the type assumes the body is Typst. Birds' `labels` become `tags`.
+  The type is designed in its own bird (`rookery-the-idea-type-grove-defines-1b5c2168`).
 - **Text syntax is a subset of Typst's expression syntax.** Every grove query is valid Typst
   code: `a`, `a and b`, `(a or b) and not c`, `not a or (b and c)`,
   `a.date > datetime(year: 2025, month: 11, day: 8)`, `todo.state in ("open", "blocked")`,
