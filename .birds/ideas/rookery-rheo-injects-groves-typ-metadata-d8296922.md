@@ -8,7 +8,7 @@ labels:
 - feat-groves
 - human
 deps:
-- blocked-by:rookery-grove-namespace-and-derived-tags-00f6a75d
+- blocked-by:grove#grove-grove-namespace-and-declaration-ddba9c90
 - blocked-by:rookery-grove-handlers-and-levels-35b2630b
 - blocked-by:grove#grove-typed-tags-and-the-lean-model-849c3c3f
 - blocked-by:rookery-does-core-need-kind-e03012b4

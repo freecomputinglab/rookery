@@ -1,7 +1,7 @@
 ---
 id: rookery-grove-leftovers-federation-audit-f631b453
 short-id: f63
-title: 'Grove leftovers: federation, audit'
+title: 'Grove leftovers: audit, vertebrae, input names'
 created-at: 2026-12-27T17:39:35+01:00
 priority: 3
 labels:
@@ -10,7 +10,7 @@ labels:
 deps: []
 closed: false
 ---
-Four small grove decisions were left open when the design session stopped. None blocks the core model, but each affects a format or a check that's cheap to get right now and expensive to change once `groves.typ` files exist. This is a design session with the operator, not code.
+Three small grove decisions were left open when the design session stopped. None blocks the core model, but each affects a format or a check that's cheap to get right now and expensive to change once `groves.typ` files exist. This is a design session with the operator, not code.
 
 ## Solution
 
@@ -20,10 +20,11 @@ A recorded answer to each of the questions below, reflected in the dependent `fe
 
 **Open decisions:**
 
-1. **Federation separator.** Groves are meant to become the unit of federation between rookeries (a whole rookery is the grove `rookery`). A future reference might name another rookery's grove, e.g. `otherrookery/public` or `otherrookery:public`. Should the grove-name grammar reserve a separator character now, so that adding federation later isn't a breaking change? Note that `:` already means `field:value` in search queries and appears in idea ids (`idea:name`), and the tag-query escape set is frozen at `( ) | & ! \`.
-2. **Audit mode.** Should there be a build mode (say `--input rookery-groves-audit=true`) that reports every edge that hits a `none` policy, and every conflict, instead of failing at the first? It's useful before switching an existing site's policies to the `error` handler. Typst can collect them into a state and emit one panic, or a summary page, at the end.
-3. **Consistency across vertebrae.** `rookery.with(groves: ..)` is applied per vertebra. Core already panics if a vertebra's `groves:` data differs from the `sys.inputs` copy (settled), which implies every vertebra agrees. Decide: what happens when a vertebra omits `groves:` entirely while `rookery-groves` is set (panic, as silos did when an idea lacked `silos:`, or allowed with built-in handlers only)?
-4. **Input names.** The declaration arrives as `--input rookery-groves=<json>` and the build's grove as `--input rookery-grove=<name>`, one letter apart. Keep the pair, or rename the build input (e.g. `rookery-build=<name>`) so a typo can't swap them?
+1. **Audit mode.** Should there be a build mode (say `--input rookery-groves-audit=true`) that reports every edge that hits a `none` policy, and every conflict, instead of failing at the first? It's useful before switching an existing site's policies to the `error` handler. Typst can collect them into a state and emit one panic, or a summary page, at the end.
+2. **Consistency across vertebrae.** `rookery.with(groves: ..)` is applied per vertebra. Core already panics if a vertebra's `groves:` data differs from the `sys.inputs` copy (settled), which implies every vertebra agrees. Decide: what happens when a vertebra omits `groves:` entirely while `rookery-groves` is set (panic, as silos did when an idea lacked `silos:`, or allowed with built-in handlers only)?
+3. **Input names.** The declaration arrives as `--input rookery-groves=<json>` and the build's grove as `--input rookery-grove=<name>`, one letter apart. Keep the pair, or rename the build input (e.g. `rookery-build=<name>`) so a typo can't swap them?
+
+Whether grove names reserve a separator for federation is grove's question (`grove#grove-grove-namespace-and-declaration-ddba9c90`).
 
 **Done when:** each answer is recorded and the dependent implementation birds are edited to match.
 

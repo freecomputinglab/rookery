@@ -1,13 +1,13 @@
 ---
 id: rookery-tag-query-grammar-moves-into-core-3f459f81
 short-id: 3f
-title: Grove query language moves into core
+title: Rookery moves to grove
 created-at: 2026-12-27T17:39:41+01:00
 priority: 3
 labels:
 - feat-groves
 deps:
-- blocked-by:rookery-grove-namespace-and-derived-tags-00f6a75d
+- blocked-by:grove#grove-grove-namespace-and-declaration-ddba9c90
 - blocked-by:rookery-grove-handlers-and-levels-35b2630b
 - blocked-by:grove#grove-typed-tags-and-the-lean-model-849c3c3f
 - blocked-by:rookery-does-core-need-kind-e03012b4
@@ -18,7 +18,7 @@ closed: false
 ---
 **Before flying:** this bird was filed before the groves design birds (labelled `feat-groves` and `human`) were settled. Those birds may change details here. If any of them recorded a decision that contradicts this text, the recorded decision wins. Report the contradiction rather than guessing.
 
-Groves need grove, the query language, in `@rookery/core`: a query picks out a grove, so the language belongs with the groves it produces. Today its predecessor, the terse tag-query grammar (`&`, `|`, `!`), lives in `@rookery/search`, which imports core, so core can't import it back. Grove itself is a different language: a Typst-subset text syntax, three semantic rules, and a JSON syntax tree with a JSON Schema (grove query language bird). This bird gives core grove's parser (text to JSON), its evaluator (JSON plus an idea's tags to a boolean), and the schema, and turns search's lenient bar into a compiler from its terse syntax to grove's JSON form, so search and groves share one evaluator.
+Grove, the query language, is specified and implemented in its own repository (`grove#grove-grove-query-language-8f3c41ef`, `grove#grove-how-grove-is-implemented-a2097657`), and rookery moves onto it once it exists. Groves need it in `@rookery/core`, which runs the build gate. Today its predecessor, the terse tag-query grammar (`&`, `|`, `!`), lives in `@rookery/search`, which imports core, so core can't import it back. Grove itself is a different language: a Typst-subset text syntax, three semantic rules, and a JSON syntax tree with a JSON Schema (grove query language bird). This bird makes core use grove's parser (text to JSON), its evaluator (JSON plus an idea to a boolean), and its schemas, maps core's idea rows onto grove's idea type (`grove#grove-the-idea-type-grove-defines-d5c8d4e0`), and turns search's lenient bar into a compiler from its terse syntax to grove's JSON form, so search and groves share one evaluator.
 
 **Steps are not written yet.** They depend on the implementation design bird: a wasm evaluator loaded as a Typst plugin and in the browser (Lean or Rust) means core ships a module and search loads it; Typst/JS twins mean moving and rewriting `tagquery.typ`/`tagquery.js` with fixtures from the reference. When that bird lands, rewrite this one with concrete steps. The sites below hold either way.
 

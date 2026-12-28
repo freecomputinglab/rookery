@@ -1,42 +1,35 @@
 ---
-id: rookery-grove-namespace-and-derived-tags-00f6a75d
-short-id: '00'
-title: Grove namespace and derived tags
-created-at: 2026-12-27T17:39:35+01:00
-priority: 4
+id: rookery-groves-on-rows-and-in-display-52448070
+short-id: '52'
+title: Groves on rows and in display
+created-at: 2026-12-28T12:44:39+01:00
+priority: 3
 labels:
 - feat-groves
 - human
-deps: []
+deps:
+- blocked-by:grove#grove-grove-namespace-and-declaration-ddba9c90
 closed: false
 ---
-Groves are derived tags. Every tag key defines the grove of that name (the ideas carrying the key), a defined grove is a named query over tags and other groves, and the two share one namespace in which a name has exactly one definition. That much is settled (see the section below). What still needs pinning down with the operator before the implementation birds can be written precisely: how groves appear on serialized rows, how they are shown next to tags, which names are reserved, and what a complement ranges over. This is a design session with the operator, not code.
+Groves are derived tags, defined and named by grove (`grove#grove-grove-namespace-and-declaration-ddba9c90`, grove's namespace and declaration bird). How rookery shows them is rookery's: whether defined groves appear on serialized rows beside tags, how they are displayed next to tag pills, and what a build does when its grove matches nothing. This is a design session with the operator, not code.
 
 ## Solution
 
-A short written decision, recorded in this bird when it lands (or as edits to the dependent implementation birds), that settles each open decision below, with an example `groves.typ` showing tag groves carrying policies, defined groves, a collision case and the display option.
+A short recorded decision on each open question below, reflected in the implementation birds labelled `feat-groves` that depend on them (`rookery-groves-shown-beside-tags-5e500343` above all).
 
 ## Method
 
-**Settled by the namespace insight (2026-12-28), recorded here so the session doesn't reopen them:**
-
-- *Defined grove vs authored tag with the same name.* One namespace means one definition per name. If `accessible` is defined as `public and open`, writing `tags: ("accessible",)` is a build error, because the name is derived and cannot also be authored. This is the "panic" option of the earlier list; "union" is ruled out because a hand-written tag would then override a boundary.
-- *Valued tags as groves.* A valued tag `deadline=2026-03-01` puts its idea in the grove `deadline` (the key). A grove is never named for a key/value pair; a set picked out by value is a defined grove whose query compares values (syntax in the typed-tags bird).
-- *Roles.* There are none. A build names one grove (`--input rookery-grove=<name>`); a role-shaped need is met by defining a grove.
-
-**Open decisions (work through these with the operator):**
+**Open decisions:**
 
 1. **Groves on rows.** Groves are derived tags, so the natural place for them on `ideas()` rows, the JSON serialization (`packages/core/schema.json`), the search index and feeds is beside the tags, marked as derived so a round trip doesn't turn them into authored tags (which the namespace rule would then reject). Or do they stay internal unless displayed? Tag groves need no extra field, since they are the tags themselves; only defined groves are in question.
-2. **Display UX.** Rookery offers an option to show defined groves next to tags, slightly differentiated. Decide where the switch lives (a `rookery.with(display: ..)` key, a per-grove flag in `groves.typ` such as `show: true`, or both), what the difference is (CSS class only, so themes decide), and whether grove pills link anywhere (tag pills link to tag-prefix index pages today).
-3. **Reserved names.** Besides `rookery` and `page`, are any other names reserved? A tag key may not be `rookery` or `page` either, since they share the namespace.
-4. **What `not G` ranges over.** *Decided in the grove query language bird* (its denotation question, the universe `U`), since it is part of what a query means. The settled text makes `not G` a subset of `rookery` (ideas only), so `not private` never matches a `page` node; edges crossing `G` inward come from both `not G` and `page`.
-5. **Typos in a build grove.** Every tag key is a grove, so a build given an unknown name (`--input rookery-grove=pubilc`) can't be told apart from a tag no idea carries, and builds empty. That fails closed. Decide whether that is enough, or whether core should panic when the build grove matches no idea.
+2. **Display UX.** Rookery offers an option to show defined groves next to tags, slightly differentiated. Decide where the switch lives (a `rookery.with(display: ..)` key, a per-grove flag in rookery's extension of the declaration such as `show: true`, or both), what the difference is (CSS class only, so themes decide), and whether grove pills link anywhere (tag pills link to tag-prefix index pages today).
+3. **Typos in a build grove.** Every tag key is a grove, so a build given an unknown name (`--input rookery-grove=pubilc`) can't be told apart from a tag no idea carries, and builds empty. That fails closed. Decide whether that is enough, or whether core should panic when the build grove matches no idea.
 
-**Context.** The cards currently render tag pills from core's card code in `packages/core/src` (the implementation bird for display names the exact site). Silos never appeared on rows or in display; groves are meant to.
+**Context.** The cards render tag pills from core's card code in `packages/core/src` (the display implementation bird names the exact site).
 
-**Not in scope:** boundary policies and handlers (the boundary-policy design bird), typed-value syntax (the typed-tags bird).
+**Not in scope:** the namespace itself and the declaration (grove), boundary policies (`rookery-grove-handlers-and-levels-35b2630b`).
 
-**Done when:** each decision above is recorded, and the implementation birds labelled `feat-groves` that depend on them are edited to match (`bd idea edit <id>`).
+**Done when:** each decision is recorded and the dependent `feat-groves` implementation birds are edited to match.
 
 
 ## Groves: design settled so far
