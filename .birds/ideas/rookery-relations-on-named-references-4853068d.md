@@ -31,7 +31,7 @@ Touches: packages/core/src/relations.typ, packages/core/src/lib.typ, packages/co
 
 1. Add `packages/core/src/relations.typ`:
    - `_source-groves()` (context): the groves of the idea enclosing the current location, else `("page",)`. Find the enclosing idea the way core already locates the current note for backlink harvesting.
-   - `_edge-level(decl, src-groves, dst-groves)`: for each grove `G` in the declaration that carries a policy, `G ∈ dst ∧ G ∉ src` applies `G`'s `in` policy and `G ∈ src ∧ G ∉ dst` applies its `out` policy; edges inside or outside `G` ignore it. With a keyed policy, pick the entry for the other end's groves as the boundary-policy design bird specified. Compose the applicable policies by that bird's rule (proposed: the most restrictive level wins; a conflict only when policies tied at `none` name different handlers). No applicable policy → `full`. A conflict → panic naming both ends, each grove whose policy applied, its direction and its level. Return `(level:, handler:, grove:, direction:)`.
+   - `_edge-level(decl, src-groves, dst-groves)`: for each grove `G` in the declaration that carries a policy, `G ∈ dst ∧ G ∉ src` applies `G`'s `in` policy and `G ∈ src ∧ G ∉ dst` applies its `out` policy; edges inside or outside `G` ignore it. With a keyed policy, pick the entry for the other end's groves as the boundary-policy design bird specified. Compose the applicable policies by most restrictive wins: the lowest level, with the handler of the policy that set it; a conflict only when policies tied at `none` name different handlers. No applicable policy → `full`. A conflict → panic naming both ends, each grove whose policy applied, its direction and its level. Return `(level:, handler:, grove:, direction:)`.
    - `_apply-handler(handler, args)`: built-ins `error` (panic), `strip` (keep the link text, render nothing for windows and bodies) and the stub built-in; custom handlers are looked up by name in the `rookery.with(groves:)` declaration. `args` follows the handler signature the boundary-policy design bird recorded (proposed: edge kind, source and target ids, link text, the grove and direction that fired, and the target's groves and tags). Never the title or body.
 2. At each site, before rendering, compute the edge's level and degrade: `#hyperlink`/`@idea:x`/`#idea-href` need `link`; `#window` needs `full` (and renders the preview form, title and tags with no body, at `preview`, or a link at `link`); `#idea-body` needs `full`, degrading to a preview window then a link. Under `none`, call the handler.
 3. Targets absent from the build: record each excluded idea's groves next to its id (change `_excluded-ids` entries to `(id:, groves:)`, updating its readers). At the existing `_cross-boundary` sites, an edge to an absent target can render nothing above `none`; resolve its handler as the boundary-policy design bird decided for the build boundary (proposed: the build grove's `out` handler, else the composed policies' handler, else `strip`). Remove `_boundary`/`_cross-boundary` and `--input rookery-boundary` if that bird confirmed it.
@@ -137,10 +137,11 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   sending it to the handler.
 - **Default: ideas connect freely.** A grove with no policy has no opinion, and an edge that
   crosses no policy-bearing boundary is `full`.
-- One edge can cross several boundaries (inward into some groves, outward from others). How
-  their policies compose is open in the boundary-policy design bird; the proposal is that the
-  most restrictive level wins, and that a **conflict** (a build error) arises only when the
-  winning policies name different handlers. Core checks each actual edge at build time and
+- One edge can cross several boundaries (inward into some groves, outward from others). Their
+  policies compose by **most restrictive wins**: the edge's level is the lowest of the
+  applicable levels, and its handler is the handler of the policy that set it. A
+  **conflict** (a build error) arises only when policies tied at `none` name different
+  handlers. Core checks each actual edge at build time and
   Lean checks the declaration statically, so a project that never runs Lean still fails at
   the first conflicting edge.
 - Markup `@idea:x` references are intercepted by core with a `show ref` rule and follow the

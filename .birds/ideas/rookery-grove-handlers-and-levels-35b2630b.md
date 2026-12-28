@@ -21,7 +21,7 @@ A recorded decision covering each open question below, with the policy shape and
 **Open decisions:**
 
 1. **Policy shape: flat or keyed.** A *flat* policy gives one level per direction, e.g. `private: (in: "link", out: "full", handler: "strip")`. It is the simplest thing to prove about, but it cannot say "search, index pages and feeds may not list `private`, while `team` ideas may link to it": `private`'s ingoing policy applies to `page → private` and `team → private` alike. A *keyed* policy names the grove on the other side, e.g. `private: (in: (page: "none", team: "link", default: "none"))`. That recovers what pairwise relations could say, now directional and owned by one grove, at the price of the keys overlapping too (a source in both `team` and `reviewers` matches two keys). Decide which, and if keyed, how keys inside one policy compose.
-2. **Composition across boundaries.** One edge `u → v` crosses inward every grove holding `v` but not `u`, and outward every grove holding `u` but not `v`; with tags as groves that is routinely several. Proposal: the effective level is the most restrictive (the meet in `none < link < preview < full`); the handler is the winning policy's; it is a **conflict** (build error) only when policies tied at the winning `none` name different handlers. Confirm, or choose another rule (e.g. any disagreement is a conflict, as relations had it).
+2. **Composition across boundaries.** *Settled (2026-12-28): most restrictive wins*, the meet in `none < link < preview < full`, with the handler of the policy that set the level, and a conflict only when policies tied at `none` name different handlers. Still open: if policies are keyed, whether keys *inside* one policy compose the same way, or whether a matching key may raise the level above the policy's default (without that, a key can only restrict, and keyed policies add little).
 3. **Edge kinds and direction.** Fix the list and the direction of each: `#hyperlink`, `@idea:x`, `#idea-href`, `#window`, `#idea-body` (source → named target); `#window(tagged:)`, panels, `#ideas-outline` (listing site → each match); backlinks (shown-on → harvested source, the reverse of the reference); search index/modal, `/ideas/` index, feeds (`page` → each row). Is a backlink governed by the edge it displays (`T → S`) alone, or must the reference it was harvested from (`S → T`) also be allowed?
 4. **Policies on `rookery` and `page`.** `rookery`'s ingoing edges are exactly `page`'s outgoing ones (every `page → idea` edge), so the two policies say the same thing. Allow a policy on only one of them (suggest `page`), on both, or neither?
 5. **The build boundary.** A build of grove `B` makes every idea outside `B` absent, so an edge from a present node to an absent one cannot render at any level above `none`. Proposal: such an edge is treated as crossing `B`'s boundary outward at `none`, going to `B`'s outgoing handler if `B` declares one, else to the handler the composed policies chose, else a built-in default (`strip`). Core records each absent idea's groves (its tags are known when `#idea` runs the gate) alongside its id in `_excluded-ids`, so handlers can still see them. Confirm, and confirm this replaces `--input rookery-boundary=strip|error` entirely.
@@ -127,10 +127,11 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   sending it to the handler.
 - **Default: ideas connect freely.** A grove with no policy has no opinion, and an edge that
   crosses no policy-bearing boundary is `full`.
-- One edge can cross several boundaries (inward into some groves, outward from others). How
-  their policies compose is open in the boundary-policy design bird; the proposal is that the
-  most restrictive level wins, and that a **conflict** (a build error) arises only when the
-  winning policies name different handlers. Core checks each actual edge at build time and
+- One edge can cross several boundaries (inward into some groves, outward from others). Their
+  policies compose by **most restrictive wins**: the edge's level is the lowest of the
+  applicable levels, and its handler is the handler of the policy that set it. A
+  **conflict** (a build error) arises only when policies tied at `none` name different
+  handlers. Core checks each actual edge at build time and
   Lean checks the declaration statically, so a project that never runs Lean still fails at
   the first conflicting edge.
 - Markup `@idea:x` references are intercepted by core with a `show ref` rule and follow the

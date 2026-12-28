@@ -147,10 +147,11 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   sending it to the handler.
 - **Default: ideas connect freely.** A grove with no policy has no opinion, and an edge that
   crosses no policy-bearing boundary is `full`.
-- One edge can cross several boundaries (inward into some groves, outward from others). How
-  their policies compose is open in the boundary-policy design bird; the proposal is that the
-  most restrictive level wins, and that a **conflict** (a build error) arises only when the
-  winning policies name different handlers. Core checks each actual edge at build time and
+- One edge can cross several boundaries (inward into some groves, outward from others). Their
+  policies compose by **most restrictive wins**: the edge's level is the lowest of the
+  applicable levels, and its handler is the handler of the policy that set it. A
+  **conflict** (a build error) arises only when policies tied at `none` name different
+  handlers. Core checks each actual edge at build time and
   Lean checks the declaration statically, so a project that never runs Lean still fails at
   the first conflicting edge.
 - Markup `@idea:x` references are intercepted by core with a `show ref` rule and follow the
