@@ -11,30 +11,30 @@ deps:
 - blocked-by:grove#grove-boundary-policies-and-their-composition-148cbcbd
 closed: false
 ---
-Grove defines boundary policies: the graph of ideas and their references, crossings, the policy shape `(query:, level:, handler:)` and how policies compose (`grove#grove-boundary-policies-and-their-composition-148cbcbd`). Rookery implements them in Typst, and what that means for rookery is rookery's to decide: which of its references are which edges, what each level renders, what a handler is passed and returns, and the degrade table. Those details shape the public API of every core reference and listing function, so they need deciding with the operator before the boundary implementation birds are written. This is a design session, not code.
+Grove defines boundary policies: the graph of ideas and their references, crossings, the policy shape `(query:, allow:, handler:)`, where a grant is a set of the far end's fields, and how policies compose (`grove#grove-boundary-policies-and-their-composition-148cbcbd`). Rookery implements them in Typst, and what that means for rookery is rookery's to decide: which of its references are which edges, what each edge kind renders from the fields it is granted, what a handler is passed and returns, and the degrade table. Those details shape the public API of every core reference and listing function, so they need deciding with the operator before the boundary implementation birds are written. This is a design session, not code.
 
 ## Solution
 
-A recorded decision on each open question below, with the handler signature written out as Typst and a table: edge kind × level → what renders.
+A recorded decision on each open question below, with the handler signature written out as Typst and a table: edge kind × granted fields → what renders.
 
 ## Method
 
 **Open decisions:**
 
 1. **Edge kinds and direction.** Fix the list of rookery's edges and the direction of each, as projected onto grove's references: `#hyperlink`, `@idea:x`, `#idea-href`, `#window`, `#idea-body` (source → named target); `#window(tagged:)`, panels, `#ideas-outline` (listing site → each match); backlinks (shown-on → harvested source, the reverse of the reference); search index/modal, `/ideas/` index, feeds (`page` → each row). Is a backlink governed by the edge it displays (`T → S`) alone, or must the reference it was harvested from (`S → T`) also be allowed?
-2. **Rookery's levels.** If grove lets an implementation declare its chain (grove's open decision 1), rookery's is `none < link < preview < full`: `link` gives `#hyperlink`, `@idea:x` and `#idea-href` with the title, plus backlinks; `preview` adds a `#window` showing title and tags but not the body; `full` adds the full `#window`, `#idea-body` transclusion and outline entries.
+2. **What each edge kind needs.** For every edge kind in 1, the fields it needs to render in full (a `#window` needs `title`, `tags` and `body`; `@idea:x` needs `id` and `title`; a search row needs `title`, `tags` and a `body` excerpt), and what it falls back to with less: a window granted `id` and `title` renders as a link with the title, one granted `id` alone as a link with the derived label. An edge kind never uses a field outside its grant.
 3. **`page`.** Rookery's non-idea reference sites (vertebra prose, the global search modal, the `/ideas/` index pages, feeds) are the nodes grove's open decision 2 is about. `rookery`'s ingoing edges are exactly `page`'s outgoing ones, so policies on the two say the same thing: allow a policy on only one (suggest `page`), on both, or neither?
 4. **`ideas(as: ..)`.** Rookery's API for grove's hypothetical-source evaluation (grove's open decision 7): keep `as:`, compute from a listing's real location instead, or drop it.
 5. **Handler signature.** Handlers see the target's grove names and tags, so a policy can choose to reveal them in a redaction. A proposal is `(kind:, source-id:, target-id:, text:, direction:, grove:, groves:, tags:)`, where `kind` is the edge kind above, `grove` is the grove whose policy fired and `direction` is `in` or `out`. Should the target's title or body ever be passed? Passing them lets a handler leak exactly what the grove protects; the suggestion is never. Decide the return value: content, or `none` to strip.
 6. **Built-in handlers.** At least `error` (fail the build naming both ends, the grove whose boundary was crossed and the direction), `strip` (keep the link text, drop the link; render nothing for a window or transclusion) and a stub with a small template (e.g. `[{groves}]` → `[private]`). Decide their names and parameters as data in rookery's extension of grove's declaration, how a custom Typst handler is referenced by name, and whether `--input rookery-boundary=strip|error` is replaced entirely.
-7. **What `preview` shows.** Title and tags without the body is the starting point. Decide whether it includes the date, the derived label when there's no title, and whether it links through.
-8. **Degrade table.** Fill in, for every edge kind in 1, what each renders at each level. Settled points: an edge needing more than its level allows degrades to the highest level allowed; listing edges degrade per level and drop the match under `none` rather than calling the handler; `#idea-href` presumably returns `none` (or the handler's verdict) below `link`.
+7. **Partial windows.** What a `#window` renders when granted `title` and `tags` but not `body` (a card without a body, today's notion of a preview), and whether it links through.
+8. **Degrade table.** Fill in, for every edge kind in 1, what it renders from each grant it can receive. Settled points: an edge renders the best it can from its grant; listing edges degrade by grant and drop the match under an empty grant rather than calling the handler; `#idea-href` returns `none` (or the handler's verdict) without `id`.
 
 **Context.** Today `_cross-boundary` in `packages/core/src/base.typ` is the single choke point where `#hyperlink`, `#window`, `#idea-body` and `#idea-href` meet an excluded idea, and `strip` behaviour is documented under `### Boundary` in `packages/core/readme.md`. Boundary policies generalize that choke point to every edge.
 
 **Not in scope:** the policy algebra, composition, defaults and views (grove), namespace (grove), typed values (grove).
 
-**Done when:** the edge list, levels, handler signature, built-ins and degrade table are recorded, and the `feat-groves` implementation birds that depend on them are edited to match.
+**Done when:** the edge list, what each edge kind needs, handler signature, built-ins and degrade table are recorded, and the `feat-groves` implementation birds that depend on them are edited to match.
 
 
 ## Groves: design settled so far
@@ -103,13 +103,13 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   when `u ∈ G` and `v ∉ G`. Edges wholly inside or wholly outside `G` are not `G`'s concern.
 - A grove may declare a set of **ingoing** and a set of **outgoing** policies. Each policy is a
   grove **query** over the edge's far end (the source for an ingoing edge, the target for an
-  outgoing one), a **level** and a **handler**, e.g.
-  `private: (in: ((query: "team", level: "link"), (query: "page", level: "none", handler: "strip")))`.
+  outgoing one), a **grant** (the far end's fields that may cross) and a **handler**, e.g.
+  `private: (in: ((query: "team", allow: ("id", "title")), (query: "page", allow: (), handler: "strip")))`.
   This replaces pairwise, bidirectional relations between groves: a policy is owned by the
   grove whose boundary it guards, and its query names the groves on the other side.
-- **Within one grove**, an edge crossing its boundary is governed by the **least restrictive**
-  of that direction's policies whose query matches the far end, so policies grant. **Across
-  groves**, the boundaries an edge crosses compose by **most restrictive wins** (below), so one
+- **Within one grove**, an edge crossing its boundary receives the **union** of the grants of
+  that direction's policies whose query matches the far end, so policies grant. **Across
+  groves**, the boundaries an edge crosses compose by **intersection** (below), so one
   grove's grant can never override another grove's protection. Near-end refinement (e.g.
   drafts inside `private`) is a narrower defined grove (`private-draft: "private and draft"`)
   with policies of its own.
@@ -119,33 +119,30 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   transclusion. Outgoing policies bound what `G`'s members may reference outside it.
 - Tag-derived groves carry policies exactly as defined ones do: a declaration can attach
   policies to the tag grove `private` without redefining it.
-- The levels, lowest to highest:
-  - `none`: forbidden. The edge goes to the policy's **handler**.
-  - `link`: `#hyperlink`, `@idea:x` and `#idea-href` with the title, plus backlinks.
-  - `preview`: adds a `#window` showing the title and tags but not the body.
-  - `full`: adds the full `#window`, `#idea-body` transclusion and outline entries.
-  An edge that needs more than its level allows **degrades** to the highest level allowed (a
-  window becomes a preview or a link). Only `none` calls the handler.
-- A **handler** decides what a `none` edge produces: a build error, stripping the link
+- **A policy grants a set of the far end's fields** (settled 2026-12-28): the fields of
+  grove's idea type that may cross the edge, e.g. `team` may receive the `id` and `title` of
+  a `private` idea. Grove defines the grant, so it means the same in every implementation;
+  an implementation renders the best it can from the granted fields and never uses one
+  outside them (rookery: a `#window` granted only `id` and `title` renders as a link with the
+  title). An empty grant forbids the edge and sends it to the policy's **handler**.
+- A **handler** decides what an edge with an empty grant produces: a build error, stripping the link
   (keeping its text), or a transform (e.g. render `PRIVATE`). There is no separate
-  "existence" level: a stub showing that an idea is there is a handler choice. Handlers get
+  "existence" grant: a stub showing that an idea is there is a handler choice. Handlers get
   the target's grove names and tags, so a policy can choose to reveal them in a redaction.
   Only basic built-in handlers are needed at first.
 - Listing edges (tagged windows, panels, outlines, backlinks, search, index pages, feeds)
-  **degrade per level** for each match too, and drop the match under `none`, rather than
-  sending it to the handler.
+  **degrade by grant** for each match too, and drop the match under an empty grant, rather
+  than sending it to the handler.
 - **Default: ideas connect freely.** A grove with no policy has no opinion, and an edge that
-  crosses no policy-bearing boundary is `full`.
+  crosses no policy-bearing boundary receives every field.
 - One edge can cross several boundaries (inward into some groves, outward from others). Each
-  crossed grove yields one level (its least restrictive matching policy), and those compose
-  by **most restrictive wins**: the edge's level is the lowest of them, and its handler is
-  the handler of the policy that set it. A
-  **conflict** (a build error) arises only when policies tied at `none` name different
-  handlers. Core checks each actual edge at build time and
-  Lean checks the declaration statically, so a project that never runs Lean still fails at
-  the first conflicting edge.
+  crossed grove grants the **union** of its matching policies' fields, and those compose by
+  **intersection** across groves, so one grove's grant never overrides another grove's
+  protection. An edge whose intersection is empty goes to a handler; which policy's handler,
+  and when two handlers conflict, is open in grove's policy bird. Implementations check each
+  actual edge, and the declaration is checked statically.
 - Markup `@idea:x` references are intercepted by core with a `show ref` rule and follow the
-  same levels and handlers. A markup reference to an idea the *build* made absent still fails
+  same grants and handlers. A markup reference to an idea the *build* made absent still fails
   with Typst's own missing-label error, which no package can intercept.
 
 **Declaration and its route into core**

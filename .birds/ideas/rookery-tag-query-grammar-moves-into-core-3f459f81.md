@@ -120,13 +120,13 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   when `u ∈ G` and `v ∉ G`. Edges wholly inside or wholly outside `G` are not `G`'s concern.
 - A grove may declare a set of **ingoing** and a set of **outgoing** policies. Each policy is a
   grove **query** over the edge's far end (the source for an ingoing edge, the target for an
-  outgoing one), a **level** and a **handler**, e.g.
-  `private: (in: ((query: "team", level: "link"), (query: "page", level: "none", handler: "strip")))`.
+  outgoing one), a **grant** (the far end's fields that may cross) and a **handler**, e.g.
+  `private: (in: ((query: "team", allow: ("id", "title")), (query: "page", allow: (), handler: "strip")))`.
   This replaces pairwise, bidirectional relations between groves: a policy is owned by the
   grove whose boundary it guards, and its query names the groves on the other side.
-- **Within one grove**, an edge crossing its boundary is governed by the **least restrictive**
-  of that direction's policies whose query matches the far end, so policies grant. **Across
-  groves**, the boundaries an edge crosses compose by **most restrictive wins** (below), so one
+- **Within one grove**, an edge crossing its boundary receives the **union** of the grants of
+  that direction's policies whose query matches the far end, so policies grant. **Across
+  groves**, the boundaries an edge crosses compose by **intersection** (below), so one
   grove's grant can never override another grove's protection. Near-end refinement (e.g.
   drafts inside `private`) is a narrower defined grove (`private-draft: "private and draft"`)
   with policies of its own.
@@ -136,33 +136,30 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   transclusion. Outgoing policies bound what `G`'s members may reference outside it.
 - Tag-derived groves carry policies exactly as defined ones do: a declaration can attach
   policies to the tag grove `private` without redefining it.
-- The levels, lowest to highest:
-  - `none`: forbidden. The edge goes to the policy's **handler**.
-  - `link`: `#hyperlink`, `@idea:x` and `#idea-href` with the title, plus backlinks.
-  - `preview`: adds a `#window` showing the title and tags but not the body.
-  - `full`: adds the full `#window`, `#idea-body` transclusion and outline entries.
-  An edge that needs more than its level allows **degrades** to the highest level allowed (a
-  window becomes a preview or a link). Only `none` calls the handler.
-- A **handler** decides what a `none` edge produces: a build error, stripping the link
+- **A policy grants a set of the far end's fields** (settled 2026-12-28): the fields of
+  grove's idea type that may cross the edge, e.g. `team` may receive the `id` and `title` of
+  a `private` idea. Grove defines the grant, so it means the same in every implementation;
+  an implementation renders the best it can from the granted fields and never uses one
+  outside them (rookery: a `#window` granted only `id` and `title` renders as a link with the
+  title). An empty grant forbids the edge and sends it to the policy's **handler**.
+- A **handler** decides what an edge with an empty grant produces: a build error, stripping the link
   (keeping its text), or a transform (e.g. render `PRIVATE`). There is no separate
-  "existence" level: a stub showing that an idea is there is a handler choice. Handlers get
+  "existence" grant: a stub showing that an idea is there is a handler choice. Handlers get
   the target's grove names and tags, so a policy can choose to reveal them in a redaction.
   Only basic built-in handlers are needed at first.
 - Listing edges (tagged windows, panels, outlines, backlinks, search, index pages, feeds)
-  **degrade per level** for each match too, and drop the match under `none`, rather than
-  sending it to the handler.
+  **degrade by grant** for each match too, and drop the match under an empty grant, rather
+  than sending it to the handler.
 - **Default: ideas connect freely.** A grove with no policy has no opinion, and an edge that
-  crosses no policy-bearing boundary is `full`.
+  crosses no policy-bearing boundary receives every field.
 - One edge can cross several boundaries (inward into some groves, outward from others). Each
-  crossed grove yields one level (its least restrictive matching policy), and those compose
-  by **most restrictive wins**: the edge's level is the lowest of them, and its handler is
-  the handler of the policy that set it. A
-  **conflict** (a build error) arises only when policies tied at `none` name different
-  handlers. Core checks each actual edge at build time and
-  Lean checks the declaration statically, so a project that never runs Lean still fails at
-  the first conflicting edge.
+  crossed grove grants the **union** of its matching policies' fields, and those compose by
+  **intersection** across groves, so one grove's grant never overrides another grove's
+  protection. An edge whose intersection is empty goes to a handler; which policy's handler,
+  and when two handlers conflict, is open in grove's policy bird. Implementations check each
+  actual edge, and the declaration is checked statically.
 - Markup `@idea:x` references are intercepted by core with a `show ref` rule and follow the
-  same levels and handlers. A markup reference to an idea the *build* made absent still fails
+  same grants and handlers. A markup reference to an idea the *build* made absent still fails
   with Typst's own missing-label error, which no package can intercept.
 
 **Declaration and its route into core**
