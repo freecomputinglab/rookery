@@ -57,7 +57,9 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   - every tag key defines the grove of the same name, holding the ideas that carry that key.
     A valued tag `deadline=2026-03-01` puts its idea in the grove `deadline`;
   - a *defined* grove is a derived tag: a named strict-mode query over tags and other groves,
-    e.g. `accessible: "public and open"`. Definitions must be acyclic.
+    e.g. `accessible: "public and open"` (shorthand for `"public" in tags and "open" in
+    tags`). A defined grove's name appears in an idea's `tags` like any tag, so other
+    queries test it the same way (`accessible`). Definitions must be acyclic.
 - Because a name has one definition, authoring a defined grove's name as a tag
   (`tags: ("accessible",)` when `accessible` is defined) is a build error. An author cannot
   put an idea into a grove its query excludes and so slip past that grove's boundary.
@@ -96,7 +98,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
 - A grove may declare a set of **ingoing** and a set of **outgoing** policies. Each policy is a
   grove **query** over the edge's far end (the source for an ingoing edge, the target for an
   outgoing one), a **grant** (the far end's fields that may cross) and a **handler**, e.g.
-  `private: (in: ((query: "team", allow: ("id", "title")), (query: "page", allow: (), handler: "strip")))`.
+  `private: (in: ((query: "team", allow: ("id", "title")), (query: "true", allow: (), handler: "strip")))`.
   This replaces pairwise, bidirectional relations between groves: a policy is owned by the
   grove whose boundary it guards, and its query names the groves on the other side.
 - **Within one grove**, an edge crossing its boundary receives the **union** of the grants of
@@ -127,6 +129,11 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   than sending it to the handler.
 - **Default: ideas connect freely.** A grove with no policy has no opinion, and an edge that
   crosses no policy-bearing boundary receives every field.
+- **Policy sets are exhaustive.** A grove that declares policies in a direction must include a
+  policy whose query is `true`, so no far end is ever unmatched and every default is written
+  down. `true` matches every far end, nodes that aren't ideas included, and joins the union
+  like any other policy: it is the grant every far end receives. Every policy with an empty
+  grant names its handler.
 - One edge can cross several boundaries (inward into some groves, outward from others). Each
   crossed grove grants the **union** of its matching policies' fields, and those compose by
   **intersection** across groves, so one grove's grant never overrides another grove's
@@ -159,33 +166,39 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   `idea.with(..)` (which silos used).
 
 **Grove, the query language**
-- The query language over tags is **grove** (in full, the grove query language): a query
-  picks out a set of nodes, which is a grove, so the language's existence is what produces
-  groves. Its atoms are grove names (every tag key is one), and a defined grove is a named
-  query. It is specified in its own design bird. Why grove takes this shape rather than SQL,
+- The query language over idea metadata is **grove** (in full, the grove query language): a
+  query is a test each idea passes or fails, so it picks out a set of ideas, which is a grove,
+  and the language's existence is what produces groves. A query reads the idea's fields
+  (`"team" in tags`), and a defined grove is a named query. It is specified in its own design bird. Why grove takes this shape rather than SQL,
   CEL, Datalog or the DEVONthink-style syntax search had is recorded in grove's `docs/grove.md`.
 - **Grove defines the idea type** that rookery and birds implement: a query reaches `id`,
   `title`, `created`, `body` and `tags` as its first layer, with typed tag values beneath
   `tags`, and nothing in the type assumes the body is Typst. Birds' `labels` become `tags`.
   The type is designed in its own bird (`grove#grove-the-idea-type-grove-defines-d5c8d4e0`).
-- **Text syntax is a subset of Typst's expression syntax.** Every grove query is valid Typst
-  code: `a`, `a and b`, `(a or b) and not c`, `not a or (b and c)`,
-  `a.date > datetime(year: 2025, month: 11, day: 8)`, `todo.state in ("open", "blocked")`,
-  `meeting.with == <idea:osei>`, `project.name.starts-with("rookery")`. Literals are
+- **Text syntax is a subset of Typst's expression syntax.** Every grove query is a valid Typst
+  boolean expression over the idea's fields (`id`, `title`, `created`, `body`, `tags`), and
+  every path starts at the idea: `"team" in tags`, `"team" in tags and "contractor" not in
+  tags`, `tags.a.date > datetime(year: 2025, month: 11, day: 8)`,
+  `tags.todo.state in ("open", "blocked")`, `tags.meeting.with == <idea:osei>`,
+  `tags == (:)` (no tags), `true` (every far end). **Shorthand:** a bare name that isn't one
+  of the idea's fields desugars to a tag, so `team` is `"team" in tags`, `todo.state` is
+  `tags.todo.state`, and `team and not contractor` is the short form of the second example.
+  The field names win in shorthand; a tag called `title` is still reachable as
+  `"title" in tags`, so no tag key is forbidden. Literals are
   Typst's own constructors, which are exactly what Typst's `repr` prints, so Typst generates
   grove's canonical literal text. Values follow Typst's type system (comparing a date with a
   datetime is an error, as in Typst). In Typst source a query is written as a raw block,
   e.g. `` grove(`team and not contractor`) ``, so it needs no escaping, and computed values
   are passed as parameters that `grove(..)` substitutes with `repr`.
-- **Grove semantics depart from Typst evaluation in three rules:** a bare name tests that the
-  tag (grove) exists; `==`, `in` and the orderings are false on a missing value rather than an
-  error, while `!=` and `not in` are shorthand for `not (==)` and `not (in)`, so true on one
-  (`todo.state != "done"` matches an idea without `todo`; `todo and todo.state != "done"`
-  does not); and `not` is set complement, so `not G` is exactly the complement of `G`. This
-  is two-valued logic, deliberately unlike SQL's `NULL`.
+- **Grove semantics depart from Typst evaluation in two rules:** `==`, `in` and the orderings
+  are false on a missing value rather than an error, while `!=` and `not in` are shorthand
+  for `not (==)` and `not (in)`, so true on one (`tags.todo.state != "done"` matches an idea
+  without `todo`; `"todo" in tags and tags.todo.state != "done"` does not); and `not` is set
+  complement, so `not q` is exactly the complement of `q`. This is two-valued logic,
+  deliberately unlike SQL's `NULL`.
 - **Grove has a JSON form**, its syntax tree, which round-trips exactly with the text and is
-  validated by a JSON Schema in core: `(a or b) and not c` is
-  `{"and": [{"or": [{"tag": "a"}, {"tag": "b"}]}, {"not": {"tag": "c"}}]}`, and a literal
+  validated by a JSON Schema grove ships (its exact nodes are open), e.g. `"team" in tags` as
+  `{"in": {"value": "team", "path": ["tags"]}}`, and a literal
   carries its Typst constructor's named fields, e.g.
   `{"datetime": {"year": 2025, "month": 11, "day": 8}}`. JSON is the wire, disk and
   declaration form; the Typst-subset text is the authoring form.
