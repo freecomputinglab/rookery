@@ -26,20 +26,25 @@ A recorded design for `@rookery/people`: the `person` kind and its tags, how rel
 - **Events already takes people.** `meeting(with: ..)` in `packages/events/src/meeting.typ` turns each name into `ref(label("idea:" + ..))` in the derived title and body (`_refs`), so a meeting does make edges to its people, and stores the names as plain strings in the event's `who` tag.
 - **Package template.** `packages/events` is the pure-Typst model: `typst.toml` with `[tool.rookery.requires] core`, `schema.json` with `x-rookery.kinds`, `src/kind.typ` (`kind(_SCHEMA, "event", standard: ..)`), `src/lib.typ`, assert fixtures under `test/`, a `Justfile` whose `test` compiles them. A new package is also added by hand to `packages/readme.md`, `CLAUDE.md` (dependency block and both pure-Typst package lists) and `.tangled/workflows/check.yml` (one test step per package); `just validate-schemas`, `just check-versions` and the root `just build` find it on their own.
 
+**Settled (operator, 2026-12-28):**
+
+- **`knows` is symmetric.** Written once, on either person, it shows on both ends as "knows". There is no "known by", and writing it on both sides is one relation, not two.
+- **No affiliation relation.** A person's institution stays an ordinary reference in the body (`at @idea:harvard`); the package declares no tag or edge for it.
+- **A relation doesn't fix the type of idea at its other end.** `knows` may point at any idea, not only a `person`, and the same goes for events: `meeting(with: ..)` keeps naming any idea, so `@rookery/events` does not depend on `@rookery/people` and creates no person-specific edges.
+
 **Options for relations:**
 
-1. **The package renders refs.** `person(<chong-stephen>, knows: <idea:krishnamurthi-shriram>)` stores the names in a namespaced tag (`person-knows`) and renders a relations block of `ref`s, as `meeting` does. Works on today's core; the edges are real but untyped, so Shriram's page shows a plain backlink, not "known by".
-2. **Core gains typed edges.** Generalise `from:`/`descends:` into named relations on `#idea` (a kind on each edge, with an inverse name for display), which `people` then declares (`knows`, `affiliated`). Backlinks group by relation. This is what grove's open question on edge kinds asks for (`grove#grove-the-idea-type-grove-defines-d5c8d4e0`, decision 8: whether an edge carries a kind, and whether edges are stored data or derived from the body).
+1. **The package renders refs.** `person(<chong-stephen>, knows: <idea:krishnamurthi-shriram>)` stores the names in a namespaced tag (`person-knows`) and renders a relations block of `ref`s, as `meeting` does. Works on today's core; the edges are real but untyped, so Shriram's page shows a plain backlink rather than "knows", which falls short of the settled symmetry.
+2. **Core gains typed edges.** Generalise `from:`/`descends:` into named relations on `#idea` (a kind on each edge, with an inverse name for display), which `people` then declares (`knows`, `affiliated`). Backlinks group by relation. Symmetry fits here as a property of the edge kind: a symmetric kind is its own inverse, and the two directions are deduplicated. This is what grove's open question on edge kinds asks for (`grove#grove-the-idea-type-grove-defines-d5c8d4e0`, decision 8: whether an edge carries a kind, and whether edges are stored data or derived from the body).
 3. **Label-valued tags become edges.** Core's `_outbound` also reads label values in tags, with the tag key as the edge's kind. One mechanism for every package, but it blurs grove's line between tags (data on a node) and references (edges), and makes a tag edit an edge edit for boundary policies.
 
 **Open decisions:**
 
 1. **Relation mechanism.** One of the options above. Decide together with grove's edge-kind decision, since 2 and 3 are answers to it.
-2. **Which relations.** At least `knows` (person to person) and an affiliation (person to an institution idea, e.g. waterline's `<harvard>` in `rookery/nest/institutions.typ`). Whether `knows` is symmetric (written once, shown on both ends) or directed with an inverse label; whether the package fixes the list or lets a site declare its own.
+2. **Which relations.** `knows` is the only one settled. Decide whether the package fixes the list or lets a site declare its own, and so whether a package holding one relation is worth having, or whether `knows` belongs in core beside a general relation mechanism.
 3. **The standard.** JSContact (RFC 9553, the JSON successor to vCard) is the natural `standard:` export, as JSCalendar is for todos and events. Its `relatedTo` field carries vCard's relation types (`acquaintance`, `colleague`, `friend`, …), which could name the relations in 2. The exact JSContact shape was not checked against the RFC.
 4. **Fields.** What a person carries as tags beyond `person`: a homepage, an affiliation, contact details. Contact details are personal data, and a person's page is the obvious first use of a `private` grove; decide whether the package marks such fields for boundary policies or leaves that to the site.
-5. **Events.** Whether `meeting(with: ..)` should create `people` relations (an "attended" edge), or stay as it is.
-6. **Kinds.** Grove's kinds bird (`grove#grove-does-the-idea-model-need-kind-3ffbafd6`) asks whether `kind` survives. If it goes, `person` is a tag with a schema attached, and this package is the first one designed that way.
+5. **Kinds.** Grove's kinds bird (`grove#grove-does-the-idea-model-need-kind-3ffbafd6`) asks whether `kind` survives. If it goes, `person` is a tag with a schema attached, and this package is the first one designed that way.
 
 **Not in scope:** migrating waterline's `person` onto the package (waterline's own bird, once this lands); boundary-policy enforcement itself.
 
