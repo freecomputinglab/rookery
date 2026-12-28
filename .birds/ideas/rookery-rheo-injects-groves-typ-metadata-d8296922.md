@@ -1,7 +1,7 @@
 ---
 id: rookery-rheo-injects-groves-typ-metadata-d8296922
 short-id: d82
-title: rheo injects groves.typ metadata
+title: rheo injects the grove declaration
 created-at: 2026-12-27T17:39:42+01:00
 priority: 3
 labels:
