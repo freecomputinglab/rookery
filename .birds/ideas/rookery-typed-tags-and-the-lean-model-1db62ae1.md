@@ -10,22 +10,22 @@ labels:
 deps: []
 closed: false
 ---
-Rookery's tags are untyped strings (optionally carrying a value), checked against per-package `schema.json` files. Every tag key defines a grove, defined groves are queries over tags, and each grove may put ingoing and outgoing policies on the edges of the reference graph (ideas and `page` sites as nodes, references as directed edges). The operator wants to be able to *prove* things about this: that two groves are disjoint, that a grove's ingoing policy bounds every path into it, that no edge meets conflicting handlers, that a build grove excludes another grove, and how packages' tags interact. The chosen route is Lean as an optional, parallel modelling language, typed from the start. The shape of that Lean model, and how its output reaches Typst, needs designing with the operator. This is a design session, not code.
+Rookery's tags are untyped strings (optionally carrying a value), checked against per-package `schema.json` files. Every tag key defines a grove, defined groves are queries over tags, and each grove may put ingoing and outgoing policies on the edges of the reference graph (ideas and `page` sites as nodes, references as directed edges). The operator wants to be able to *prove* things about this: that two groves are disjoint, that a grove's ingoing policy bounds every path into it, that no edge meets conflicting handlers, that a build grove excludes another grove, and how packages' tags interact. The chosen route is Lean as a modelling language, typed from the start: modelling rookery's packages as Lean types, so their interaction with each other and with groves can be reasoned about, is the firm reason Lean is in rookery at all. Whether Lean also implements grove is a separate, open question (the grove implementation design bird). Tag value types follow Typst's (grove's literals are Typst constructors, and comparing a date with a datetime is an error, as in Typst). The shape of that Lean model, and how its output reaches Typst, needs designing with the operator. This is a design session, not code.
 
 ## Solution
 
-A recorded design for: the Lean types for core's ideas and tags and for a package's tags; the query syntax for typed values; the set of properties Lean proves; what Lean generates (`groves.typ`, schema exports); how Lean runs in rookery's CI; and how parity fixtures pin core's Typst evaluator to the Lean semantics.
+A recorded design for: the Lean types for core's ideas and tags and for a package's tags; the set of properties Lean proves; what Lean generates (`groves.json` declarations, schema exports); and how Lean runs in rookery's CI. (Query syntax for typed values is the grove query language bird's; how grove's implementation is tied to Lean is the implementation bird's.)
 
 ## Method
 
 **Open decisions:**
 
-1. **Tag types.** Which value types (enum, date, number, string, list?) and how a package declares its keys. Does the Lean export replace `packages/<pkg>/schema.json` (JSON Schema 2020-12 today, checked by `just validate-schemas`), or generate it?
+1. **Tag types.** Which value types, as a subset of Typst's (enum, `datetime` in its date-only and full kinds, `duration`, int, float, string, label, list?) and how a package declares its keys. Does the Lean export replace `packages/<pkg>/schema.json` (JSON Schema 2020-12 today, checked by `just validate-schemas`), or generate it?
 2. **Typed-value query syntax.** *Moved to the grove query language design bird*, which decides the syntax and semantics of comparisons over the value types decided here. Notes carried over: Today a search query is bare words plus `tags:x` (prefix-matched, folded). Grove queries match only tags, so the `tags:` prefix adds nothing there. A bare key is already settled: `deadline` matches every idea carrying that key, because the key is a grove. Only comparisons on the value need syntax. Candidates: `deadline=2026-*` (adds `=` to the frozen escape set `( ) | & ! \`, a breaking change for search, where `=` is literal today), `deadline:2026-*` (collides with search's `field:value`), or typed comparisons (`deadline < 2027-01-01`, `state ∈ {published, committed}`). Decide the grammar for typed comparisons, and how strict mode treats them.
 3. **What Lean proves.** Keys-only boolean queries are decidable with `decide` for realistic atom counts; typed comparisons need decision procedures over each value type. The model is a graph: nodes carry tags (and `page` nodes none), groves are sets of nodes, and an edge's level is composed from the policies of the boundaries it crosses (composition rule from the boundary-policy design bird). Decide the target theorems, e.g.: disjointness of two groves; acyclicity of grove definitions; *containment*, that content of a node in `G` reaches a node outside `G` at no more than `G`'s ingoing level along any path, since transclusion chains; *conflict-freedom* (the static check; core also checks each edge at build time); and *build exclusion*, that a build of grove `B` contains no node of a grove disjoint from `B`. Which theorems are about every possible graph (properties of the declaration alone) and which need a concrete graph exported from a build?
-4. **Generation.** Lean emits `groves.typ` (basic built-in handlers only at first; see the boundary-policy design bird) and per-package schema exports. Decide where generated files live and whether they're committed.
+4. **Generation.** Lean emits `groves.json` (valid against core's declaration schema) (basic built-in handlers only at first; see the boundary-policy design bird) and per-package schema exports. Decide where generated files live and whether they're committed.
 5. **CI.** The operator wants Lean to be a significant part of rookery's own CI, but never required to build a rookery. Decide what CI runs (proofs, regenerating and diffing generated files, parity fixtures). Note the machine setup: `elan` is global; a project pins its Lean version with a `lean-toolchain` file plus the `lean4-nix` flake input (`/etc/nixos/docs/lean.md`). The repo root `flake.nix` devShell would need Lean for CI.
-6. **Parity.** Lean proves properties of the declaration, not of core's Typst evaluator. Decide the fixture format: Lean generates (query, tags) → bool cases and Typst must agree on every one, like `just parity` in `packages/search` pins `tagquery.typ` to `tagquery.js` today.
+6. **Parity.** *Moved to the grove implementation design bird*, which decides whether grove is implemented in Lean (no parity needed), in Rust verified against Lean with Aeneas, or elsewhere and pinned by Lean-generated fixtures.
 
 **Context.** There is no Lean in the repo yet. Kinds (`packages/core/src/kind.typ`) currently point at a `schema.json` `$defs` entry and each declares its tag in `x-rookery.kinds`; the kinds design bird asks whether `kind` survives, which interacts with how package tag types are declared here.
 
@@ -62,7 +62,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   - every tag key defines the grove of the same name, holding the ideas that carry that key.
     A valued tag `deadline=2026-03-01` puts its idea in the grove `deadline`;
   - a *defined* grove is a derived tag: a named strict-mode query over tags and other groves,
-    e.g. `accessible: "public&open"`. Definitions must be acyclic.
+    e.g. `accessible: "public and open"`. Definitions must be acyclic.
 - Because a name has one definition, authoring a defined grove's name as a tag
   (`tags: ("accessible",)` when `accessible` is defined) is a build error. An author cannot
   put an idea into a grove its query excludes and so slip past that grove's boundary.
@@ -73,7 +73,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   `rookery`, so `rookery` stays "all ideas".
 - Groves can be shown alongside an idea's tags (a UX option), with a small visual difference
   between authored tags and defined groves. In the example, an idea tagged `public` and `open`
-  shows the grove `accessible` (`public&open`) next to them.
+  shows the grove `accessible` (`public and open`) next to them.
 - Kinds are, in the operator's view, just tags. A kind's tag already defines the grove of that
   kind's ideas. Whether core needs `kind` at all is a separate design bird.
 
@@ -81,7 +81,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
 - There is no separate notion of a role. A build names **one grove**,
   `--input rookery-grove=<name>`, and the default is `rookery` (everything). When no existing
   grove describes what a build should contain, define one that does (e.g.
-  `reader: "accessible|shown"`) and build that. A build takes a grove name, never a raw query.
+  `reader: "accessible or shown"`) and build that. A build takes a grove name, never a raw query.
 - **Ideas outside the build's grove must not exist in the build**: no card, label, registry
   entry, minted page, `ideas()` row, search row, feed item or backlink. In graph terms the
   build is the subgraph induced by the build's grove plus `page`. That is exactly the absence
@@ -108,7 +108,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   of that direction's policies whose query matches the far end, so policies grant. **Across
   groves**, the boundaries an edge crosses compose by **most restrictive wins** (below), so one
   grove's grant can never override another grove's protection. Near-end refinement (e.g.
-  drafts inside `private`) is a narrower defined grove (`private-draft: "private&draft"`)
+  drafts inside `private`) is a narrower defined grove (`private-draft: "private and draft"`)
   with policies of its own.
 - Because content flows against edges, the ingoing policies are the protective ones: they
   bound what of `G` can be shown outside `G`. Every path from outside `G` to inside it
@@ -146,57 +146,77 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   with Typst's own missing-label error, which no package can intercept.
 
 **Declaration and its route into core**
-- Groves, their policies and their handlers are declared in one project file,
-  **`groves.typ`**. It exposes the data parts (grove queries, policy levels, handler names) as
-  `#metadata(..) <rookery-groves>`.
+- Groves, their policies and their handlers are declared in one project declaration whose
+  canonical form is **JSON** (`groves.json`), validated by a JSON Schema core ships. Grove
+  queries inside it are grove's JSON syntax trees (below). Policies can therefore be stored
+  on disk and sent over the wire. A project may author the declaration in Typst instead
+  (`groves.typ`), whose only job is to produce the same JSON.
 - Membership must reach `#idea` without `#context`, but `rookery.with(..)` settings are only
   readable in context, and a package cannot read a project's files. So the data reaches core
   by two routes that core checks against each other:
-  1. rheo, pointed at `groves.typ` from `rheo.toml`, extracts the metadata and injects it into
-     `sys.inputs` (as it already injects `rheo-context`). A plain `typst` build gets the same
-     JSON from `typst query groves.typ "<rookery-groves>" --field value --one` and passes it
-     as `--input rookery-groves=<json>`.
-  2. The project imports `groves.typ` into `rookery.with(groves: ..)` for the handler
-     functions. Core panics if the data there differs from the `sys.inputs` copy.
+  1. rheo, pointed at `groves.json` from `rheo.toml`, injects it into `sys.inputs` as
+     `rookery-groves` (as it already injects `rheo-context`). A plain `typst` build passes
+     the file's contents as `--input rookery-groves=<json>`. (A `groves.typ` declaration
+     is exported with `typst eval 'query(<rookery-groves>).first().value' --in groves.typ`;
+     `typst query` is deprecated as of Typst 0.15.)
+  2. The project passes the same declaration (`json("groves.json")`, or its `groves.typ`
+     module) to `rookery.with(groves: ..)`, together with any custom handler functions,
+     which JSON cannot hold. Core panics if the data there differs from the `sys.inputs` copy.
 - The build input carries the data, not files, because a build input can't be forgotten by a
   constructor and no file can override it. That is why it was chosen over binding groves on
   `idea.with(..)` (which silos used).
 
-**The grove query language**
-- The query language over tags is **the grove query language**: a query picks out a set of
-  nodes, which is a grove, so the language's existence is what produces groves. Its atoms
-  are grove names (every tag key is one), and a defined grove is a named query. It is
-  modelled rigorously (grammar, denotation, valued-tag comparisons) in its own design bird,
-  after the policy shape is settled.
-- The language moves from `@rookery/search` (`src/tagquery.typ` and its JS twin
-  `src/tagquery.js`, pinned by `just parity`) into core. `search` stays as a set of
-  interfaces over it, and its `field:` atoms and bare scoring words are a search extension,
-  not part of the grove query language.
-- Grove queries parse in a **strict mode**: a malformed query is a build error (search's
-  lenient mode silently repairs `!(public|open`), and matching is exact unless `*` is written
-  (search prefix-matches). Search keeps the lenient mode.
-- Queries must match **valued tags**. A bare key matches any idea carrying that key (it is the
-  key's grove); the syntax for comparing values is decided in the grove query language bird,
-  over the value types the typed-tags bird defines.
+**Grove, the query language**
+- The query language over tags is **grove** (in full, the grove query language): a query
+  picks out a set of nodes, which is a grove, so the language's existence is what produces
+  groves. Its atoms are grove names (every tag key is one), and a defined grove is a named
+  query. It is specified in its own design bird. Why grove takes this shape rather than SQL,
+  CEL, Datalog or the DEVONthink-style syntax search had is recorded in `docs/grove.md`.
+- **Text syntax is a subset of Typst's expression syntax.** Every grove query is valid Typst
+  code: `a`, `a and b`, `(a or b) and not c`, `not a or (b and c)`,
+  `a.date > datetime(year: 2025, month: 11, day: 8)`, `todo.state in ("open", "blocked")`,
+  `meeting.with == <idea:osei>`, `project.name.starts-with("rookery")`. Literals are
+  Typst's own constructors, which are exactly what Typst's `repr` prints, so Typst generates
+  grove's canonical literal text. Values follow Typst's type system (comparing a date with a
+  datetime is an error, as in Typst). In Typst source a query is written as a raw block,
+  e.g. `` grove(`team and not contractor`) ``, so it needs no escaping, and computed values
+  are passed as parameters that `grove(..)` substitutes with `repr`.
+- **Grove semantics depart from Typst evaluation in three rules:** a bare name tests that the
+  tag (grove) exists; a comparison on a missing value is false rather than an error; and
+  `not` is set complement, so `not G` is exactly the complement of `G`. This is two-valued
+  logic, deliberately unlike SQL's `NULL`.
+- **Grove has a JSON form**, its syntax tree, which round-trips exactly with the text and is
+  validated by a JSON Schema in core: `(a or b) and not c` is
+  `{"and": [{"or": [{"tag": "a"}, {"tag": "b"}]}, {"not": {"tag": "c"}}]}`, and a literal
+  carries its Typst constructor's named fields, e.g.
+  `{"datetime": {"year": 2025, "month": 11, "day": 8}}`. JSON is the wire, disk and
+  declaration form; the Typst-subset text is the authoring form.
+- Grove is strict: a malformed query is an error. `@rookery/search` keeps its lenient,
+  terse reader-facing bar (`(!a)&b`, `field:` atoms, bare scoring words, prefix matching),
+  which compiles into grove's JSON form rather than being a second grammar.
+- **How grove is implemented is open** (its own design bird). The leading architecture is
+  one WebAssembly evaluator serving both core (as a Typst plugin, callable from `#idea`
+  without `#context`) and search in the browser, with the JSON tree as its interface.
+  Candidate implementation languages are Lean (compiled to wasm), or Rust verified against a
+  Lean specification with Aeneas or Verus; the fallback is Typst and JS twins pinned by
+  generated fixtures, as `tagquery.typ`/`tagquery.js` are pinned by `just parity` today.
 
 **Lean**
-- Lean is an optional, parallel language. It is **never required to build** a rookery (PDF,
-  HTML or EPUB), but it is a significant part of rookery's own CI.
-- Core and each package define their idea/tag types in Lean, **typed from the start**
-  (keys with typed values: enums, dates, numbers, strings), so the interactions between
-  packages and groves can be reasoned about and proved over the reference graph (e.g.
-  disjointness, that an ingoing policy bounds every path into its grove, no handler
-  conflicts).
-- Lean **generates `groves.typ`** (basic handlers only at first) and each package's tag
-  schema export. Core checks every idea's tags against the exported schemas at build time,
-  with no Lean involved.
-- Lean proves properties of the declaration, not of core's Typst evaluator, so generated
-  parity fixtures pin the Typst query evaluator to the Lean semantics, the way `just parity`
-  pins `tagquery.typ` to `tagquery.js`. No Typst-to-Lean toolchain is needed. The Lean
-  semantics of the grove query language is the reference the Typst and JS evaluators match.
+- Lean is never required to *build* a rookery (PDF, HTML or EPUB), but it is a significant
+  part of rookery's own CI. Rookery as Typst plus Lean is appealing, not mandatory.
+- The reason for Lean is modelling: core and each package define their idea/tag types in
+  Lean, **typed from the start** (keys with typed values following Typst's types), so the
+  interactions between packages and groves can be reasoned about and proved over the
+  reference graph (e.g. disjointness, that an ingoing policy bounds every path into its
+  grove, no handler conflicts).
+- Lean can generate declarations (`groves.json`) and each package's tag schema export. Core
+  checks every idea's tags against the exported schemas at build time, with no Lean involved.
+- Whether Lean also *implements* grove, or specifies a grove implemented elsewhere and
+  checked against it (by fixtures, or by Aeneas/Verus proofs), is the open implementation
+  question above.
 
 **Migration**
 - Silos (`idea.with(silos: ..)`, `--input rookery-silo=`) are removed outright in a breaking
   minor bump of core. The only consumer, `examples/rfd` (and its `check-silos.sh`), moves to
-  a `groves.typ` and builds a `public` grove. `docs/partitions.md` is the older design that
+  a `groves.json` declaration and builds a `public` grove. `docs/partitions.md` is the older design that
   silos superseded.
