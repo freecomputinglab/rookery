@@ -18,6 +18,8 @@ Birds is to check tag edits against grove membership (a role names a grove, and 
 
 If a build puts an idea in `private` and birds doesn't, the two disagree about who may see and edit it, and birds' edit check can be dodged by routing a protected tag through a constructor. The build and the edit check have to agree on membership, at least for protected groves.
 
+Grove states the requirement this enforces, that membership be computable from data every implementation reads the same way (`grove#grove-the-idea-type-grove-defines-d5c8d4e0`, open decision 9); this bird is how rookery meets it in Typst.
+
 ## Solution
 
 A recorded decision, settled with the operator, on how protected tags stay statically readable. The proposal:

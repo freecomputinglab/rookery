@@ -11,7 +11,7 @@ deps:
 - blocked-by:grove#grove-grove-namespace-and-declaration-ddba9c90
 - blocked-by:rookery-grove-handlers-and-levels-35b2630b
 - blocked-by:grove#grove-typed-tags-and-the-lean-model-849c3c3f
-- blocked-by:rookery-does-core-need-kind-e03012b4
+- blocked-by:grove#grove-does-the-idea-model-need-kind-3ffbafd6
 - blocked-by:rookery-grove-leftovers-federation-audit-f631b453
 - blocked-by:rookery-groves-typ-declaration-format-c6ff4e77
 closed: false
