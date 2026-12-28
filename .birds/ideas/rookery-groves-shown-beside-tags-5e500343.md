@@ -107,12 +107,22 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   of groves is not a partition of the graph; each grove is a partition of it into two. An
   edge `u → v` crosses `G`'s boundary **inward** when `v ∈ G` and `u ∉ G`, and **outward**
   when `u ∈ G` and `v ∉ G`. Edges wholly inside or wholly outside `G` are not `G`'s concern.
-- A grove may declare an **ingoing** and an **outgoing** policy, each a level plus a handler.
-  This replaces pairwise, bidirectional relations between groves. Because content flows
-  against edges, the ingoing policy is the protective one: it bounds what of `G` can be shown
-  outside `G`. Every path from outside `G` to inside it crosses `G`'s boundary inward at least
-  once, so an ingoing policy also bounds chained transclusion. The outgoing policy bounds
-  what `G`'s members may reference outside it.
+- A grove may declare a set of **ingoing** and a set of **outgoing** policies. Each policy is a
+  grove **query** over the edge's far end (the source for an ingoing edge, the target for an
+  outgoing one), a **level** and a **handler**, e.g.
+  `private: (in: ((query: "team", level: "link"), (query: "page", level: "none", handler: "strip")))`.
+  This replaces pairwise, bidirectional relations between groves: a policy is owned by the
+  grove whose boundary it guards, and its query names the groves on the other side.
+- **Within one grove**, an edge crossing its boundary is governed by the **least restrictive**
+  of that direction's policies whose query matches the far end, so policies grant. **Across
+  groves**, the boundaries an edge crosses compose by **most restrictive wins** (below), so one
+  grove's grant can never override another grove's protection. Near-end refinement (e.g.
+  drafts inside `private`) is a narrower defined grove (`private-draft: "private&draft"`)
+  with policies of its own.
+- Because content flows against edges, the ingoing policies are the protective ones: they
+  bound what of `G` can be shown outside `G`. Every path from outside `G` to inside it
+  crosses `G`'s boundary inward at least once, so ingoing policies also bound chained
+  transclusion. Outgoing policies bound what `G`'s members may reference outside it.
 - Tag-derived groves carry policies exactly as defined ones do: a declaration can attach
   policies to the tag grove `private` without redefining it.
 - The levels, lowest to highest:
@@ -132,9 +142,10 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   sending it to the handler.
 - **Default: ideas connect freely.** A grove with no policy has no opinion, and an edge that
   crosses no policy-bearing boundary is `full`.
-- One edge can cross several boundaries (inward into some groves, outward from others). Their
-  policies compose by **most restrictive wins**: the edge's level is the lowest of the
-  applicable levels, and its handler is the handler of the policy that set it. A
+- One edge can cross several boundaries (inward into some groves, outward from others). Each
+  crossed grove yields one level (its least restrictive matching policy), and those compose
+  by **most restrictive wins**: the edge's level is the lowest of them, and its handler is
+  the handler of the policy that set it. A
   **conflict** (a build error) arises only when policies tied at `none` name different
   handlers. Core checks each actual edge at build time and
   Lean checks the declaration statically, so a project that never runs Lean still fails at
@@ -160,15 +171,22 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   constructor and no file can override it. That is why it was chosen over binding groves on
   `idea.with(..)` (which silos used).
 
-**Query language**
-- The tag-query grammar moves from `@rookery/search` (`src/tagquery.typ` and its JS twin
+**The grove query language**
+- The query language over tags is **the grove query language**: a query picks out a set of
+  nodes, which is a grove, so the language's existence is what produces groves. Its atoms
+  are grove names (every tag key is one), and a defined grove is a named query. It is
+  modelled rigorously (grammar, denotation, valued-tag comparisons) in its own design bird,
+  after the policy shape is settled.
+- The language moves from `@rookery/search` (`src/tagquery.typ` and its JS twin
   `src/tagquery.js`, pinned by `just parity`) into core. `search` stays as a set of
-  interfaces over it.
+  interfaces over it, and its `field:` atoms and bare scoring words are a search extension,
+  not part of the grove query language.
 - Grove queries parse in a **strict mode**: a malformed query is a build error (search's
   lenient mode silently repairs `!(public|open`), and matching is exact unless `*` is written
   (search prefix-matches). Search keeps the lenient mode.
 - Queries must match **valued tags**. A bare key matches any idea carrying that key (it is the
-  key's grove); the syntax for comparing values follows from typed tags (Lean bird).
+  key's grove); the syntax for comparing values is decided in the grove query language bird,
+  over the value types the typed-tags bird defines.
 
 **Lean**
 - Lean is an optional, parallel language. It is **never required to build** a rookery (PDF,
@@ -183,7 +201,8 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   with no Lean involved.
 - Lean proves properties of the declaration, not of core's Typst evaluator, so generated
   parity fixtures pin the Typst query evaluator to the Lean semantics, the way `just parity`
-  pins `tagquery.typ` to `tagquery.js`. No Typst-to-Lean toolchain is needed.
+  pins `tagquery.typ` to `tagquery.js`. No Typst-to-Lean toolchain is needed. The Lean
+  semantics of the grove query language is the reference the Typst and JS evaluators match.
 
 **Migration**
 - Silos (`idea.with(silos: ..)`, `--input rookery-silo=`) are removed outright in a breaking
