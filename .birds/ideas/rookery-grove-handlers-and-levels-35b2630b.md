@@ -9,6 +9,12 @@ labels:
 - human
 deps:
 - blocked-by:grove#grove-boundary-policies-and-their-composition-148cbcbd
+- blocked-by:grove#grove-policies-as-match-blocks-7752aadc
+- blocked-by:grove#grove-which-handler-runs-on-an-empty-grant-2fb54ce0
+- blocked-by:grove#grove-named-grants-and-shorthands-e95561ea
+- blocked-by:grove#grove-views-edges-leaving-a-build-or-role-b75e5794
+- blocked-by:grove#grove-hypothetical-sources-f4ee517c
+- blocked-by:grove#grove-handlers-as-data-82f39e3a
 closed: false
 ---
 Grove defines boundary policies: the graph of ideas and their references, crossings, the policy shape `(query:, allow:, handler:)`, where a grant is a set of the far end's fields, and how policies compose (`grove#grove-boundary-policies-and-their-composition-148cbcbd`). Rookery implements them in Typst, and what that means for rookery is rookery's to decide: which of its references are which edges, what each edge kind renders from the fields it is granted, what a handler is passed and returns, and the degrade table. Those details shape the public API of every core reference and listing function, so they need deciding with the operator before the boundary implementation birds are written. This is a design session, not code.
