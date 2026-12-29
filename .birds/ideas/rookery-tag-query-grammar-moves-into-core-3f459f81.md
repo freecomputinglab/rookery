@@ -101,7 +101,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
 
 **Builds: there are no roles**
 - There is no separate notion of a role. A build names **one grove**,
-  `--input rookery-grove=<name>`, and the default is `rookery` (everything). When no existing
+  `--input rookery-build-scope=<name>`, and the default is `rookery` (everything). When no existing
   grove describes what a build should contain, define one that does (e.g.
   `reader: "accessible or shown"`) and build that. A build takes a grove name, never a raw query.
 - **Ideas outside the build's grove must not exist in the build**: no card, label, registry

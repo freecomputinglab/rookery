@@ -8,7 +8,8 @@ labels:
 - feat-groves
 - human
 deps: []
-closed: false
+closed: true
+closed-at: 2026-12-29T17:52:28+01:00
 ---
 Three small grove decisions were left open when the design session stopped. None blocks the core model, but each affects a format or a check that's cheap to get right now and expensive to change once `groves.typ` files exist. This is a design session with the operator, not code.
 
@@ -231,3 +232,11 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   minor bump of core. The only consumer, `examples/rfd` (and its `check-silos.sh`), moves to
   a `groves.json` declaration and builds a `public` grove. `docs/partitions.md` is the older design that
   silos superseded.
+
+## Decision
+
+Settled with the operator, 2026-12-29:
+
+1. **Audit mode: not now.** The first implementation fails at the first offending edge. A collect-and-report build mode can be filed later if switching a site's policies to the `error` handler needs one.
+2. **A vertebra that omits `groves:` panics** while `rookery-groves` is set. That copy counts as disagreeing with `sys.inputs`, so a vertebra can't silently fall back to built-in handlers. Recorded in the declaration-format bird (`rookery-groves-typ-declaration-format-c6ff4e77`), steps 2 and 4.
+3. **The build input is `--input rookery-build-scope=<name>`.** The declaration stays `--input rookery-groves=<json>`. Renamed in every `feat-groves` bird that named the build input.

@@ -45,9 +45,9 @@ Touches: packages/core/groves.schema.json, packages/core/src/groves.typ, package
    )
    #grove-metadata(groves)
    ```
-2. Add `groves: none` to `rookery(..)`; store it in a state. Under `#context`, panic if `sys.inputs` carries `rookery-groves` and the stored declaration's data differs from it, or if one is present without the other. Messages are prefixed `@rookery/core: groves:`.
+2. Add `groves: none` to `rookery(..)`; store it in a state. Under `#context`, panic if `sys.inputs` carries `rookery-groves` and the stored declaration's data differs from it, or if one is present without the other. Every vertebra must agree: a vertebra that applies `rookery` without `groves:` while `sys.inputs` carries `rookery-groves` panics, as a mismatched copy does, rather than falling back to the built-in handlers. Messages are prefixed `@rookery/core: groves:`.
 3. Add `packages/core/groves.schema.json` (JSON Schema 2020-12, `$id` per the repo's schema convention) and have `just validate-schemas` check it and the test declaration. Document in `packages/core/readme.md` how to build with plain typst: `--input rookery-groves="$(cat groves.json)"`; and for a `groves.typ` declaration, `typst eval 'query(<rookery-groves>).first().value' --in groves.typ` (`typst query` is deprecated as of Typst 0.15).
-4. Add a test project `packages/core/test/groves-decl/` (`groves.json` + `main.typ` applying `rookery.with(groves: json("groves.json"))`), compiled in the Justfile with the file passed as `--input rookery-groves`. Add a second declaration authored as `groves.typ`, exported with `typst eval`, that yields identical JSON. Add a panic test for a mismatched copy.
+4. Add a test project `packages/core/test/groves-decl/` (`groves.json` + `main.typ` applying `rookery.with(groves: json("groves.json"))`), compiled in the Justfile with the file passed as `--input rookery-groves`. Add a second declaration authored as `groves.typ`, exported with `typst eval`, that yields identical JSON. Add panic tests for a mismatched copy and for a vertebra that omits `groves:` while `rookery-groves` is set.
 
 ## Not to do
 
@@ -109,7 +109,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
 
 **Builds: there are no roles**
 - There is no separate notion of a role. A build names **one grove**,
-  `--input rookery-grove=<name>`, and the default is `rookery` (everything). When no existing
+  `--input rookery-build-scope=<name>`, and the default is `rookery` (everything). When no existing
   grove describes what a build should contain, define one that does (e.g.
   `reader: "accessible or shown"`) and build that. A build takes a grove name, never a raw query.
 - **Ideas outside the build's grove must not exist in the build**: no card, label, registry

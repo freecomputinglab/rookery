@@ -23,7 +23,7 @@ A short recorded decision on each open question below, reflected in the implemen
 
 1. **Groves on rows.** Groves are derived tags, so the natural place for them on `ideas()` rows, the JSON serialization (`packages/core/schema.json`), the search index and feeds is beside the tags, marked as derived so a round trip doesn't turn them into authored tags (which the namespace rule would then reject). Or do they stay internal unless displayed? Tag groves need no extra field, since they are the tags themselves; only defined groves are in question.
 2. **Display UX.** Rookery offers an option to show defined groves next to tags, slightly differentiated. Decide where the switch lives (a `rookery.with(display: ..)` key, a per-grove flag in rookery's extension of the declaration such as `show: true`, or both), what the difference is (CSS class only, so themes decide), and whether grove pills link anywhere (tag pills link to tag-prefix index pages today).
-3. **Typos in a build grove.** Every tag key is a grove, so a build given an unknown name (`--input rookery-grove=pubilc`) can't be told apart from a tag no idea carries, and builds empty. That fails closed. Decide whether that is enough, or whether core should panic when the build grove matches no idea.
+3. **Typos in a build grove.** Every tag key is a grove, so a build given an unknown name (`--input rookery-build-scope=pubilc`) can't be told apart from a tag no idea carries, and builds empty. That fails closed. Decide whether that is enough, or whether core should panic when the build grove matches no idea.
 
 **Context.** The cards render tag pills from core's card code in `packages/core/src` (the display implementation bird names the exact site).
 
@@ -79,7 +79,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
 
 **Builds: there are no roles**
 - There is no separate notion of a role. A build names **one grove**,
-  `--input rookery-grove=<name>`, and the default is `rookery` (everything). When no existing
+  `--input rookery-build-scope=<name>`, and the default is `rookery` (everything). When no existing
   grove describes what a build should contain, define one that does (e.g.
   `reader: "accessible or shown"`) and build that. A build takes a grove name, never a raw query.
 - **Ideas outside the build's grove must not exist in the build**: no card, label, registry

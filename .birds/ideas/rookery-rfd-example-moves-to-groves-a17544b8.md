@@ -33,7 +33,7 @@ Touches: examples/rfd/groves.json, examples/rfd/content/_lib/rfd.typ, examples/r
 
 1. Write `examples/rfd/groves.json` (valid against core's `groves.schema.json`) attaching `in` policies to the tag grove `private` (the entry has no `query` of its own; the tag defines the grove) with the grant and handler the operator wants (suggested: the single catch-all `(query: "true", allow: (), handler: "strip")`, matching today's public-build behaviour of keeping text and dropping links), and a defined grove `public: (query: "not private")` for the public build to name. Tag private RFDs `private` in `#rfd` instead of tagging public ones `public`, and remove `silos:`.
 2. Register `groves.json` in `rheo.toml` per the rheo bird. If that rheo feature hasn't landed, the Justfile passes `--input rookery-groves="$(cat groves.json)"` instead; say which in the readme.
-3. `build-public` passes `--input rookery-grove=public`. Rename `check-silos.sh` to `check-groves.sh` and keep every assertion it makes today (no page, no link, no id, no body sample, Pagefind shards clean, the controls).
+3. `build-public` passes `--input rookery-build-scope=public`. Rename `check-silos.sh` to `check-groves.sh` and keep every assertion it makes today (no page, no link, no id, no body sample, Pagefind shards clean, the controls).
 4. Replace `check-error` with a check that a build using the `error` handler fails on the public RFDs that cite private ones.
 5. Rewrite the `## Silos`/`### Boundary` readme sections as `## Groves`, update the reference row, and change `docs/partitions.md`'s status note to point at groves.
 
@@ -95,7 +95,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
 
 **Builds: there are no roles**
 - There is no separate notion of a role. A build names **one grove**,
-  `--input rookery-grove=<name>`, and the default is `rookery` (everything). When no existing
+  `--input rookery-build-scope=<name>`, and the default is `rookery` (everything). When no existing
   grove describes what a build should contain, define one that does (e.g.
   `reader: "accessible or shown"`) and build that. A build takes a grove name, never a raw query.
 - **Ideas outside the build's grove must not exist in the build**: no card, label, registry

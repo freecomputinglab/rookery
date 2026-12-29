@@ -18,7 +18,7 @@ closed: false
 ---
 **Before flying:** this bird was filed before the groves design birds (labelled `feat-groves` and `human`) were settled. Those birds may change details here. If any of them recorded a decision that contradicts this text, the recorded decision wins. Report the contradiction rather than guessing.
 
-Replace named silos with grove membership and the build-grove absence gate in `@rookery/core`. A build receives the grove declaration as JSON in `--input rookery-groves=<json>` and the name of one grove in `--input rookery-grove=<name>`. Every idea outside that grove is absent, using the same context-free gate silos use today. There are no roles: a build that needs a different set of ideas defines a grove for it. Silos are removed outright.
+Replace named silos with grove membership and the build-grove absence gate in `@rookery/core`. A build receives the grove declaration as JSON in `--input rookery-groves=<json>` and the name of one grove in `--input rookery-build-scope=<name>`. Every idea outside that grove is absent, using the same context-free gate silos use today. There are no roles: a build that needs a different set of ideas defines a grove for it. Silos are removed outright.
 
 Touches: packages/core/src/base.typ, packages/core/src/idea.typ, packages/core/src/groves.typ, packages/core/src/lib.typ, packages/core/test/groves.typ, packages/core/test/silos.typ, packages/core/test/panic-silos-unmatched.typ, packages/core/test/panic-silos-unbound.typ, packages/core/test/panics.sh, packages/core/Justfile
 
@@ -48,11 +48,11 @@ Each `query` is a grove query, shown here as text for brevity; in the declaratio
 1. Add `packages/core/src/groves.typ` with context-free functions:
    - `_groves-decl()`: reads `sys.inputs.at("rookery-groves", default: none)`, parses it with `json(bytes(..))` when it's a string (accept a dictionary as is, since rheo injects structured values), validates its shape, and returns `none` when absent.
    - `_grove-members(decl, tag-keys)`: the set of grove names an idea is in, given its tag keys. Every tag key is a grove of the same name (a valued tag contributes its key), `rookery` contains every idea, and a defined grove (an entry with a `query`) matches when its query evaluates true over the tag keys *and* the already-resolved grove names (queries mix tags and groves). Resolve definitions in dependency order and panic on a cycle.
-   - `_build-admits(decl, groves)`: reads `sys.inputs.at("rookery-grove", default: none)`. With none, everything is admitted (the default build grove is `rookery`). Otherwise the input is a single grove name, defined or tag, and the idea is admitted when that name is in its groves. Panic if the input is not a single grove name (contains whitespace, parentheses, `.` or quotes): a build takes a grove name, never a raw query.
+   - `_build-admits(decl, groves)`: reads `sys.inputs.at("rookery-build-scope", default: none)`. With none, everything is admitted (the default build grove is `rookery`). Otherwise the input is a single grove name, defined or tag, and the idea is admitted when that name is in its groves. Panic if the input is not a single grove name (contains whitespace, parentheses, `.` or quotes): a build takes a grove name, never a raw query.
 2. In `#idea` (`idea.typ`), replace the `_silo-excluded(..)` disjunct with `not _build-admits(decl, _grove-members(decl, tags.keys()))`, keeping the existing `exclude-tags` disjunct and the excluded branch unchanged. Read the declaration with no `#context`, as the comment above the gate requires.
 3. Namespace: a name has one definition. In `#idea`, panic if an authored tag key is the name of a defined grove (`@rookery/core: groves: "accessible" is a defined grove and cannot be written as a tag`). In `_groves-decl()`, panic if a grove is named `rookery` or `page`, or defines a `query` that names itself.
-4. Fail closed: if `rookery-grove` is set but `rookery-groves` is absent, panic (`@rookery/core: rookery-grove is set but no rookery-groves declaration was passed`), even when the name is a plain tag. Requiring the declaration keeps the two inputs paired, so a build that forgot one fails instead of silently ignoring the policies.
-5. Delete `_silo-excluded`, the `silos:` parameter of `#idea`, the silo tests and their `panics.sh` lines, and the `rookery-silo` line in the core `Justfile`. Add `packages/core/test/groves.typ` (unit asserts on `_grove-members` and `_build-admits`, including a valued tag's key, plus an absent/present idea pair like `silos.typ` has), compiled from the Justfile with `--input rookery-groves='<json>' --input rookery-grove=reader`. Add panic tests for: a cycle, a build input that is a query (`public or open`), a build grove without a declaration, an authored tag naming a defined grove, and a grove named `rookery`.
+4. Fail closed: if `rookery-build-scope` is set but `rookery-groves` is absent, panic (`@rookery/core: rookery-build-scope is set but no rookery-groves declaration was passed`), even when the name is a plain tag. Requiring the declaration keeps the two inputs paired, so a build that forgot one fails instead of silently ignoring the policies.
+5. Delete `_silo-excluded`, the `silos:` parameter of `#idea`, the silo tests and their `panics.sh` lines, and the `rookery-silo` line in the core `Justfile`. Add `packages/core/test/groves.typ` (unit asserts on `_grove-members` and `_build-admits`, including a valued tag's key, plus an absent/present idea pair like `silos.typ` has), compiled from the Justfile with `--input rookery-groves='<json>' --input rookery-build-scope=reader`. Add panic tests for: a cycle, a build input that is a query (`public or open`), a build grove without a declaration, an authored tag naming a defined grove, and a grove named `rookery`.
 6. Bump core's minor (`just bump core --minor`); this is breaking.
 
 ## Not to do
@@ -115,7 +115,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
 
 **Builds: there are no roles**
 - There is no separate notion of a role. A build names **one grove**,
-  `--input rookery-grove=<name>`, and the default is `rookery` (everything). When no existing
+  `--input rookery-build-scope=<name>`, and the default is `rookery` (everything). When no existing
   grove describes what a build should contain, define one that does (e.g.
   `reader: "accessible or shown"`) and build that. A build takes a grove name, never a raw query.
 - **Ideas outside the build's grove must not exist in the build**: no card, label, registry

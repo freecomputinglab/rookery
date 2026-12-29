@@ -28,14 +28,14 @@ json = "groves.json"
 # or: query = "groves.typ", label = "<rookery-groves>"
 ```
 
-(Shape to be decided.) The value arrives as a structured Typst value (core also accepts a JSON string, for plain `typst --input`). The build's grove still comes from `--input rookery-grove=..` on `rheo compile` (or a rheo.toml default, if wanted).
+(Shape to be decided.) The value arrives as a structured Typst value (core also accepts a JSON string, for plain `typst --input`). The build's grove still comes from `--input rookery-build-scope=..` on `rheo compile` (or a rheo.toml default, if wanted).
 
 ## Method
 
 - **Where:** the rheo checkout is `/home/lox/code/_tangled/fcl.ohrg.org/rheo`. Find where rheo builds `sys.inputs` for `rheo-context` (rheo core, `crates/core`); the contract for injected keys is `docs/contract.md` there. This is a change to rheo, not rookery; it probably wants a bird in rheo's own tracker, with this one closed when rheo's lands.
 - **Context:** the declaration format, and core's check that this copy matches the one passed to `rookery.with(groves: ..)`, are defined by the rookery bird for the groves.typ format. Core reads `sys.inputs.at("rookery-groves")`.
 - **Open decisions:** generic mechanism (any key, any file, any label) or a rookery-specific `[rookery] groves = "groves.typ"`. Whether the `groves.typ` form is supported at all, and if so whether rheo extracts it with a separate compile (simplest; `typst query` is deprecated as of Typst 0.15 in favour of `typst eval`) or in-process. Whether a default build grove may live in `rheo.toml`. And: rheo must forward `--input` values (it already does for `rookery-exclude`).
-- **Done when:** a rheo project with `groves.json` registered builds with `rheo compile . --input rookery-grove=reader` and no hand-passed `rookery-groves`, and `examples/rfd` can rely on it.
+- **Done when:** a rheo project with `groves.json` registered builds with `rheo compile . --input rookery-build-scope=reader` and no hand-passed `rookery-groves`, and `examples/rfd` can rely on it.
 
 
 ## Groves: design settled so far
@@ -85,7 +85,7 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
 
 **Builds: there are no roles**
 - There is no separate notion of a role. A build names **one grove**,
-  `--input rookery-grove=<name>`, and the default is `rookery` (everything). When no existing
+  `--input rookery-build-scope=<name>`, and the default is `rookery` (everything). When no existing
   grove describes what a build should contain, define one that does (e.g.
   `reader: "accessible or shown"`) and build that. A build takes a grove name, never a raw query.
 - **Ideas outside the build's grove must not exist in the build**: no card, label, registry
