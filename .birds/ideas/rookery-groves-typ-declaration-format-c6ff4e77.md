@@ -264,3 +264,9 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   minor bump of core. The only consumer, `examples/rfd` (and its `check-silos.sh`), moves to
   a `groves.json` declaration and builds a `public` grove. `docs/partitions.md` is the older design that
   silos superseded.
+
+## Idea type settled
+
+**Settled by grove's idea type** (`grove#grove-the-idea-type-grove-defines-d5c8d4e0`, 2026-12-29); where it contradicts the text above, this wins:
+
+- Validate at declaration time: a defined grove or policy query that reads `body` is an error, and a grove with `role: true` whose query reads anything but `tags` (`title`, `created`, `id`, `body`) is an error.

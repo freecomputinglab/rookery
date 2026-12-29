@@ -239,3 +239,11 @@ decisions were settled with the operator in design sessions (2026-12-27, revised
   minor bump of core. The only consumer, `examples/rfd` (and its `check-silos.sh`), moves to
   a `groves.json` declaration and builds a `public` grove. `docs/partitions.md` is the older design that
   silos superseded.
+
+## Idea type settled
+
+**Settled by grove's idea type** (`grove#grove-the-idea-type-grove-defines-d5c8d4e0`, 2026-12-29); where it contradicts the text above, this wins:
+
+- **Grove's edges carry no kind.** Every edge is assumed to carry the far end's granted fields onward, so grove's checks treat every edge as content-carrying. Rookery may still distinguish its edges in *rendering* (open decisions 1, 2, 7, 8). It just can't relax a grant on the grounds that a kind never travels on. Policies apply to `from`/`descends` edges too.
+- `title` is `none` for an untitled idea, so a grant that includes `title` can still render nothing; the degrade table needs that row (fall back to the derived label only if `id` is granted).
+- Policy queries may not read `body`.
