@@ -1,7 +1,7 @@
 # A deck composed and ordered by `@rookery/search`'s query language. See
 # `../dag/rheo.toml` for what each line below means and why the
 # `[packages.rookery]` override exists — copied verbatim, not reinterpreted.
-version = "0.7.1"
+version = "0.7.2"
 content_dir = "content"
 formats = ["html"]
 

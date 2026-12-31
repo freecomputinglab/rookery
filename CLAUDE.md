@@ -15,9 +15,9 @@ the version is whatever its `typst.toml` declares, and older versions exist only
 as tarballs at releases.ohrg.org. `packages/` is the namespace root, and
 `packages/readme.md` draws the dependency tree. A project resolving `@rookery`
 from a git ref sets `subdir = "packages"` in its `[packages.rookery]` table;
-that needs a rheo that resolves a flat `<name>/` directory holding the
-requested version (rheo's own Typst-layout lookup still comes
-first). A project reading a checkout sets
+that needs rheo 0.7.2 or later, which resolves a flat `<name>/` directory
+holding the requested version (the Typst-layout lookup still comes first). A
+project reading a checkout sets
 `path = "<checkout>/.namespace/rookery"`, the view `scripts/namespace-view.sh`
 builds (a `<name>/<version>` symlink per package to `packages/<name>`, from each
 manifest; rerun it after a version change). `examples/` holds four rheo projects, each a
